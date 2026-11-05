@@ -440,8 +440,7 @@
   --glass-blur: blur(14px);
 }
 
-/* The room fades with the choice. Also covers the server-rendered cone until
-   hydration removes it. */
+/* The room fades in and out with the choice. */
 [data-cone-beam] {
   transition: opacity 700ms ease-in-out;
 

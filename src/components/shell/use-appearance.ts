@@ -117,10 +117,11 @@ function readReducedEffects() {
 
 /** Turns off the content cone and the translucent surfaces. */
 export function useReducedEffects() {
+  // Reduced until hydration: nobody with effects off starts the room for nothing.
   const reduced = useSyncExternalStore(
     subscribe,
     readReducedEffects,
-    () => false,
+    () => true,
   );
   // Reduced is the default, so the cookie records the opposite.
   const setReduced = (next: boolean) => {

@@ -16,7 +16,7 @@ import { initDiagnosticsCapture } from "@/lib/core/diagnostics-buffer";
 import { fetchNavEntries, type NavEntryDto } from "@/lib/core/navigation";
 
 import { AccountPanel } from "./account-panel";
-import { lightForPath, ROOM_EFFECTS } from "./appearance";
+import { lightForPath } from "./appearance";
 import { CommandPalette } from "./command-palette";
 import { ContentCone } from "./content-cone";
 import { Nav } from "./nav";
@@ -138,7 +138,7 @@ function Frame({
         data-cone-stage
         className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden min-[820px]:flex-[999_1_560px]"
       >
-        {ROOM_EFFECTS && <ContentCone />}
+        <ContentCone />
         <main className="relative min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto px-16 pt-24 pb-64 min-[820px]:pt-32 min-[820px]:pr-40 min-[820px]:pl-288">
           <div className="min-[820px]:hidden">
             {notice && (

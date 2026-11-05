@@ -3,11 +3,11 @@ import type { Appearance, PaletteName } from "@/lib/core/ui-prefs";
 export type LightTemperature = 2700 | 4500 | 6500;
 
 /**
- * The room behind the content (cone, particles, translucency) and its modes
- * exist in development only. There it is off until switched on in the account
- * panel; a production build has neither the room nor the switch.
+ * Everyone can switch the room behind the content on; it is off by default.
+ * Translucency and the separate switches for cone and particles exist in
+ * development only: a production build ignores their cookies.
  */
-export const ROOM_EFFECTS = process.env.NODE_ENV === "development";
+export const DEV_EFFECTS = process.env.NODE_ENV === "development";
 
 /** Per browser: the middleware stores nothing beyond palette and appearance. */
 export const EFFECTS_COOKIE = "omadia_effects";

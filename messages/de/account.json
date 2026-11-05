@@ -7,7 +7,8 @@
     "time_zone": "Zeitzone",
     "session": "Sitzung",
     "cone": "Lichtkegel",
-    "particles": "Partikel"
+    "particles": "Partikel",
+    "experience": "Experience"
   },
   "brightness": {
     "system": "System",
@@ -30,9 +31,8 @@
     "failed_body": "Du bist noch angemeldet."
   },
   "effects": {
-    "off": "Productive",
-    "standard": "Flare",
-    "transparent": "Experience",
+    "off": "Aus",
+    "on": "An",
     "dev_only": "Nur im Dev-Modus · Debug"
   }
 }

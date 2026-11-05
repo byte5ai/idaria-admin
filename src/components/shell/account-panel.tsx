@@ -18,12 +18,11 @@ import { resolveBrowserTimeZone } from "@/lib/core/time-zone";
 import type { Appearance } from "@/lib/core/ui-prefs";
 import { useResource } from "@/lib/use-resource";
 
-import { ROOM_EFFECTS } from "./appearance";
+import { DEV_EFFECTS } from "./appearance";
 import { initialsOf } from "./nav";
 import { useSession } from "./session-provider";
 import { TopDialog } from "./top-dialog";
 import {
-  type EffectsLevel,
   useBrightness,
   useEffectsLevel,
   useLightCone,
@@ -104,43 +103,58 @@ function LanguageChoice() {
 function EffectsChoice() {
   const t = useTranslations("account");
   const [level, setLevel] = useEffectsLevel();
-  const [cone, setCone] = useLightCone();
-  const [particles, setParticles] = useParticles();
-  const options: SegmentedOption<EffectsLevel>[] = [
+  const options: SegmentedOption<"off" | "on">[] = [
     { value: "off", label: t("effects.off") },
-    { value: "standard", label: t("effects.standard") },
-    { value: "transparent", label: t("effects.transparent") },
+    { value: "on", label: t("effects.on") },
   ];
   return (
-    <>
-      <Row label={t("label.effects")}>
-        <Segmented
-          fill
-          aria-label={t("label.effects")}
-          options={options}
-          value={level}
-          onChange={setLevel}
+    <Row label={t("label.effects")}>
+      <Segmented
+        fill
+        aria-label={t("label.effects")}
+        options={options}
+        value={level === "off" ? "off" : "on"}
+        onChange={(next) => {
+          if (next === "off") setLevel("off");
+          // Already on stays as it is: a development level must survive.
+          else if (level === "off") setLevel("standard");
+        }}
+      />
+    </Row>
+  );
+}
+
+function DevEffects() {
+  const t = useTranslations("account");
+  const [level, setLevel] = useEffectsLevel();
+  const [cone, setCone] = useLightCone();
+  const [particles, setParticles] = useParticles();
+  if (level === "off") return null;
+  return (
+    <div className={cn(SEPARATED, "flex flex-col gap-8")}>
+      <Status tone="warn">{t("effects.dev_only")}</Status>
+      <Row label={t("label.experience")}>
+        <Switch
+          aria-label={t("label.experience")}
+          checked={level === "transparent"}
+          onChange={(on) => setLevel(on ? "transparent" : "standard")}
         />
       </Row>
-      {level !== "off" && (
-        <>
-          <Row label={t("label.cone")}>
-            <Switch
-              aria-label={t("label.cone")}
-              checked={cone}
-              onChange={setCone}
-            />
-          </Row>
-          <Row label={t("label.particles")}>
-            <Switch
-              aria-label={t("label.particles")}
-              checked={particles}
-              onChange={setParticles}
-            />
-          </Row>
-        </>
-      )}
-    </>
+      <Row label={t("label.cone")}>
+        <Switch
+          aria-label={t("label.cone")}
+          checked={cone}
+          onChange={setCone}
+        />
+      </Row>
+      <Row label={t("label.particles")}>
+        <Switch
+          aria-label={t("label.particles")}
+          checked={particles}
+          onChange={setParticles}
+        />
+      </Row>
+    </div>
   );
 }
 
@@ -254,13 +268,9 @@ export function AccountPanel({
         <div className={cn(SEPARATED, "flex flex-col gap-8")}>
           <BrightnessChoice />
           <LanguageChoice />
+          <EffectsChoice />
         </div>
-        {ROOM_EFFECTS && (
-          <div className={cn(SEPARATED, "flex flex-col gap-8")}>
-            <Status tone="warn">{t("effects.dev_only")}</Status>
-            <EffectsChoice />
-          </div>
-        )}
+        {DEV_EFFECTS && <DevEffects />}
         <div className={cn(SEPARATED, "flex flex-col gap-6")}>
           <Facts />
           <div className="mt-8 flex flex-col gap-10">

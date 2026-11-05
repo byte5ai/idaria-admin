@@ -9,12 +9,12 @@ import type { ReactNode } from "react";
 
 import {
   CONE_COOKIE,
+  DEV_EFFECTS,
   DUST_COOKIE,
   EFFECT_OFF,
   EFFECTS_COOKIE,
   EFFECTS_ON,
   REDUCED_EFFECTS,
-  ROOM_EFFECTS,
   themeAttribute,
   TRANSPARENCY_COOKIE,
   TRANSPARENCY_ON,
@@ -47,18 +47,22 @@ export default async function RootLayout({
       lang={locale}
       data-theme={themeAttribute(theme)}
       data-effects={
-        ROOM_EFFECTS && jar.get(EFFECTS_COOKIE)?.value === EFFECTS_ON
+        jar.get(EFFECTS_COOKIE)?.value === EFFECTS_ON
           ? undefined
           : REDUCED_EFFECTS
       }
       data-cone={
-        jar.get(CONE_COOKIE)?.value === EFFECT_OFF ? EFFECT_OFF : undefined
+        DEV_EFFECTS && jar.get(CONE_COOKIE)?.value === EFFECT_OFF
+          ? EFFECT_OFF
+          : undefined
       }
       data-dust={
-        jar.get(DUST_COOKIE)?.value === EFFECT_OFF ? EFFECT_OFF : undefined
+        DEV_EFFECTS && jar.get(DUST_COOKIE)?.value === EFFECT_OFF
+          ? EFFECT_OFF
+          : undefined
       }
       data-transparency={
-        jar.get(TRANSPARENCY_COOKIE)?.value === TRANSPARENCY_ON
+        DEV_EFFECTS && jar.get(TRANSPARENCY_COOKIE)?.value === TRANSPARENCY_ON
           ? TRANSPARENCY_ON
           : undefined
       }
