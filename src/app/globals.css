@@ -575,3 +575,30 @@ dialog[data-motion="out"]::backdrop {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The chat grows out of its button and goes back into it. Keep the exit in
+   step with chat-bubble.tsx. */
+@keyframes chat-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+}
+
+@keyframes chat-popover-out {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+.chat-popover {
+  pointer-events: auto;
+  transform-origin: 100% 100%;
+  animation: chat-popover-in 280ms var(--ease-light) backwards;
+}
+
+.chat-popover[data-closing] {
+  pointer-events: none;
+  animation: chat-popover-out 180ms ease-in both;
+}

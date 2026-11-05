@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { AgentDot, Icon, IconButton } from "@/components/ui";
+import { useExitPresence } from "@/components/ui/use-exit-presence";
 import { useChatSessionsCtx } from "@/lib/core/chat-sessions-context";
 import {
   dismissSeenTurns,
@@ -15,6 +16,8 @@ import {
 import { ChatConversation } from "./chat-conversation";
 
 const CHAT_PATH = "/workbench/chat";
+/** Keep in step with `.chat-popover` in globals.css. */
+const EXIT_MS = 180;
 
 /**
  * The debug chat on every page. It shows the conversation only; maximizing
@@ -27,6 +30,7 @@ export function ChatBubble() {
   const { activeId, hydrating, createSession } = useChatSessionsCtx();
   const store = useStreamStore();
   const [open, setOpen] = useState(false);
+  const shown = useExitPresence(open, EXIT_MS);
 
   if (pathname.startsWith(CHAT_PATH)) return null;
 
@@ -34,14 +38,15 @@ export function ChatBubble() {
 
   return (
     <div className="pointer-events-none fixed right-24 bottom-24 z-40 flex flex-col items-end gap-12 max-[820px]:right-16 max-[820px]:bottom-16">
-      {open && (
+      {shown && (
         <div
           role="dialog"
           aria-label={t("bubble.title")}
+          data-closing={open ? undefined : ""}
           onKeyDown={(event) => {
             if (event.key === "Escape") setOpen(false);
           }}
-          className="pointer-events-auto flex h-[min(680px,calc(100dvh-120px))] w-[min(460px,calc(100vw-32px))] animate-condense flex-col overflow-hidden rounded-panel border border-line-strong bg-surface shadow-lit"
+          className="chat-popover flex h-[min(680px,calc(100dvh-120px))] w-[min(460px,calc(100vw-32px))] flex-col overflow-hidden rounded-panel border border-line-strong bg-surface shadow-lit"
         >
           <div className="flex items-center gap-4 border-b border-b-line px-16 py-8">
             <span className="flex-1 text-13 font-medium text-meta">
