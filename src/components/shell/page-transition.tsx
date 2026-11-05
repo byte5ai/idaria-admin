@@ -5,14 +5,20 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 
 import { pendingResourceLoads } from "@/lib/resource-activity";
 
+import { DUST_GUST, type DustGust } from "./dust-field";
+
 /** Keep in step with `route-out` and its stagger in globals.css. */
 const LEAVE_MS = 170;
+/** Top speed of `route-out`: 8 px in 110 ms, ease-in. */
+const LEAVE_SPEED = 125;
 /** How long a page may stay hidden for its first data. Then skeletons show. */
 const HOLD_LIMIT_MS = 500;
 /** A navigation that never lands must not leave the page hidden. */
 const LEAVE_LIMIT_MS = 4000;
 
 const ENTER_MS = 380;
+/** Top speed of the arrival: 14 px in `ENTER_MS`, `EASE_LIGHT`. */
+const ENTER_SPEED = 166;
 const ENTER_STEP_MS = 45;
 const ENTER_STEPS = 6;
 const EASE_LIGHT = "cubic-bezier(.22,1,.36,1)";
@@ -50,6 +56,12 @@ function moveBeam(node: HTMLElement) {
 function checkBeam(node: HTMLElement) {
   const beam = beamOf(node);
   if (beam) beam.dataset.coneCheck = String(performance.now());
+}
+
+/** The blocks rise and the air goes with them, in the same moment. */
+function stirDust(node: HTMLElement, speed: number) {
+  const detail: DustGust = { speed };
+  beamOf(node)?.dispatchEvent(new CustomEvent(DUST_GUST, { detail }));
 }
 
 function reducedMotion() {
@@ -90,6 +102,7 @@ function whenSettled(node: HTMLElement, done: () => void) {
 
 function flyIn(node: HTMLElement) {
   if (reducedMotion()) return;
+  stirDust(node, ENTER_SPEED);
   pageBlocks(node).forEach((block, index) => {
     block.animate(
       [
@@ -114,14 +127,13 @@ export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const stage = useRef<HTMLDivElement>(null);
-  const mounted = useRef(false);
+  // A path, not a flag: Strict Mode runs the effect twice on the first page.
+  const shownPath = useRef(pathname);
   const leaveTimers = useRef<number[]>([]);
 
   useLayoutEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true;
-      return;
-    }
+    if (shownPath.current === pathname) return;
+    shownPath.current = pathname;
     const node = stage.current;
     if (!node) return;
     // A click has moved the cone already; other navigation has not.
@@ -147,6 +159,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
       leaveTimers.current.forEach(window.clearTimeout);
       node.dataset.routeStage = "out";
       moveBeam(node);
+      stirDust(node, LEAVE_SPEED);
       leaveTimers.current = [
         window.setTimeout(
           () => router.push(url.pathname + url.search + url.hash),
