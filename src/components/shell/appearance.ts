@@ -3,7 +3,7 @@ import type { Appearance, PaletteName } from "@/lib/core/ui-prefs";
 export type LightTemperature = 2700 | 4500 | 6500;
 
 /**
- * Everyone can switch the room behind the content on; it is off by default.
+ * The room behind the content is on by default and everyone can switch it off.
  * Translucency and the separate switches for cone and particles exist in
  * development only: a production build ignores their cookies.
  */
@@ -12,12 +12,17 @@ export const DEV_EFFECTS = process.env.NODE_ENV === "development";
 /** Per browser: the middleware stores nothing beyond palette and appearance. */
 export const EFFECTS_COOKIE = "omadia_effects";
 export const REDUCED_EFFECTS = "reduced";
-export const EFFECTS_ON = "on";
 export const TRANSPARENCY_COOKIE = "omadia_transparency";
 export const TRANSPARENCY_ON = "on";
 export const CONE_COOKIE = "omadia_cone";
 export const DUST_COOKIE = "omadia_dust";
 export const EFFECT_OFF = "off";
+
+/**
+ * Phones and tablets, where the room stutters: it stays off there and cannot be
+ * switched on. Keep in step with the media block in globals.css.
+ */
+export const HANDHELD_QUERY = "(hover: none) and (pointer: coarse)";
 
 export const LIGHT_TEMPERATURES: readonly LightTemperature[] = [
   2700, 4500, 6500,

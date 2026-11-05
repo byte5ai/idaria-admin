@@ -481,6 +481,20 @@
   background-image: none;
 }
 
+/* Phones and tablets have no effects, from the first paint on, whatever the
+   cookie says. Keep in step with `HANDHELD_QUERY` in appearance.ts. */
+@media (hover: none) and (pointer: coarse) {
+  :root .glass::before,
+  :root .glass-lit::before {
+    display: none;
+  }
+
+  :root [data-cone-lit] {
+    color: var(--cone-rest, var(--ink));
+    background-image: none;
+  }
+}
+
 /* Open and close by height. Keep the exit in step with unfold.tsx. */
 @keyframes unfold-in {
   from {

@@ -13,7 +13,6 @@ import {
   DUST_COOKIE,
   EFFECT_OFF,
   EFFECTS_COOKIE,
-  EFFECTS_ON,
   REDUCED_EFFECTS,
   themeAttribute,
   TRANSPARENCY_COOKIE,
@@ -47,9 +46,9 @@ export default async function RootLayout({
       lang={locale}
       data-theme={themeAttribute(theme)}
       data-effects={
-        jar.get(EFFECTS_COOKIE)?.value === EFFECTS_ON
-          ? undefined
-          : REDUCED_EFFECTS
+        jar.get(EFFECTS_COOKIE)?.value === EFFECT_OFF
+          ? REDUCED_EFFECTS
+          : undefined
       }
       data-cone={
         DEV_EFFECTS && jar.get(CONE_COOKIE)?.value === EFFECT_OFF

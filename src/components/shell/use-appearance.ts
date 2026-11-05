@@ -14,7 +14,7 @@ import {
   DUST_COOKIE,
   EFFECT_OFF,
   EFFECTS_COOKIE,
-  EFFECTS_ON,
+  HANDHELD_QUERY,
   LIGHT_TEMPERATURES,
   type LightTemperature,
   REDUCED_EFFECTS,
@@ -109,26 +109,35 @@ function setFlag(
   writeFlagCookie(cookie, value, on);
 }
 
+function readHandheld() {
+  return window.matchMedia(HANDHELD_QUERY).matches;
+}
+
+/** Has no choice about effects: they stay off on this device. */
+export function useHandheld() {
+  return useSyncExternalStore(subscribe, readHandheld, () => false);
+}
+
 function readReducedEffects() {
   return (
+    readHandheld() ||
     document.documentElement.getAttribute("data-effects") === REDUCED_EFFECTS
   );
 }
 
 /** Turns off the content cone and the translucent surfaces. */
 export function useReducedEffects() {
-  // Reduced until hydration: nobody with effects off starts the room for nothing.
+  // Reduced until hydration: no phone starts the room for nothing.
   const reduced = useSyncExternalStore(
     subscribe,
     readReducedEffects,
     () => true,
   );
-  // Reduced is the default, so the cookie records the opposite.
   const setReduced = (next: boolean) => {
     const root = document.documentElement;
     if (next) root.setAttribute("data-effects", REDUCED_EFFECTS);
     else root.removeAttribute("data-effects");
-    writeFlagCookie(EFFECTS_COOKIE, EFFECTS_ON, !next);
+    writeFlagCookie(EFFECTS_COOKIE, EFFECT_OFF, next);
   };
   return [reduced, setReduced] as const;
 }

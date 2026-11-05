@@ -25,6 +25,7 @@ import { TopDialog } from "./top-dialog";
 import {
   useBrightness,
   useEffectsLevel,
+  useHandheld,
   useLightCone,
   useParticles,
 } from "./use-appearance";
@@ -256,6 +257,7 @@ export function AccountPanel({
   onClose: () => void;
 }) {
   const t = useTranslations("account");
+  const handheld = useHandheld();
   return (
     <TopDialog
       open={open}
@@ -268,7 +270,7 @@ export function AccountPanel({
         <div className={cn(SEPARATED, "flex flex-col gap-8")}>
           <BrightnessChoice />
           <LanguageChoice />
-          <EffectsChoice />
+          {!handheld && <EffectsChoice />}
         </div>
         {DEV_EFFECTS && <DevEffects />}
         <div className={cn(SEPARATED, "flex flex-col gap-6")}>
