@@ -12,11 +12,12 @@ import {
   DEV_EFFECTS,
   DUST_COOKIE,
   EFFECT_OFF,
+  EFFECT_ON,
   EFFECTS_COOKIE,
+  FLOATING_NAV_COOKIE,
   REDUCED_EFFECTS,
   themeAttribute,
   TRANSPARENCY_COOKIE,
-  TRANSPARENCY_ON,
 } from "@/components/shell/appearance";
 import { RootEffects } from "@/components/shell/root-effects";
 import { parseUiPrefsCookie, UI_PREFS_COOKIE } from "@/lib/core/ui-prefs";
@@ -61,8 +62,13 @@ export default async function RootLayout({
           : undefined
       }
       data-transparency={
-        DEV_EFFECTS && jar.get(TRANSPARENCY_COOKIE)?.value === TRANSPARENCY_ON
-          ? TRANSPARENCY_ON
+        DEV_EFFECTS && jar.get(TRANSPARENCY_COOKIE)?.value === EFFECT_ON
+          ? EFFECT_ON
+          : undefined
+      }
+      data-floating-nav={
+        DEV_EFFECTS && jar.get(FLOATING_NAV_COOKIE)?.value === EFFECT_ON
+          ? EFFECT_ON
           : undefined
       }
       data-timezone={timeZone}

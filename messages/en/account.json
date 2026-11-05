@@ -8,7 +8,8 @@
     "session": "Session",
     "cone": "Light cone",
     "particles": "Particles",
-    "experience": "Experience"
+    "experience": "Experience",
+    "transparency": "Transparency"
   },
   "brightness": {
     "system": "System",

@@ -24,10 +24,12 @@ import { useSession } from "./session-provider";
 import { TopDialog } from "./top-dialog";
 import {
   useBrightness,
-  useEffectsLevel,
+  useFloatingNav,
   useHandheld,
   useLightCone,
   useParticles,
+  useReducedEffects,
+  useTransparency,
 } from "./use-appearance";
 import { useLocaleSwitch } from "./use-locale-switch";
 
@@ -103,7 +105,7 @@ function LanguageChoice() {
 
 function EffectsChoice() {
   const t = useTranslations("account");
-  const [level, setLevel] = useEffectsLevel();
+  const [reduced, setReduced] = useReducedEffects();
   const options: SegmentedOption<"off" | "on">[] = [
     { value: "off", label: t("effects.off") },
     { value: "on", label: t("effects.on") },
@@ -114,12 +116,8 @@ function EffectsChoice() {
         fill
         aria-label={t("label.effects")}
         options={options}
-        value={level === "off" ? "off" : "on"}
-        onChange={(next) => {
-          if (next === "off") setLevel("off");
-          // Already on stays as it is: a development level must survive.
-          else if (level === "off") setLevel("standard");
-        }}
+        value={reduced ? "off" : "on"}
+        onChange={(next) => setReduced(next === "off")}
       />
     </Row>
   );
@@ -127,18 +125,27 @@ function EffectsChoice() {
 
 function DevEffects() {
   const t = useTranslations("account");
-  const [level, setLevel] = useEffectsLevel();
+  const [reduced] = useReducedEffects();
+  const [transparency, setTransparency] = useTransparency();
+  const [floatingNav, setFloatingNav] = useFloatingNav();
   const [cone, setCone] = useLightCone();
   const [particles, setParticles] = useParticles();
-  if (level === "off") return null;
+  if (reduced) return null;
   return (
     <div className={cn(SEPARATED, "flex flex-col gap-8")}>
       <Status tone="warn">{t("effects.dev_only")}</Status>
       <Row label={t("label.experience")}>
         <Switch
           aria-label={t("label.experience")}
-          checked={level === "transparent"}
-          onChange={(on) => setLevel(on ? "transparent" : "standard")}
+          checked={floatingNav}
+          onChange={setFloatingNav}
+        />
+      </Row>
+      <Row label={t("label.transparency")}>
+        <Switch
+          aria-label={t("label.transparency")}
+          checked={transparency}
+          onChange={setTransparency}
         />
       </Row>
       <Row label={t("label.cone")}>

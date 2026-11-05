@@ -4,8 +4,8 @@ export type LightTemperature = 2700 | 4500 | 6500;
 
 /**
  * The room behind the content is on by default and everyone can switch it off.
- * Translucency and the separate switches for cone and particles exist in
- * development only: a production build ignores their cookies.
+ * Translucency, the floating navigation and the separate switches for cone and
+ * particles exist in development only: a production build ignores their cookies.
  */
 export const DEV_EFFECTS = process.env.NODE_ENV === "development";
 
@@ -13,9 +13,10 @@ export const DEV_EFFECTS = process.env.NODE_ENV === "development";
 export const EFFECTS_COOKIE = "omadia_effects";
 export const REDUCED_EFFECTS = "reduced";
 export const TRANSPARENCY_COOKIE = "omadia_transparency";
-export const TRANSPARENCY_ON = "on";
+export const FLOATING_NAV_COOKIE = "omadia_floating_nav";
 export const CONE_COOKIE = "omadia_cone";
 export const DUST_COOKIE = "omadia_dust";
+export const EFFECT_ON = "on";
 export const EFFECT_OFF = "off";
 
 /**

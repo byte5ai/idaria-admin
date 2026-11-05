@@ -30,8 +30,8 @@
   font-display: swap;
 }
 
-/* The navigation floats only where the room can show through it. */
-@custom-variant floating-nav (:root[data-transparency="on"]:not([data-effects="reduced"]) &);
+/* The navigation floats in Experience mode, with or without transparency. */
+@custom-variant floating-nav (:root[data-floating-nav="on"]:not([data-effects="reduced"]) &);
 
 @theme {
   --spacing: 1px;
@@ -205,8 +205,12 @@
 }
 
 @utility glass-nav {
-  background-color: color-mix(in srgb, var(--surface) 62%, transparent);
-  backdrop-filter: blur(18px);
+  background-color: color-mix(
+    in srgb,
+    var(--surface) var(--glass-nav-alpha, 100%),
+    transparent
+  );
+  backdrop-filter: var(--glass-nav-blur, none);
 }
 
 @utility scroll-shadow-x-surface {
@@ -438,6 +442,8 @@
   --glass-alpha: 70%;
   --glass-lit-alpha: 78%;
   --glass-blur: blur(14px);
+  --glass-nav-alpha: 62%;
+  --glass-nav-blur: blur(18px);
 }
 
 /* The room fades in and out with the choice. */

@@ -296,7 +296,7 @@ export type NavProps = {
   notice?: React.ReactNode;
 };
 
-/** With transparency on, each part floats on its own over the room. */
+/** In Experience mode each part floats on its own over the room. */
 const FLOATING =
   "min-[820px]:floating-nav:glass-nav min-[820px]:floating-nav:rounded-panel min-[820px]:floating-nav:border min-[820px]:floating-nav:border-line min-[820px]:floating-nav:shadow-lit";
 

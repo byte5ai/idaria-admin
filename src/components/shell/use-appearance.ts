@@ -13,14 +13,15 @@ import {
   CONE_COOKIE,
   DUST_COOKIE,
   EFFECT_OFF,
+  EFFECT_ON,
   EFFECTS_COOKIE,
+  FLOATING_NAV_COOKIE,
   HANDHELD_QUERY,
   LIGHT_TEMPERATURES,
   type LightTemperature,
   REDUCED_EFFECTS,
   themeAttribute,
   TRANSPARENCY_COOKIE,
-  TRANSPARENCY_ON,
 } from "./appearance";
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
@@ -38,6 +39,7 @@ function subscribe(onChange: () => void) {
       "data-light",
       "data-effects",
       "data-transparency",
+      "data-floating-nav",
       "data-cone",
       "data-dust",
     ],
@@ -142,35 +144,23 @@ export function useReducedEffects() {
   return [reduced, setReduced] as const;
 }
 
-function readTransparency() {
-  return (
-    document.documentElement.getAttribute("data-transparency") ===
-    TRANSPARENCY_ON
-  );
-}
-
-/** Surfaces are solid unless this is on. */
-function useTransparency() {
-  const on = useSyncExternalStore(subscribe, readTransparency, () => false);
-  const setOn = (next: boolean) =>
-    setFlag("data-transparency", TRANSPARENCY_COOKIE, TRANSPARENCY_ON, next);
+/** An effect that is off unless switched on, per browser. */
+function useOptInSwitch(attribute: string, cookie: string) {
+  const read = () =>
+    document.documentElement.getAttribute(attribute) === EFFECT_ON;
+  const on = useSyncExternalStore(subscribe, read, () => false);
+  const setOn = (next: boolean) => setFlag(attribute, cookie, EFFECT_ON, next);
   return [on, setOn] as const;
 }
 
-export type EffectsLevel = "off" | "standard" | "transparent";
+/** Surfaces are solid unless this is on. */
+export function useTransparency() {
+  return useOptInSwitch("data-transparency", TRANSPARENCY_COOKIE);
+}
 
-/** The two flags as one choice; reduced effects always win in the CSS. */
-export function useEffectsLevel() {
-  const [reduced, setReduced] = useReducedEffects();
-  const [transparency, setTransparency] = useTransparency();
-  let level: EffectsLevel = "standard";
-  if (reduced) level = "off";
-  else if (transparency) level = "transparent";
-  const setLevel = (next: EffectsLevel) => {
-    setReduced(next === "off");
-    setTransparency(next === "transparent");
-  };
-  return [level, setLevel] as const;
+/** The navigation fills its edge of the window unless this is on. */
+export function useFloatingNav() {
+  return useOptInSwitch("data-floating-nav", FLOATING_NAV_COOKIE);
 }
 
 /** An effect that is on unless switched off, per browser. */
