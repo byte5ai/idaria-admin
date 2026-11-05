@@ -37,7 +37,8 @@ export function ChatBubble() {
   const running = isStreamActive(store.get(activeId));
 
   return (
-    <div className="pointer-events-none fixed right-24 bottom-24 z-40 flex flex-col items-end gap-12 max-[820px]:right-16 max-[820px]:bottom-16">
+    // The open phone navigation reaches the corner: its account button is there.
+    <div className="pointer-events-none fixed right-24 bottom-24 z-40 flex flex-col items-end gap-12 max-[820px]:right-16 max-[820px]:bottom-16 max-[820px]:[body:has([data-nav-open])_&]:hidden">
       {shown && (
         <div
           role="dialog"

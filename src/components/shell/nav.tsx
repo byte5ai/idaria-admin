@@ -338,6 +338,7 @@ export function Nav({
 
   return (
     <div
+      data-nav-open={mobileOpen ? "" : undefined}
       className={cn(
         "flex-col bg-surface",
         "min-[820px]:absolute min-[820px]:inset-y-0 min-[820px]:left-0 min-[820px]:z-10 min-[820px]:flex min-[820px]:w-248 min-[820px]:justify-between min-[820px]:border-r min-[820px]:border-r-line",
