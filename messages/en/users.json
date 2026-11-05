@@ -1,0 +1,87 @@
+{
+  "page": {
+    "section": "Access",
+    "title": "Users",
+    "description": "Manage local accounts. Entra identities appear on their own after the first sign-in."
+  },
+  "situation": {
+    "count": "{total, plural, one {# account} other {# accounts}}, {active, number} active.",
+    "all_admin": "{count, plural, one {It is an administrator.} other {All are administrators.}}"
+  },
+  "button": {
+    "create": "Add user",
+    "save": "Save",
+    "reset_password": "Reset password",
+    "delete": "Delete",
+    "delete_confirm": "Delete user",
+    "back": "Back to list"
+  },
+  "role": {
+    "title": "Every user is an administrator.",
+    "text": "There are no roles yet. Anyone who can sign in can do everything."
+  },
+  "table": {
+    "user": "User",
+    "provider": "Signs in via",
+    "status": "Status",
+    "last_login": "Last sign-in",
+    "you": "you"
+  },
+  "provider": {
+    "local": "local",
+    "entra": "Entra"
+  },
+  "status": {
+    "active": "active",
+    "disabled": "disabled"
+  },
+  "time": {
+    "today": "today {time}",
+    "yesterday": "yesterday {time}",
+    "never": "—"
+  },
+  "field": {
+    "email": "Email",
+    "id": "ID",
+    "display_name": "Display name",
+    "password": "Password",
+    "password_hint": "8 to 1024 characters.",
+    "new_password": "New password",
+    "new_password_hint": "At least 8 characters. Ends all sessions. The user is not notified, pass it on securely.",
+    "active": "Active",
+    "active_hint": "Disabling ends all sessions at once."
+  },
+  "self": {
+    "no_disable": "You cannot disable yourself. Another admin has to do that.",
+    "no_delete": "You cannot delete yourself.",
+    "last_admin": "You are the last active admin. Add a second one first, otherwise nobody can get in."
+  },
+  "saved": {
+    "profile": "Saved",
+    "password": "Password set, all sessions ended"
+  },
+  "delete": {
+    "title": "Delete user",
+    "text": "Irreversible. The audit entry stays.",
+    "confirm_title": "Delete {email}?",
+    "confirm_text": "The account is gone at once and cannot be restored. The audit entry stays.",
+    "acknowledge": "I understand that this cannot be undone."
+  },
+  "create": {
+    "title": "Add user",
+    "text": "Local accounts only. The user is not notified, pass the password on securely.",
+    "submit": "Add"
+  },
+  "validation": {
+    "email_required": "Enter an email address.",
+    "email_invalid": "This is not a valid email address.",
+    "email_in_use": "This email is already taken.",
+    "password_short": "At least 8 characters.",
+    "password_long": "At most 1024 characters.",
+    "not_local": "Only local accounts have a password. The identity provider manages federated identities."
+  },
+  "error": {
+    "list": "Users",
+    "detail": "User"
+  }
+}

@@ -1,0 +1,89 @@
+# omadia-admin
+
+Eigenständiges Admin-Interface für die omadia Middleware. Next.js 16 (App Router), React 19, TypeScript, next-intl, Tailwind 4. Lebt außerhalb von `omadia-core`.
+
+## Wahrheit
+
+- **Design 1:1.** Jeder Screen hat ein Board in `design/boards/<board>.tsx` (statische Referenz, generiert aus dem Design-Canvas). Die Klassen dort sind pixelgenau. Layout, Abstände, Farben, Texte und Reihenfolge werden übernommen, nicht neu erfunden. Keine eigenen Größen, keine Abrundungen nach Gefühl.
+- Ein Board ist **Referenz, kein Import**. Nichts in `src/` importiert aus `design/`.
+- Die Boards zeigen Beispieldaten (Mara Köhler, byte5-prod, Odoo …). In der App kommen alle Werte aus der API. Nie Beispieldaten aus einem Board in die App übernehmen.
+- Designregeln: `design/design-system.md`. Kurzform: Licht statt Akzentfarbe. Licht ist knapp (Board `hierarchie`): Abschnitte stehen auf `surface`, nur Felder, Hinweise, Fokus, Auswahl und Dialoge auf `lit`. Jeder Screen führt mit vier Stufen: Lage, Aufmerksamkeit, Struktur, Hilfe. Farbe nur für Status. Status ist Text mit 6-px-Zeichen, nie ein Badge. Keine Spinner: Skeleton, wo die Form bekannt ist; Agent-Punkt nur, wo omadia denkt; technische Jobs zeigen die Kette mit Strahl. Der Kegel steht im leeren Raum (Anmeldung und Ersteinrichtung mit Partikeln, leere Bereiche statisch); Flächen stehen deckend davor. Kein anderes Element ist ein gefüllter Punkt. Keine Emoji. IDs, Slugs, Hashes, Cron-Ausdrücke in `font-mono`. Zahlen `tabular-nums`. Nie „sicher“ sagen: „keine Signale“.
+- Funktionsumfang: `../admin-ui-funktionskatalog.md`. Jeder Abschnitt listet Regeln, Zustände und Endpunkte. Es muss alles abgedeckt sein, was der Katalog für den Screen nennt, auch Zustände, die das Board nicht zeigt.
+- Logik-Referenz: die alte UI in `../omadia-core/web-ui/app/...` (Verhalten, Validierung, API-Reihenfolge), nie ihr Aussehen.
+- Für Ziele ohne eigenes Board: aus den Mustern (`muster-*.tsx`) und dem nächstähnlichen Screen ableiten. Gleicher Seitenaufbau, gleiche Tabellen, gleiche Formulare.
+
+## Styling
+
+- Tailwind mit **`--spacing: 1px`**: `gap-8` = 8 px, `h-32` = 32 px, `px-14` = 14 px. `text-13` = 13 px.
+- Nur Tokens: `bg-lit`, `text-ink`, `border-line`, `rounded-panel` … Keine Hex-Werte in `src/`, keine `dark:`-Varianten. Nacht und Tag laufen über CSS-Variablen; beide müssen ohne Sonderfall funktionieren.
+- Erhabene Licht-Flächen tragen `shadow-lit` (am Tag sichtbar, nachts `none`).
+- Seitenbreite: Inhalte füllen `main` vollständig. Die `max-w-1200`, `max-w-1240` und `max-w-1400` der Boards werden nicht übernommen. Lesebreiten für Fließtext (`max-w-[72ch]` u. Ä.) bleiben.
+- Anmeldung und Ersteinrichtung: Das Formular steht vertikal mittig auf der Seite (`EntryFrame`), abweichend vom festen Abstand oben in den Boards.
+- Kontomenü: `AccountPanel` weicht bewusst vom Board `konto` ab. Zeilen mit Bezeichnung links und Wert rechts, statt eines Abschnitts pro Einstellung.
+- Raum-Effekte nur in der Entwicklung (`ROOM_EFFECTS` in `src/components/shell/appearance.ts`): Kegel und Partikel hinter dem Inhalt (`ContentCone`), Transparenz und die Modi Productive, Flare, Experience. Ein Produktions-Build hat weder den Raum noch den Schalter. Im Dev-Server ist alles aus, bis es im Kontomenü eingeschaltet wird. Nur bei Experience schwebt die Navigation (`floating-nav:`), sonst ist sie eine durchgehende Spalte.
+- Lichttemperatur: Die Seite bestimmt sie, nicht der Nutzer (`lightForPath` in `src/components/shell/appearance.ts`). 2700 K für Entscheidung und Aufsicht, 6500 K für Plattform und Entwicklung, sonst 4500 K. Neue Routen dort einordnen.
+- Bewegung: `ease-light` (`cubic-bezier(.22,1,.36,1)`). `prefers-reduced-motion` ist global abgedeckt.
+- Preflight ist aktiv, also `box-sizing: border-box`. Wo ein Board `box-content` trägt, bleibt das stehen.
+- Hover und Fokus zeigen die Boards nicht. Regeln: Icon-Buttons und Menüeinträge auf `bg-lit`; Felder im Fokus `bg-lit border-ink ring-focus`.
+
+## Struktur
+
+```
+src/app/(entry)/...      Anmeldung, Ersteinrichtung (ohne Shell)
+src/app/(admin)/...      alles mit Navigation; page.tsx bleibt dünn
+src/features/<bereich>/  Screens und ihre Teile (Client Components)
+src/components/ui/       Baukasten aus den Mustern. Immer zuerst hier nachsehen.
+src/components/shell/    Navigation, Sitzung, ⌘K, Hinweise
+src/lib/core/            aus omadia-core portierte API- und Typ-Schicht. Nicht umbauen.
+src/lib/use-resource.ts  Daten laden im Browser
+messages/<locale>/<namespace>.json
+```
+
+Dateien und Ordner kebab-case. Komponenten PascalCase, benannte Exporte; nur `page.tsx`, `layout.tsx` & Co. haben Default-Exporte. Code-Kommentare Englisch und sparsam.
+
+## Daten
+
+- Alles läuft im Browser über `src/lib/core/api.ts` und die Geschwister dort (`/bot-api/*` → Middleware `/api/*`). Fehlt eine Funktion, in der neuen Feature-Datei mit derselben Form ergänzen, `src/lib/core/` nicht ändern.
+- Laden: `useResource(() => api.fn(), [deps])`. Jede Datenquelle fällt einzeln aus. „Status nicht verfügbar“ ist nicht „leer“; Ersteinrichtung ist kein Fehler (Muster „Degradiert ist nicht leer“).
+- Details einer Tabellenzeile öffnen sich immer direkt unter der Zeile, nie unter der Tabelle: `<Tr detail={…}>`. Eigene Detailzeilen nicht bauen.
+- Fehler: `ApiError` aus `api.ts`. Darstellung über den Fehler-Baustein: was passiert ist, was zu tun ist, Sprung; Rohmeldung und Support-ID nur aufklappbar.
+- Absicherung nach Folgen: vier Stufen wie in `muster-absicherung.tsx`, nie eigene Dialoge.
+- Promise-Stil (byte5): `await fn().then((x) => x).catch((e) => …)`, kein großes `try/catch`.
+
+## i18n
+
+- next-intl, de und en. Keine Literale in Komponenten. Die deutschen Texte sind die aus dem Board, wörtlich.
+- Ein Namespace pro Datei: `messages/de/plugins.json` und `messages/en/plugins.json`, immer beide. `useTranslations("plugins")`.
+- Schlüssel: `kategorie.inhalt` in snake_case, Kategorie im Singular (`button.save`, `title.privacy_shield`, `status.not_configured`). Generisches kommt in den Namespace `global`.
+- Englisch: sinngemäß, gleicher Ton. `../omadia-core/web-ui/messages/en.json` hilft bei Fachbegriffen.
+- Die neue Benennung aus dem Design gilt (Orchestrator, Nachweise, Pflege, Freigaben …).
+
+## Routen
+
+| Ziel | Route | Board |
+|---|---|---|
+| Anmelden / Ersteinrichtung | `/login`, `/setup` | login, setup |
+| Dashboard | `/` | dashboard |
+| Orchestratoren | `/agents/orchestrators`, `/agents/orchestrators/[slug]` | orchestratoren, orchestrator-charakter, orchestrator-teams, orchestrator-werkzeuge |
+| Kanal-Routing | `/agents/channels` (`/agents/teams` leitet auf `/access/auth#teams`) | kanal-routing |
+| Plugins | `/capabilities/plugins`, `/capabilities/plugins/[id]`, `/capabilities/plugins/[id]/install` | plugins, plugin-detail, plugin-installation |
+| Builder | `/capabilities/builder`, `/capabilities/builder/[id]` | builder, builder-erweitert |
+| Skills, MCP-Server | `/capabilities/skills`, `/capabilities/mcp` | skills, mcp-server |
+| Workflows | `/flows/workflows`, `/flows/workflows/[id]` | workflows, workflow-designer |
+| Freigaben, Routinen, Webhooks | `/flows/approvals`, `/flows/routines`, `/flows/routines/[id]/runs/[runId]`, `/flows/webhooks` | freigaben, routinen |
+| Feldklassifizierung, Nachweise, Meldungen | `/privacy/fields`, `/privacy/evidence`, `/privacy/reports` | feldklassifizierung, nachweise |
+| Wissen | `/knowledge/memories`, `/knowledge/memories/[id]`, `/knowledge/context`, `/knowledge/datasets`, `/knowledge/maintenance`, `/knowledge/topics`, `/knowledge/topics/[id]`, `/knowledge/bulk-promote` | pflege |
+| Wissen (Graph, Lebenszyklus, Prioritäten) | `/knowledge/graph`, `/knowledge/lifecycle`, `/knowledge/priorities` | – |
+| System | `/system/llm`, `/system/embeddings`, `/system/transcription`, `/system/storage`, `/system/usage`, `/system/platform`, `/system/update`, `/system/registries` (Tabs Plugins und MCP-Server), `/system/domains`; `/system/danger-zone` leitet auf `/system/storage#memory-purge` | llm-zugang, nutzung, plattform, update, gedaechtnis-loeschen |
+| Zugang | `/access/users`, `/access/users/[id]`, `/access/auth` (mit Teams-Anmeldung), `/access/api-keys`, `/access/audit` | benutzer, api-keys, audit-log |
+| Debug-Chat | `/workbench/chat`, erreichbar über die Bubble unten rechts (`ChatBubble`, Popover nur mit dem Chat) und ⌘K, kein Menüpunkt | debug-chat |
+| Plugin-Oberflächen | `/plugin-ui/[pluginId]` | – |
+| Hilfe | `/help` | – |
+
+Rahmen: konto, sitzung, befehl, problem-melden, fehlerseiten. Navigation: ia.
+
+## Prüfen
+
+- `npm run typecheck`, `npx eslint <eigene Pfade>`.
+- `/design-preview/<board>` zeigt jedes Board im Dev-Server (Port 3400).
+- Testinstanz der Middleware: `.env.local` zeigt auf `127.0.0.1:8099`, eine eigene Instanz mit eigener Datenbank. Die Middleware auf `:8080` nicht anfassen.

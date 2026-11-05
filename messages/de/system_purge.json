@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "Gedächtnis löschen",
+    "description": "Gedächtnis entlang einer Achse unumkehrbar löschen. Erst Vorschau, dann bestätigen.",
+    "never": "Nie gelöscht: Chat-Sitzungen, Transkripte unter <code>/memories/sessions</code>, Brand-Assets, Kern-Einstellungen, UI-Präferenzen."
+  },
+  "axis": {
+    "all": "Alles",
+    "agent": "Agent",
+    "user": "Benutzer",
+    "team": "Team",
+    "channel": "Kanal"
+  },
+  "target": {
+    "pane": "1 · Ziel",
+    "axis": "Achse",
+    "selector": "Selektor",
+    "reseed": "Regeln auf mitgelieferte Standards zurücksetzen",
+    "reseed_hint": "Löscht /memories/_rules samt zur Laufzeit hinzugefügter Regeln und schreibt die Standards zurück.",
+    "preview": "Vorschau erstellen"
+  },
+  "placeholder": {
+    "agent": "de.byte5.agent.calendar",
+    "user": "teams~AAD-OBJECT-ID",
+    "team": "teams~19:abc@thread.tacv2",
+    "channel": "telegram~-1001234567890"
+  },
+  "hint": {
+    "agent": "Agent-Slug. Scratch-Bereich, Kontextbäume, gemerkte Fakten und Gesprächsverlauf des Agenten.",
+    "user": "Immer <code>channelType~id</code> oder eine omadia-Benutzer-ID.",
+    "team": "Immer <code>channelType~id</code>. Nur Kontextbäume, der Wissensgraph kennt keine Teams.",
+    "channel": "Immer <code>channelType~id</code>. Nur Kontextbäume, der Wissensgraph kennt keine Kanäle."
+  },
+  "preview": {
+    "pane": "2 · Vorschau",
+    "empty": "Noch keine Vorschau für diese Auswahl.",
+    "scratch": "Agent-Scratch",
+    "facts": "Gemerkte Fakten (KG)",
+    "history": "Gesprächsverlauf (KG)",
+    "reseed": "Zurückzusetzen",
+    "reseed_entries": "Wird zurückgesetzt: {entries}",
+    "scope": "Die Vorschau gilt nur für genau diese Auswahl. Jede Änderung oben verwirft sie.",
+    "scratch_value": "{count, plural, one {# Datei} other {# Dateien}}",
+    "history_value": "{count, plural, one {# Turn} other {# Turns}}"
+  },
+  "confirm": {
+    "pane": "3 · Bestätigen",
+    "preview_first": "Zuerst eine Vorschau erstellen.",
+    "nothing": "Die Vorschau hat nichts gefunden. Prüf den Selektor.",
+    "type": "Zum Bestätigen eintippen: <code>{phrase}</code>",
+    "action": "Unumkehrbar löschen",
+    "after": "Nach dem Löschen braucht jede weitere Löschung eine neue Vorschau.",
+    "type_selector": "Zum Bestätigen den Selektor eintippen: <code>{phrase}</code>"
+  },
+  "result": {
+    "pane": "Gelöscht",
+    "reseeded": "Zurückgeschriebene Dateien"
+  },
+  "warning": {
+    "kg_not_modelled": "Der Wissensgraph kennt {axis, select, team {keine Teams} channel {keine Kanäle} other {diese Achse nicht}}, gelöscht werden nur Kontextbäume",
+    "kg_history_unsupported": "Dieser KG-Provider kann den Verlauf nicht löschen",
+    "user_axis_kg_only": "Kontextbäume dieser Person liegen nur im Graph",
+    "user_axis_scratch_only": "Getroffen wurden nur Kontextbäume, keine Graph-Daten",
+    "audit_unavailable": "Kein Postgres: Die Löschung wird nicht protokolliert",
+    "audit_update_failed": "Der Audit-Eintrag {auditId} ließ sich nicht abschließen",
+    "reseed_failed": "Die Standards ließen sich nicht zurückschreiben"
+  },
+  "error": {
+    "forbidden": "Nicht erlaubt (403).",
+    "invalid_selector": "Der Selektor muss channelType~id lauten.",
+    "selector_required": "Für diese Achse ist ein Selektor Pflicht.",
+    "preview_required": "Die Vorschau ist abgelaufen oder gehört zu einer anderen Auswahl. Erstell sie neu.",
+    "confirmation_mismatch": "Die Bestätigung stimmt nicht.",
+    "audit_write_failed": "Das Audit-Log ließ sich nicht schreiben, es wurde nichts gelöscht."
+  }
+}

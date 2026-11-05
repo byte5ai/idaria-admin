@@ -1,0 +1,206 @@
+{
+  "page": {
+    "section": "Datenschutz",
+    "title": "Feldklassifizierung",
+    "description": "Welche Felder in Tool-Ergebnissen darf der Privacy Guard unmaskiert ans Modell geben? Standard ist maskiert, bis ein Feld nachweislich nicht personenbezogen ist."
+  },
+  "field_status": {
+    "suggested": "Vorgeschlagen",
+    "needs_clarification": "Klärung nötig",
+    "auto_revoked": "Auto-Freigabe widerrufen",
+    "personal": "Personenbezogen",
+    "auto_approved": "Automatisch freigegeben",
+    "confirmed": "Bestätigt",
+    "confirmed_conflict": "Konflikt prüfen",
+    "rejected": "Abgelehnt",
+    "kept_masked": "Maskiert gelassen"
+  },
+  "filter": {
+    "status_nav": "Status",
+    "tool": "Tool",
+    "all_tools": "Alle Tools"
+  },
+  "computed": {
+    "never": "noch nie berechnet",
+    "last": "zuletzt berechnet {when}",
+    "minutes_ago": "vor {count} min"
+  },
+  "button": {
+    "legacy": "Legacy-Einträge",
+    "legacy_count": "Legacy-Einträge ({count})",
+    "recompute": "Neu berechnen",
+    "accept_suggestions": "Vorschläge übernehmen",
+    "accept_group": "{count} übernehmen",
+    "confirm": "Unmaskiert freigeben",
+    "confirm_again": "Erneut bestätigen",
+    "take_ownership": "Als Admin-Entscheidung übernehmen",
+    "keep_masked": "Maskiert lassen",
+    "revert": "Zurücknehmen",
+    "sample_show": "Stichprobe",
+    "sample_hide": "Stichprobe verbergen",
+    "convert": "Konvertieren",
+    "back_to_fields": "Zurück zur Feldklassifizierung",
+    "undo_confirm": "Rückgängig machen",
+    "recompute_confirm": "Jetzt neu berechnen"
+  },
+  "summary": {
+    "suggestion_count": "{count, plural, one {# Vorschlag} other {# Vorschläge}}",
+    "known": "{count} bekanntes Modell",
+    "schema": "{count} Schema-Prüfung",
+    "undo_link": "Letzte Sammelaktion rückgängig · {count} am {date}",
+    "undo_link_no_date": "Letzte Sammelaktion rückgängig · {count}"
+  },
+  "group": {
+    "title": "{tool} · {scope}",
+    "suggestion_count": "{count, plural, one {# Vorschlag} other {# Vorschläge}}",
+    "field_count": "{count, plural, one {# Feld} other {# Felder}}"
+  },
+  "scope": {
+    "model": "Modell {model}",
+    "dataset": "Dataset {id}",
+    "none": "jeder Aufruf dieses Tools"
+  },
+  "shape": {
+    "m2o": "Relation m2o",
+    "text": "Text",
+    "mixed": "Gemischt"
+  },
+  "field": {
+    "label": "Schema-Label: {label}",
+    "writes": "schreibt",
+    "seen": "{count, plural, one {einmal gesehen} other {#-mal gesehen}}, zuletzt {when}",
+    "schema_only": "aus Odoo-Schema gelesen am {when}, noch nicht im Chat gesehen",
+    "none": "keine",
+    "dataset_note": "Spalte eines hochgeladenen Datasets. Stichprobe nur maskiert, die Zeilen gehören dem Uploader.",
+    "today": "heute"
+  },
+  "legacy_cover": {
+    "status": "durch Legacy-Eintrag abgedeckt",
+    "convert": "konvertieren"
+  },
+  "decision": {
+    "confirm": "Bestätigt von {by} am {when}",
+    "reject": "Abgelehnt von {by} am {when}",
+    "keep_masked": "Maskiert gelassen von {by} am {when}",
+    "revert": "Zurückgenommen von {by} am {when}",
+    "auto_approve": "Automatisch freigegeben von {by} am {when}",
+    "auto_revoke": "Auto-Freigabe widerrufen von {by} am {when}",
+    "unknown_actor": "einem Admin",
+    "system_actor": "System (Auto-Klassifizierer)"
+  },
+  "reason": {
+    "person_model": "Verweist auf ein Personenmodell: {models}.",
+    "known_non_personal": "Alle Relationsziele sind bekannt nicht-personenbezogen.",
+    "haiku_non_personal": "Schema-Prüfung: nicht personenbezogen, Konfidenz {confidence}.",
+    "haiku_personal": "Schema-Prüfung: personenbezogen.",
+    "haiku_uncertain": "Schema-Prüfung: keine Entscheidung möglich.",
+    "unknown_model": "Das Zielmodell ist unbekannt und wurde nicht geprüft.",
+    "conflicting_targets": "Das Feld verweist auf unterschiedliche Modelle: {models}.",
+    "identity_hit": "Stichprobe passt auf Identitätsmuster: {types}.",
+    "name_hit": "Namensprüfung hat Namen in der Stichprobe gefunden.",
+    "name_near_miss": "Namensprüfung hat Beinahe-Treffer in der Stichprobe gefunden.",
+    "name_detector_unavailable": "Namenserkennung nicht verfügbar oder keine Stichprobe. Vorschlag erst nach geprüften Werten.",
+    "not_seen_yet": "Nur aus dem Odoo-Schema bekannt. Noch kein Chat hat das Feld gelesen, die Werte sind nicht auf Namen geprüft.",
+    "no_relation_info": "Feld ohne Relationsinfo.",
+    "no_scope": "Diese Quelle nennt kein Modell. Ein Eintrag gälte für jeden Aufruf des Tools, deshalb kein Vorschlag.",
+    "changed_since_decision": "Seit der letzten Entscheidung geändert (Relationsmodelle oder Werteform).",
+    "confirmed_conflict": "Feld steht in der Liste, zeigt aber inzwischen auf ein Personenmodell oder hat sich geändert.",
+    "legacy_entry": "Freigegeben durch den Legacy-Eintrag {entry}, er gilt für alle Modelle.",
+    "sample_clean": "Stichprobe sauber ({count, plural, one {# Wert} other {# Werte}}).",
+    "auto_approved": "Vom Auto-Klassifizierer freigegeben.",
+    "auto_approved_known": "Vom Auto-Klassifizierer freigegeben: Alle Relationsziele sind bekannt nicht-personenbezogen.",
+    "auto_approved_haiku": "Vom Auto-Klassifizierer freigegeben: Schema-Prüfung nicht personenbezogen, Konfidenz {confidence}, Namensprüfung sauber.",
+    "auto_revoked": "Automatische Freigabe widerrufen, weil sich das Feld geändert hat. Das Feld ist wieder maskiert.",
+    "unknown": "Anderer Grund ({code})."
+  },
+  "sample": {
+    "real": "Stichprobe · echte Werte, nur für Admins, jede Ansicht wird auditiert",
+    "masked": "Stichprobe · nur formmaskiert, keine echten Werte gepuffert",
+    "dataset": "Stichprobe · nur maskiert, die Zeilen gehören dem Uploader",
+    "empty": "noch keine Stichprobe",
+    "error": "Die Stichprobe konnte nicht geladen werden."
+  },
+  "notice": {
+    "saved": "Gespeichert: {entry}",
+    "stale": "Das Feld hat sich zwischenzeitlich geändert. Die Liste ist neu geladen, bitte erneut prüfen.",
+    "gone": "Dieses Feld gibt es nicht mehr. Die Liste ist neu geladen.",
+    "legacy": "Durch den Legacy-Eintrag {entry} abgedeckt. Zurücknehmen wirkt erst, wenn er konvertiert ist.",
+    "invalid": "Dieses Feld lässt sich nicht als Einzeleintrag schreiben.",
+    "not_allowed": "Diese Aktion ist im aktuellen Status nicht erlaubt. Die Liste ist neu geladen.",
+    "recompute_done": "Liste ist aktuell.",
+    "undo_not_latest": "Nur die letzte Sammelaktion lässt sich zurücknehmen, und das ist diese nicht mehr.",
+    "undo_already": "Diese Sammelaktion wurde bereits rückgängig gemacht.",
+    "undone": "{count, plural, =0 {Kein Eintrag entfernt} one {# Eintrag entfernt, das Feld ist wieder maskiert} other {# Einträge entfernt, die Felder sind wieder maskiert}}"
+  },
+  "empty": {
+    "status": "Keine Felder mit diesem Status.",
+    "legacy": "Keine Legacy-Einträge."
+  },
+  "error": {
+    "list": "Feldliste",
+    "decision": "Die Entscheidung wurde nicht gespeichert.",
+    "preview_load": "Die Vorschau konnte nicht geladen werden."
+  },
+  "bulk": {
+    "title": "Vorschläge übernehmen",
+    "title_tool": "Vorschläge von {tool} übernehmen",
+    "preview_step": "Vorschau, kostenlos",
+    "body": "Jedes Feld erhält seinen modellbezogenen Eintrag und geht danach unmaskiert ans Modell. Der Server prüft jedes Feld erneut, geänderte Felder überspringt er.",
+    "by_reason": "Nach Begründung",
+    "by_tool": "Nach Tool",
+    "basis_known": "bekanntes nicht-personenbezogenes Modell",
+    "basis_haiku": "Schema-Prüfung",
+    "basis_unknown": "sonstige ({code})",
+    "fields": "Einträge",
+    "more": "{count, plural, one {# weiterer nicht aufgeführt} other {# weitere nicht aufgeführt}}",
+    "nothing": "Derzeit lässt sich kein Vorschlag übernehmen.",
+    "confirm": "{count, plural, one {# Feld übernehmen} other {# Felder übernehmen}}",
+    "confirm_pending": "Übernehmen"
+  },
+  "receipt": {
+    "label": "Quittung",
+    "applied": "{count} übernommen",
+    "skipped": "{count} übersprungen",
+    "remaining": "{count, plural, one {# weiteres möglich} other {# weitere möglich}}, erneut ausführen",
+    "undone_label": "Rückgängig gemacht"
+  },
+  "undo": {
+    "title": "Letzte Sammelaktion rückgängig machen?",
+    "body": "{count, plural, one {# am {date} übernommener Eintrag wird entfernt, das Feld ist wieder maskiert.} other {# am {date} übernommene Einträge werden entfernt, die Felder sind wieder maskiert.}}",
+    "body_no_date": "{count, plural, one {# übernommener Eintrag wird entfernt, das Feld ist wieder maskiert.} other {# übernommene Einträge werden entfernt, die Felder sind wieder maskiert.}}",
+    "by": "Ausgeführt von {actor}."
+  },
+  "recompute": {
+    "title": "Klassifizierung neu berechnen?",
+    "candidates": "Felder gesamt",
+    "eligible": "würde automatisch freigeben",
+    "would_revoke": "würde widerrufen",
+    "auto_off": "Die Auto-Freigabe ist aus. Die Zahl zeigt, was sie täte.",
+    "cost": "Quellen ohne aktuelle Schema-Prüfung gehen ans Modell. Das verursacht LLM-Kosten je Quelle. Bestehende Prüfungen bleiben im Cache.",
+    "preview_error": "Die Vorschau ist nicht verfügbar. Neu berechnen geht trotzdem.",
+    "running": "Felder werden neu berechnet. Das kann einen Moment dauern."
+  },
+  "legacy": {
+    "title": "Legacy-Einträge",
+    "description": "Diese Einträge nennen kein Modell und geben das Feld in allen Modellen frei, auch in Personenmodellen. Konvertieren ersetzt sie durch modellbezogene Einträge für die gesehenen Felder.",
+    "applies_all": "gilt für alle Modelle",
+    "covers": "{count, plural, one {deckt # gesehenes Feld ab} other {deckt # gesehene Felder ab}}",
+    "covers_none": "Konvertieren entfernt den Eintrag.",
+    "personal": "sieht personenbezogen aus, wird nicht konvertiert, danach maskiert",
+    "gone": "Der Eintrag {entry} steht nicht mehr in der Einstellung. Die Liste ist neu geladen.",
+    "load_error": "Legacy-Einträge",
+    "result_label": "{entry} konvertiert",
+    "added": "{count} hinzugefügt",
+    "skipped": "{count} übersprungen",
+    "personal_count": "{count} personenbezogen, jetzt maskiert",
+    "conflicts": "{count} noch in Konflikt",
+    "convert_error": "Der Eintrag {entry} wurde nicht konvertiert."
+  },
+  "situation": {
+    "count": "{count, plural, =0 {Keine Vorschläge warten.} one {# Vorschlag wartet.} other {# Vorschläge warten.}}",
+    "needs_clarification": "{count, plural, one {# Feld braucht eine Klärung.} other {# Felder brauchen eine Klärung.}}",
+    "confirmed_conflict": "{count, plural, one {# Konflikt ist zu prüfen.} other {# Konflikte sind zu prüfen.}}",
+    "auto_revoked": "{count, plural, one {# Auto-Freigabe wurde widerrufen.} other {# Auto-Freigaben wurden widerrufen.}}",
+    "not_computed": "Noch nicht berechnet."
+  }
+}

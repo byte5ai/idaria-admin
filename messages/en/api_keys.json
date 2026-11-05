@@ -1,0 +1,116 @@
+{
+  "page": {
+    "section": "Access",
+    "crumb": "API keys",
+    "title": "Public API keys",
+    "description": "Server-to-server keys for the public chat API and the MCP endpoint. To change one, revoke it and create a new one. A key only reaches tools through a binding."
+  },
+  "situation": {
+    "count": "{count, plural, =0 {No active keys.} one {# active key.} other {# active keys.}}",
+    "new_key": "The new key is visible only now."
+  },
+  "button": {
+    "create": "Create key",
+    "revoke": "Revoke",
+    "delete": "Delete",
+    "copied": "I have copied it"
+  },
+  "secret": {
+    "title": "Key “{label}” created",
+    "title_unlabeled": "Key created",
+    "message": "Visible only now. After this it cannot be retrieved, not even by admins.",
+    "blocked": "New keys stay blocked until then."
+  },
+  "filter": {
+    "show_inactive": "Show revoked and expired ({count})"
+  },
+  "table": {
+    "key": "Key",
+    "status": "Status",
+    "scopes": "Scopes",
+    "id": "Key ID",
+    "rate": "Rate",
+    "last_used": "Last used",
+    "copy_id": "Copy key ID",
+    "rate_value": "{value}/min"
+  },
+  "key": {
+    "unlabeled": "no label",
+    "unknown_creator": "unknown",
+    "never_used": "not used yet",
+    "expires": "expires {date}",
+    "expired": "expired on {date}",
+    "today": "today",
+    "minutes_ago": "{count} min ago",
+    "hours_ago": "{count} h ago"
+  },
+  "status": {
+    "active": "active",
+    "revoked": "revoked",
+    "expired": "expired"
+  },
+  "revoke": {
+    "title": "Revoke key “{label}”?",
+    "text": "Everything using this key stops working at once. This cannot be undone.",
+    "confirm": "Revoke key"
+  },
+  "remove": {
+    "title": "Delete key “{label}”?",
+    "text": "The key and its usage history disappear. The audit entries stay.",
+    "confirm": "Delete key"
+  },
+  "activity": {
+    "title": "{label} · recent activity",
+    "time": "Time",
+    "request": "Request",
+    "result": "Result",
+    "empty": "No requests of this key in the log.",
+    "error": "Recent activity",
+    "ok": "ok",
+    "rate_limited": "rate_limited",
+    "forbidden": "forbidden · scope missing",
+    "invalid_request": "invalid_request",
+    "failed": "error"
+  },
+  "create": {
+    "title": "Create key",
+    "label": "Label",
+    "rate": "Rate limit",
+    "rate_hint": "Requests per minute, 1 to 6000. Default {default}.",
+    "expiry": "Expiry date",
+    "expiry_hint": "Today up to 5 years ahead. Valid until the end of the day in your time zone.",
+    "scopes": "Scopes",
+    "tools": "Write tools",
+    "tools_hint": "Comma-separated, each becomes {prefix}name.",
+    "submit": "Create key",
+    "scopes_fallback": "The scope list is unavailable, only chat:write is offered."
+  },
+  "scope_help": {
+    "chat": "public chat",
+    "mcp_list": "list public MCP tools",
+    "mcp_invoke": "call read-only MCP tools",
+    "wildcard": "everything except MCP write tools",
+    "plugin": "plugin scope"
+  },
+  "validation": {
+    "rate": "A whole number from 1 to 6000.",
+    "expiry": "The date has to be today or later, at most 5 years ahead.",
+    "tools": "Starts with a lowercase letter, then a–z, 0–9, _ or -.",
+    "scopes": "At least one scope, otherwise the key can do nothing."
+  },
+  "api_error": {
+    "not_found": "This key no longer exists. The list was refreshed.",
+    "invalid_scope": "This scope is unknown.",
+    "invalid_expiry": "The expiry date is invalid.",
+    "invalid_request": "The request was invalid, check the values.",
+    "key_active": "Revoke the key before deleting it.",
+    "todo": "Check the input and try again."
+  },
+  "empty": {
+    "message": "No API keys yet.",
+    "inactive": "No active keys. Revoked and expired ones are hidden."
+  },
+  "error": {
+    "list": "API keys"
+  }
+}

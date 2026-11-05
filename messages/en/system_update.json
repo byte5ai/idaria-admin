@@ -1,0 +1,142 @@
+{
+  "page": {
+    "title": "Update",
+    "check_now": "Check now",
+    "checking": "Checking"
+  },
+  "fact": {
+    "running": "Running version",
+    "latest": "Latest release",
+    "latest_unknown": "unknown",
+    "updater": "Updater",
+    "source_release": "{version} · release",
+    "source_floating": "{version} · floating tag, no comparison possible",
+    "source_unknown": "{version} · build not stamped",
+    "updater_none": "not configured",
+    "updater_reachable": "{engine} · reachable",
+    "updater_unreachable": "{engine} · not answering",
+    "state": "Last run",
+    "state_updating": "running",
+    "state_succeeded": "succeeded",
+    "state_failed": "failed",
+    "state_rolled_back": "rolled back",
+    "platform": "Platform",
+    "platform_fly": "Fly · {app} · {machine}"
+  },
+  "status": {
+    "available": "{version} is available",
+    "up_to_date": "up to date",
+    "unknown": "unknown whether a newer release exists",
+    "stale": "Check is stale: GitHub unreachable or rate limited."
+  },
+  "manual": {
+    "pane": "Update by hand",
+    "hint": "No updater configured. This instance reports versions but cannot run an update.",
+    "compose": "Docker Compose",
+    "compose_hint": "Pass the same -f files the stack runs with. A bare up -d loses the settings of every overlay.",
+    "fly": "Fly.io",
+    "fly_order": "In this order: the middleware runs migrations at start, so wait for its new version, then move the admin UI.",
+    "fly_pin": "Then change the image line in fly.toml: --image only applies to this deploy.",
+    "docs": "Kubernetes and other platforms: see <code>docs/upgrading.md</code>."
+  },
+  "confirm": {
+    "title": "Update to {version}?",
+    "action": "Update to {version}",
+    "acknowledge": "I took a snapshot first or accept the risk.",
+    "type": "Type {version} to confirm",
+    "warning": "Middleware and admin UI get replaced. Schema migrations only go forward: a rollback restores images, not the database. Take a snapshot first.",
+    "pin": "This updater cannot pin the version: a later bare fly deploy puts the app back on the old tag. Change the image line in fly.toml too."
+  },
+  "error": {
+    "load_failed": "The update status cannot be read.",
+    "stale_state": "Showing the last good state.",
+    "generic": "The update could not be started.",
+    "confirmation_mismatch": "The confirmation does not match the target version.",
+    "invalid_target_version": "Only release tags like v1.2.3 are allowed.",
+    "updater_not_configured": "No updater is configured on this instance.",
+    "audit_unavailable": "The update was refused because it cannot be recorded.",
+    "update_in_progress": "An update is already running.",
+    "already_on_target": "This instance already runs this version.",
+    "updater_unreachable": "The updater did not answer.",
+    "updater_rejected": "The updater refused the job.",
+    "audit_write_failed": "The audit entry could not be written, the update was not started."
+  },
+  "notice": {
+    "unreachable_title": "Updater configured, not answering",
+    "unreachable_body": "{message}",
+    "audit_title": "Updates disabled: no Postgres",
+    "audit_body": "A swap that cannot be recorded is not offered.",
+    "running_title": "Update running",
+    "running_body": "An update from another browser is running. The containers are being replaced."
+  },
+  "rollback": {
+    "generic": "The last update was rolled back: {message}",
+    "never_reachable": "The update to {from} was rolled back: the new version never answered /health. This instance runs {to} again.",
+    "version": "The update to {from} was rolled back: /health kept reporting {observed}. This instance runs {to} again.",
+    "replace": "The update to {from} was rolled back: the service {service} could not be replaced. This instance runs {to} again.",
+    "hint": "A new image that never comes up usually needs something the old one did not, often a secret like CREDENTIAL_KEYCHAIN_KEY. Read the middleware logs right away."
+  },
+  "history": {
+    "pane": "Update history",
+    "version": "Version",
+    "result": "Result",
+    "actor": "Actor",
+    "outcome_requested": "requested",
+    "outcome_succeeded": "succeeded",
+    "outcome_failed": "failed"
+  },
+  "step": {
+    "resolve": "Resolve",
+    "preflight": "Preflight",
+    "preflight_done": "Images checked",
+    "preflight_current": "Checking images",
+    "pin": "Pin",
+    "replace": "Replace",
+    "replace_done": "Middleware restarted",
+    "replace_current": "Middleware is restarting now",
+    "health_gate": "Health gate",
+    "health_gate_current": "up to 5 min",
+    "rollback": "Roll back to {version}",
+    "done": "Done"
+  },
+  "progress": {
+    "title_running": "Update running",
+    "title_rolling_back": "Rollback: {version} did not come up",
+    "title_succeeded": "Updated to {version}",
+    "title_rolled_back": "Update to {version} rolled back",
+    "title_failed": "Update to {version} failed",
+    "description": "You can close this only at the end. A rollback restores images, not the database.",
+    "since": "for {time}",
+    "no_phase": "Waiting for the first step.",
+    "restart_title": "The middleware is restarting.",
+    "restart_body": "Missing answers are expected in this phase.",
+    "polling": "Polling every {seconds} s",
+    "attempts": "{count} checks",
+    "last_answer": "last answer {seconds} s ago",
+    "answering": "Middleware answering: yes",
+    "not_answering": "Middleware answering: not yet",
+    "stalled_title": "This is taking longer than expected.",
+    "stalled_body": "The health gate takes 5 minutes at most. The updater is probably gone or this page lost it. History and container logs show what happened.",
+    "succeeded_body": "The middleware reports {version}.",
+    "succeeded_hint": "The admin UI was replaced too. Reload to see it.",
+    "log": "Updater log",
+    "close": "Close",
+    "reload": "Reload admin UI",
+    "dismiss": "Close"
+  },
+  "failure": {
+    "rolled_back_body": "All services run on {version} again. Schema migrations only go forward: a migrated database stays migrated.",
+    "not_rolled_back_body": "The previous version could not be restored. Check the services by hand.",
+    "never_reachable_title": "The new version never answered /health.",
+    "never_reachable_body": "That is almost always a crash at start, not a network problem. Likely causes:",
+    "cause_secret": "A secret only the new version needs, most often CREDENTIAL_KEYCHAIN_KEY.",
+    "cause_migration": "A schema migration that failed on this database.",
+    "cause_logs": "Read the middleware logs now: hosted platforms keep them for minutes only.",
+    "version_title": "/health kept reporting {observed} instead of the new version.",
+    "version_body": "Something answered, but not the new image: an old instance or a proxy in front.",
+    "replace_title": "The service {service} could not be replaced.",
+    "replace_body": "The platform refused the swap. The exact error is in the updater log.",
+    "unknown_title": "The update did not land.",
+    "docs": "docs/upgrading.md"
+  }
+}

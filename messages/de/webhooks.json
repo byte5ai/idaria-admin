@@ -1,0 +1,87 @@
+{
+  "action": {
+    "delete": "Löschen",
+    "disable": "Deaktivieren",
+    "enable": "Aktivieren",
+    "hide_history": "Verlauf schließen",
+    "history": "Verlauf",
+    "menu": "Aktivieren, Secret rotieren, Löschen",
+    "rotate": "Secret rotieren"
+  },
+  "breadcrumb": {
+    "flows": "Abläufe"
+  },
+  "col": {
+    "status": "Status"
+  },
+  "description": "Eingehende Endpunkte starten Workflow-Läufe, ausgehende Abonnements erhalten Lauf-Ereignisse. Beides HMAC-signiert.",
+  "error": {
+    "invalid_input": "Die Eingabe ist ungültig.",
+    "not_found": "Nicht gefunden. Lade die Seite neu.",
+    "request_failed": "Die Anfrage ist fehlgeschlagen (HTTP {status}).",
+    "server_failed": "Der Server konnte das nicht ausführen.",
+    "unavailable": "Webhooks sind auf diesem Server nicht verfügbar.",
+    "unexpected": "Etwas Unerwartetes ist passiert.",
+    "url_forbidden": "Nur öffentliche http(s)-Ziele sind erlaubt."
+  },
+  "field": {
+    "description": "Beschreibung",
+    "optional": "optional"
+  },
+  "inbound": {
+    "col_delivery": "Zustell-ID",
+    "col_event": "Event",
+    "col_outcome": "Ergebnis",
+    "col_received": "Empfangen",
+    "col_url": "Eingehende URL",
+    "copy_url": "URL kopieren",
+    "create": "Anlegen",
+    "create_title": "Endpunkt anlegen",
+    "delete_body": "Absender erhalten danach 401.",
+    "delete_title": "Endpunkt {event} löschen?",
+    "description": "Ein signierter Aufruf löst ein Event aus und startet passende Workflows.",
+    "empty": "Noch keine Endpunkte.",
+    "event": "Event-ID",
+    "no_deliveries": "Noch keine Zustellungen.",
+    "outcome_disabled": "deaktiviert",
+    "outcome_duplicate": "Duplikat",
+    "outcome_invalid_payload": "ungültige Nutzlast",
+    "outcome_no_subscribers": "keine Abonnenten",
+    "outcome_rate_limited": "Limit erreicht",
+    "outcome_received": "empfangen",
+    "outcome_started": "gestartet",
+    "title": "Eingehende Endpunkte"
+  },
+  "outbound": {
+    "col_attempts": "Versuche",
+    "col_created": "Angelegt",
+    "col_event": "Event",
+    "col_last_error": "Letzter Fehler",
+    "col_next": "Nächster Versuch",
+    "create": "Anlegen",
+    "create_title": "Abonnement anlegen",
+    "delete_body": "Es werden keine Ereignisse mehr zugestellt.",
+    "delete_title": "Abonnement {event} löschen?",
+    "description": "Eine öffentliche URL erhält signierte Lauf-Ereignisse. Fehlschläge werden mit Backoff wiederholt.",
+    "empty": "Noch keine Abonnements.",
+    "event": "Event",
+    "no_deliveries": "Noch keine Zustellungen.",
+    "status_delivered": "zugestellt",
+    "status_exhausted": "aufgegeben",
+    "status_failed": "fehlgeschlagen",
+    "status_pending": "ausstehend",
+    "title": "Ausgehende Abonnements",
+    "url": "URL"
+  },
+  "secret": {
+    "blocked": "Anlegen und Rotieren bleiben in diesem Bereich gesperrt, bis du es bestätigst.",
+    "confirm": "Ich habe es kopiert",
+    "message": "Dieses Secret siehst du nur jetzt. Ein rotiertes Secret ersetzt das alte sofort.",
+    "title": "Signatur-Secret"
+  },
+  "status": {
+    "disabled": "deaktiviert",
+    "enabled": "aktiv"
+  },
+  "title": "Webhooks"
+}

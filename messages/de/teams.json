@@ -1,0 +1,62 @@
+{
+  "sign_in": {
+    "meta_title": "Teams-Anmeldung",
+    "heading": "Teams-Anmeldung für diesen Tenant",
+    "why": "Microsoft erlaubt das Hochladen einer Teams-App in den Tenant-Katalog nur im Namen einer angemeldeten Person, App-Berechtigungen sind dafür ausdrücklich nicht unterstützt. Deshalb meldet sich einmal eine Tenant-Administration an; jeder Orchestrator, der danach provisioniert wird, nutzt diese Anmeldung automatisch.",
+    "loading": "Anmeldestatus wird geladen …",
+    "refresh": "Aktualisieren",
+    "unsupported": "Der installierte Microsoft-365-Connector kennt die delegierte Anmeldung noch nicht. Aktualisiere ihn auf Version 0.6.0 oder neuer, installiert ist er bereits.",
+    "technical_reason": "Technischer Grund:",
+    "start": "Anmeldung starten",
+    "start_busy": "Anmeldung wird gestartet",
+    "sign_out": "Abmelden",
+    "sign_out_busy": "Wird abgemeldet",
+    "signed_out": {
+      "body": "Für diesen Tenant ist noch niemand angemeldet. Solange das so bleibt, kommt die Provisionierung bis zum Katalog-Upload und bleibt dort stehen, alles davor bleibt erhalten und läuft weiter, sobald die Anmeldung steht."
+    },
+    "pending": {
+      "instructions": "Öffne die Anmeldeseite auf einem beliebigen Gerät und gib diesen Code ein. Angemeldet werden muss eine Tenant-Administration.",
+      "code_label": "Anmeldecode",
+      "copy": "Code kopieren",
+      "copied": "Kopiert",
+      "open_verification": "Anmeldeseite von Microsoft öffnen",
+      "expires_in": "Der Code läuft in {seconds} Sekunden ab.",
+      "consent_hint": "Falls die Anmeldeseite zuerst eine Genehmigung verlangt: hier zustimmen, danach den Code eingeben.",
+      "consent_link": "Zustimmungsseite öffnen",
+      "waiting": "omadia wartet auf den Abschluss der Anmeldung. Diese Seite aktualisiert sich von selbst."
+    },
+    "signed_in": {
+      "badge": "Angemeldet",
+      "as": "Angemeldet als {who}",
+      "unknown_account": "unbekanntes Konto",
+      "since": "Angemeldet seit",
+      "token_expires": "Aktuelles Zugriffstoken gültig bis",
+      "tenant": "Tenant",
+      "scopes": "Berechtigungen",
+      "stale_note": "Das aktuelle Zugriffstoken ist abgelaufen, kein Fehler und kein Handlungsbedarf. omadia erneuert es vor dem nächsten Zugriff, die Anmeldung bleibt bestehen.",
+      "self_renewing": "Die Anmeldung bleibt bestehen und erneuert sich selbst. Erneut anmelden musst du dich erst, wenn hier steht, dass die Anmeldung fehlt.",
+      "technical_heading": "Technische Details",
+      "token_expires_hint": "Die Laufzeit des Zugriffstokens gibt Microsoft vor (rund 60 bis 90 Minuten), sie lässt sich nicht einstellen. Über die Anmeldung sagt sie nichts aus: omadia besorgt sich vor jedem Zugriff ein frisches Token."
+    },
+    "expired": {
+      "headline": "Der Anmeldecode ist abgelaufen.",
+      "body": "Es wurde nichts angelegt und nichts verändert. Starte die Anmeldung einfach neu."
+    },
+    "declined": {
+      "headline": "Die Anmeldung wurde nicht abgeschlossen.",
+      "body": "Microsoft meldet das sowohl bei einem Abbruch als auch dann, wenn eine Richtlinie den Vorgang blockiert, etwa Conditional Access oder eine Geräteanforderung. Der technische Grund unten sagt, welcher Fall vorliegt."
+    },
+    "errors": {
+      "teams_sign_in_unavailable": "Die Teams-Anmeldung ist in diesem Deployment nicht verdrahtet.",
+      "teams_provisioner_unavailable": "Der Microsoft-365-Connector ist nicht installiert, installiere und aktiviere ihn zuerst.",
+      "delegated_sign_in_unsupported": "Der installierte Microsoft-365-Connector ist zu alt für die delegierte Anmeldung. Aktualisiere ihn auf 0.6.0 oder neuer.",
+      "device_code_flow_failed": "Microsoft hat den Anmeldevorgang abgelehnt. Prüfe, ob die Publisher-App des Connectors Device-Code-Anmeldungen als öffentlicher Client erlaubt und ob eine Conditional-Access-Richtlinie sie blockiert.",
+      "teams_sign_in_failed": "Die Teams-Anmeldung ist fehlgeschlagen.",
+      "unknown": "Die Anfrage zur Teams-Anmeldung ist fehlgeschlagen: {detail}"
+    }
+  },
+  "page": {
+    "title": "Teams-Anmeldung",
+    "load_error": "Anmeldestatus nicht verfügbar"
+  }
+}

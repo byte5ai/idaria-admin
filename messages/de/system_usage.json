@@ -1,0 +1,79 @@
+{
+  "page": {
+    "title": "Nutzung und Kosten",
+    "description": "Tokens und Kosten aller LLM-Aufrufe: Orchestrator, Sub-Agents, Builder, Plugins und Hintergrundaufgaben. Immer in USD.",
+    "range": "Zeitraum"
+  },
+  "situation": {
+    "cost_24h": "{cost} in 24 Stunden.",
+    "cost_7d": "{cost} in 7 Tagen.",
+    "cost_30d": "{cost} in 30 Tagen.",
+    "cost_all": "{cost} insgesamt.",
+    "unpriced": "{count, plural, one {# Aufruf ohne Preis fehlt in der Summe.} other {# Aufrufe ohne Preis fehlen in der Summe.}}",
+    "share_half": "Die Hälfte davon für {model}.",
+    "share_two_thirds": "Zwei Drittel davon für {model}.",
+    "share_three_quarters": "Drei Viertel davon für {model}.",
+    "share_percent": "{share} davon für {model}."
+  },
+  "range": {
+    "24h": "24 h",
+    "7d": "7 Tage",
+    "30d": "30 Tage",
+    "all": "Gesamt"
+  },
+  "kpi": {
+    "cost": "Kosten",
+    "cost_unpriced": "ohne {count} Aufrufe ohne Preis",
+    "calls": "Aufrufe",
+    "calls_subscription": "{count} davon Abo-Turns",
+    "cache": "Cache-Trefferquote",
+    "cache_hint": "Anteil Input aus dem Cache",
+    "tokens": "Tokens",
+    "tokens_hint": "rein / raus"
+  },
+  "chart": {
+    "title_day": "Kosten pro Tag",
+    "title_hour": "Kosten pro Stunde",
+    "span_24h": "letzte 24 Stunden",
+    "span_7d": "heute plus sechs Vortage",
+    "span_30d": "letzte 30 Tage",
+    "span_all": "gesamter Zeitraum",
+    "as_table": "Als Tabelle",
+    "as_chart": "Als Diagramm",
+    "empty": "Keine Daten in diesem Zeitraum.",
+    "empty_hint": "Sobald LLM-Aufrufe laufen, erscheinen sie hier.",
+    "tooltip": "{cost} · {calls} Aufrufe",
+    "aria_day": "Kosten pro Tag, {count} Tage, höchster Wert {peak} {cost}",
+    "aria_hour": "Kosten pro Stunde, {count} Stunden, höchster Wert {peak} {cost}",
+    "column_date": "Zeitpunkt",
+    "column_cost": "Kosten",
+    "column_calls": "Aufrufe"
+  },
+  "note": {
+    "subscription_title": "{count, plural, one {# Abo-Turn kostet hier nichts} other {# Abo-Turns kosten hier nichts}}",
+    "subscription_body": "Über die nutzungsbasierte API hätten sie {reference} gekostet.",
+    "unpriced_title": "{calls, plural, one {# Aufruf} other {# Aufrufe}} von {models, plural, one {# Modell} other {# Modellen}} ohne bekannten Preis",
+    "unpriced_body": "{models} fehlen in der Summe und werden automatisch bepreist, sobald ein Preis hinterlegt ist.",
+    "unpriced_inline": "{calls, plural, one {# Aufruf} other {# Aufrufe}} von {models} {calls, plural, one {hat} other {haben}} keinen bekannten Preis und {calls, plural, one {fehlt} other {fehlen}} in der Summe."
+  },
+  "breakdown": {
+    "by_model": "Nach Modell",
+    "by_source": "Nach Quelle",
+    "model": "Modell",
+    "source": "Quelle",
+    "cost": "Kosten",
+    "share": "Anteil",
+    "calls": "Aufrufe",
+    "input": "Input",
+    "output": "Output",
+    "cache": "Cache",
+    "reference": "Abo-Äquivalent",
+    "no_price": "Preis unbekannt",
+    "partly_unpriced": "{count} Aufrufe ohne Preis",
+    "cache_hint": "lesen / schreiben"
+  },
+  "group": {
+    "builder": "Builder ({count, plural, one {# Entwurf} other {# Entwürfe}})",
+    "other": "Sonstige ({count, plural, one {# Quelle} other {# Quellen}})"
+  }
+}

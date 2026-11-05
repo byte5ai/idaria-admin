@@ -1,0 +1,174 @@
+{
+  "action": {
+    "pause": "Pause",
+    "resume": "Resume",
+    "trigger": "Trigger now"
+  },
+  "breadcrumb": {
+    "flows": "Flows"
+  },
+  "button": {
+    "refresh": "Refresh"
+  },
+  "col": {
+    "channel": "Channel",
+    "last_run": "Last run",
+    "routine": "Routine",
+    "schedule": "Schedule",
+    "status": "Status"
+  },
+  "counts": "{total} total · {active} active · {paused} paused",
+  "delete": {
+    "body": "The routine and its run history are removed for good.",
+    "confirm": "Delete",
+    "menu": "Delete",
+    "title": "Delete “{name}”?"
+  },
+  "description": "Recurring agent runs. They are created in chat; here you monitor, pause and review them. All tenants and users.",
+  "detail": {
+    "created": "created {when}",
+    "subtitle": "Prompt and last error",
+    "tenant": "Tenant {tenant}",
+    "timeout": "Timeout {seconds} s",
+    "updated": "updated {when}"
+  },
+  "empty": {
+    "message": "Routines start in chat: someone says something like “remind me every Monday at 9 about X” and the agent creates one.",
+    "title": "No routines yet"
+  },
+  "error": {
+    "chat_unavailable": "No orchestrator can run this routine: the orchestrator, a default or an LLM key is missing.",
+    "not_active": "This routine is paused, also automatically when its web chat was deleted. Resume it first, then trigger.",
+    "open_llm": "Open LLM access",
+    "unreachable": "Routines unreachable."
+  },
+  "history": {
+    "col_duration": "Duration",
+    "col_start": "Start",
+    "col_status": "Status",
+    "col_tools": "Tools",
+    "col_trigger": "Trigger",
+    "empty": "No runs yet. A row appears here after the first run.",
+    "error": "The run history could not be loaded.",
+    "subtitle": "last {count}",
+    "title": "Run history",
+    "trace": "Trace",
+    "iterations": "{count} it."
+  },
+  "notice": {
+    "channel": "Triggered. The result appears in the channel.",
+    "web": "Triggered. The result is appended to the original chat."
+  },
+  "run": {
+    "answer": "Answer",
+    "back": "Back to routines",
+    "duration": "Duration",
+    "error": "Error",
+    "finished": "End",
+    "iterations_tools": "Iterations · tools",
+    "load_error": "Run unavailable",
+    "no_answer": "No answer stored.",
+    "not_found": "Run not found",
+    "prompt": "Prompt",
+    "routine_id": "Routine ID",
+    "run_id": "Run ID",
+    "started": "Start",
+    "status": "Status",
+    "title": "Routine run",
+    "trace": "Run trace",
+    "trace_empty": "No trace: the run failed before it started or is older than trace storage.",
+    "trace_hint": "Iterations, orchestrator tool calls and sub-agent calls.",
+    "trigger": "Trigger"
+  },
+  "run_status": {
+    "error": "error",
+    "ok": "ok",
+    "timeout": "timeout"
+  },
+  "schedule": {
+    "preview_advanced": "Custom schedule (cron)",
+    "preview_daily": "Every day at {time}",
+    "preview_hourly": "Every hour",
+    "preview_monthly": "On day {day} of every month at {time}",
+    "preview_weekly": "Every {day} at {time}",
+    "short_daily": "daily {time}",
+    "short_hourly": "hourly",
+    "short_monthly": "day {day} {time}",
+    "short_weekly": "{day} {time}",
+    "weekday_0": "Sunday",
+    "weekday_1": "Monday",
+    "weekday_2": "Tuesday",
+    "weekday_3": "Wednesday",
+    "weekday_4": "Thursday",
+    "weekday_5": "Friday",
+    "weekday_6": "Saturday",
+    "weekday_short_0": "Sun",
+    "weekday_short_1": "Mon",
+    "weekday_short_2": "Tue",
+    "weekday_short_3": "Wed",
+    "weekday_short_4": "Thu",
+    "weekday_short_5": "Fri",
+    "weekday_short_6": "Sat"
+  },
+  "situation": {
+    "auto_paused": "{name} was paused automatically.",
+    "count": "{total, plural, =0 {No routines.} one {# routine, {active} active.} other {# routines, {active} active.}}",
+    "failed": "{name} failed {day}.",
+    "timeout": "{name} timed out {day}."
+  },
+  "status": {
+    "active": "active",
+    "auto_paused": "auto-paused",
+    "chat_deleted": "Web chat deleted",
+    "never": "never ran",
+    "paused": "paused"
+  },
+  "template": {
+    "active": "active · {format}",
+    "clear": "Clear",
+    "clear_hint": "Empty means the model renders as before.",
+    "discard": "Discard",
+    "json_broken": "The template is not valid JSON: {message}",
+    "json_invalid": "Invalid JSON",
+    "json_syntax": "JSON syntax: {message}",
+    "json_valid": "Valid JSON · {count, plural, one {# section} other {# sections}}",
+    "legacy": "Legacy: LLM renders",
+    "preview": "Preview with test data",
+    "preview_hint": "Preview without an LLM. Provide tool results and slot texts.",
+    "preview_no_template": "No template in the editor.",
+    "preview_raw": "Raw tool results (JSON object by tool)",
+    "preview_run": "Render preview",
+    "preview_slots": "Slots (JSON object with texts)",
+    "raw_not_object": "Tool results must be a JSON object.",
+    "rejected": "Rejected",
+    "rendered_card": "Adaptive Card elements · {count}",
+    "rendered_markdown": "Rendered Markdown · {count} characters",
+    "save": "Save",
+    "saved": "Saved.",
+    "slots_not_object": "Slots must be a JSON object.",
+    "title": "Output template"
+  },
+  "title": "Routines",
+  "trace": {
+    "error": "Error",
+    "iterations": "{count, plural, one {# iteration} other {# iterations}}",
+    "less": "less",
+    "more": "more ({count} characters)",
+    "orchestrator": "Orchestrator",
+    "raw": "Raw data",
+    "sub_iterations": "{count, plural, one {# iteration} other {# iterations}} · {tools, plural, one {# tool} other {# tools}}"
+  },
+  "trigger": {
+    "catchup": "catchup",
+    "cron": "cron",
+    "manual": "manual"
+  },
+  "when": {
+    "date": "{day} {time}",
+    "day_date": "on {day}",
+    "day_today": "today",
+    "day_yesterday": "yesterday",
+    "today": "today {time}",
+    "yesterday": "yesterday {time}"
+  }
+}

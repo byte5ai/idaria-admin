@@ -1,0 +1,25 @@
+{
+  "area": {
+    "title": "Wissen"
+  },
+  "kind": {
+    "decision": "decision",
+    "insight": "insight",
+    "preference": "preference",
+    "reference": "reference"
+  },
+  "session": {
+    "expired": "Deine Sitzung ist abgelaufen.",
+    "expired_todo": "Melde dich neu an. Danach kommst du hierher zurück.",
+    "sign_in": "Neu anmelden",
+    "forbidden": "Für diesen Bereich fehlt dir die Berechtigung.",
+    "forbidden_todo": "Prüfe dein Konto oder frage eine Person mit Admin-Zugang."
+  },
+  "time": {
+    "now": "gerade eben",
+    "minutes_ago": "vor {count} min",
+    "hours_ago": "vor {count} h",
+    "yesterday": "gestern",
+    "seconds": "{value} s"
+  }
+}

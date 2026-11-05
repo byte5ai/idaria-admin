@@ -1,0 +1,115 @@
+{
+  "page": {
+    "title": "Embeddings",
+    "description": "Aktiven Embedding-Adapter live wechseln. Dimensions-Gate, gespeicherten Korpus und den Verlust bei einem Wechsel sehen."
+  },
+  "button": {
+    "reactivate": "Provider reaktivieren",
+    "rebuild": "Vektorspalten neu aufbauen",
+    "fetch": "Modell jetzt laden"
+  },
+  "value": {
+    "unknown": "unbekannt",
+    "dimensions": "{value}d"
+  },
+  "state": {
+    "pane": "Aktueller Stand",
+    "polling": "Wird alle 10 Sekunden neu gelesen",
+    "provider": "Aktiver Provider",
+    "none": "keiner",
+    "model": "Modell",
+    "dimensions": "Vektorbreite",
+    "auto_migrate": "Auto-Migration der Vektorspalten",
+    "auto_on": "erlaubt",
+    "auto_off": "verboten",
+    "auto_hint": "Beim Neustart passiert das nie, umgebaut wird nur durch einen bestätigten Wechsel. Schalter: Knowledge-Graph-Einstellung auto_migrate_vector_columns.",
+    "open_store": "Aus dem Store installieren",
+    "stale_title": "Stand nicht aktualisiert",
+    "stale_body": "Der letzte Abruf ist fehlgeschlagen. Angezeigt wird der letzte gute Stand."
+  },
+  "gap": {
+    "title": "Kein Embedding-Client veröffentlicht",
+    "generic": "Der aktive Adapter veröffentlicht keinen Client. Er läuft, ist aber nicht konfiguriert.",
+    "missing_credentials": "Der aktive Adapter läuft, aber API-Key oder Base-URL fehlt.",
+    "missing_weights": "Der aktive Adapter ist der keylose. Es fehlen die Modellgewichte auf dieser Maschine. Lade sie herunter und reaktiviere den Provider.",
+    "no_provider": "Es ist kein Embedding-Provider aktiv. Prozessgedächtnis, semantische Suche und Dublettenerkennung bleiben aus.",
+    "not_published": "Die Gewichte liegen vor, der Adapter hat trotzdem nichts veröffentlicht. Meist hält ein zweiter Adapter die Fähigkeit. Entferne ihn und reaktiviere hier."
+  },
+  "local": {
+    "pane": "Keyloser Embedder: Modell nicht geladen",
+    "body": "Rechnet ohne Key und ohne eigenen Server. Die Gewichte ({size} MB) werden einmal geladen.",
+    "progress": "Lade… {done}/{total} MB ({file})",
+    "failed": "Der Download ist fehlgeschlagen.",
+    "ready": "Die Modellgewichte liegen vollständig vor.",
+    "threshold": "Für dieses Modell <code>process_dedup_threshold</code> auf 0,45 setzen. Beim Standard 0,90 greift die Dublettenerkennung nie, ohne Fehlermeldung."
+  },
+  "collision": {
+    "title": "Breitenkonflikt mit den Vektorspalten",
+    "body": "Das Modell rechnet in {provider} Dimensionen, die Spalten sind {columns} breit. Vektor-Writes bleiben aus, die Volltextsuche läuft weiter.",
+    "empty": "Die Spalten sind leer, ein Neuaufbau verwirft nichts.",
+    "populated": "Die Spalten enthalten Vektoren. Nimm den Wechsel unten, der die Bestätigung einholt.",
+    "unknown": "Ob die Spalten leer sind, ist unbekannt. Deshalb wird nichts umgebaut."
+  },
+  "reactivate": {
+    "published": "Provider reaktiviert. Er veröffentlicht jetzt einen Embedding-Client.",
+    "not_published": "Provider reaktiviert, er veröffentlicht weiterhin nichts.",
+    "dedup_applied": "Duplikat-Schwelle auf {value} gesetzt.",
+    "dedup_kept": "Duplikat-Schwelle bleibt bei {current}, weil sie gesetzt ist. Empfohlen wären {recommended}."
+  },
+  "drift": {
+    "title": "Provider-Drift",
+    "body": "Die Registry liefert {active}, das Gate-Urteil gilt für {gate}. Kaputt ist nichts. Ein Wechsel hier gated neu."
+  },
+  "gate": {
+    "pane": "Dimensions-Gate",
+    "none": "Kein Urteil: kein Postgres-Wissensgraph aktiv.",
+    "writes": "Vektor-Writes",
+    "allowed": "erlaubt",
+    "blocked": "blockiert",
+    "status": "Ergebnis",
+    "reason": "Grund",
+    "detail": "Detail",
+    "migrating": "Die Spalten wurden umgebaut. Das Re-Embedding läuft, die Recall-Qualität bleibt bis dahin eingeschränkt.",
+    "clear_complete": "Das Löschen alter Vektoren ist durch, Writes laufen wieder. Das Re-Embedding läuft.",
+    "clear_pending": "Das Löschen alter Vektoren steht aus. Writes bleiben aus, bis es durch ist."
+  },
+  "corpus": {
+    "pane": "Gespeicherter Korpus",
+    "none": "Noch kein Modell erfasst.",
+    "model": "Erfasstes Modell",
+    "dimensions": "Breite",
+    "vectors": "Vektoren",
+    "column": "Spalte",
+    "clear_pending": "Löschung ausstehend",
+    "no_graph": "Kein Postgres-Wissensgraph aktiv.",
+    "read_failed": "Korpus nicht lesbar: {message}"
+  },
+  "switch": {
+    "pane": "Provider wechseln",
+    "target": "Ziel-Provider",
+    "none": "Kein zweiter Provider installiert.",
+    "none_hint": "Installiere einen aus dem Store. Aktiv sein darf genau einer.",
+    "width_change": "Breite {from}d → {to}d",
+    "width_same": "Breite bleibt",
+    "width_unknown": "Breite unbekannt bis zur Aktivierung",
+    "discard_title": "Der gespeicherte Korpus wird verworfen",
+    "discard_count": "{count, plural, =0 {Es ist nichts gespeichert.} one {{formatted} Vektor wird verworfen.} other {{formatted} Vektoren werden verworfen.}}",
+    "discard_unknown": "Die Anzahl ist unbekannt. Geh von allen Vektoren aus.",
+    "discard_tenants": "Die Spalte ist geteilt: Alle Mandanten verlieren ihre Embeddings.",
+    "discard_cost": "Re-Embedding kostet Geld, ein Provider-Aufruf pro Zeile.",
+    "confirm": "Ich verstehe, dass die Vektoren verworfen und neu berechnet werden.",
+    "action": "Provider wechseln",
+    "switched": "Gewechselt zu {provider}",
+    "switched_hint": "Das Gate-Ergebnis oben zeigt, was passiert ist."
+  },
+  "error": {
+    "corpus_not_empty": "Die Spalten enthalten noch Vektoren. Nutze den Wechsel unten.",
+    "no_provider": "Es ist kein Provider aktiv.",
+    "in_progress": "Es läuft bereits ein Wechsel. Warte, bis er fertig ist.",
+    "forbidden": "Nicht erlaubt (403).",
+    "confirmation_required": "Die Bestätigung fehlt.",
+    "unknown_target": "Dieses Plugin ist kein installierter Embedding-Provider.",
+    "already_active": "Dieser Provider ist bereits aktiv.",
+    "target_unavailable": "Das Ziel konnte nicht übernehmen, der vorherige Provider ist wieder aktiv. Konfiguriere erst Key oder URL."
+  }
+}

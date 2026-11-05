@@ -1,0 +1,67 @@
+{
+  "title": {
+    "page": "Lebenszyklus",
+    "actions": "Läufe auslösen",
+    "tier": "Verteilung nach Tier",
+    "entry_type": "Verteilung nach Art",
+    "decay": "Verteilung nach Verfallswert",
+    "scopes": "Top-Scopes nach Turns",
+    "last_runs": "Letzte Läufe"
+  },
+  "description": {
+    "page": "Pflege der gespeicherten Turns: Tiers, Verfall und Quota-Bereinigung. Die Läufe folgen einem Zeitplan, hier lassen sie sich sofort anstoßen."
+  },
+  "button": {
+    "reload": "Aktualisieren"
+  },
+  "action": {
+    "description": "Läuft synchron, immer nur einer gleichzeitig.",
+    "decay": "Verfall und Rotation ausführen",
+    "decay_confirm_title": "Verfall und Rotation jetzt ausführen?",
+    "decay_confirm_body": "Berechnet die Verfallswerte neu, rotiert HOT → WARM → COLD und löscht erledigte Tasks endgültig.",
+    "gc": "Quota-Bereinigung ausführen",
+    "gc_confirm_title": "Quota-Bereinigung jetzt ausführen?",
+    "gc_confirm_body": "Entfernt pro Scope Einträge, bis Anzahl- und Zeichen-Quota eingehalten sind. Das lässt sich nicht rückgängig machen.",
+    "flush": "Nur Zugriffs-Flush",
+    "flush_hint": "Der Zugriffs-Flush schreibt nur Zähler und ist zum Debuggen gedacht.",
+    "running": "Lauf läuft"
+  },
+  "distribution": {
+    "total": "Gesamt",
+    "decay_high": "≥ 0,8",
+    "decay_upper": "0,5–0,8",
+    "decay_lower": "0,2–0,5",
+    "decay_cold": "< 0,2"
+  },
+  "scope": {
+    "scope": "Scope",
+    "turns": "Turns / Quota",
+    "chars": "Zeichen / Quota",
+    "health": "Gesundheit",
+    "empty": "Noch keine Scopes erfasst.",
+    "health_ok": "im Rahmen",
+    "health_near": "nahe am Limit",
+    "health_over": "wird beim nächsten Lauf bereinigt",
+    "no_quota": "Quota nicht gemeldet"
+  },
+  "run": {
+    "never": "In diesem Prozess noch nie gelaufen.",
+    "decay": "Verfall",
+    "gc": "Bereinigung",
+    "flush": "Zugriffs-Flush",
+    "updated": "Aktualisiert",
+    "done_tasks": "Erledigte Tasks gelöscht",
+    "duration": "Dauer",
+    "scopes": "Betroffene Scopes",
+    "by_count": "Nach Anzahl entfernt",
+    "by_chars": "Nach Zeichen entfernt",
+    "flushed": "Geschrieben"
+  },
+  "hint": {
+    "raw_names": "Tier- und Art-Namen bleiben roh, damit sie zu den Logs passen. {total} Turns insgesamt."
+  },
+  "error": {
+    "unavailable": "Verfügbar nur, wenn das Knowledge-Graph-Plugin auf Postgres läuft. Mit dem In-Memory-Graph gibt es keinen Lebenszyklus.",
+    "run_failed": "Lauf fehlgeschlagen"
+  }
+}

@@ -1,0 +1,74 @@
+import Link from "next/link";
+import type { MouseEventHandler, ReactNode } from "react";
+
+import { cn } from "@/lib/cn";
+
+import { Icon, type IconName } from "./icon";
+
+const BASE =
+  "inline-flex items-center gap-6 text-13 font-medium whitespace-nowrap text-ink no-underline";
+
+export type TextLinkProps = {
+  /** Link target. Without it, the action renders as a button. */
+  href?: string;
+  onClick?: MouseEventHandler<HTMLElement>;
+  /** Trailing icon: `arrow-right`, `plus`, `undo`, `refresh`, `external`, `help`. */
+  icon?: IconName;
+  external?: boolean;
+  disabled?: boolean;
+  className?: string;
+  children: ReactNode;
+};
+
+export function TextLink({
+  href,
+  onClick,
+  icon,
+  external,
+  disabled,
+  className,
+  children,
+}: TextLinkProps) {
+  const content = (
+    <>
+      {children}
+      {icon && <Icon name={icon} size={13} />}
+    </>
+  );
+
+  if (href && !disabled) {
+    if (external) {
+      return (
+        <a
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          onClick={onClick}
+          className={cn(BASE, className)}
+        >
+          {content}
+        </a>
+      );
+    }
+    return (
+      <Link href={href} onClick={onClick} className={cn(BASE, className)}>
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={cn(
+        BASE,
+        "cursor-pointer not-disabled:hover:opacity-80 disabled:cursor-default disabled:opacity-[.5]",
+        className,
+      )}
+    >
+      {content}
+    </button>
+  );
+}

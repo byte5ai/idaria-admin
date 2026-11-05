@@ -1,0 +1,62 @@
+{
+  "sign_in": {
+    "meta_title": "Teams sign-in",
+    "heading": "Teams sign-in for this tenant",
+    "why": "Microsoft only allows uploading a Teams app to the tenant catalogue on behalf of a signed-in person, application permissions are explicitly not supported for it. So a tenant admin signs in once, and every orchestrator provisioned afterwards uses that sign-in automatically.",
+    "loading": "Loading sign-in status …",
+    "refresh": "Refresh",
+    "unsupported": "The installed Microsoft 365 connector does not know the delegated sign-in yet. Upgrade it to 0.6.0 or newer, it is already installed.",
+    "technical_reason": "Technical reason:",
+    "start": "Start sign-in",
+    "start_busy": "Starting sign-in",
+    "sign_out": "Sign out",
+    "sign_out_busy": "Signing out",
+    "signed_out": {
+      "body": "Nobody is signed in for this tenant yet. Until that changes, provisioning gets as far as the catalogue upload and parks there, everything before it is kept and continues once the sign-in exists."
+    },
+    "pending": {
+      "instructions": "Open the sign-in page on any device and enter this code. The person signing in has to be a tenant admin.",
+      "code_label": "Sign-in code",
+      "copy": "Copy code",
+      "copied": "Copied",
+      "open_verification": "Open Microsoft's sign-in page",
+      "expires_in": "The code expires in {seconds} seconds.",
+      "consent_hint": "If the sign-in page asks for approval first: approve here, then enter the code.",
+      "consent_link": "Open the consent page",
+      "waiting": "omadia is waiting for the sign-in to finish. This page updates by itself."
+    },
+    "signed_in": {
+      "badge": "Signed in",
+      "as": "Signed in as {who}",
+      "unknown_account": "unknown account",
+      "since": "Signed in since",
+      "token_expires": "Current access token valid until",
+      "tenant": "Tenant",
+      "scopes": "Permissions",
+      "stale_note": "The current access token has expired, not a fault, and nothing to act on. omadia renews it before the next use and the sign-in stays valid.",
+      "self_renewing": "The sign-in stays valid and renews itself. You only have to sign in again when this panel says the sign-in is missing.",
+      "technical_heading": "Technical details",
+      "token_expires_hint": "Microsoft sets the access token lifetime (roughly 60 to 90 minutes) and it cannot be configured. It says nothing about the sign-in: omadia fetches a fresh token before each use."
+    },
+    "expired": {
+      "headline": "The sign-in code expired.",
+      "body": "Nothing was created and nothing was changed. Just start the sign-in again."
+    },
+    "declined": {
+      "headline": "The sign-in was not completed.",
+      "body": "Microsoft reports this both when someone cancels and when a policy blocks the attempt, Conditional Access or a device requirement, for instance. The technical reason below says which case this is."
+    },
+    "errors": {
+      "teams_sign_in_unavailable": "The Teams sign-in is not wired up in this deployment.",
+      "teams_provisioner_unavailable": "The Microsoft 365 connector is not installed, install and activate it first.",
+      "delegated_sign_in_unsupported": "The installed Microsoft 365 connector is too old for the delegated sign-in. Upgrade it to 0.6.0 or newer.",
+      "device_code_flow_failed": "Microsoft refused the sign-in flow. Check that the connector's publisher app allows device-code sign-ins as a public client, and that no Conditional Access policy blocks them.",
+      "teams_sign_in_failed": "The Teams sign-in failed.",
+      "unknown": "The Teams sign-in request failed: {detail}"
+    }
+  },
+  "page": {
+    "title": "Teams sign-in",
+    "load_error": "Sign-in status unavailable"
+  }
+}

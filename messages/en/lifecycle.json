@@ -1,0 +1,67 @@
+{
+  "title": {
+    "page": "Lifecycle",
+    "actions": "Trigger runs",
+    "tier": "Distribution by tier",
+    "entry_type": "Distribution by type",
+    "decay": "Distribution by decay score",
+    "scopes": "Top scopes by turns",
+    "last_runs": "Latest runs"
+  },
+  "description": {
+    "page": "Upkeep of stored turns: tiers, decay and quota cleanup. Runs follow a schedule, here you can start them right away."
+  },
+  "button": {
+    "reload": "Refresh"
+  },
+  "action": {
+    "description": "Runs synchronously, one at a time.",
+    "decay": "Run decay and rotation",
+    "decay_confirm_title": "Run decay and rotation now?",
+    "decay_confirm_body": "Recomputes decay scores, rotates HOT → WARM → COLD and permanently deletes finished tasks.",
+    "gc": "Run quota cleanup",
+    "gc_confirm_title": "Run quota cleanup now?",
+    "gc_confirm_body": "Removes entries per scope until count and character quotas are met. This cannot be undone.",
+    "flush": "Access flush only",
+    "flush_hint": "The access flush only writes counters and is meant for debugging.",
+    "running": "Run in progress"
+  },
+  "distribution": {
+    "total": "Total",
+    "decay_high": "≥ 0.8",
+    "decay_upper": "0.5–0.8",
+    "decay_lower": "0.2–0.5",
+    "decay_cold": "< 0.2"
+  },
+  "scope": {
+    "scope": "Scope",
+    "turns": "Turns / quota",
+    "chars": "Characters / quota",
+    "health": "Health",
+    "empty": "No scopes recorded yet.",
+    "health_ok": "within limits",
+    "health_near": "close to the limit",
+    "health_over": "cleaned up on the next run",
+    "no_quota": "Quota not reported"
+  },
+  "run": {
+    "never": "Never ran in this process.",
+    "decay": "Decay",
+    "gc": "Cleanup",
+    "flush": "Access flush",
+    "updated": "Updated",
+    "done_tasks": "Finished tasks deleted",
+    "duration": "Duration",
+    "scopes": "Scopes affected",
+    "by_count": "Removed by count",
+    "by_chars": "Removed by characters",
+    "flushed": "Written"
+  },
+  "hint": {
+    "raw_names": "Tier and type names stay raw so they match the logs. {total} turns in total."
+  },
+  "error": {
+    "unavailable": "Only available when the knowledge graph plugin runs on Postgres. The in-memory graph has no lifecycle.",
+    "run_failed": "Run failed"
+  }
+}

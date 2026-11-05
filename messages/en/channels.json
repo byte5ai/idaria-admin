@@ -1,0 +1,74 @@
+{
+  "routing": {
+    "meta_title": "Channels · omadia",
+    "title": "Channels",
+    "subtitle": "Route inbound webhooks per channel-key to an Orchestrator. Each channel plugin reports its own keys, you only pick which Orchestrator answers them.",
+    "load_error": "Failed to load channels",
+    "awaiting_orchestrator": "Channel routing becomes available once an orchestrator is running.",
+    "empty_heading": "No channels known yet.",
+    "empty_explain": "Channel plugins (Teams, Telegram, …) report their keys during activation. As soon as a channel plugin is installed and active, its keys appear here.",
+    "empty_directories_known": "Registered channel types: {types}",
+    "fallback_hint": "Channels without an explicit binding fall through to the standard Orchestrator ({fallback}).",
+    "fallback_hint_none": "no standard set",
+    "origin_label": "via",
+    "members_line": "Members: {names}",
+    "members_more": "{count, plural, one {+# more} other {+# more}}",
+    "stale_badge": "stale",
+    "routes_to": "→ Orchestrator:",
+    "routes_to_fallback": "(standard · {fallback})",
+    "clear_stale": "Clear binding",
+    "disclosure": {
+      "heading": "AI marking differs from the delivered state",
+      "body": "Answers on these channels are marked differently than on delivery: {channels}.",
+      "inert": "Configured but not yet in effect: {channels}. Turns on these channels do not report their channel type, so they use the global setting.",
+      "note": "This is your decision as the operator, nothing is blocked. Shown so a setting from a test setup does not go unnoticed.",
+      "level": {
+        "standard": "full marking",
+        "concise": "short marking",
+        "off": "no marking"
+      },
+      "uses": {
+        "standard": "uses full labelling",
+        "concise": "uses short labelling",
+        "off": "uses no labelling"
+      }
+    }
+  },
+  "page": {
+    "title": "Channel routing",
+    "agents": "Agents",
+    "description": "Choose per incoming channel which orchestrator answers. Channel plugins report the channels themselves.",
+    "fallback_line": "Without a binding the default answers, {fallback}.",
+    "search": "Search channel or key",
+    "disclosure_details": "Details",
+    "clear_binding": "Release binding",
+    "default_with": "Default ({slug})",
+    "default_none": "Default (none)",
+    "no_match": "No channel matches “{query}”.",
+    "channel_count": "{count, plural, one {# channel} other {# channels}}",
+    "marking": {
+      "concise": "short marking",
+      "off": "no marking",
+      "standard": "full marking"
+    },
+    "registered_without_keys": "Registered, no channels yet:"
+  },
+  "table": {
+    "channel": "Channel",
+    "members": "Members",
+    "origin": "Reported by",
+    "orchestrator": "Orchestrator"
+  },
+  "error": {
+    "agent_not_found": "This orchestrator no longer exists. Reload the page.",
+    "channel_owned_by_provisioned_bot": "This key belongs to another orchestrator’s own bot. Its identity decides, a binding would never apply.",
+    "config_validation": "The server rejected the binding.",
+    "invalid_body": "The server rejected the request.",
+    "multi_orchestrator_unavailable": "The orchestrator runtime is unavailable.",
+    "unknown": "The change failed: {detail}"
+  },
+  "situation": {
+    "count": "{count, plural, one {# channel} other {# channels}}, {bound, plural, other {# bound}}.",
+    "stale": "{count, plural, one {One binding is stale.} other {# bindings are stale.}}"
+  }
+}

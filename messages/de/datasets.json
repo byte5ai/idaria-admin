@@ -1,0 +1,89 @@
+{
+  "title": {
+    "page": "Datasets",
+    "import": "Tabelle importieren",
+    "list": "Importierte Datasets",
+    "detail": "Dataset",
+    "rows": "Zeilenvorschau"
+  },
+  "description": {
+    "page": "CSV und Excel als strukturierte Datasets, die Agents über das Tool query_dataset abfragen. Du siehst nur Datasets, die du selbst importiert hast."
+  },
+  "button": {
+    "reload": "Aktualisieren",
+    "delete": "Dataset löschen",
+    "close": "Schließen",
+    "dismiss": "Ausblenden"
+  },
+  "range": "{from}–{to} von {total}",
+  "list": {
+    "no_count": "Der Server meldet keine Gesamtzahl."
+  },
+  "import": {
+    "limits": "Höchstens {rows} Zeilen und {size} MB. Excel ergibt ein Dataset pro Tabellenblatt.",
+    "drop": "CSV oder Excel ablegen",
+    "drop_hint": "oder Datei wählen · .csv, .xlsx, .xlsm",
+    "file": "Datei",
+    "size": "Größe",
+    "size_value": "{size} KB",
+    "columns": "Spalten",
+    "columns_unknown": "zeigt erst der Import",
+    "preview": "Vorschau im Browser, noch nichts hochgeladen.",
+    "preview_partial": "Vorschau der ersten Zeilen im Browser, noch nichts hochgeladen.",
+    "preview_empty": "In dieser Datei stehen keine Zeilen.",
+    "preview_excel": "Excel zeigt omadia erst nach dem Import. Noch nichts hochgeladen.",
+    "name": "Name (optional)",
+    "name_hint": "Standard ist der Dateiname. Bei mehreren Tabellenblättern wird der Blattname angehängt.",
+    "start": "Importieren",
+    "other_file": "Andere Datei",
+    "pick_other": "Prüfe die Datei und wähle sie erneut.",
+    "scan_hint": "Jede Zelle wird vor dem Speichern datenschutzgeprüft.",
+    "running": "Importiert und prüft die Zellen"
+  },
+  "receipt": {
+    "title": "{count, plural, one {Import abgeschlossen} other {Import abgeschlossen: # Tabellenblätter}}",
+    "sheet": "Tabellenblatt {name}",
+    "rows": "{count, plural, one {# Zeile gespeichert} other {# Zeilen gespeichert}}",
+    "scan": "Privacy-Scan: {scanned} Zellen geprüft, {masked} maskiert",
+    "truncated": "{count, plural, one {# Zelle} other {# Zellen}} über 4.000 Zeichen gekürzt: {columns}"
+  },
+  "column": {
+    "name": "Name",
+    "source": "Quelldatei",
+    "rows": "Zeilen",
+    "columns": "Spalten",
+    "imported": "Importiert am"
+  },
+  "schema": {
+    "column": "Spalte",
+    "type": "Typ",
+    "sample": "Beispiel",
+    "pseudonym_hint": "Datenschutzmarkierte Werte erscheinen als Pseudonym."
+  },
+  "confirm": {
+    "delete_title": "Dataset löschen?",
+    "delete_confirm": "Dataset löschen",
+    "delete_body": "Das Dataset verschwindet mit {rows} Zeilen und seinem Graph-Knoten. Nicht umkehrbar."
+  },
+  "notice": {
+    "deleted": "„{name}“ gelöscht."
+  },
+  "hint": {
+    "pick_dataset": "Wähle ein Dataset für Schema und Zeilen."
+  },
+  "empty": {
+    "none": "Noch keine Datasets.",
+    "hint": "Importiere oben eine Tabelle.",
+    "no_rows": "Dieses Dataset hat keine Zeilen."
+  },
+  "error": {
+    "unavailable": "Datasets brauchen den Knowledge Graph. Er ist in dieser Instanz nicht aktiv.",
+    "file_type": "Unterstützt sind .csv, .xlsx und .xlsm.",
+    "file_size": "Die Datei ist größer als {size} MB.",
+    "no_file": "Es kam keine Datei an.",
+    "import_failed": "Die Datei ließ sich nicht importieren.",
+    "import_failed_todo": "Prüfe ungleich lange Zeilen, das Zeilenlimit und ob die Datei Daten enthält.",
+    "gone": "Dieses Dataset gibt es nicht mehr.",
+    "gone_todo": "Es wurde vermutlich in einem anderen Fenster gelöscht."
+  }
+}

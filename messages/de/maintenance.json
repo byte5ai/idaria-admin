@@ -1,0 +1,160 @@
+{
+  "title": {
+    "page": "Pflege",
+    "inconsistency": "Widerspruch",
+    "duplicate": "Duplikat",
+    "excerpt_duplicate": "Excerpt-Duplikat",
+    "detail": "Details"
+  },
+  "description": {
+    "page": "Widersprüche und Duplikate im Gedächtnis auflösen. Ein LLM erkennt Widersprüche, Duplikate findet omadia kostenlos über Embeddings."
+  },
+  "button": {
+    "reload": "Aktualisieren",
+    "dismiss": "Ausblenden"
+  },
+  "tab": {
+    "inconsistencies": "Widersprüche",
+    "memories": "Duplikate · Memories",
+    "excerpts": "Duplikate · Excerpts"
+  },
+  "filter": {
+    "label": "Nach Status filtern",
+    "open": "Offen",
+    "resolved": "Gelöst",
+    "dismissed": "Verworfen",
+    "all": "Alle"
+  },
+  "status": {
+    "open": "offen",
+    "resolved": "gelöst",
+    "dismissed": "verworfen"
+  },
+  "severity": {
+    "high": "hoch",
+    "medium": "mittel",
+    "low": "niedrig"
+  },
+  "bulk": {
+    "detector_ready": "Detektor bereit",
+    "detector_unavailable": "Detektor nicht verfügbar",
+    "detector_missing_inconsistencies": "Kein API-Key",
+    "detector_missing_memories": "Detektor nicht verfügbar",
+    "detector_missing_excerpts": "Detektor nicht verfügbar",
+    "summary": "{unchecked} ungeprüft · {checked} geprüft · {without} ohne Embedding",
+    "loading": "Lädt den Stand des Altbestands …",
+    "limit": "Limit",
+    "limit_label": "Limit dieses Laufs",
+    "start": "Altbestand prüfen",
+    "running": "Prüft den Altbestand",
+    "failed": "Prüflauf fehlgeschlagen",
+    "confirm_title_inconsistencies": "Widersprüche für {count} Memories suchen?",
+    "confirm_title_memories": "Duplikate für {count} Memories suchen?",
+    "confirm_title_excerpts": "Duplikate für {count} Excerpts suchen?",
+    "confirm_start": "Suche starten",
+    "fact_unchecked": "Ungeprüft",
+    "fact_limit": "Limit dieses Laufs",
+    "fact_calls": "LLM-Aufrufe",
+    "fact_cost": "Geschätzte Kosten",
+    "calls_up_to": "bis zu {count}",
+    "calls_none": "keine",
+    "cost_about": "ca. {cost} $",
+    "cost_none": "keine LLM-Kosten",
+    "cost_hint_llm": "Bis zu fünf Aufrufe pro Memory. Über {threshold} fragt omadia immer nach.",
+    "cost_hint_embedding": "Reiner Embedding-Vergleich. Über {threshold} fragt omadia nach, weil der Lauf die Datenbank belastet.",
+    "receipt_label": "Ergebnis · {duration}",
+    "receipt_created_inconsistencies": "{count, plural, one {# neuer Widerspruch} other {# neue Widersprüche}}",
+    "receipt_created_memories": "{count, plural, one {# neues Duplikat} other {# neue Duplikate}}",
+    "receipt_created_excerpts": "{count, plural, one {# neues Duplikat} other {# neue Duplikate}}",
+    "receipt_skipped": "{count} ohne Embedding übersprungen",
+    "receipt_failed": "{count} fehlgeschlagen",
+    "receipt_note": "{scanned} gescannt · {checked} geprüft"
+  },
+  "side": {
+    "not_accessible": "Memory nicht zugänglich: gelöscht oder du bist nicht Eigentümer.",
+    "excerpt_not_accessible": "Excerpt nicht zugänglich: gelöscht oder du bist nicht Eigentümer.",
+    "hidden": "nicht zugänglich",
+    "rationale": "Begründung: {rationale}",
+    "owner": "Eigentümer: {owners} · {date}",
+    "open_memory": "Memory öffnen",
+    "excerpt_meta": "Position {position} · {source}",
+    "parent": "Memory: {summary}",
+    "quoted": "„{text}“"
+  },
+  "duplicate": {
+    "cosine_label": "Kosinus"
+  },
+  "resolve": {
+    "label": "Auflösung",
+    "reason": "Begründung (optional, auditiert)",
+    "quote_hint": "Die Rückfrage zitiert die Memory, die gelöscht wird.",
+    "a_wins": "A ist korrekt",
+    "a_wins_hint": "B wird gelöscht. Unumkehrbar.",
+    "b_wins": "B ist korrekt",
+    "b_wins_hint": "A wird gelöscht. Unumkehrbar.",
+    "both": "Beide korrekt, verschiedene Kontexte",
+    "both_hint": "Keine Daten ändern sich.",
+    "dismiss": "Fehlalarm",
+    "dismiss_hint": "Wird nie wieder geprüft.",
+    "keep_a": "A behalten",
+    "keep_a_hint": "B wird gelöscht. Unumkehrbar.",
+    "keep_b": "B behalten",
+    "keep_b_hint": "A wird gelöscht. Unumkehrbar.",
+    "keep_a_excerpt_hint": "Excerpt B wird gelöscht. Die Audit-Zeile bleibt.",
+    "keep_b_excerpt_hint": "Excerpt A wird gelöscht. Die Audit-Zeile bleibt.",
+    "not_duplicate": "Kein Duplikat",
+    "not_duplicate_hint": "Wird nie wieder geprüft.",
+    "delete_a": "A löschen und auflösen",
+    "delete_b": "B löschen und auflösen",
+    "submit_both": "Beide behalten und auflösen",
+    "submit_dismiss": "Als Fehlalarm verwerfen",
+    "submit_not_duplicate": "Als kein Duplikat verwerfen",
+    "stale_title": "Dieses Paar wurde inzwischen aufgelöst.",
+    "stale_body": "Jemand anderes war schneller. Die Liste ist neu geladen, nichts wurde geändert.",
+    "quote_hint_excerpt": "Die Rückfrage zitiert den Excerpt, der gelöscht wird."
+  },
+  "confirm": {
+    "delete_title": "Diese Memory löschen?",
+    "delete_excerpt_title": "Diesen Excerpt löschen?",
+    "delete_body": "Das lässt sich nicht rückgängig machen. Der Audit-Verlauf bleibt erhalten.",
+    "resolve_title": "Als „{label}“ auflösen?"
+  },
+  "resolved": {
+    "resolution": "Auflösung",
+    "at": "Gelöst am",
+    "by": "Gelöst von",
+    "read_only_resolved": "Gelöste Paare sind schreibgeschützt.",
+    "read_only_dismissed": "Verworfene Paare sind schreibgeschützt und werden nie wieder geprüft.",
+    "read_only_open": ""
+  },
+  "detail": {
+    "loading": "Lädt …"
+  },
+  "empty": {
+    "filtered": "Keine Einträge in dieser Auswahl.",
+    "open_inconsistencies": "Keine offenen Widersprüche.",
+    "open_hint_inconsistencies": "Neue Memories werden automatisch geprüft. Der Altbestand läuft über „Altbestand prüfen“.",
+    "open_memories": "Keine offenen Duplikate.",
+    "open_hint_memories": "Neue Memories werden automatisch verglichen. Der Altbestand läuft über „Altbestand prüfen“.",
+    "open_excerpts": "Keine offenen Excerpt-Duplikate.",
+    "open_hint_excerpts": "Der Altbestand läuft über „Altbestand prüfen“."
+  },
+  "unavailable": {
+    "inconsistencies": "Die Widerspruchs-Erkennung ist in dieser Instanz nicht aktiv.",
+    "memories": "Die Duplikat-Erkennung ist in dieser Instanz nicht aktiv.",
+    "excerpts": "Die Excerpt-Liste antwortet nicht. Ohne Dev-Endpunkte gibt es keinen zweiten Weg zu ihr. Die Sammelerkennung läuft trotzdem."
+  },
+  "error": {
+    "not_found": "Dieses Paar gibt es nicht mehr.",
+    "not_an_owner": "Das darf nur, wer Eigentümer der betroffenen Memory ist."
+  },
+  "notice": {
+    "resolved": "Aufgelöst. Die Entscheidung steht im Audit."
+  },
+  "situation": {
+    "count": "{count, plural, =0 {Keine Widersprüche offen.} one {# Widerspruch offen.} other {# Widersprüche offen.}}",
+    "count_capped": "Mindestens {count} Widersprüche offen.",
+    "high": "{count, plural, one {Einer ist hoch eingestuft.} other {# sind hoch eingestuft.}}",
+    "high_capped": "{count, plural, one {Mindestens einer ist hoch eingestuft.} other {Mindestens # sind hoch eingestuft.}}"
+  }
+}

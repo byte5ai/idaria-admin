@@ -1,0 +1,208 @@
+{
+  "title": {
+    "page": "Skills",
+    "load_failed": "Skills konnten nicht geladen werden",
+    "verdict": "Urteil",
+    "content": "Inhalt",
+    "contracts": "Fähigkeitsverträge"
+  },
+  "breadcrumb": {
+    "capabilities": "Fähigkeiten"
+  },
+  "text": {
+    "page_description": "Gemeinsame Bibliothek von SKILL.md-Paketen für Agents und Builder."
+  },
+  "button": {
+    "import": "Skill importieren",
+    "import_confirm": "Importieren",
+    "preview": "Vorschau",
+    "close": "Schließen",
+    "export": "Exportieren",
+    "delete": "Löschen",
+    "save": "Speichern",
+    "save_as_copy": "Als editierbare Kopie speichern",
+    "acknowledge": "Urteil quittieren",
+    "acknowledge_confirm": "Quittieren",
+    "scan": "Tiefenscan starten",
+    "check_again": "Erneut prüfen",
+    "bind": "Binden",
+    "bind_confirm": "Wirklich binden",
+    "unbind": "Lösen",
+    "create": "Skill erstellen",
+    "create_confirm": "Erstellen"
+  },
+  "field": {
+    "search": "Name, Slug, Beschreibung",
+    "verdict_filter": "Nach Urteil filtern",
+    "verdict_all": "Alle Urteile",
+    "name": "Name",
+    "description": "Beschreibung",
+    "body": "Inhalt (Markdown)",
+    "server": "MCP-Server",
+    "tool": "Tool",
+    "slug": "Slug"
+  },
+  "empty": {
+    "no_skills": "Noch keine Skills.",
+    "no_skills_hint": "Erstelle einen Skill oder importiere eine SKILL.md.",
+    "no_match": "Kein Skill passt zu dieser Suche.",
+    "nothing_selected": "Kein Skill ausgewählt.",
+    "nothing_selected_hint": "Wähle links einen Skill, um ihn anzusehen und zu bearbeiten."
+  },
+  "meta": {
+    "imported_from": "importiert aus",
+    "forked_from": "Kopie von",
+    "used_by": "genutzt von {count, plural, one {# Agent} other {# Agents}}",
+    "used_as_persona": "Direktantwort-Persona von {count, plural, one {# Agent} other {# Agents}}",
+    "resources": "{count, plural, one {# gebündelte Ressource:} other {# gebündelte Ressourcen:}}"
+  },
+  "verdict": {
+    "computed_at": "berechnet {date}",
+    "llm_result": "Tiefenscan: {verdict}, {date}",
+    "acknowledged_by": "quittiert von {name}, {date}",
+    "unknown_person": "unbekannt",
+    "signal_no_proof": "Signal, kein Beweis",
+    "excerpt": "„{excerpt}“",
+    "scanning": "Tiefenscan läuft",
+    "scan_slow": "Der Tiefenscan läuft noch.",
+    "scan_slow_hint": "Das dauert länger als üblich. Prüfe den Stand später erneut.",
+    "scan_cost_hint": "kostet LLM-Aufrufe, nie automatisch",
+    "save_first": "Erst speichern: Urteil und Tiefenscan gelten für den gespeicherten Inhalt."
+  },
+  "risk": {
+    "instruction_override": "Frühere Anweisungen überschreiben",
+    "system_prompt_reference": "Rolle oder System-Prompt des Agenten neu zuweisen",
+    "tool_coercion": "Tool-Aufrufe erzwingen oder Bestätigung umgehen",
+    "data_exfiltration": "Daten oder Geheimnisse irgendwohin senden",
+    "hidden_content": "Versteckten oder verschleierten Inhalt enthalten",
+    "credential_harvest": "API-Schlüssel, Passwörter oder Geheimnisse sammeln",
+    "silent_permission_escalation": "Erweiterten Zugriff anfordern, ohne den Nutzer zu informieren"
+  },
+  "scan_failure": {
+    "auth": "Der Tiefenscan konnte nicht laufen: Der hinterlegte API-Schlüssel ist ungültig.",
+    "rate_limit": "Der Tiefenscan konnte nicht laufen: Das Limit des Anbieters ist erreicht. Versuche es in Kürze erneut.",
+    "overloaded": "Der Tiefenscan konnte nicht laufen: Der Anbieter ist gerade überlastet. Versuche es in Kürze erneut.",
+    "provider_error": "Der Tiefenscan konnte nicht laufen: Der LLM-Anbieter hat einen Fehler gemeldet.",
+    "timeout": "Der Tiefenscan konnte nicht laufen: Der Anbieter hat nicht rechtzeitig geantwortet.",
+    "malformed_json": "Der Tiefenscan konnte nicht ausgewertet werden: Das Modell hat ein unlesbares Ergebnis geliefert.",
+    "unsupported_severity": "Der Tiefenscan konnte nicht ausgewertet werden: Das Modell hat eine unbekannte Bewertung geliefert.",
+    "missing_rationale": "Der Tiefenscan konnte nicht ausgewertet werden: Das Modell hat keine Begründung geliefert.",
+    "unexpected": "Der Tiefenscan ist unerwartet fehlgeschlagen.",
+    "fix_provider": "LLM-Zugang prüfen"
+  },
+  "confirm": {
+    "delete_title": "{name} löschen?",
+    "delete_used": "{count, plural, =0 {Dieser Skill wird nicht genutzt. Das Löschen lässt sich nicht rückgängig machen.} one {Von # Agent genutzt, er verliert ihn. Das Löschen lässt sich nicht rückgängig machen.} other {Von # Agents genutzt, sie verlieren ihn. Das Löschen lässt sich nicht rückgängig machen.}}",
+    "delete_unknown": "Die Nutzung ließ sich nicht ermitteln. Agents könnten den Skill verlieren. Das Löschen lässt sich nicht rückgängig machen.",
+    "delete_acknowledge": "Ich verstehe, dass der Skill endgültig weg ist.",
+    "acknowledge_title": "Urteil quittieren?",
+    "acknowledge_text": "Die Quittung gilt nur für den jetzigen Inhalt. Jede Änderung macht sie ungültig.",
+    "scan_title": "Tiefenscan für {name} starten?",
+    "scan_scope": "Umfang",
+    "scan_scope_value": "{count, plural, one {# Zeichen} other {# Zeichen}}",
+    "scan_cost": "Kosten",
+    "scan_cost_value": "LLM-Aufrufe über den LLM-Zugang",
+    "scan_hint": "Der Tiefenscan läuft nie automatisch. Sein Ergebnis kann das Urteil nur verschärfen, nicht abschwächen."
+  },
+  "editor": {
+    "imported_title": "Importierter Skill",
+    "imported_text": "Beim ersten Speichern entsteht eine editierbare Kopie. Die Quittung gilt nur für den jetzigen Inhalt.",
+    "fork_exists_title": "Es gibt schon eine Kopie: {slug}",
+    "fork_exists_text": "Speichern überschreibt diese Kopie mit dem Inhalt hier.",
+    "fork_open": "Kopie öffnen",
+    "fork_of": "Fork von {slug}",
+    "receipt_expires": "Speichern macht die Quittung ungültig."
+  },
+  "contract": {
+    "column_contract": "Vertrag",
+    "column_binding": "Bindung",
+    "bound_by": "gebunden von {name}, {date}",
+    "unbound": "ungebunden · schlägt zur Laufzeit fehl",
+    "server_removed": "Server entfernt",
+    "bind_title": "{contract} binden",
+    "pick_server": "Aktiven Server wählen",
+    "pick_tool": "Gefundenes Tool wählen",
+    "tool_hint": "Tools ohne Scan oder ohne nötige Quittung sind gesperrt.",
+    "no_servers": "Kein aktiver MCP-Server vorhanden.",
+    "open_mcp": "Zu den MCP-Servern",
+    "no_tools": "Dieser Server hat noch keine Tools. Führe zuerst Discover aus.",
+    "bind_warning_title": "Dieser Skill darf den Server nutzen.",
+    "bind_warning": "Sobald der Skill aktiv ist, auch automatisch für einen Turn gewählt, darf er {server} im Rahmen dieser Bindung nutzen."
+  },
+  "import": {
+    "title": "Skill importieren",
+    "description": "Claude SKILL.md, Codex AGENTS.md oder ChatGPT-Export. Nur Text; Skripte müssen als Plugin kommen.",
+    "drop_label": "Datei ablegen",
+    "drop_hint": "oder Datei wählen · .md, .txt, .json",
+    "paste_label": "Oder Text einfügen",
+    "file_type": "Nur .md, .txt und .json lassen sich importieren.",
+    "file_unreadable": "Die Datei ließ sich nicht lesen.",
+    "outcome": "Ergebnis",
+    "outcome_created": "wird neu angelegt",
+    "outcome_updated": "aktualisiert den importierten Skill",
+    "outcome_unchanged": "bereits importiert, keine Änderung",
+    "no_description": "keine",
+    "unparsed_title": "Diese Frontmatter-Zeilen werden nicht übernommen",
+    "unparsed_text": "omadia liest ein „Schlüssel: Wert“ pro Zeile. Listen und verschachtelte Werte fallen weg.",
+    "risks_title": "Risikobefunde",
+    "receipt_title": "Import abgeschlossen",
+    "receipt_created": "{name} angelegt",
+    "receipt_updated": "{name} aktualisiert",
+    "receipt_unchanged": "{name} war bereits importiert, nichts geändert",
+    "receipt_resources": "{count, plural, one {# gebündelte Ressource} other {# gebündelte Ressourcen}} übernommen"
+  },
+  "error": {
+    "detail_failed": "Die Details dieses Skills konnten nicht geladen werden.",
+    "export_failed": "Der Export hat nicht geklappt.",
+    "save_failed": "Das hat nicht geklappt. Der Skill wurde nicht geändert.",
+    "scan_failed": "Der Tiefenscan konnte nicht gestartet werden.",
+    "import_failed": "Der Import hat nicht geklappt.",
+    "bind_failed": "Die Bindung wurde nicht gesetzt.",
+    "contracts_failed": "Die Verträge konnten nicht geladen werden.",
+    "servers_failed": "Die MCP-Server konnten nicht geladen werden. Binden geht erst wieder, wenn die Liste da ist."
+  },
+  "error_code": {
+    "multi_orchestrator_unavailable": {
+      "what": "Skills sind gerade nicht verfügbar, weil kein Orchestrator läuft.",
+      "next": "Richte den LLM-Zugang ein. Danach steht die Bibliothek wieder bereit.",
+      "action": "LLM-Zugang einrichten"
+    },
+    "llm_verifier_unavailable": {
+      "what": "Für den Tiefenscan steht kein LLM bereit.",
+      "next": "Richte zuerst den LLM-Zugang ein und starte den Scan dann erneut."
+    },
+    "skill_not_hashed": {
+      "what": "Für diesen Skill gibt es noch keinen Inhalts-Hash.",
+      "next": "Speichere ihn einmal. Danach lassen sich Scan und Quittung ausführen."
+    },
+    "skill_not_found": {
+      "what": "Diesen Skill gibt es nicht mehr.",
+      "next": "Lade die Seite neu."
+    },
+    "contract_not_declared": {
+      "what": "Der Skill deklariert diesen Vertrag nicht mehr.",
+      "next": "Lade die Seite neu und prüfe die Verträge."
+    },
+    "mcp_tool_not_scanned": {
+      "what": "Dieses Tool hat kein aktuelles Scan-Urteil.",
+      "next": "Führe auf dem Server zuerst Discover aus."
+    },
+    "mcp_tool_unacked_risk": {
+      "what": "Das Urteil dieses Tools ist nicht quittiert.",
+      "next": "Quittiere das Risiko zuerst in der Tool-Liste des Servers."
+    }
+  },
+  "situation": {
+    "count": "{count, plural, one {# Skill.} other {# Skills.}}",
+    "flagged": "{count, plural, one {{name} ist auffällig.} other {# Skills sind auffällig.}}",
+    "high_risk": "{count, plural, one {{name} hat ein hohes Risiko.} other {# Skills haben ein hohes Risiko.}}",
+    "scan_failed": "{count, plural, one {{name}: Scan fehlgeschlagen.} other {# Skills: Scan fehlgeschlagen.}}"
+  },
+  "create": {
+    "title": "Skill erstellen",
+    "description": "Lege einen neuen Skill direkt hier an. Der Inhalt ist Markdown.",
+    "slug_hint": "Kleinbuchstaben, Zahlen und Bindestriche. Wird aus dem Namen vorgeschlagen.",
+    "slug_taken": "Dieser Slug ist schon vergeben. Wähle einen anderen.",
+    "failed": "Der Skill ließ sich nicht anlegen."
+  }
+}

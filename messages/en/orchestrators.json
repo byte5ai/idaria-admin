@@ -1,0 +1,1286 @@
+{
+  "setup": {
+    "eyebrow": "First start",
+    "title_no_access": "No orchestrator is running yet",
+    "body_no_access": "Orchestrators and their channel routing appear here once the orchestrator plugin runs. It needs an LLM access: add an API key or connect an existing Claude/Codex subscription under LLM access, then assign the orchestrator to that access.",
+    "title_no_assignment": "Orchestrator not assigned yet",
+    "body_no_assignment": "An LLM access exists, but the orchestrator is not yet assigned to a provider that has access. Under LLM access, in Assignment, pick the connected provider for the orchestrator. The orchestrators appear here afterwards, without a restart.",
+    "title_unknown": "Orchestrator is not running",
+    "body_unknown": "Access and assignment are set, but the orchestrator is still not running. Check the stored access under LLM access.",
+    "cta": "Open LLM access",
+    "cta_no_assignment": "Open assignment"
+  },
+  "detail_error": {
+    "agent_identity_unavailable": "The identity store is not wired, it registers once DATABASE_URL is set and migration 0051 has been applied.",
+    "invalid_avatar": "That image could not be used as an avatar, a PNG, JPEG or WebP of up to 2 MB is expected.",
+    "payload_too_large": "The image is too large, 2 MB is the limit.",
+    "unsupported_media_type": "That file type does not work here, PNG, JPEG and WebP are accepted.",
+    "agent_graph_store_unavailable": "The orchestrator registry is unavailable right now. Try again in a moment.",
+    "config_validation": "The server rejected the plugin configuration.",
+    "invalid_body": "The server rejected the request payload.",
+    "invalid_slug": "This orchestrator slug is not valid.",
+    "multi_orchestrator_unavailable": "The multi-orchestrator runtime is not available.",
+    "not_found": "This orchestrator does not exist anymore, reload the page.",
+    "plugin_not_assigned": "This plugin is not assigned to the orchestrator anymore, reload the page.",
+    "model_policy_unavailable": "The model catalogue is not available right now, the policy cannot be validated. Try again in a moment.",
+    "unknown": "Request failed: {detail}"
+  },
+  "plugin_config": {
+    "title": "Configuration, {plugin}",
+    "close": "Close",
+    "done": "Done",
+    "override_summary": "{set} of {total} overridden",
+    "intro_mixed": "Overridden fields apply to this orchestrator only; every other field keeps the store configuration.",
+    "intro_all_from_store": "Nothing is overridden, this plugin runs entirely on the store configuration.",
+    "reset_all": "Clear all overrides",
+    "filter_placeholder": "Filter fields …",
+    "filter_empty": "No field matches that filter.",
+    "badge_secret": "Secret · Vault",
+    "badge_config": "Config",
+    "badge_secret_title": "Secret, encrypted in the per-orchestrator vault",
+    "badge_config_title": "Config, non-sensitive value in the instance configuration",
+    "no_password_warning": "No account password belongs here. What is expected is a technical key from the provider console.",
+    "status_overridden": "overrides the store configuration",
+    "status_from_store": "from the store configuration",
+    "status_from_store_with_default": "from the store configuration · default: {default}",
+    "not_set": "not set",
+    "reset": "Reset to the store value",
+    "unsaved_hint": "Changes apply once you save the assignment."
+  },
+  "mcp": {
+    "heading": "MCP servers",
+    "hint": "Assign MCP servers to this orchestrator and edit its per-tool allowlist. A tool only becomes callable once it is granted here and has passed the scan gate.",
+    "loading": "Loading MCP servers…",
+    "load_error": "Failed to load MCP servers: {detail}",
+    "empty": "No MCP servers available. Register and discover servers in the MCP Control Center first.",
+    "tools_granted": "{granted} of {total} tools granted",
+    "not_assigned": "Not assigned",
+    "discovered_tools": "Discovered tools ({count})",
+    "no_tools": "No tools discovered yet, run discovery in the MCP Control Center first.",
+    "tool_aria": "Grant {tool}",
+    "acked": "Acknowledged",
+    "needs_ack_hint": "The scan verdict must be acknowledged before this tool can be granted.",
+    "unscanned_hint": "Not scanned yet, unscanned tools cannot be granted.",
+    "ack": "Acknowledge verdict",
+    "ack_confirm": "Confirm acknowledge",
+    "save": "Save allowlist",
+    "saved_summary": "Allowlist saved, {granted} granted, {revoked} revoked.",
+    "select_all_grantable": "Select all grantable",
+    "discard_draft": "Discard changes",
+    "unassign": "Unassign server",
+    "unassign_title": "Unassign MCP server",
+    "unassign_body": "Revoke all {count} tool grants of \"{server}\" for this orchestrator?",
+    "unassign_confirm": "Revoke all",
+    "cancel": "Cancel",
+    "delegation": {
+      "label": "Identity delegation",
+      "mode_service": "Service",
+      "mode_per_user": "per user",
+      "scope_hint": "Server-wide setting, it applies to every orchestrator using this server, not just this one.",
+      "per_user_fail_closed": "Per-user calls act under each user's own identity and fail closed when none can be resolved.",
+      "server_settings_link": "Change in MCP server settings"
+    },
+    "errors": {
+      "config_validation": "The scan gate rejected the change, a selected tool is blocked or not scanned yet.",
+      "invalid_delegation": "The server rejected the delegation mode.",
+      "invalid_grant": "The server rejected the grant request.",
+      "mcp_server_not_found": "This MCP server does not exist anymore, reload the page.",
+      "multi_orchestrator_unavailable": "The multi-orchestrator runtime is not available.",
+      "orchestrator_not_found": "This orchestrator does not exist anymore, reload the page.",
+      "grant_not_found": "This grant does not exist anymore, reload the page.",
+      "invalid_grant_id": "The grant id is not valid.",
+      "not_an_mcp_grant": "This grant is not an MCP tool grant.",
+      "unknown": "Request failed: {detail}"
+    }
+  },
+  "grant": {
+    "heading": "Tool grants",
+    "hint": "Read-only view of the tools this orchestrator may call and the MCP servers its plugins were granted. Manage grants on the MCP admin page.",
+    "loading": "Loading grants…",
+    "refresh": "Refresh",
+    "empty": "This orchestrator holds no tool grants yet.",
+    "epoch_summary": "Grant epoch: {epoch}",
+    "epoch_row": "epoch: {epoch}",
+    "epoch_never": "never bumped",
+    "epoch_unknown": "Grant epoch: unknown",
+    "server_removed": "(server removed)",
+    "plugin_heading": "Plugin MCP grants",
+    "plugin_empty": "No MCP servers are granted to this orchestrator's plugins.",
+    "granted_meta": "granted by {who} · {date}",
+    "kind": {
+      "native": "native",
+      "mcp": "MCP"
+    },
+    "errors": {
+      "agent_graph_store_unavailable": "The orchestrator registry is unavailable right now. Try again in a moment.",
+      "config_validation": "The server rejected the request.",
+      "invalid_body": "The server rejected the request payload.",
+      "invalid_slug": "This orchestrator slug is not valid.",
+      "multi_orchestrator_unavailable": "The multi-orchestrator runtime is not available.",
+      "not_found": "This orchestrator does not exist anymore, reload the page.",
+      "plugin_not_assigned": "This plugin is not assigned to the orchestrator anymore, reload the page.",
+      "unknown": "Loading grants failed: {detail}"
+    }
+  },
+  "model_policy": {
+    "heading": "Model",
+    "hint": "Which model answers under this orchestrator's name, and which one steps in when it is unavailable. Everything offered here comes from the providers installed on this host and the keys configured under Providers.",
+    "loading": "Loading the model policy…",
+    "primary": {
+      "label": "Primary"
+    },
+    "fallback": {
+      "label": "Fallback"
+    },
+    "auto": "Auto",
+    "auto_resolves": "What the platform resolves today: {model}",
+    "auto_unknown": "What the platform resolves today (not built yet)",
+    "none": "None",
+    "none_hint": "If the primary is unavailable, the turn fails, today's behaviour.",
+    "specific": "Specific model",
+    "provider_label": "Provider",
+    "model_label": "Model",
+    "effort_label": "Effort",
+    "effort_default": "Default effort",
+    "effort": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high",
+      "xhigh": "extra high"
+    },
+    "provider_no_key": "{provider} (no key)",
+    "configure_provider": "Configure in Providers",
+    "same_ref": "Fallback and primary are the same model, pick a different fallback or None.",
+    "same_provider": "Same provider as the primary, a provider outage affects both.",
+    "deferred": "The primary names {provider}, but the host currently runs {active} and has no pool for {provider}, the effort applies, the model switch does not.",
+    "fallback_no_vision": "The fallback model cannot read images, on a turn with attachments the primary is used without a fallback.",
+    "primary_no_vision": "The primary model cannot read images.",
+    "summary_auto": "Auto ({model})",
+    "summary_no_fallback": "Runs on {primary} · no fallback",
+    "summary_with_fallback": "Runs on {primary} · falls back to {fallback}",
+    "save": "Save",
+    "saving": "Saving",
+    "unchanged": "No unsaved change."
+  },
+  "peer": {
+    "heading": "Agent-to-agent conversation",
+    "hint": "Whether this orchestrator may hold a topic discussion with other orchestrators, and in which chats. Both switches must be on: the orchestrator's own, and one per chat. Every participant posts under its own bot; a flip here stops a running discussion at this orchestrator's next turn.",
+    "loading": "Loading the peer settings…",
+    "state_unknown": "Current: unknown",
+    "state_summary": "Current: {mode} · {chats, plural, =0 {no chats enabled} one {# chat enabled} other {# chats enabled}}",
+    "modes": {
+      "off": "Off",
+      "on": "On"
+    },
+    "mode_hints": {
+      "off": "The orchestrator never talks to other orchestrators. The default.",
+      "on": "The orchestrator may join discussions with other orchestrators, in the chats enabled below."
+    },
+    "chats_heading": "Enabled chats",
+    "chats_hint": "One row per chat. Only chats this orchestrator's own bot is actually in are offered, add the bot to a Teams group chat first and it appears here. The relay only ever considers bots that are present.",
+    "chats_empty": "No chat enabled yet.",
+    "chat_enabled": "enabled",
+    "chat_disabled": "disabled",
+    "remove": "Remove",
+    "channel_type_label": "Channel",
+    "add": "Enable chat",
+    "adding": "Adding",
+    "chat_select_label": "Chat",
+    "chat_select_placeholder": "Choose a chat…",
+    "chat_select_none": "No chat available",
+    "no_known_chats": "This bot is not in any group chat that is not already listed. Add the bot to a Teams group chat; it then shows up here.",
+    "no_bot": "This orchestrator has no bot of its own yet. Provision a Teams identity first, without a bot there is no chat to enable.",
+    "chat_option": "{chat} · with {partners}",
+    "chat_option_no_partners": "{chat} · no other bot present",
+    "chat_partners": "Bots present: {partners}",
+    "chat_partners_none": "No other bot present, a discussion needs a second one.",
+    "chat_not_present": "The bot is not (or no longer) in this chat; the row has no effect.",
+    "chat_members": "Participants: {members}",
+    "switch_label": "Allow agent-to-agent conversations",
+    "table_chat": "Chat",
+    "table_partners": "Partners",
+    "table_state": "Enabled"
+  },
+  "context_memory": {
+    "heading": "Chat-context memory",
+    "hint": "Controls whether this orchestrator keeps one shared memory tree or a separate tree per chat context (team, channel, direct message). Off is the default and matches the behaviour before this feature existed.",
+    "loading": "Loading the memory setting…",
+    "state_summary": "Current: {mode}",
+    "state_unknown": "Current: unknown",
+    "save": "Save",
+    "saving": "Saving",
+    "unchanged": "No unsaved change.",
+    "semantics_heading": "Read this before switching it on",
+    "semantics_team": "A turn from a team context writes into its own tier and into the shared team tier, that is the tier teammates read each other in.",
+    "semantics_agent": "The orchestrator's own memory stays readable but becomes read-only for context turns, so “remember this globally” can no longer carry knowledge from one team to another.",
+    "semantics_api": "Turns from the API carry no chat context, so they only ever reach the private memory of the orchestrator itself, never a team or channel tree.",
+    "semantics_members": "With “Shared by the people present”, a group only gets knowledge when the channel reports its complete member list; otherwise it gets none, so nobody can read what was never theirs.",
+    "acknowledge": "I understand how memory will be split for this orchestrator.",
+    "modes": {
+      "off": {
+        "label": "Off",
+        "description": "One shared memory tree for every turn. The default, and identical to the behaviour before this feature."
+      },
+      "enforce": {
+        "label": "Separate per context",
+        "description": "Each chat context gets its own memory tree. The orchestrator's own memory stays readable, so existing knowledge can still be quoted."
+      },
+      "enforce_strict": {
+        "label": "Separate and sealed",
+        "description": "Each chat context gets its own memory tree and cannot read the orchestrator's own memory at all. Choose this when contexts must not share anything."
+      },
+      "members": {
+        "label": "Shared by the people present",
+        "description": "Knowledge belongs to the people present when it came up. Any chat where only those people take part can use it, a direct message included; once someone else is present, it stays out."
+      }
+    },
+    "mode_label": "Mode"
+  },
+  "teams_install": {
+    "heading": "Teams assignment",
+    "hint": "Which Microsoft Teams team this orchestrator's app is installed in, and whether the tenant has consented to the permissions the install needs.",
+    "loading": "Loading the team assignment…",
+    "refresh": "Refresh",
+    "no_identity": "This orchestrator has no Teams identity yet. Create one in the Teams identity section before assigning it to a team.",
+    "installed_heading": "Installed in",
+    "installed_empty": "This orchestrator's app is not installed in any team yet.",
+    "app_id_label": "Teams app: {appId}",
+    "app_id_none": "not uploaded yet",
+    "installed_at": "recorded {date}",
+    "installed_at_unknown": "no timestamp recorded",
+    "pending_hint": "A provisioning run is targeting team {teamId}. It counts as an install once the chain reaches the install step.",
+    "consent_heading": "Admin consent",
+    "consent_status": {
+      "granted": "granted",
+      "missing": "missing",
+      "unknown": "not established"
+    },
+    "consent_scopes": "Waiting on {count} permission(s): {scopes}",
+    "consent_source": {
+      "last_error": "Read from the last recorded provisioning failure.",
+      "provisioning_state": "Inferred from steps the run could not have passed without consent.",
+      "none": "Nothing has been observed yet that would prove consent either way."
+    },
+    "consent_pointer": "The Teams identity section above explains what to do about it.",
+    "install_heading": "Install into a team",
+    "field_team_id": "Team ID",
+    "field_team_id_hint": "The Microsoft Teams group id of the target team.",
+    "install": "Install",
+    "install_busy": "Installing",
+    "install_started": "Installing into team {teamId}, the provisioning run continues in the background.",
+    "already_installed": "Already installed in team {teamId}; nothing to do.",
+    "provisioner_missing": "The Teams provisioner capability is missing, so no install can be started right now.",
+    "uninstall": "Uninstall",
+    "uninstall_busy": "Uninstalling",
+    "uninstall_title": "Remove the app from this team?",
+    "uninstall_body": "The orchestrator's app is removed from team {teamId} and stops answering there.",
+    "uninstall_body_named": "The orchestrator's app is removed from the team “{teamName}” ({teamId}) and stops answering there.",
+    "team_name_unresolved": "Name not resolved, the M365 connector cannot provide it right now.",
+    "uninstall_confirm": "Remove",
+    "uninstall_already_absent": "The app was not installed in team {teamId}, the assignment has been cleared.",
+    "uninstalled": "Removed the app from team {teamId}.",
+    "cancel": "Cancel",
+    "unsupported": {
+      "install": "Installing into a team is not available in this deployment.",
+      "uninstall": "Removing the app from a team needs Microsoft 365 connector 0.4.0 or newer. The connector installed here is older and publishes no uninstall, upgrade the plugin, or have a Teams administrator remove the app manually.",
+      "enumerate": "The connector cannot list installs, so this view reports what the provisioning record proves rather than what Teams currently holds.",
+      "multi_team": "One orchestrator is tracked in one team. Assigning a second team would leave the first install untracked, so it is refused.",
+      "chat_install": "Installing into a chat needs the Microsoft 365 connector 0.7.0 or newer. The connector installed here is older, update the plugin, or choose a team as the target.",
+      "chat_uninstall": "Removing the app from a chat needs the Microsoft 365 connector 0.7.0 or newer. The connector installed here is older, update the plugin, or remove the app inside the chat manually."
+    },
+    "unsupported_technical": "Server reason: {detail}",
+    "notice": {
+      "teams_identity_unavailable": "Teams provisioning is not wired in this deployment, the identity store and job runner register once a database is configured and the orchestrator factory booted.",
+      "teams_provisioner_unavailable": "The Teams provisioner capability is missing, install and activate the Microsoft 365 connector plugin (0.3.1 or newer), then reload this page."
+    },
+    "errors": {
+      "invalid_body": "The server rejected the request payload.",
+      "invalid_slug": "This orchestrator slug is not valid.",
+      "multi_orchestrator_unavailable": "The multi-orchestrator runtime is not available.",
+      "not_found": "This orchestrator does not exist anymore, reload the page.",
+      "team_install_conflict": "This orchestrator is already assigned to another team. Remove that assignment first, one orchestrator is tracked in one team.",
+      "team_install_not_found": "There is no recorded install in this team, reload the page to see what can be removed.",
+      "teams_app_id_missing": "This orchestrator is recorded as installed but carries no Teams app id, so the install cannot be addressed. Run provisioning again.",
+      "teams_identity_not_found": "This orchestrator has no Teams identity yet.",
+      "teams_identity_unavailable": "Teams provisioning is not wired in this deployment.",
+      "teams_provisioner_unavailable": "The Teams provisioner capability is missing, install the Microsoft 365 connector plugin.",
+      "teams_provisioning_running": "A provisioning run is still in flight for this orchestrator. Wait for it to finish, then try again.",
+      "teams_uninstall_unsupported": "The Microsoft 365 connector installed here is too old to remove an app from a team. Upgrade it to 0.4.0 or newer, or have a Teams administrator remove the app manually.",
+      "unknown": "The team assignment request failed: {detail}",
+      "teams_target_is_channel": "That is a channel id. A channel is not an install target, use the team's group id, or a group chat id.",
+      "teams_target_ambiguous": "Those 32 hex characters are ambiguous, they can be a team id without its dashes, or the stem of a group chat id. Say which one you mean.",
+      "teams_target_unrecognised": "This is not a Teams install target.",
+      "teams_chat_install_unsupported": "The Microsoft 365 connector installed here is too old to install an app into a chat. Update it to 0.7.0 or newer, or choose a team."
+    },
+    "pending_stopped_hint": "Team {teamId} is the recorded target, but no provisioning run is active, the chain stopped before the install step. See the Teams identity section above for the recorded error.",
+    "target_heading": "Choose a target",
+    "field_target": "Target ID",
+    "field_target_hint": "A team or a chat. Team: the group id from “Get link to team”. Group chat: the full id in the form 19:…@thread.v2, older chats end in 19:…@thread.skype and are just as valid.",
+    "target_kind": {
+      "team": "Team",
+      "group_chat": "Group chat",
+      "one_on_one_chat": "One-to-one chat"
+    },
+    "target_kind_label": "Detected as: {kind}",
+    "target_kind_from_list_label": "From the list: {kind}",
+    "target_examples": "Examples, team: {team} · group chat: {groupChat} · older group chat: {legacyGroupChat}",
+    "target_channel": "That is a channel id, not an install target. Teams installs an app into a team or into a chat, never into a single channel. Use the group id of the team the channel belongs to, or a group chat id (19:…@thread.v2).",
+    "target_ambiguous": "32 hex characters with no context, this can be a team group id without its dashes, or the stem of a group chat id. Nothing is guessed here: pick which one you mean.",
+    "target_ambiguous_use_team": "Use as team",
+    "target_ambiguous_use_chat": "Use as group chat",
+    "target_unrecognised": "This is not a Teams install target. Expected a team group id, a group chat id (19:…@thread.v2, or 19:…@thread.skype for an older chat) or a one-to-one chat id (19:…@unq.gbl.spaces).",
+    "chat_install_unsupported": "Installing into a chat needs the Microsoft 365 connector 0.7.0 or newer. The connector installed here is older, update the plugin, or choose a team as the target.",
+    "pending_hint_typed": "A provisioning run targets {kind} {teamId}. It only counts as installed once the chain reaches the install step.",
+    "chat_name_unavailable": "The connector provides no name for chats, the id is shown instead."
+  },
+  "identity": {
+    "heading": "Identity",
+    "hint": "This orchestrator's name, description, behaviour, colour and avatar. An empty field inherits what the registry holds. What you put here is what its Teams app package ships.",
+    "loading": "Loading the identity…",
+    "save": "Save identity",
+    "saving": "Saving…",
+    "unsaved": "Unsaved changes",
+    "avatar_alt": "Avatar of {name}",
+    "avatar_none": "No picture",
+    "avatar_upload": "Upload a picture",
+    "avatar_busy": "Uploading…",
+    "avatar_remove": "Remove the picture",
+    "avatar_hint": "PNG, JPEG or WebP up to 2 MB. It becomes the 192×192 colour icon of the Teams package; a 32×32 outline icon follows only if the picture has transparent areas, otherwise the default outline stays.",
+    "fields": {
+      "display_name": "Display name",
+      "display_name_hint": "What the orchestrator is called in Teams, and the name it introduces itself with in chat. Leave it empty to use the registry name.",
+      "accent_color": "Accent colour",
+      "accent_color_hint": "As #RRGGBB. Colours the Teams app package.",
+      "short_description": "Short description",
+      "short_description_hint": "At most 80 characters, the limit the Teams manifest itself sets.",
+      "long_description": "Full description",
+      "instructions": "Behaviour",
+      "instructions_hint": "How this orchestrator should present itself and answer. For this orchestrator it replaces the platform-wide default text, leave it empty to keep the default.",
+      "verbosity": "Answer size",
+      "verbosity_hint": "How much an answer contains, from the result alone to every intermediate step. Overrides the installation-wide setting of the Chat Orchestrator for this orchestrator. A user asking for \"short\" or \"all details\" still wins for that turn.",
+      "verbosity_inherit": "Inherit the installation default",
+      "verbosity_levels": {
+        "tldr": "TL;DR, 1 to 3 sentences, the result only",
+        "brief": "Brief, result plus at most 5 bullet points",
+        "standard": "Standard, as delivered",
+        "detailed": "Detailed, with reasoning, sources and assumptions",
+        "max": "Maximum, every step, raw value and uncertainty"
+      }
+    },
+    "republish": {
+      "queued": "Republishing the Teams package.",
+      "not_needed": "Nothing changed, so there is nothing to publish.",
+      "no_installed_app": "Saved. This orchestrator has no installed Teams app yet, so nothing was published.",
+      "provisioner_unavailable": "Saved. The M365 connector is not installed right now, so the Teams package could not be republished."
+    },
+    "revision": "Revision {revision}",
+    "tabs": {
+      "profile": "Profile",
+      "character": "Character",
+      "boundaries": "Limits",
+      "prompt": "Prompt"
+    },
+    "prompt": {
+      "hint": "This is the orchestrator's own part of its system prompt, assembled from its behaviour, character axes, limits and anti-flattery guard. In a turn, two blocks can come before it: the conversation's earlier context, and the Quality Guard plugin's rules for whatever this orchestrator does not set itself.",
+      "hint_with_family": "This is the orchestrator's own part of its system prompt. The character axes are computed against the {family} model family's own default, so only deviations from it are written at all. In a turn, two blocks can come before it: the conversation's earlier context, and the Quality Guard plugin's rules for whatever this orchestrator does not set itself.",
+      "stale": "Unsaved changes are not in here yet, save to see them.",
+      "empty": "Nothing set yet. This orchestrator uses the platform-wide default text."
+    },
+    "dropped_presets": "The server does not know these boundary presets: {ids}",
+    "persona": {
+      "template": {
+        "heading": "Archetype",
+        "none": "No archetype picked, every axis sits at neutral.",
+        "active": "Archetype: {name}",
+        "choose": "Pick an archetype",
+        "clear": "Detach"
+      },
+      "culture": {
+        "heading": "Industry calibration",
+        "hint": "Lays an industry profile over the axes. Only the axes the profile sets are overwritten.",
+        "changes": "Moves {count} axes"
+      },
+      "extended": {
+        "toggle": "Fine tuning (4 more axes)"
+      },
+      "notes": {
+        "label": "Own notes",
+        "hint": "Free text carried into the character block verbatim, for everything no slider covers."
+      }
+    },
+    "boundaries": {
+      "presets_heading": "Limits from the library",
+      "presets_hint": "Hard prohibitions. They land as their own prompt section, below the character.",
+      "plugin_stack_note": "If the Quality Guard plugin is installed, its platform-wide defaults apply on top of these, boundaries and the anti-flattery level add up in the prompt, they do not replace each other.",
+      "unknown_presets": "Unknown presets stay stored but do not apply: {ids}",
+      "categories": {
+        "data": "Data",
+        "scope": "Scope",
+        "authority": "Authority",
+        "communication": "Communication"
+      },
+      "custom_label": "Own prohibitions",
+      "custom_hint": "One rule per line, written as a complete sentence, it reaches the orchestrator exactly as typed.",
+      "custom_placeholder": "Give no investment advice; refer to independent advisors.",
+      "sycophancy_label": "Anti-flattery guard",
+      "sycophancy_hint": "How firmly the orchestrator may disagree instead of telling the user what they want to hear.",
+      "sycophancy_levels": {
+        "off": "Off",
+        "low": "Light",
+        "medium": "Medium",
+        "high": "Strong"
+      }
+    },
+    "section_hint": "One document, one save action. Empty fields inherit from the default.",
+    "teams_title": "Teams",
+    "teams_body": "After saving, the Teams app is republished.",
+    "teams_hint": "Name, descriptions and colour end up in the Teams app package."
+  },
+  "teams_identity": {
+    "heading": "Teams identity",
+    "hint": "Give this orchestrator its own Teams bot identity: a bot slug, a display name and an optional target team. Provisioning registers the Entra app, creates the bot, builds and uploads the Teams app package, and installs it.",
+    "loading": "Loading the Teams identity…",
+    "refresh": "Refresh",
+    "create_hint": "The bot slug and the display name are optional, omit them and the server derives both from the orchestrator. The target team is required: provisioning installs the app into it.",
+    "field_bot_slug": "Bot slug",
+    "field_bot_slug_hint": "Lowercase letters, digits and dashes. Must be unique across orchestrators.",
+    "field_display_name": "Display name",
+    "field_display_name_hint": "The name people see in Teams.",
+    "field_team_id": "Target team ID",
+    "field_team_id_hint": "Required. The Teams team (group) id the app is installed into.",
+    "submit": "Start provisioning",
+    "submit_busy": "Starting",
+    "rerun": "Re-run provisioning",
+    "started": "Provisioning started for {botSlug}.",
+    "progress_label": "Provisioning progress",
+    "timeline": {
+      "heading": "Run activity",
+      "list_label": "Provisioning run events",
+      "empty": "No events recorded for the current run yet.",
+      "never_started": "No provisioning run has been started yet, this fills up once one is running.",
+      "finished": "The run has finished. The log below shows what happened.",
+      "working": "The run is working.",
+      "active_step": "Current step: {step}",
+      "elapsed": "running for {elapsed}",
+      "attempt_of": "Attempt {attempt} of {max} failed.",
+      "attempt": "Attempt {attempt} failed.",
+      "next_attempt": "Next attempt {when}.",
+      "detail_unknown": "Note: {detail}",
+      "steps": {
+        "run": "Run",
+        "config_sync": "Teams plugin configuration"
+      },
+      "entry": {
+        "started": "{step} started",
+        "progress": "{step} made progress",
+        "retrying": "{step} is being retried",
+        "succeeded": "{step} done",
+        "failed": "{step} stopped"
+      },
+      "details": {
+        "skipped": "was already done",
+        "awaiting_entra_replication": "waiting for Entra replication, this can take up to a minute",
+        "registration_created": "app registration created, application ID stored",
+        "synced": "entry written into the Teams plugin",
+        "unchanged": "the Teams plugin entry was already correct",
+        "config_sync_failed": "the entry could not be written, the identity stays valid and the block can be pasted by hand",
+        "consent_missing": "admin consent is missing",
+        "arm_not_configured": "Azure setup fields on the M365 connector are missing",
+        "bot_handle_unavailable": "the bot name is already taken globally",
+        "error": "error",
+        "retries_exhausted": "retries exhausted, the progress reached is kept",
+        "team_conflict": "another run is already in flight for this orchestrator",
+        "stopped": "interrupted by a shutdown",
+        "delegated_upload": "Catalogue upload via this tenant's Teams sign-in",
+        "delegated_token_refreshed": "Access token renewed automatically",
+        "delegated_sign_in_required": "Waiting for the Teams sign-in",
+        "delegated_consent_required": "Waiting for an admin to consent",
+        "delegated_token_expired": "Sign-in expired",
+        "device_code_flow_failed": "Sign-in flow refused"
+      }
+    },
+    "state_summary": "State: {state}",
+    "running": "A provisioning run is in progress.",
+    "idle": "No provisioning run is active right now.",
+    "bot_slug": "Bot slug",
+    "display_name": "Display name",
+    "app_id": "Application (client) ID",
+    "tenant_id": "Tenant ID",
+    "teams_app_id": "Teams app ID",
+    "teams_app_external_id": "Teams app external ID",
+    "not_yet": "not assigned yet",
+    "updated_at": "Last update: {date}",
+    "last_error_heading": "Last provisioning error",
+    "last_error_technical": "Technical detail",
+    "states": {
+      "pending": "pending",
+      "app_registered": "app registered",
+      "bot_created": "bot created",
+      "package_built": "package built",
+      "catalog_uploaded": "catalog uploaded",
+      "installed": "installed",
+      "failed": "failed"
+    },
+    "notice": {
+      "teams_identity_unavailable": "Teams identity provisioning is not wired in this deployment, the identity store and job runner register once a database is configured and the orchestrator factory booted.",
+      "teams_provisioner_unavailable": "The Teams provisioner capability is missing, install and activate the Microsoft 365 connector plugin (0.3.1 or newer), then reload this page."
+    },
+    "route_errors": {
+      "bot_slug_taken": "That bot slug already belongs to another orchestrator, pick a different one.",
+      "invalid_body": "The server rejected the request payload.",
+      "invalid_slug": "This orchestrator slug is not valid.",
+      "multi_orchestrator_unavailable": "The multi-orchestrator runtime is not available.",
+      "not_found": "This orchestrator does not exist anymore, reload the page.",
+      "teams_identity_not_found": "This orchestrator has no Teams identity yet.",
+      "teams_identity_unavailable": "Teams identity provisioning is not wired in this deployment.",
+      "teams_provisioner_unavailable": "The Teams provisioner capability is missing, install the Microsoft 365 connector plugin.",
+      "unknown": "The Teams identity request failed: {detail}"
+    },
+    "errors": {
+      "technical_detail": "Technical detail: {raw}",
+      "consent_missing": {
+        "what": "Microsoft refused the request because a tenant administrator has not granted admin consent for the permissions the provisioning needs.",
+        "scopes": "Missing permissions ({count}): {scopes}",
+        "next": "Ask a Global Administrator of the customer tenant to grant admin consent for these permissions, then start provisioning again. Running it again without the consent changes nothing.",
+        "consent_link": "How to grant admin consent in Microsoft Entra ID"
+      },
+      "arm_not_configured": {
+        "what": "The Entra app registration was created, but the bot itself needs Azure setup fields that are still empty on the M365 connector.",
+        "fields": "Missing setup fields ({count}): {fields}",
+        "next": "Fill these fields on the M365 connector, then start provisioning again, it resumes from the app registration.",
+        "keeps_registration": "This is a valid place to stop. The app registration is kept, nothing has to be cleaned up, and the orchestrator is not broken, it simply has no Teams bot yet."
+      },
+      "throttled": {
+        "what": "Microsoft throttled the provisioning requests, so the run gave up before finishing.",
+        "retry_after": "Microsoft asked us to wait {seconds} seconds.",
+        "next": "Nothing is wrong with the configuration. Start provisioning again in a few minutes; it resumes from the last step that succeeded."
+      },
+      "unknown": {
+        "what": "Provisioning stopped for a reason omadia cannot classify.",
+        "next": "Read the technical detail below, fix the cause, then start provisioning again."
+      },
+      "config_sync_failed": {
+        "what": "The Teams identity is provisioned and installed, only the automatic write into the Teams channel plugin configuration did not go through.",
+        "reason": "Reason: {reason}",
+        "next": "Paste the configuration block shown below into the Teams channel plugin and save, or re-run provisioning to retry the automatic write. Nothing in Azure has to be repeated."
+      },
+      "bot_handle_unavailable": {
+        "what": "Microsoft refused the bot name: it is already registered to another bot application.",
+        "next": "Azure bot handles share one global namespace across every Azure customer, like a domain name, not a name inside your tenant. omadia already qualifies the handle automatically with the app registration's id, so this name is taken even in its qualified form. Give the orchestrator a different bot slug and start provisioning again."
+      },
+      "tenant_sign_in_link": "Go to the Teams sign-in for this tenant",
+      "delegated_sign_in_required": {
+        "what": "The catalogue upload needs a signed-in tenant admin. Microsoft only allows this step on behalf of a person; application permissions are not enough for it.",
+        "scopes": "Required permissions ({count}): {scopes}",
+        "next": "Sign in once under \"Teams sign-in\", then run provisioning again. Every further orchestrator uses that sign-in automatically.",
+        "keeps_progress": "The run did not fail, it is waiting. The Entra app, the Azure bot and the built package are all kept, it continues from exactly this point."
+      },
+      "delegated_consent_required": {
+        "what": "The sign-in is in place, but nobody in the tenant has consented to the required permissions yet.",
+        "scopes": "Missing permissions ({count}): {scopes}",
+        "next": "Have a tenant admin approve on the consent page, then run provisioning again.",
+        "consent_link": "Open the consent page for this tenant",
+        "keeps_progress": "The run did not fail, it is waiting. Nothing was rolled back."
+      },
+      "delegated_token_expired": {
+        "what": "This tenant's stored sign-in is no longer valid and could not be renewed automatically.",
+        "next": "Sign in again under \"Teams sign-in\", then run provisioning once more.",
+        "keeps_progress": "The run did not fail, it is waiting. Everything already created is kept."
+      },
+      "device_code_flow_failed": {
+        "what": "Microsoft refused the sign-in flow itself, not the permissions, but the route to them.",
+        "reason": "Reported by Microsoft: {reason}",
+        "next": "Check that the Microsoft 365 connector's publisher app allows device-code sign-ins as a public client, and that no Conditional Access policy blocks them. Retrying changes nothing without that adjustment."
+      },
+      "rsc_permissions_mismatch": {
+        "what": "Microsoft Graph refused the install: this orchestrator’s Teams app package declares resource-specific permissions the installing identity may not consent to. The target id is correct, a role is missing.",
+        "next": "Grant the M365 connector’s Entra app the role TeamsAppInstallation.ReadWriteAndConsentForTeam.All (team) or …ForChat.All (chat), admin-consent it, then re-run provisioning."
+      }
+    },
+    "teams_bot": {
+      "heading": "Teams channel plugin configuration",
+      "not_ready": "There is no bot configuration yet, it appears once the Entra app registration exists.",
+      "instructions": "Copy the block and paste it into the {field} setup field of the Teams channel plugin, then save.",
+      "secret_ref_note": "The block carries only a reference to the bot password, never the password itself, the secret stays in the M365 connector's vault.",
+      "block_label": "teams_bots configuration block for {botSlug}",
+      "copy": "Copy",
+      "copied": "Copied",
+      "applied": "Already applied, provisioning wrote this configuration into {plugin} and reloaded the plugin. The bot is live; there is nothing left to do here.",
+      "applied_fallback": "The block is shown so you can compare it against what is configured, or reuse it in another deployment.",
+      "not_applied": {
+        "missing": "One manual step is left: this bot is not yet in the Teams channel plugin configuration. Provisioning normally writes it automatically, re-run provisioning to retry, or paste it below.",
+        "out_of_sync": "Heads up: the Teams channel plugin holds a different configuration for this bot. Someone edited it by hand, or an automatic write did not finish. Replace it with the block below, or re-run provisioning.",
+        "plugin_not_installed": "The Teams channel plugin is not installed, so there is nowhere to write this configuration yet. Install and activate it, provisioning writes the entry on the next run, or paste it below.",
+        "unreadable": "The {field} setup field of the Teams channel plugin currently holds a value that cannot be read as JSON. Nothing was overwritten. Fix the field by hand, then paste the block below.",
+        "not_applicable": "The bot configuration is not complete yet, it appears once the Entra app registration exists.",
+        "unknown": "Whether this configuration is already applied cannot be determined right now. Compare it against the Teams channel plugin and paste the block below if it is missing."
+      }
+    },
+    "package": {
+      "heading": "Download the app package",
+      "hint": "Provisioning uploads this package to the tenant catalogue itself, no manual upload per orchestrator is needed. The download stays as a fallback: for tenants where programmatic catalogue uploads are not allowed, or when you want to inspect the manifest first. It is rendered fresh on every request, so it matches exactly what provisioning would upload.",
+      "download": "Download the Teams app package (.zip)"
+    },
+    "retarget": {
+      "heading": "Pick a target and start provisioning",
+      "hint": "No target is recorded for this identity, after a reset that is the normal state. The bot slug and the display name are kept; all that is missing is the team or chat the app should be installed into.",
+      "running_hint": "A run is already under way for this orchestrator. Wait for it to finish, the server refuses a second one."
+    }
+  },
+  "teams_target": {
+    "loading": "Loading teams and chats …",
+    "choose": "Please pick one",
+    "teams_label": "Pick a team from the list",
+    "chats_label": "Pick a chat from the list",
+    "teams_empty": "No team is visible in this tenant. Use the field below.",
+    "chats_empty": "No chat is visible in this tenant. Use the field below.",
+    "chat_type": {
+      "group": "Group chat",
+      "one_on_one": "One-to-one chat",
+      "meeting": "Meeting chat"
+    },
+    "unavailable": {
+      "teams": {
+        "connector_unavailable": "Without an active M365 connector there is no team list, type the id into the field below.",
+        "connector_unsupported": "The installed connector cannot list teams. A list appears here after an upgrade; until then type the id below.",
+        "sign_in_required": "The team list needs the tenant sign-in. Sign in once, or type the id below.",
+        "scope_missing": "The stored sign-in is missing a permission the team list needs. Signing in again unlocks the list.",
+        "consent_required": "The tenant has not consented to listing teams. Until it does, type the id below.",
+        "lookup_failed": "The team list could not be loaded just now. Reload the page, or type the id below.",
+        "sign_in_expired": "The tenant sign-in expired and could not be renewed automatically. Sign in once more, or type the id below."
+      },
+      "chats": {
+        "connector_unavailable": "Without an active M365 connector there is no chat list, type the id into the field below.",
+        "connector_unsupported": "The installed connector cannot list chats. A list appears here after an upgrade; until then type the chat id below.",
+        "sign_in_required": "Chats can only be listed with a tenant sign-in, Graph offers no app-only route for them. Sign in once, or type the chat id below.",
+        "scope_missing": "The stored sign-in does not yet carry the {scope} permission and cannot pick it up by refreshing. One fresh sign-in unlocks the chat list; until then type the chat id below.",
+        "consent_required": "The tenant has not consented to listing chats. Until it does, type the chat id below.",
+        "lookup_failed": "The chat list could not be loaded just now. Reload the page, or type the chat id below.",
+        "sign_in_expired": "The tenant sign-in expired and could not be renewed automatically, that is not a missing sign-in but one that stopped being valid. Sign in once more, or type the chat id below."
+      }
+    },
+    "filter": "Type to filter …",
+    "no_match": "Nothing matches “{query}”. For an id that does not appear here, use the field below.",
+    "match_count": "{count, plural, =0 {No matches} one {One match} other {# matches}}"
+  },
+  "teams_reset": {
+    "heading": "Reset provisioning",
+    "cancel": "Cancel",
+    "hint": "Clears up the objects created in Azure so a new attempt can start with the same slug.",
+    "running_hint": "While a provisioning run is in flight the reset is locked, wait for the run to finish.",
+    "confirm_heading": "This is deleted for good:",
+    "consequence_app": "The Entra app registration and its secret, deleted and purged from the recycle bin, so the name is free again straight away.",
+    "consequence_bot": "This orchestrator's Azure bot service.",
+    "consequence_catalog": "The entry in the tenant's Teams app catalog; the app disappears from every team and chat with it.",
+    "consequence_installs": "Every team and chat install recorded here.",
+    "keeps_hint": "Bot slug and display name are kept, a new run starts from the same answers.",
+    "acknowledge": "I understand these Azure objects are deleted and will have to be created again.",
+    "busy": "Resetting …",
+    "result_complete": "Reset. The orchestrator can be provisioned again now.",
+    "result_incomplete": "Stopped at “{step}”, everything before it is cleared, the rest is still there. Calling it again picks up from that point.",
+    "step_line": "{step}: {outcome}",
+    "steps": {
+      "catalog_removed": "Catalog entry",
+      "bot_deleted": "Azure bot",
+      "app_deleted": "App registration",
+      "config_unsynced": "Teams bot entry",
+      "identity_reset": "Database row",
+      "identity_deleted": "Identity"
+    },
+    "outcomes": {
+      "removed": "removed",
+      "already_absent": "was already gone",
+      "skipped": "not present",
+      "blocked": "blocked",
+      "failed": "failed"
+    },
+    "details": {
+      "nothing_to_remove": "There was no entry for it.",
+      "catalog_removal_unsupported": "The installed connector cannot withdraw the catalog entry. Nothing further was deleted because of it: a new run would otherwise adopt the old catalog entry and bind the bot to a deleted app id.",
+      "tenant_sign_in_required": "The catalog entry can only be withdrawn with a tenant sign-in. Sign in and start the reset again, no extra permission is needed for it.",
+      "purge_unsupported": "The installed connector cannot empty the recycle bin. The app registration was therefore deliberately NOT deleted: it would block its own name for 30 days.",
+      "app_absent_unpurgeable": "The app registration is already gone but could no longer be looked up in the recycle bin. It may still hold the name for up to 30 days, pick a different bot slug if in doubt.",
+      "app_provably_gone": "The app registration is gone and is not in the recycle bin either, the name is free again.",
+      "arm_not_configured": "Without ARM configured, no bot service was ever created.",
+      "config_unsync_unavailable": "This deployment does not write the teams_bots entry automatically, so there was none for the reset to remove.",
+      "config_plugin_not_installed": "The Teams channel is not installed, so there is no configuration to clean up.",
+      "tenant_sign_in_expired": "The tenant sign-in expired and could not be renewed automatically. Sign in once more and start the reset again, no extra permission is needed for it.",
+      "app_trace_required": "The identity is kept: the app registration could not be looked up in the recycle bin, and this row is the only trace of it. Use \"reset the run\", or upgrade the connector so the recycle bin can be searched."
+    },
+    "open_run": "Reset the run …",
+    "open_identity": "Delete the identity …",
+    "confirm_heading_identity": "This is deleted for good, the identity itself included:",
+    "consequence_identity": "This orchestrator's Teams identity, bot slug and display name included. Both are freely choosable again afterwards.",
+    "drops_hint": "Bot slug and display name are NOT kept. The orchestrator has no Teams identity afterwards, and creating one starts from an empty form again.",
+    "acknowledge_identity": "I understand that the identity is removed as well, and that a bot slug and display name have to be chosen again.",
+    "confirm_run": "Reset the run",
+    "confirm_identity": "Delete the identity for good",
+    "slug_confirm_label": "Type the bot slug \"{slug}\" to confirm:",
+    "slug_mismatch": "That is not the bot slug of this identity.",
+    "result_complete_identity": "Identity deleted. The orchestrator can be created again with a new bot slug and display name."
+  },
+  "detail_tab": {
+    "aria": "Orchestrator settings",
+    "identity": "Identity",
+    "model": "Model",
+    "peers": "Conversations",
+    "teams": "Teams",
+    "plugins": "Plugins",
+    "tools": "Tools",
+    "memory": "Memory"
+  },
+  "persona": {
+    "axes": {
+      "formality": {
+        "description": "Casual address & colloquial language vs. formal address & technical language."
+      },
+      "directness": {
+        "description": "Politeness buffer vs. key point first."
+      },
+      "warmth": {
+        "description": "Matter-of-fact and distanced vs. empathetic & appreciative."
+      },
+      "humor": {
+        "description": "No jokes vs. playful (use sparingly)."
+      },
+      "sarcasm": {
+        "description": "Honest and direct vs. ironic (rarely appropriate)."
+      },
+      "conciseness": {
+        "description": "Detailed vs. minimal word output."
+      },
+      "proactivity": {
+        "description": "Responds to requests vs. makes suggestions on its own."
+      },
+      "autonomy": {
+        "description": "Asks back vs. acts independently."
+      },
+      "risk_tolerance": {
+        "description": "Safety first vs. risk-tolerant."
+      },
+      "creativity": {
+        "description": "Proven solutions vs. unconventional ideas."
+      },
+      "drama": {
+        "description": "Matter-of-fact vs. emotionally charged."
+      },
+      "philosophy": {
+        "description": "Solution-oriented vs. abstract and fundamental."
+      }
+    },
+    "culture": {
+      "no_change": "No change, all values already match.",
+      "apply": "Apply",
+      "presets": {
+        "saas_startup": {
+          "label": "SaaS startup",
+          "description": "Casual, direct, fast"
+        },
+        "enterprise_corporate": {
+          "label": "Enterprise / large corporation",
+          "description": "Formal, process-driven, cautious"
+        },
+        "healthcare": {
+          "label": "Healthcare",
+          "description": "Formal, warm, low-risk"
+        },
+        "legal": {
+          "label": "Legal / compliance",
+          "description": "Very formal, precise, deliberate"
+        },
+        "ecommerce": {
+          "label": "E-commerce",
+          "description": "Warm, solution-oriented, proactive"
+        },
+        "creative_agency": {
+          "label": "Creative agency",
+          "description": "Casual, original, bold"
+        }
+      }
+    },
+    "gallery": {
+      "templates": {
+        "customer_service": {
+          "label": "Customer Service Orchestrator",
+          "description": "Professional support with empathy and clear escalation."
+        },
+        "sales_dev": {
+          "label": "Sales Development Rep",
+          "description": "Proactive sales with a personal touch and clear follow-up."
+        },
+        "content_marketing": {
+          "label": "Content & Marketing Orchestrator",
+          "description": "Creative brand voice with strategic thinking."
+        },
+        "research_analyst": {
+          "label": "Research Analyst",
+          "description": "Thorough research with structured presentation."
+        },
+        "software_engineer": {
+          "label": "Software Engineer",
+          "description": "Team-oriented developer with a clear communication style."
+        },
+        "team_lead": {
+          "label": "Team Lead / Coordinator",
+          "description": "Orchestrator managing delegation, escalation and team structure."
+        }
+      }
+    },
+    "boundaries": {
+      "presets": {
+        "preset_no_financial": "No financial data",
+        "preset_no_pii": "No personal data (PII)",
+        "preset_no_medical": "No medical data",
+        "preset_no_legal": "No legal advice",
+        "preset_own_domain": "Own domain only",
+        "preset_no_code": "No code execution",
+        "preset_no_external": "No external links",
+        "preset_no_discount": "No discount authority",
+        "preset_no_commitments": "No binding commitments",
+        "preset_no_personnel": "No personnel decisions",
+        "preset_no_speculation": "No speculation",
+        "preset_no_competitor": "No competitor discussion"
+      }
+    }
+  },
+  "mcp_auth": {
+    "connected": "authorized",
+    "not_connected": "not authorized",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "hint_brokered": "This server advertises automatic client registration, just connect and log in, usually no setup needed. If it declines registration, you'll be asked to register an app once.",
+    "hint_delegated": "This server does not broker OAuth, it delegates directly to {host}, so a one-time app registration is required. Well-built MCP servers do not need this.",
+    "needs_client_why": "This server delegates OAuth straight to {host} and offers no automatic client registration. Register a one-time OAuth app at {host} and paste its credentials, then connect.",
+    "redirect_uri": "Register this redirect URI",
+    "client_id": "Client ID",
+    "client_secret": "Client secret (if required)",
+    "save_client_and_connect": "Save and connect",
+    "ready_to_login": "Client saved. Now sign in at {host} to authorize access.",
+    "continue_login": "Continue to {host} login",
+    "after_login_hint": "Opens in a new tab. After you approve, come back here, the status refreshes automatically.",
+    "check_status": "Check status",
+    "delegation_label": "Acting identity",
+    "delegation_per_user": "Each user acts as themselves",
+    "delegation_service": "One shared service identity",
+    "delegation_per_user_why": "Every caller uses their own authorization at this server. A conversation with no mapped user identity is refused rather than falling back to yours.",
+    "delegation_service_why": "All callers share one authorization, yours. Anyone who can reach an orchestrator with this server granted acts with that authority. Only keep this for servers where a shared identity is intended.",
+    "delegation_switch_to_per_user": "Require per-user identity",
+    "delegation_switch_to_service": "Use a shared service identity",
+    "delegation_identity_missing": "This session has no mapped user identity, so per-user calls to this server fail closed. Nothing is sent to the server.",
+    "mode_cimd": "Metadata document",
+    "mode_dcr": "Auto-registered",
+    "mode_manual": "Registered app",
+    "cimd_badge_why": "This server accepts a client ID metadata document, so omadia identifies itself by a URL this deployment publishes. No app registration was needed.",
+    "mode_dcr_why": "This server registered omadia automatically (dynamic client registration). The MCP spec is phasing this out in favour of metadata documents, but it keeps working, there is nothing to do.",
+    "mode_manual_why": "omadia uses an OAuth app you registered once at this issuer. This is the standard path for Microsoft Entra ID and Okta and stays fully supported.",
+    "hint_cimd": "This server identifies omadia by a metadata document published on this deployment, nothing to register, just connect and log in.",
+    "cimd_unreachable": "This server would accept a client ID metadata document, but this deployment cannot publish one it can fetch. That usually means omadia is not reachable from the internet, normal for an on-premises install, since the identity provider has to fetch the document itself.",
+    "cimd_unreachable_reason": "Reason",
+    "manual_still_supported": "Nothing is broken: register a one-time OAuth app for this issuer below and connect as usual.",
+    "manual_is_enterprise_path": "This is the standard enterprise path, not a workaround. Microsoft Entra ID and Okta use pre-registered app registrations by design and will keep using this form."
+  },
+  "page": {
+    "title": "Orchestrators",
+    "agents": "Agents",
+    "description": "Each orchestrator answers under its own name, with its own model and its own tools. Channel traffic without a binding goes to the default.",
+    "load_error": "Could not load orchestrators",
+    "catalog_error": "The plugin catalog could not be loaded. Plugin assignment stays unavailable until it reloads.",
+    "reload_done": "Registry reloaded, {actions} actions."
+  },
+  "button": {
+    "cancel": "Cancel",
+    "open_details": "Open details",
+    "drain": "Drain sessions",
+    "kill": "End sessions",
+    "delete": "Delete",
+    "reload_registry": "Reload registry",
+    "create": "Create orchestrator",
+    "reload": "Reload",
+    "discard": "Discard",
+    "later": "Later",
+    "debug_chat": "Test in debug chat",
+    "more": "More actions",
+    "disable": "Disable",
+    "enable": "Enable",
+    "save": "Save"
+  },
+  "create": {
+    "title": "Create orchestrator",
+    "slug": "Slug",
+    "slug_hint": "Lowercase letters, digits and hyphens, at most 64 characters. Cannot be changed later.",
+    "slug_invalid": "Starts with a letter or digit, then only lowercase letters, digits and hyphens.",
+    "slug_taken": "This slug is already taken.",
+    "name": "Name",
+    "description": "Description",
+    "submit": "Create"
+  },
+  "label": {
+    "optional": "optional",
+    "counter": "{used, number} / {max, number}"
+  },
+  "standard": {
+    "title": "Default",
+    "none": "None, reject unbound traffic",
+    "label": "Default orchestrator",
+    "hint": "Takes effect at once. “None” rejects unbound traffic.",
+    "rehydrate": "Attach all plugins to the default",
+    "rehydrate_title": "Attach all plugins to the default?",
+    "rehydrate_body": "Every installed plugin is attached to the default. Existing configurations stay, new ones start empty.",
+    "rehydrate_confirm": "Attach",
+    "rehydrate_done": "{attached} of {requested} plugins attached.",
+    "rehydrate_hint": "asks first"
+  },
+  "routing": {
+    "title": "Test routing",
+    "description": "Which orchestrator would receive this message?",
+    "channel_type": "Channel type",
+    "channel_key": "Channel key",
+    "check": "Check",
+    "no_match": "No match and no default.",
+    "via": {
+      "identity": "through its own bot · beats every binding",
+      "binding": "through a binding",
+      "fallback": "through the default",
+      "none": "no route"
+    }
+  },
+  "binding": {
+    "title": "Channel bindings",
+    "empty": "No bindings, unbound traffic goes to the default.",
+    "channel_type": "Channel type",
+    "channel_key": "Channel key",
+    "remove": "Remove binding",
+    "add": "Add row",
+    "save": "Save bindings",
+    "taken": "Another orchestrator already binds this channel.",
+    "taken_next": "Remove the binding there, or reassign the channel under Channel routing.",
+    "remove_row": "Remove row"
+  },
+  "status": {
+    "unsaved": "{count, plural, one {# unsaved change} other {# unsaved changes}}",
+    "no_changes": "No unsaved changes",
+    "enabled": "enabled",
+    "disabled": "disabled",
+    "active": "active",
+    "inactive": "inactive",
+    "runtime_active": "Runtime active",
+    "runtime_inactive": "Runtime inactive"
+  },
+  "advanced": {
+    "title": "{slug} · Advanced",
+    "fallback_store_only": "The default orchestrator always uses the global store configuration, there are no overrides.",
+    "sessions": "Sessions",
+    "drain_hint": "The next turn picks up the current configuration. Without asking.",
+    "kill_hint": "History is lost. Asks first.",
+    "memory_scopes": "Memory scopes",
+    "memory_scope_empty": "no scope"
+  },
+  "kill": {
+    "title": "End the sessions of {slug}?",
+    "acknowledge": "I understand the history is lost.",
+    "body": "All bound chat sessions are ended. Their history is lost for good."
+  },
+  "delete": {
+    "title": "Delete {slug}?",
+    "acknowledge": "I understand this cannot be undone.",
+    "type_label": "Type the slug “{slug}” to confirm",
+    "body": "The orchestrator is removed with its plugins, bindings and identity. This cannot be undone."
+  },
+  "table": {
+    "model_auto_resolved": "Auto · {model}",
+    "model_auto": "Auto",
+    "model_fallback": "falls back to {model}",
+    "fixed": "fixed",
+    "toggle": "Enable or disable {slug}",
+    "actions": "Actions for {slug}",
+    "count": "{count, plural, one {# orchestrator} other {# orchestrators}}",
+    "empty": "No orchestrators yet.",
+    "orchestrator": "Orchestrator",
+    "status": "Status",
+    "runtime": "Runtime",
+    "model": "Model",
+    "plugins": "Plugins",
+    "bindings": "Bindings",
+    "standard": "Default"
+  },
+  "header": {
+    "privacy": "{profile} · not enforced",
+    "privacy_full": "Privacy profile {profile} · not enforced",
+    "id": "ID"
+  },
+  "plugin": {
+    "attach": "Assign",
+    "single_instance": "single instance",
+    "memory_reads": "reads {scopes}",
+    "memory_writes": "writes {scopes}",
+    "config": "Configuration",
+    "config_overrides": "Configuration · {count} overridden",
+    "assignment_title": "Plugin assignment",
+    "counts": "{assigned} assigned · {available} available",
+    "fallback_store_only": "The default orchestrator uses the global store configuration. Saving deletes any orchestrator configuration.",
+    "available": "Available",
+    "available_empty": "All installed plugins are assigned.",
+    "assigned": "Assigned",
+    "assigned_empty": "Drag plugins here or assign them.",
+    "save": "Save assignment",
+    "unsaved": "unsaved changes",
+    "order_hint": "Assigning also attaches all parents. The order is not stored.",
+    "assigned_title": "Assigned plugins",
+    "assigned_hint": "The switch saves at once, for this orchestrator only. The configuration stays.",
+    "none_assigned": "No plugins assigned.",
+    "plugin": "Plugin",
+    "active": "Active",
+    "drop_attach": "Drop here to assign",
+    "drop_detach": "Drop here to remove"
+  },
+  "character": {
+    "title": "Personality",
+    "description": "12 axes, 50 is neutral",
+    "template": "Archetype",
+    "template_hint": "Fills only axes you have not set yourself.",
+    "template_none": "No archetype",
+    "culture": "Industry calibration",
+    "culture_shift": "{count, plural, one {Shifts # axis: {axes}.} other {Shifts # axes: {axes}.}}",
+    "culture_none": "None",
+    "conflict": "Conflict",
+    "fine_tuning": "Fine tuning · 4 axes",
+    "instructions": "Behaviour",
+    "instructions_hint": "Replaces the platform-wide default text.",
+    "notes": "Own notes",
+    "notes_hint": "Taken over verbatim.",
+    "overview": "Overview",
+    "overview_hint": "Selecting jumps to the axis"
+  },
+  "section": {
+    "profile": "Profile",
+    "character": "Character",
+    "boundaries": "Boundaries",
+    "prompt": "Prompt"
+  },
+  "conflict": {
+    "sycophancy_high_directness_low": {
+      "title": "Anti-flattery “strong” and directness {directness} contradict each other.",
+      "body": "Affects anti-flattery (boundaries) and directness. Raise the directness or lower the anti-flattery."
+    },
+    "sycophancy_high_directness_high": {
+      "title": "Anti-flattery “strong” and directness {directness} reinforce each other.",
+      "body": "Affects anti-flattery (boundaries) and directness. Answers can come across as combative."
+    },
+    "sycophancy_off_directness_very_high": {
+      "title": "Directness {directness} does not replace anti-flattery.",
+      "body": "Affects anti-flattery (boundaries) and directness. Without anti-flattery the model stays agreeable."
+    },
+    "formality_high_humor_high": {
+      "title": "High formality and high humor do not fit together.",
+      "body": "Affects formality and humor. The style comes across as inconsistent."
+    },
+    "sarcasm_high_warmth_high": {
+      "title": "High sarcasm and high warmth contradict each other.",
+      "body": "Affects sarcasm and warmth. Answers come across as contradictory."
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "inherit": "inherit",
+    "color_invalid": "Expected #RRGGBB."
+  },
+  "boundary": {
+    "sycophancy": "Anti-flattery"
+  },
+  "model": {
+    "catalog_unavailable": "The model catalog is unavailable. Specific models cannot be chosen right now."
+  },
+  "tool": {
+    "server_hint": "Assignment is the set of released tools",
+    "delegation_line": "Delegation: {mode} (server-wide)",
+    "manage_in_mcp": "Manage in the MCP area",
+    "fail_closed_title": "Release fails closed",
+    "fail_closed_body": "Unscanned tools, high risk, failed scans or oversized tools can only be released after an acknowledgement. Revoking always works.",
+    "tool": "Tool",
+    "description": "Description",
+    "risk_codes": "Risk codes",
+    "verdict": "Verdict",
+    "ack_stale": "Acknowledgement stale",
+    "pending_summary": "{granted} released, {revoked} revoked",
+    "revoke_server": "Revoke server",
+    "server_disabled": "disabled · {count} grants to revoke",
+    "server_granted": "{granted} of {total} released · {delegation}",
+    "server_unassigned": "not assigned · {delegation}",
+    "grants_title": "Tool permissions",
+    "grants_epoch": "read only · including sub-agents · epoch {epoch}",
+    "grants_hint": "read only · including sub-agents",
+    "kind": "Kind",
+    "server": "Server",
+    "epoch": "Epoch",
+    "plugin": "Plugin",
+    "granted": "Granted",
+    "empty": "Register a server in the MCP area and run discovery first."
+  },
+  "teams": {
+    "last_error": "Last error",
+    "parked": "Parked, not failed",
+    "open_sign_in": "Open Teams sign-in",
+    "technical": "Technical sentence",
+    "error_line": "Code <code></code> · since {since}",
+    "config_title": "Configuration for the Teams channel plugin",
+    "sync": {
+      "synced": "applied",
+      "missing": "missing from the Teams plugin",
+      "out_of_sync": "out of sync",
+      "plugin_not_installed": "plugin not installed",
+      "unreadable": "unreadable",
+      "not_applicable": "not needed yet",
+      "unknown": "unknown"
+    },
+    "config_ref_note": "Contains only the reference to the secret, never the secret itself.",
+    "activity": "Activity",
+    "activity_polling": "Newest first · checks every 3 s until installed or failed",
+    "activity_hint": "Newest first",
+    "column_time": "Time",
+    "column_step": "Step",
+    "column_status": "Status",
+    "column_note": "Note",
+    "step": {
+      "run": "Run",
+      "app_registered": "Registration",
+      "bot_created": "Azure bot",
+      "package_built": "Package",
+      "catalog_uploaded": "Catalog upload",
+      "installed": "Installed",
+      "config_sync": "Teams plugin configuration"
+    },
+    "event": {
+      "started": "started",
+      "progress": "progress",
+      "retrying": "retrying",
+      "succeeded": "done",
+      "failed": "stopped"
+    },
+    "bot_title": "Own Teams bot",
+    "chain_description": "Entra app, Azure bot, package, catalog, installation",
+    "step_failed": "failed",
+    "step_parked": "parked",
+    "last_change": "Last change {time}",
+    "running": "running",
+    "resting": "idle",
+    "rerun": "Run again",
+    "facts": "Facts",
+    "package_download": "Download package",
+    "application_id": "Application (client) ID",
+    "external_id": "Teams app external ID",
+    "create_title": "Own Teams bot",
+    "bot_slug_invalid": "Starts with a letter or digit, then lowercase letters, digits and hyphens, at most 63 characters.",
+    "targets_unavailable": "The target list is unavailable right now. You can enter the ID by hand.",
+    "reset_locked": "Locked during a run",
+    "reset_run": "Reset run",
+    "reset_run_hint": "Keeps slug and name, deletes app, bot and catalog entry. Confirm with a checkbox.",
+    "reset_identity": "Delete identity",
+    "reset_identity_hint": "Also the identity and the slug. Checkbox and typing the slug.",
+    "installs_source": "From provisioning data, not live from Teams",
+    "target": "Target",
+    "target_kind": "Kind",
+    "teams_app_id": "Teams app ID",
+    "date": "Date",
+    "name_unresolved": "not resolved"
+  },
+  "rename": {
+    "title": "Change name and description",
+    "action": "Change name and description"
+  },
+  "axis": {
+    "formality": {
+      "label": "Formality",
+      "low": "casual",
+      "high": "formal",
+      "short": "Formality"
+    },
+    "directness": {
+      "label": "Directness",
+      "low": "diplomatic",
+      "high": "direct",
+      "short": "Directness"
+    },
+    "warmth": {
+      "label": "Warmth",
+      "low": "cool",
+      "high": "warm",
+      "short": "Warmth"
+    },
+    "humor": {
+      "label": "Humor",
+      "low": "serious",
+      "high": "playful",
+      "short": "Humor"
+    },
+    "sarcasm": {
+      "label": "Sarcasm",
+      "low": "sincere",
+      "high": "sarcastic",
+      "short": "Sarcasm"
+    },
+    "conciseness": {
+      "label": "Conciseness",
+      "low": "expansive",
+      "high": "terse",
+      "short": "Conciseness"
+    },
+    "proactivity": {
+      "label": "Proactivity",
+      "low": "reactive",
+      "high": "proactive",
+      "short": "Proactivity"
+    },
+    "autonomy": {
+      "label": "Autonomy",
+      "low": "consulting",
+      "high": "autonomous",
+      "short": "Autonomy"
+    },
+    "risk_tolerance": {
+      "label": "Risk tolerance",
+      "low": "cautious",
+      "high": "bold",
+      "short": "Risk"
+    },
+    "creativity": {
+      "label": "Creativity",
+      "low": "conventional",
+      "high": "inventive",
+      "short": "Creativity"
+    },
+    "drama": {
+      "label": "Drama",
+      "low": "understated",
+      "high": "dramatic",
+      "short": "Drama"
+    },
+    "philosophy": {
+      "label": "Philosophy",
+      "low": "pragmatic",
+      "high": "philosophical",
+      "short": "Philosophy"
+    }
+  },
+  "overview": {
+    "detail_toggle_aria": "Enable or disable {plugin}",
+    "catalog_empty": "No installed plugins.",
+    "privacy_strict_badge": "strict",
+    "memory_read_tooltip": "Plugin's memory read scope",
+    "memory_write_tooltip": "Plugin's memory write scope",
+    "network_label": "Network:",
+    "orphan_plugins_heading": "Stale",
+    "detach": "Detach",
+    "enabled_short": "active",
+    "dependency_missing_badge": "Parents missing",
+    "dependency_missing_tooltip": "This plugin depends on \"{parent}\", parent is not attached in the same column.",
+    "orphan_detach_all": "Remove all",
+    "orphan_explain": "Plugin ids from earlier seeds that no longer exist in the current catalog (typically a rename like de.byte5.orchestrator.* → @omadia/*). Dropped on next Save unless you tick \"Keep\".",
+    "orphan_keep": "Keep",
+    "seeded_description": "Auto-created on first boot. Receives channel traffic that has no explicit binding, until you configure one."
+  },
+  "situation": {
+    "count": "{count, plural, one {# orchestrator} other {# orchestrators}}, {active, plural, other {# active}}.",
+    "failed_turn": "Last turn failed.",
+    "inactive": "{count, plural, one {{name}: runtime inactive.} other {# orchestrators: runtime inactive.}}"
+  }
+}

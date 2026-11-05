@@ -1,0 +1,345 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
+
+import { useChatSessionsCtx } from "@/lib/core/chat-sessions-context";
+import {
+  applyStreamEvent,
+  type ChatStreamEvent,
+} from "@/lib/core/chat-stream-events";
+import {
+  classifyProviderError,
+  resolveProviderErrorMessage,
+} from "@/lib/core/provider-error-message";
+import {
+  type ClaimedRequest,
+  type StreamPhase,
+  useStreamStore,
+} from "@/lib/core/stream-store";
+
+import type { ChatMessage, TurnError } from "./chat-model";
+
+const PROVIDER_KEYS: Record<string, string> = {
+  errorProviderAuth: "error.provider_auth",
+  errorProviderRateLimit: "error.provider_rate_limit",
+  errorProviderOverloaded: "error.provider_overloaded",
+  errorProviderGeneric: "error.provider_generic",
+};
+
+type Deps = {
+  t: ReturnType<typeof useTranslations>;
+  sessions: ReturnType<typeof useChatSessionsCtx>;
+  store: ReturnType<typeof useStreamStore>;
+};
+type DepsRef = { current: Deps };
+
+/**
+ * Headless owner of the fetch and the NDJSON loop. Mounted beside the session
+ * provider, not in the page, so switching views does not end a turn.
+ */
+export function StreamRunner(): null {
+  const t = useTranslations("workbench");
+  const store = useStreamStore();
+  const sessions = useChatSessionsCtx();
+  const inFlight = useRef<Set<string>>(new Set());
+  const deps = useRef<Deps>({ t, sessions, store });
+
+  useEffect(() => {
+    deps.current = { t, sessions, store };
+  }, [t, sessions, store]);
+
+  useEffect(() => {
+    let cancelled = false;
+    while (!cancelled) {
+      const claim = store.claimRequest();
+      if (!claim) break;
+      const { sessionId } = claim.request;
+      if (!inFlight.current.has(sessionId)) {
+        inFlight.current.add(sessionId);
+        void runTurn(claim, deps).finally(() =>
+          inFlight.current.delete(sessionId),
+        );
+      }
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [store, store.queueVersion]);
+
+  return null;
+}
+
+function providerText(raw: string, t: Deps["t"]): string {
+  return resolveProviderErrorMessage(raw, (key) =>
+    t(PROVIDER_KEYS[key] ?? "error.provider_generic"),
+  );
+}
+
+function setTurnError(
+  sessions: Deps["sessions"],
+  sessionId: string,
+  messageId: string,
+  turnError: TurnError,
+) {
+  sessions.mutateById(sessionId, (session) => ({
+    ...session,
+    messages: session.messages.map((message) =>
+      message.id === messageId
+        ? ({ ...message, turnError } as ChatMessage)
+        : message,
+    ),
+  }));
+}
+
+/** Fields the fold in core does not know yet. */
+function foldDoneExtras(
+  deps: Deps,
+  sessionId: string,
+  messageId: string,
+  event: Extract<ChatStreamEvent, { type: "done" }>,
+) {
+  const { captureDisclosure } = event as { captureDisclosure?: unknown };
+  if (!captureDisclosure) return;
+  deps.sessions.mutateById(sessionId, (session) => ({
+    ...session,
+    messages: session.messages.map((message) =>
+      message.id === messageId
+        ? ({ ...message, captureDisclosure } as typeof message)
+        : message,
+    ),
+  }));
+}
+
+/** Applies an in-band or synthetic error. Returns the text for the record. */
+function applyError(
+  deps: Deps,
+  sessionId: string,
+  messageId: string,
+  raw: string,
+  supportId: string | undefined,
+  kindOverride?: TurnError["kind"],
+): string {
+  const { t, sessions } = deps;
+  const clean = kindOverride === "aborted" ? raw : providerText(raw, t);
+  const text = supportId
+    ? `${clean}\n\n${t("error.support_ref", { id: supportId })}`
+    : clean;
+  applyStreamEvent(sessions, sessionId, messageId, {
+    type: "error",
+    message: text,
+  });
+  setTurnError(sessions, sessionId, messageId, {
+    kind: kindOverride ?? classifyProviderError(raw),
+    text,
+    ...(supportId ? { supportId } : {}),
+  });
+  return clean;
+}
+
+function patchFor(event: ChatStreamEvent): {
+  phase?: StreamPhase;
+  toolName?: string;
+} | null {
+  switch (event.type) {
+    case "text_delta":
+      return { phase: "streaming" };
+    case "tool_use":
+      return { phase: "tool_running", toolName: event.name };
+    case "tool_result":
+      return { phase: "thinking", toolName: undefined };
+    case "iteration_start":
+      return { phase: "thinking" };
+    case "heartbeat":
+      if (!event.phase) return null;
+      return {
+        phase: event.phase === "idle" ? "streaming" : event.phase,
+      };
+    default:
+      return null;
+  }
+}
+
+/** Reads a non-streaming answer: the 503s and proxy failures. */
+async function failedResponseText(
+  res: Response,
+  sessionId: string,
+  deps: Deps,
+): Promise<string> {
+  const { t, store } = deps;
+  const contentType = res.headers.get("content-type") ?? "";
+  const body = await res.text().catch(() => "");
+  const start = body.trimStart().toLowerCase();
+  if (start.startsWith("<!doctype") || start.startsWith("<html")) {
+    return res.status === 500
+      ? t("error.upstream_page")
+      : t("error.proxy", { status: res.status });
+  }
+  if (contentType.includes("text/html")) {
+    return t("error.proxy", { status: res.status });
+  }
+  if (!contentType.includes("application/json")) {
+    return body || t("error.proxy", { status: res.status });
+  }
+  let parsed: { error?: string; message?: string; slug?: string } = {};
+  try {
+    parsed = JSON.parse(body) as typeof parsed;
+  } catch {
+    return body || t("error.proxy", { status: res.status });
+  }
+  if (res.status === 503 && parsed.error === "agent_unavailable") {
+    store.patch(sessionId, {
+      agentUnavailableSlug: parsed.slug ?? "",
+      agentUnavailableReason: "agent_unavailable",
+    });
+    return t("error.agent_unavailable");
+  }
+  if (res.status === 503 && parsed.error === "no_agents_active") {
+    store.patch(sessionId, {
+      agentUnavailableSlug: parsed.slug ?? "",
+      agentUnavailableReason: "no_agents_active",
+    });
+    return t("error.no_agents_active");
+  }
+  return (
+    parsed.message ?? parsed.error ?? t("error.proxy", { status: res.status })
+  );
+}
+
+function parseLine(line: string): ChatStreamEvent | null {
+  const trimmed = line.trim();
+  if (!trimmed) return null;
+  try {
+    return JSON.parse(trimmed) as ChatStreamEvent;
+  } catch {
+    return null;
+  }
+}
+
+async function readEvents(
+  res: Response & { body: ReadableStream<Uint8Array> },
+  onEvent: (event: ChatStreamEvent) => void,
+) {
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+    for (const line of lines) {
+      const event = parseLine(line);
+      if (event) onEvent(event);
+    }
+  }
+  const tail = parseLine(buffer);
+  if (tail) onEvent(tail);
+}
+
+function finalize(deps: Deps, sessionId: string, messageId: string) {
+  deps.sessions.mutateById(sessionId, (session) => ({
+    ...session,
+    messages: session.messages.map((message) =>
+      message.id === messageId && message.streaming
+        ? { ...message, streaming: false, finishedAt: Date.now() }
+        : message,
+    ),
+    updatedAt: Date.now(),
+  }));
+}
+
+async function runTurn(claim: ClaimedRequest, deps: DepsRef): Promise<void> {
+  const { request, signal } = claim;
+  const { sessionId, pendingMessageId: messageId } = request;
+  let inbandError: string | null = null;
+  let tokensIn = 0;
+  let tokensOut = 0;
+  let cacheTokens = 0;
+
+  const onEvent = (event: ChatStreamEvent) => {
+    const current = deps.current;
+    if (event.type === "error") {
+      inbandError = applyError(
+        current,
+        sessionId,
+        messageId,
+        event.message,
+        event.correlationId || undefined,
+      );
+      return;
+    }
+    applyStreamEvent(current.sessions, sessionId, messageId, event);
+    if (event.type === "done") {
+      foldDoneExtras(current, sessionId, messageId, event);
+    }
+    if (event.type === "iteration_usage") {
+      tokensIn += event.inputTokens;
+      tokensOut += event.outputTokens;
+      cacheTokens += event.cacheReadInputTokens;
+      current.store.patch(sessionId, { tokensIn, tokensOut, cacheTokens });
+    }
+    const patch = patchFor(event);
+    if (patch) current.store.patch(sessionId, patch);
+  };
+
+  await fetch("/bot-api/chat/stream", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      message: request.message,
+      sessionId,
+      ...(request.agentSlug ? { agentSlug: request.agentSlug } : {}),
+      ...(request.answerVerbosity
+        ? { answerVerbosity: request.answerVerbosity }
+        : {}),
+    }),
+    signal,
+  })
+    .then(async (res) => {
+      if (!res.ok || !res.body) {
+        const text = await failedResponseText(res, sessionId, deps.current);
+        const clean = applyError(
+          deps.current,
+          sessionId,
+          messageId,
+          text,
+          undefined,
+        );
+        deps.current.store.finish(sessionId, "error", clean);
+        return;
+      }
+      await readEvents(
+        res as Response & { body: ReadableStream<Uint8Array> },
+        onEvent,
+      );
+      if (inbandError !== null) {
+        deps.current.store.finish(sessionId, "error", inbandError);
+      } else {
+        deps.current.store.finish(sessionId, "done");
+      }
+      return;
+    })
+    .catch((error: unknown) => {
+      const current = deps.current;
+      if ((error as Error).name === "AbortError") {
+        applyError(
+          current,
+          sessionId,
+          messageId,
+          current.t("error.aborted"),
+          undefined,
+          "aborted",
+        );
+        current.store.finish(sessionId, "aborted");
+        return;
+      }
+      const raw = error instanceof Error ? error.message : String(error);
+      const clean = applyError(current, sessionId, messageId, raw, undefined);
+      current.store.finish(sessionId, "error", clean);
+    });
+
+  finalize(deps.current, sessionId, messageId);
+  deps.current.sessions.persistById(sessionId);
+}

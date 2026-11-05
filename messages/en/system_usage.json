@@ -1,0 +1,79 @@
+{
+  "page": {
+    "title": "Usage and cost",
+    "description": "Tokens and cost of all LLM calls: orchestrator, sub-agents, Builder, plugins and background tasks. Always in USD.",
+    "range": "Period"
+  },
+  "situation": {
+    "cost_24h": "{cost} in 24 hours.",
+    "cost_7d": "{cost} in 7 days.",
+    "cost_30d": "{cost} in 30 days.",
+    "cost_all": "{cost} in total.",
+    "unpriced": "{count, plural, one {# call without a price is missing from the total.} other {# calls without a price are missing from the total.}}",
+    "share_half": "Half of it for {model}.",
+    "share_two_thirds": "Two thirds of it for {model}.",
+    "share_three_quarters": "Three quarters of it for {model}.",
+    "share_percent": "{share} of it for {model}."
+  },
+  "range": {
+    "24h": "24 h",
+    "7d": "7 days",
+    "30d": "30 days",
+    "all": "All time"
+  },
+  "kpi": {
+    "cost": "Cost",
+    "cost_unpriced": "excludes {count} calls without a price",
+    "calls": "Calls",
+    "calls_subscription": "{count} of them subscription turns",
+    "cache": "Cache hit rate",
+    "cache_hint": "Share of input from the cache",
+    "tokens": "Tokens",
+    "tokens_hint": "in / out"
+  },
+  "chart": {
+    "title_day": "Cost per day",
+    "title_hour": "Cost per hour",
+    "span_24h": "last 24 hours",
+    "span_7d": "today plus six days before",
+    "span_30d": "last 30 days",
+    "span_all": "whole period",
+    "as_table": "As table",
+    "as_chart": "As chart",
+    "empty": "No data in this period.",
+    "empty_hint": "LLM calls show up here once they run.",
+    "tooltip": "{cost} · {calls} calls",
+    "aria_day": "Cost per day, {count} days, highest value {peak} {cost}",
+    "aria_hour": "Cost per hour, {count} hours, highest value {peak} {cost}",
+    "column_date": "Time",
+    "column_cost": "Cost",
+    "column_calls": "Calls"
+  },
+  "note": {
+    "subscription_title": "{count, plural, one {# subscription turn costs nothing here} other {# subscription turns cost nothing here}}",
+    "subscription_body": "On the usage-based API they would have cost {reference}.",
+    "unpriced_title": "{calls, plural, one {# call} other {# calls}} of {models, plural, one {# model} other {# models}} without a known price",
+    "unpriced_body": "{models} are missing from the total and get priced automatically once a price exists.",
+    "unpriced_inline": "{calls, plural, one {# call} other {# calls}} to {models} {calls, plural, one {has} other {have}} no known price and {calls, plural, one {is} other {are}} missing from the total."
+  },
+  "breakdown": {
+    "by_model": "By model",
+    "by_source": "By source",
+    "model": "Model",
+    "source": "Source",
+    "cost": "Cost",
+    "share": "Share",
+    "calls": "Calls",
+    "input": "Input",
+    "output": "Output",
+    "cache": "Cache",
+    "reference": "Subscription equivalent",
+    "no_price": "Price unknown",
+    "partly_unpriced": "{count} calls without a price",
+    "cache_hint": "read / write"
+  },
+  "group": {
+    "builder": "Builder ({count, plural, one {# draft} other {# drafts}})",
+    "other": "Other ({count, plural, one {# source} other {# sources}})"
+  }
+}

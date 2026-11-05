@@ -1,0 +1,39 @@
+{
+  "page": {
+    "section": "Zugang",
+    "title": "Anmeldeverfahren",
+    "description": "Welche Verfahren die Anmeldung anbietet. Wirksam ohne Neustart. Zulässig ist nur, was <var>AUTH_PROVIDERS</var> erlaubt."
+  },
+  "table": {
+    "method": "Verfahren",
+    "kind": "Art",
+    "status": "Status"
+  },
+  "kind": {
+    "password": "Passwort",
+    "oidc": "Single Sign-on (OIDC)"
+  },
+  "status": {
+    "active": "aktiv",
+    "inactive": "inaktiv"
+  },
+  "button": {
+    "enable": "Aktivieren",
+    "disable": "Deaktivieren"
+  },
+  "hint": {
+    "own": "deine Sitzung läuft hierüber",
+    "last": "letztes aktives Verfahren"
+  },
+  "error": {
+    "list": "Anmeldeverfahren",
+    "self_lockout": "Du kannst das Verfahren nicht deaktivieren, mit dem du gerade angemeldet bist.",
+    "last_active": "Mindestens ein Verfahren muss aktiv bleiben, sonst kommt niemand mehr hinein.",
+    "not_allowed": "Dieses Verfahren ist in <var>AUTH_PROVIDERS</var> nicht erlaubt.",
+    "enable_failed": "Fehler {status}: Aktivieren fehlgeschlagen.",
+    "disable_failed": "Fehler {status}: Deaktivieren fehlgeschlagen."
+  },
+  "empty": {
+    "message": "Es ist kein Verfahren zulässig."
+  }
+}

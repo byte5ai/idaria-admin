@@ -1,0 +1,854 @@
+"use client";
+
+import {
+  addEdge,
+  applyEdgeChanges,
+  applyNodeChanges,
+  type Connection,
+  type Edge,
+  type EdgeChange,
+  type NodeChange,
+  ReactFlowProvider,
+} from "@xyflow/react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import {
+  BusyNotice,
+  Button,
+  Code,
+  ErrorBlock,
+  Field,
+  Hint,
+  Icon,
+  Pane,
+  Row,
+  Segmented,
+  Select,
+  Skeleton,
+  Stack,
+  Status,
+  Table,
+  TableScroll,
+  Td,
+  TextInput,
+  TextLink,
+  Th,
+} from "@/components/ui";
+import {
+  type ConductorPreviewResult,
+  getConductorWorkflowGraph,
+  listConductorWorkflows,
+  previewConductorWorkflow,
+  publishConductorWorkflow,
+} from "@/lib/core/api";
+import { useResource } from "@/lib/use-resource";
+
+import { apiCode, codedErrors, type CodedMessage } from "./api";
+import {
+  type CanvasNode,
+  CanvasViewContext,
+  EDGE_DEFAULTS,
+  type EdgeData,
+  FALLBACK_HANDLE,
+  type StepNode,
+  TRIGGER_NODE,
+  WorkflowCanvas,
+} from "./designer-canvas";
+import { DesignerInspector } from "./designer-inspector";
+import {
+  EMPTY_TRIGGER,
+  emptyStep,
+  GraphFieldError,
+  gridPosition,
+  hydrateGraph,
+  serializeGraph,
+  slugify,
+  slugifyLive,
+  type StepDraft,
+  type StepKind,
+  takeHandoff,
+  type TriggerDraft,
+  type TriggerKind,
+} from "./graph";
+import { LiveRun } from "./run-panel";
+import { ScheduleBuilder } from "./schedule-builder";
+import { useCatalogs } from "./use-catalogs";
+import { useClickGuard } from "./use-click-guard";
+import { useRunPoll } from "./use-run-poll";
+
+const TRIGGER_POSITION = { x: 20, y: 20 };
+
+const triggerNode = (): CanvasNode => ({
+  id: TRIGGER_NODE,
+  type: "trigger",
+  position: TRIGGER_POSITION,
+  data: {},
+  deletable: false,
+  draggable: false,
+  selectable: false,
+});
+
+const isStep = (node: CanvasNode): node is StepNode => node.type === "step";
+
+type Hydrated = NonNullable<ReturnType<typeof hydrateGraph>>;
+
+function toNodes(graph: Hydrated): CanvasNode[] {
+  return [
+    triggerNode(),
+    ...graph.steps.map((step): StepNode => ({
+      id: step.id,
+      type: "step",
+      position: step.position,
+      data: step.data,
+    })),
+  ];
+}
+
+export function DesignerScreen({ id }: { id: string }) {
+  return (
+    <ReactFlowProvider>
+      <Designer id={id} />
+    </ReactFlowProvider>
+  );
+}
+
+function Designer({ id }: { id: string }) {
+  const t = useTranslations("workflows");
+  const router = useRouter();
+  const catalogs = useCatalogs();
+  const guard = useClickGuard();
+  const isNew = id === "new";
+
+  const [nodes, setNodes] = useState<CanvasNode[]>([triggerNode()]);
+  const [edges, setEdges] = useState<Edge[]>([]);
+  const [trigger, setTrigger] = useState<TriggerDraft>(EMPTY_TRIGGER);
+  const [slug, setSlug] = useState("");
+  const [name, setName] = useState("");
+  const [publishedSlug, setPublishedSlug] = useState<string | null>(null);
+  const [version, setVersion] = useState<number | null>(null);
+  const [selection, setSelection] = useState<{
+    node?: string;
+    edge?: string;
+  }>({});
+  const [loadFailure, setLoadFailure] = useState<unknown>(undefined);
+  const [loaded, setLoaded] = useState(isNew);
+  const [showLoad, setShowLoad] = useState(false);
+
+  const [saving, setSaving] = useState(false);
+  const [saveFailure, setSaveFailure] = useState<unknown>(undefined);
+  const [fieldFailure, setFieldFailure] = useState<string | null>(null);
+  const [validation, setValidation] = useState<CodedMessage[]>([]);
+  const [warnings, setWarnings] = useState<CodedMessage[]>([]);
+  const [published, setPublished] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
+  const [preview, setPreview] = useState<ConductorPreviewResult | null>(null);
+  const [previewFailure, setPreviewFailure] = useState<unknown>(undefined);
+
+  const slugEdited = useRef(false);
+  const publishEnable = useRef(true);
+  const nextId = useRef(0);
+  const live = useRunPoll();
+  const workflows = useResource(() => listConductorWorkflows(), []);
+
+  const adopt = useCallback((graph: Hydrated) => {
+    setNodes(toNodes(graph));
+    setEdges(
+      graph.edges.map((edge) => ({
+        ...EDGE_DEFAULTS,
+        id: edge.id,
+        source: edge.source,
+        target: edge.target,
+        data: { guard: edge.guard },
+      })),
+    );
+    setTrigger(graph.trigger);
+    nextId.current = Math.max(nextId.current, graph.nextId);
+    setSelection({});
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      if (isNew) {
+        const handoff = takeHandoff();
+        const graph = handoff ? hydrateGraph(handoff.graph) : null;
+        if (!handoff || !graph) return;
+        publishEnable.current = handoff.enable ?? true;
+        if (handoff.slug !== undefined) {
+          slugEdited.current = true;
+          setSlug(handoff.slug);
+        }
+        if (handoff.name !== undefined) setName(handoff.name);
+        adopt(graph);
+        return;
+      }
+      await getConductorWorkflowGraph(id)
+        .then(({ workflow, graph }) => {
+          if (cancelled) return workflow;
+          const hydrated = hydrateGraph(graph);
+          slugEdited.current = true;
+          publishEnable.current = true;
+          setSlug(workflow.slug);
+          setName(workflow.name);
+          setPublishedSlug(workflow.slug);
+          if (hydrated) adopt(hydrated);
+          setLoaded(true);
+          return workflow;
+        })
+        .catch((error: unknown) => {
+          if (!cancelled) setLoadFailure(error);
+        });
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [adopt, id, isNew]);
+
+  const stepNodes = useMemo(() => nodes.filter(isStep), [nodes]);
+
+  const edgeDrafts = useMemo(
+    () =>
+      edges.map((edge) => ({
+        id: edge.id,
+        source: edge.source,
+        target: edge.target,
+        guard: (edge.data as EdgeData | undefined)?.guard ?? "",
+      })),
+    [edges],
+  );
+
+  const shownEdges = useMemo(() => {
+    const entry = stepNodes.find((step) => step.data.isEntry) ?? stepNodes[0];
+    const withLabels = edges.map((edge) => {
+      const source = stepNodes.find((step) => step.id === edge.source);
+      const isFallback = source?.data.fallbackTransitionId === edge.id;
+      const data = edge.data as EdgeData | undefined;
+      return {
+        ...edge,
+        sourceHandle: isFallback ? FALLBACK_HANDLE : undefined,
+        selected: selection.edge === edge.id,
+        data: {
+          guard: data?.guard ?? "",
+          fallback: !isFallback
+            ? undefined
+            : source?.data.human.deadline
+              ? t("designer.fallback_deadline")
+              : t("designer.fallback_short"),
+        },
+      };
+    });
+    if (!entry) return withLabels;
+    return [
+      {
+        ...EDGE_DEFAULTS,
+        id: "__entry",
+        source: TRIGGER_NODE,
+        target: entry.id,
+        selectable: false,
+        data: { guard: "" },
+      },
+      ...withLabels,
+    ];
+  }, [edges, selection.edge, stepNodes, t]);
+
+  const onNodesChange = useCallback((changes: NodeChange<CanvasNode>[]) => {
+    setNodes((current) => applyNodeChanges(changes, current));
+  }, []);
+
+  const onEdgesChange = useCallback((changes: EdgeChange[]) => {
+    setEdges((current) =>
+      applyEdgeChanges(
+        changes.filter(
+          (change) => change.type === "add" || change.id !== "__entry",
+        ),
+        current,
+      ),
+    );
+  }, []);
+
+  const onConnect = useCallback((connection: Connection) => {
+    if (!connection.source || !connection.target) return;
+    nextId.current += 1;
+    const edgeId = `t-${nextId.current}`;
+    setEdges((current) =>
+      addEdge(
+        { ...connection, ...EDGE_DEFAULTS, id: edgeId, data: { guard: "" } },
+        current,
+      ),
+    );
+  }, []);
+
+  const addStep = (kind: StepKind) => {
+    if (!guard()) return;
+    nextId.current += 1;
+    const n = nextId.current;
+    setNodes((current) => {
+      const steps = current.filter(isStep);
+      const step: StepNode = {
+        id: `node-${n}`,
+        type: "step",
+        position: gridPosition(steps.length),
+        data: { ...emptyStep(kind, n), isEntry: steps.length === 0 },
+      };
+      return [...current, step];
+    });
+  };
+
+  const patchStep = useCallback((nodeId: string, patch: Partial<StepDraft>) => {
+    setNodes((current) =>
+      current.map((node) =>
+        node.id === nodeId && isStep(node)
+          ? { ...node, data: { ...node.data, ...patch } }
+          : node,
+      ),
+    );
+  }, []);
+
+  const setEntry = useCallback((nodeId: string) => {
+    setNodes((current) =>
+      current.map((node) =>
+        isStep(node)
+          ? { ...node, data: { ...node.data, isEntry: node.id === nodeId } }
+          : node,
+      ),
+    );
+  }, []);
+
+  const deleteSelection = () => {
+    const { node, edge } = selection;
+    if (node) {
+      setNodes((current) => current.filter((item) => item.id !== node));
+      setEdges((current) =>
+        current.filter((item) => item.source !== node && item.target !== node),
+      );
+    }
+    if (edge) {
+      setEdges((current) => current.filter((item) => item.id !== edge));
+      setNodes((current) =>
+        current.map((item) =>
+          isStep(item) && item.data.fallbackTransitionId === edge
+            ? { ...item, data: { ...item.data, fallbackTransitionId: "" } }
+            : item,
+        ),
+      );
+    }
+    setSelection({});
+  };
+
+  const buildGraph = () =>
+    serializeGraph(
+      stepNodes.map((step) => ({
+        id: step.id,
+        position: step.position,
+        data: step.data,
+      })),
+      edgeDrafts,
+      trigger,
+    );
+
+  const save = async () => {
+    if (!guard()) return;
+    setSaveFailure(undefined);
+    setFieldFailure(null);
+    setValidation([]);
+    setWarnings([]);
+    setPublished(false);
+    const graph = (() => {
+      // serializeGraph signals a broken JSON field by throwing.
+      try {
+        return buildGraph();
+      } catch (error) {
+        setFieldFailure(
+          error instanceof GraphFieldError ? error.field : String(error),
+        );
+        return null;
+      }
+    })();
+    if (graph === null) return;
+    setSaving(true);
+    await publishConductorWorkflow({
+      slug,
+      name,
+      graph,
+      enable: publishEnable.current,
+    })
+      .then((result) => {
+        setPublished(true);
+        setPublishedSlug(result.workflow.slug);
+        setVersion(result.version.version);
+        setWarnings(
+          (result.warnings ?? []).map(({ code, message }) => ({
+            code,
+            message,
+          })),
+        );
+        // Keeps warnings on screen; a route change would remount the designer.
+        if (isNew) {
+          window.history.replaceState(
+            null,
+            "",
+            `/flows/workflows/${result.workflow.slug}`,
+          );
+        }
+        return result;
+      })
+      .catch((error: unknown) => {
+        const list = codedErrors(error);
+        if (list.length > 0) setValidation(list);
+        else setSaveFailure(error);
+      });
+    setSaving(false);
+  };
+
+  const runPreview = async () => {
+    if (!publishedSlug || !guard()) return;
+    setPreviewing(true);
+    setPreview(null);
+    setPreviewFailure(undefined);
+    await previewConductorWorkflow(publishedSlug, {})
+      .then((result) => {
+        setPreview(result);
+        return result;
+      })
+      .catch((error: unknown) => setPreviewFailure(error));
+    setPreviewing(false);
+  };
+
+  const selectedStep =
+    stepNodes.find((step) => step.id === selection.node) ?? null;
+  const selectedEdge =
+    edgeDrafts.find((edge) => edge.id === selection.edge) ?? null;
+
+  const canvasView = useMemo(
+    () => ({
+      triggerKind: trigger.foreignKind ?? trigger.kind,
+      triggerValue:
+        trigger.kind === "event"
+          ? trigger.eventId
+          : trigger.kind === "cron"
+            ? trigger.cron
+            : "",
+      agentName: (agentSlug: string) =>
+        catalogs.agents.find((agent) => agent.slug === agentSlug)?.name,
+      roleName: (key: string) =>
+        catalogs.roles.find((role) => role.key === key)?.label,
+    }),
+    [catalogs.agents, catalogs.roles, trigger],
+  );
+
+  if (loadFailure !== undefined) {
+    return (
+      <Stack gap={16}>
+        <TextLink href="/flows/workflows">{t("title")}</TextLink>
+        <ErrorBlock
+          title={t("designer.load_error")}
+          error={loadFailure}
+          what={
+            apiCode(loadFailure) === "conductor.not_found"
+              ? t("designer.not_found")
+              : undefined
+          }
+          action={{ label: t("title"), href: "/flows/workflows" }}
+        />
+      </Stack>
+    );
+  }
+
+  const slugReserved = slug.startsWith("eph-");
+  const busy = saving || live.runningSlug !== null;
+  const canPublish = slug.length > 0 && name.trim().length > 0 && !slugReserved;
+  const headerMeta = [
+    slug,
+    version !== null ? t("designer.version", { version }) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  return (
+    <div className="-mx-12 -mt-8 -mb-16 flex flex-col gap-24 min-[820px]:-mt-22 min-[820px]:-mr-30 min-[820px]:-mb-54 min-[820px]:-ml-12">
+      <header className="flex flex-wrap items-center gap-14">
+        <TextLink href="/flows/workflows">
+          <span className="inline-flex items-center gap-6 font-normal text-meta">
+            <Icon name="chevron-left" size={13} />
+            {t("title")}
+          </span>
+        </TextLink>
+        <span className="text-22 font-light text-ink">
+          {name || t("designer.new_title")}
+        </span>
+        {headerMeta && (
+          <Code size={12} color="meta">
+            {headerMeta}
+          </Code>
+        )}
+        <span className="flex-1" />
+        <Button
+          icon="play"
+          disabled={!publishedSlug || busy}
+          onClick={() => {
+            if (publishedSlug && guard()) void live.run(publishedSlug);
+          }}
+        >
+          {live.runningSlug ? t("workflow.running") : t("workflow.run")}
+        </Button>
+        <Button
+          icon="play"
+          loading={previewing}
+          disabled={!publishedSlug || previewing}
+          onClick={() => void runPreview()}
+        >
+          {t("designer.preview")}
+        </Button>
+        <Button
+          variant="primary"
+          loading={saving}
+          disabled={!canPublish || saving}
+          onClick={() => void save()}
+        >
+          {t("designer.publish")}
+        </Button>
+      </header>
+      {fieldFailure && (
+        <ErrorBlock
+          what={t("designer.json_field", { field: fieldFailure })}
+          todo={t("designer.json_field_todo")}
+        />
+      )}
+      {saveFailure !== undefined && (
+        <ErrorBlock
+          error={saveFailure}
+          what={
+            apiCode(saveFailure) === "conductor.slug_exists"
+              ? t("designer.slug_exists")
+              : undefined
+          }
+        />
+      )}
+      {previewing && <BusyNotice label={t("designer.preview_running")} />}
+      {(live.result || live.error !== undefined || live.runningSlug) && (
+        <LiveRun
+          title={t("run.last")}
+          result={live.result}
+          running={live.runningSlug !== null}
+          error={live.error}
+          onChanged={() => void live.refresh()}
+          onClose={live.clear}
+        />
+      )}
+      {previewFailure !== undefined && (
+        <ErrorBlock
+          error={previewFailure}
+          what={
+            apiCode(previewFailure) === "conductor.not_published"
+              ? t("run.error_not_published")
+              : undefined
+          }
+        />
+      )}
+      {preview && (
+        <PreviewResult result={preview} onClose={() => setPreview(null)} />
+      )}
+      {!loaded ? (
+        <Skeleton height={560} />
+      ) : (
+        <div className="grid items-start gap-16 min-[1100px]:grid-cols-[260px_minmax(0,1fr)_340px]">
+          <div className="flex min-w-0 flex-col gap-16">
+            <Pane title={t("designer.workflow_title")} pad={16} gap={16}>
+              <Stack>
+                <Field label={t("designer.name")}>
+                  <TextInput
+                    value={name}
+                    onChange={(event) => {
+                      setName(event.target.value);
+                      if (!slugEdited.current) {
+                        setSlug(slugify(event.target.value));
+                      }
+                    }}
+                  />
+                </Field>
+                <Field
+                  label={t("designer.slug")}
+                  hint={t("designer.slug_hint")}
+                  error={slugReserved ? t("designer.slug_reserved") : undefined}
+                >
+                  <TextInput
+                    mono
+                    value={slug}
+                    onChange={(event) => {
+                      slugEdited.current = true;
+                      setSlug(slugifyLive(event.target.value));
+                    }}
+                  />
+                </Field>
+                <TriggerFields
+                  trigger={trigger}
+                  events={catalogs.events}
+                  onChange={setTrigger}
+                />
+                {showLoad ? (
+                  <Field label={t("designer.load_label")}>
+                    <Select
+                      searchable
+                      placeholder={t("designer.load_pick")}
+                      onChange={(target: string) => {
+                        router.push(`/flows/workflows/${target}`);
+                      }}
+                      options={(workflows.data?.workflows ?? []).map(
+                        (workflow) => ({
+                          value: workflow.slug,
+                          label: workflow.name,
+                        }),
+                      )}
+                    />
+                  </Field>
+                ) : (
+                  <TextLink onClick={() => setShowLoad(true)}>
+                    {t("designer.load")}
+                  </TextLink>
+                )}
+              </Stack>
+            </Pane>
+            <Pane title={t("designer.validation")} pad={16} gap={10}>
+              <Validation
+                errors={validation}
+                warnings={warnings}
+                published={published}
+              />
+            </Pane>
+          </div>
+          <div className="flex min-w-0 flex-col gap-10">
+            <Row gap={6}>
+              {(["agent", "action", "human"] as const).map((kind) => (
+                <Button
+                  key={kind}
+                  size={32}
+                  variant="ghost"
+                  icon="plus"
+                  onClick={() => addStep(kind)}
+                >
+                  {t(`designer.add_${kind}`)}
+                </Button>
+              ))}
+              <span className="flex-1" />
+              <Hint>{t("designer.gaps")}</Hint>
+            </Row>
+            <CanvasViewContext.Provider value={canvasView}>
+              <WorkflowCanvas
+                nodes={nodes}
+                edges={shownEdges}
+                onNodesChange={onNodesChange}
+                onEdgesChange={onEdgesChange}
+                onConnect={onConnect}
+                onNodeClick={(_event, node) => {
+                  if (node.id !== TRIGGER_NODE) setSelection({ node: node.id });
+                }}
+                onEdgeClick={(_event, edge) => {
+                  if (edge.id !== "__entry") setSelection({ edge: edge.id });
+                }}
+                onPaneClick={() => setSelection({})}
+              />
+            </CanvasViewContext.Provider>
+          </div>
+          <DesignerInspector
+            step={selectedStep}
+            edge={selectedEdge}
+            edges={edgeDrafts}
+            nodes={nodes}
+            catalogs={catalogs}
+            onPatch={patchStep}
+            onRename={(nodeId, stepId) => patchStep(nodeId, { stepId })}
+            onEntry={setEntry}
+            onGuard={(edgeId, value) =>
+              setEdges((current) =>
+                current.map((edge) =>
+                  edge.id === edgeId
+                    ? { ...edge, data: { guard: value } }
+                    : edge,
+                ),
+              )
+            }
+            onDelete={deleteSelection}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TriggerFields({
+  trigger,
+  events,
+  onChange,
+}: {
+  trigger: TriggerDraft;
+  events: readonly string[];
+  onChange: (trigger: TriggerDraft) => void;
+}) {
+  const t = useTranslations("workflows");
+  const eventList = "designer-event-list";
+  if (trigger.foreignKind) {
+    return (
+      <Stack gap={8}>
+        <span className="text-13 font-medium text-meta">
+          {t("designer.trigger_label")}
+        </span>
+        <Code size={13} color="text">
+          {trigger.foreignKind}
+        </Code>
+        <Hint>{t("designer.trigger_foreign")}</Hint>
+      </Stack>
+    );
+  }
+  return (
+    <Stack gap={8}>
+      <span className="text-13 font-medium text-meta">
+        {t("designer.trigger_label")}
+      </span>
+      <Segmented<TriggerKind>
+        aria-label={t("designer.trigger_label")}
+        value={trigger.kind}
+        onChange={(kind) => onChange({ ...trigger, kind })}
+        options={[
+          { value: "manual", label: t("trigger.manual_title") },
+          { value: "event", label: t("trigger.event_title") },
+          { value: "cron", label: t("trigger.cron_title") },
+        ]}
+      />
+      <datalist id={eventList}>
+        {events.map((item) => (
+          <option key={item} value={item} />
+        ))}
+      </datalist>
+      {trigger.kind === "event" && (
+        <Field
+          hint={
+            events.length > 0
+              ? t("designer.events_declared", { count: events.length })
+              : t("designer.events_none")
+          }
+        >
+          <TextInput
+            mono
+            list={eventList}
+            aria-label={t("designer.event_id")}
+            placeholder="github.pull_request.merged"
+            value={trigger.eventId}
+            trailing={
+              <Icon name="chevron-down" size={14} className="text-meta" />
+            }
+            onChange={(event) =>
+              onChange({ ...trigger, eventId: event.target.value })
+            }
+          />
+        </Field>
+      )}
+      {trigger.kind === "cron" && (
+        <ScheduleBuilder
+          value={trigger.cron}
+          onChange={(cron) => onChange({ ...trigger, cron })}
+        />
+      )}
+    </Stack>
+  );
+}
+
+function Validation({
+  errors,
+  warnings,
+  published,
+}: {
+  errors: readonly CodedMessage[];
+  warnings: readonly CodedMessage[];
+  published: boolean;
+}) {
+  const t = useTranslations("workflows");
+  return (
+    <Stack>
+      <Row gap={12}>
+        {errors.length > 0 ? (
+          <Status tone="down">{t("designer.invalid")}</Status>
+        ) : warnings.length > 0 ? (
+          <Status tone="warn">{t("designer.valid_warnings")}</Status>
+        ) : published ? (
+          <Status tone="ok">{t("designer.valid")}</Status>
+        ) : (
+          <Status tone="rest">{t("designer.unchecked")}</Status>
+        )}
+        <Hint>{t("designer.server_checks")}</Hint>
+      </Row>
+      {[...errors, ...warnings].map((item) => (
+        <Row key={`${item.code}-${item.message}`} gap={10}>
+          <Status tone={errors.includes(item) ? "down" : "warn"}>
+            {t(errors.includes(item) ? "designer.error" : "designer.warning")}
+          </Status>
+          <Code size={13} color="text">
+            {item.code}
+          </Code>
+          <Hint>{item.message}</Hint>
+        </Row>
+      ))}
+    </Stack>
+  );
+}
+
+function PreviewResult({
+  result,
+  onClose,
+}: {
+  result: ConductorPreviewResult;
+  onClose: () => void;
+}) {
+  const t = useTranslations("workflows");
+  return (
+    <Pane
+      title={t("designer.preview_title")}
+      description={t("designer.preview_hint")}
+      actions={
+        <Button size={32} variant="ghost" onClick={onClose}>
+          {t("button.close")}
+        </Button>
+      }
+    >
+      <Stack>
+        <Row gap={12}>
+          <Status tone={result.status === "completed" ? "ok" : "neutral"}>
+            {result.status}
+          </Status>
+        </Row>
+        <TableScroll>
+          <Table rowHeight={44}>
+            <thead>
+              <tr>
+                <Th>{t("run.col_step")}</Th>
+                <Th>{t("run.col_actor")}</Th>
+                <Th>{t("run.col_postcondition")}</Th>
+                <Th>{t("run.col_transition")}</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.steps.map((step, index) => (
+                <tr key={`${step.stepId}-${index}`}>
+                  <Td strong>
+                    <code className="font-mono text-13 text-ink">
+                      {step.stepId}
+                    </code>
+                  </Td>
+                  <Td>{step.actor}</Td>
+                  <Td>{step.postcondition}</Td>
+                  <Td>
+                    <code className="font-mono text-13 text-text">
+                      {step.transition ?? "–"}
+                    </code>
+                  </Td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </TableScroll>
+      </Stack>
+    </Pane>
+  );
+}

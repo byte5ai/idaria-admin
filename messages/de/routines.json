@@ -1,0 +1,174 @@
+{
+  "action": {
+    "pause": "Pausieren",
+    "resume": "Fortsetzen",
+    "trigger": "Jetzt auslösen"
+  },
+  "breadcrumb": {
+    "flows": "Abläufe"
+  },
+  "button": {
+    "refresh": "Aktualisieren"
+  },
+  "col": {
+    "channel": "Kanal",
+    "last_run": "Letzter Lauf",
+    "routine": "Routine",
+    "schedule": "Zeitplan",
+    "status": "Status"
+  },
+  "counts": "{total} gesamt · {active} aktiv · {paused} pausiert",
+  "delete": {
+    "body": "Die Routine und ihre Laufhistorie werden endgültig entfernt.",
+    "confirm": "Löschen",
+    "menu": "Löschen",
+    "title": "„{name}“ löschen?"
+  },
+  "description": "Wiederkehrende Agent-Läufe. Angelegt werden sie im Chat, hier überwachst, pausierst und prüfst du sie. Alle Tenants und Benutzer.",
+  "detail": {
+    "created": "erstellt {when}",
+    "subtitle": "Prompt und letzter Fehler",
+    "tenant": "Tenant {tenant}",
+    "timeout": "Timeout {seconds} s",
+    "updated": "aktualisiert {when}"
+  },
+  "empty": {
+    "message": "Routinen entstehen im Chat: Jemand sagt etwas wie „erinnere mich jeden Montag um 9 Uhr an X“, und der Agent legt sie an.",
+    "title": "Noch keine Routinen"
+  },
+  "error": {
+    "chat_unavailable": "Kein Orchestrator kann diese Routine ausführen: Es fehlt der Orchestrator, ein Standard oder ein LLM-Key.",
+    "not_active": "Diese Routine ist pausiert, auch automatisch, wenn ihr Web-Chat gelöscht wurde. Erst fortsetzen, dann auslösen.",
+    "open_llm": "LLM-Zugang öffnen",
+    "unreachable": "Routinen nicht erreichbar."
+  },
+  "history": {
+    "col_duration": "Dauer",
+    "col_start": "Start",
+    "col_status": "Status",
+    "col_tools": "Tools",
+    "col_trigger": "Auslöser",
+    "empty": "Noch keine Läufe. Sobald die Routine zum ersten Mal läuft, steht hier eine Zeile.",
+    "error": "Die Laufhistorie konnte nicht geladen werden.",
+    "subtitle": "letzte {count}",
+    "title": "Laufhistorie",
+    "trace": "Trace",
+    "iterations": "{count} It."
+  },
+  "notice": {
+    "channel": "Ausgelöst. Das Ergebnis erscheint im Kanal.",
+    "web": "Ausgelöst. Das Ergebnis wird an den ursprünglichen Chat angehängt."
+  },
+  "run": {
+    "answer": "Antwort",
+    "back": "Zurück zu den Routinen",
+    "duration": "Dauer",
+    "error": "Fehler",
+    "finished": "Ende",
+    "iterations_tools": "Iterationen · Tools",
+    "load_error": "Lauf nicht verfügbar",
+    "no_answer": "Keine Antwort gespeichert.",
+    "not_found": "Lauf nicht gefunden",
+    "prompt": "Prompt",
+    "routine_id": "Routine-ID",
+    "run_id": "Lauf-ID",
+    "started": "Start",
+    "status": "Status",
+    "title": "Routine-Lauf",
+    "trace": "Lauf-Trace",
+    "trace_empty": "Kein Trace vorhanden: Der Lauf ist vor dem Start gescheitert oder älter als die Trace-Speicherung.",
+    "trace_hint": "Iterationen, Orchestrator-Tool-Aufrufe und Sub-Agent-Aufrufe.",
+    "trigger": "Auslöser"
+  },
+  "run_status": {
+    "error": "Fehler",
+    "ok": "ok",
+    "timeout": "timeout"
+  },
+  "schedule": {
+    "preview_advanced": "Eigener Zeitplan (Cron)",
+    "preview_daily": "Täglich um {time}",
+    "preview_hourly": "Stündlich",
+    "preview_monthly": "Am {day}. jedes Monats um {time}",
+    "preview_weekly": "Jeden {day} um {time}",
+    "short_daily": "täglich {time}",
+    "short_hourly": "stündlich",
+    "short_monthly": "am {day}. {time}",
+    "short_weekly": "{day} {time}",
+    "weekday_0": "Sonntag",
+    "weekday_1": "Montag",
+    "weekday_2": "Dienstag",
+    "weekday_3": "Mittwoch",
+    "weekday_4": "Donnerstag",
+    "weekday_5": "Freitag",
+    "weekday_6": "Samstag",
+    "weekday_short_0": "So",
+    "weekday_short_1": "Mo",
+    "weekday_short_2": "Di",
+    "weekday_short_3": "Mi",
+    "weekday_short_4": "Do",
+    "weekday_short_5": "Fr",
+    "weekday_short_6": "Sa"
+  },
+  "situation": {
+    "auto_paused": "{name} wurde automatisch pausiert.",
+    "count": "{total, plural, =0 {Keine Routinen.} one {# Routine, {active} aktiv.} other {# Routinen, {active} aktiv.}}",
+    "failed": "{name} ist {day} fehlgeschlagen.",
+    "timeout": "{name} lief {day} ins Timeout."
+  },
+  "status": {
+    "active": "aktiv",
+    "auto_paused": "automatisch pausiert",
+    "chat_deleted": "Web-Chat gelöscht",
+    "never": "nie gelaufen",
+    "paused": "pausiert"
+  },
+  "template": {
+    "active": "aktiv · {format}",
+    "clear": "Leeren",
+    "clear_hint": "Leer heißt: das Modell rendert wie bisher.",
+    "discard": "Verwerfen",
+    "json_broken": "Die Vorlage ist kein gültiges JSON: {message}",
+    "json_invalid": "Ungültiges JSON",
+    "json_syntax": "JSON-Syntax: {message}",
+    "json_valid": "Gültiges JSON · {count, plural, one {# Abschnitt} other {# Abschnitte}}",
+    "legacy": "Legacy: LLM rendert",
+    "preview": "Vorschau mit Testdaten",
+    "preview_hint": "Vorschau ohne LLM. Gib Tool-Ergebnisse und Slot-Texte vor.",
+    "preview_no_template": "Keine Vorlage im Editor.",
+    "preview_raw": "Roh-Tool-Ergebnisse (JSON-Objekt nach Tool)",
+    "preview_run": "Vorschau rendern",
+    "preview_slots": "Slots (JSON-Objekt mit Texten)",
+    "raw_not_object": "Tool-Ergebnisse müssen ein JSON-Objekt sein.",
+    "rejected": "Abgelehnt",
+    "rendered_card": "Adaptive-Card-Elemente · {count}",
+    "rendered_markdown": "Gerendertes Markdown · {count} Zeichen",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "slots_not_object": "Slots müssen ein JSON-Objekt sein.",
+    "title": "Ausgabevorlage"
+  },
+  "title": "Routinen",
+  "trace": {
+    "error": "Fehler",
+    "iterations": "{count, plural, one {# Iteration} other {# Iterationen}}",
+    "less": "weniger",
+    "more": "mehr ({count} Zeichen)",
+    "orchestrator": "Orchestrator",
+    "raw": "Rohdaten",
+    "sub_iterations": "{count, plural, one {# Iteration} other {# Iterationen}} · {tools, plural, one {# Tool} other {# Tools}}"
+  },
+  "trigger": {
+    "catchup": "catchup",
+    "cron": "cron",
+    "manual": "manual"
+  },
+  "when": {
+    "date": "{day} {time}",
+    "day_date": "am {day}",
+    "day_today": "heute",
+    "day_yesterday": "gestern",
+    "today": "heute {time}",
+    "yesterday": "gestern {time}"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "page": {
+    "section": "Datenschutz",
+    "title": "Meldungen",
+    "description": "Werte, die der Maskierungsschutz übersehen hat. Gemeldet aus einem Nachweis, geprüft hier."
+  },
+  "filter": {
+    "label": "Meldungen anzeigen",
+    "open": "Offen",
+    "resolved": "Erledigt",
+    "all": "Alle"
+  },
+  "table": {
+    "term": "Begriff",
+    "description": "Beschreibung",
+    "reporter": "Gemeldet",
+    "turn": "Nachweis",
+    "status": "Status",
+    "copy": "Begriff kopieren"
+  },
+  "status": {
+    "open": "offen",
+    "resolved": "erledigt"
+  },
+  "row": {
+    "reported": "{reporter} · {when}",
+    "resolved_by": "{by} · {when}",
+    "turn_title": "Nachweis von Turn {id} öffnen",
+    "none": "—"
+  },
+  "button": {
+    "edit": "Bearbeiten",
+    "close": "Schließen",
+    "add_term": "In Deny-Liste aufnehmen",
+    "resolve": "Ohne Änderung erledigen"
+  },
+  "empty": {
+    "open": "Keine offenen Meldungen.",
+    "resolved": "Noch keine erledigten Meldungen.",
+    "all": "Noch keine Meldungen. Gemeldet wird aus einem Nachweis."
+  },
+  "notice": {
+    "conflict": "Diese Meldung war bereits erledigt. Die Liste ist neu geladen.",
+    "term_added": "„{term}“ steht jetzt auf der Deny-Liste."
+  },
+  "error": {
+    "list": "Meldungen"
+  },
+  "detail": {
+    "source_title": "Woher kann der Wert kommen?",
+    "source_hint": "Diese Felder gingen in diesem Turn unmaskiert ans Modell. Der Nachweis enthält keine Werte, es sind also Kandidaten.",
+    "source_none": "In diesem Turn ging kein freigegebenes Feld unmaskiert ans Modell. Der Wert kam eher aus freiem Text.",
+    "source_bypassed": "Ohne Maskierung liefen außerdem: {tools}",
+    "source_no_turn": "Diese Meldung hängt an keinem Nachweis. Die Herkunft ist nicht bekannt.",
+    "source_gone": "Der Nachweis zu dieser Meldung ist nicht mehr vorhanden.",
+    "check_field": "Feld prüfen",
+    "fix_title": "Was soll passieren?",
+    "deny_text": "Der Begriff wird künftig maskiert. Die Meldung ist damit erledigt.",
+    "deny_listed": "Der Begriff steht schon auf der Deny-Liste.",
+    "deny_separator": "Der Begriff enthält ein Semikolon oder einen Zeilenumbruch und lässt sich nicht als ein Eintrag speichern.",
+    "deny_masking_off": "Die Prompt-Maskierung ist aus. Der Begriff greift dann nur bei Tool-Fehlern, im Chat-Verlauf und im Antwort-Verifier, nicht in Prompts.",
+    "guard_settings": "Prompt-Maskierung einstellen",
+    "deny_unavailable": "Die Deny-Liste ist nicht erreichbar. Prüfe, ob der Privacy Guard installiert ist."
+  }
+}

@@ -1,0 +1,155 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+
+import {
+  Button,
+  ConfirmAction,
+  ErrorBlock,
+  Hint,
+  Pane,
+  Radio,
+  RadioGroup,
+  Row,
+  Skeleton,
+  Stack,
+  Status,
+} from "@/components/ui";
+import {
+  CONTEXT_MEMORY_MODES,
+  type ContextMemoryMode,
+  getAgentContextMemory,
+  parseContextMemoryMode,
+  setAgentContextMemory,
+} from "@/lib/core/agents";
+import { useResource } from "@/lib/use-resource";
+
+import { useErrorText } from "../shared/use-error-text";
+
+const CONSEQUENCES = ["team", "agent", "api", "members"] as const;
+
+function modeKey(mode: string) {
+  return mode.replaceAll("-", "_");
+}
+
+export function MemoryTab({ slug }: { slug: string }) {
+  const t = useTranslations("orchestrators");
+  const errorText = useErrorText();
+  const memory = useResource(() => getAgentContextMemory(slug), [slug]);
+  const [draft, setDraft] = useState<ContextMemoryMode | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (memory.error !== undefined && !memory.data) {
+    return (
+      <ErrorBlock
+        title={t("context_memory.heading")}
+        what={errorText(memory.error)}
+        error={memory.error}
+        onRetry={() => void memory.reload()}
+      />
+    );
+  }
+  if (!memory.data) return <Skeleton height={320} />;
+
+  const saved = memory.data.mode;
+  const value = draft ?? saved;
+  const dirty = value !== saved;
+  const modes = (
+    memory.data.modes.length > 0 ? memory.data.modes : CONTEXT_MEMORY_MODES
+  ).map(parseContextMemoryMode);
+
+  async function save() {
+    setBusy(true);
+    setError(null);
+    await setAgentContextMemory(slug, value)
+      .then(async () => {
+        await memory.reload();
+        setDraft(null);
+      })
+      .catch((cause: unknown) => setError(errorText(cause)));
+    setBusy(false);
+  }
+
+  return (
+    <Pane
+      title={t("context_memory.heading")}
+      description={t("context_memory.state_summary", {
+        mode: t(`context_memory.modes.${modeKey(saved)}.label`),
+      })}
+      pad={20}
+      gap={16}
+    >
+      <Stack gap={16}>
+        <Hint>{t("context_memory.hint")}</Hint>
+        <RadioGroup
+          label={t("context_memory.mode_label")}
+          value={value}
+          onChange={(next) => setDraft(parseContextMemoryMode(next))}
+        >
+          {[...new Set(modes)].map((mode) => (
+            <Radio
+              key={mode}
+              value={mode}
+              disabled={busy}
+              label={t(`context_memory.modes.${modeKey(mode)}.label`)}
+              description={t(
+                `context_memory.modes.${modeKey(mode)}.description`,
+              )}
+            />
+          ))}
+        </RadioGroup>
+        {error && <ErrorBlock what={error} />}
+        <Row>
+          {saved === "off" && value !== "off" ? (
+            <ConfirmAction
+              level={2}
+              tone="warn"
+              title={t("context_memory.semantics_heading")}
+              confirmLabel={t("context_memory.save")}
+              confirmVariant="primary"
+              acknowledgeLabel={t("context_memory.acknowledge")}
+              onConfirm={() =>
+                setAgentContextMemory(slug, value).then(async () => {
+                  await memory.reload();
+                  setDraft(null);
+                })
+              }
+              trigger={({ start, busy: confirming }) => (
+                <Button
+                  variant="primary"
+                  disabled={busy}
+                  loading={confirming}
+                  onClick={start}
+                >
+                  {t("context_memory.save")}
+                </Button>
+              )}
+            >
+              <ul className="m-0 flex list-disc flex-col gap-8 pl-18 text-14 leading-[1.5] text-text">
+                {CONSEQUENCES.map((key) => (
+                  <li key={key}>{t(`context_memory.semantics_${key}`)}</li>
+                ))}
+              </ul>
+            </ConfirmAction>
+          ) : (
+            <Button
+              variant="primary"
+              disabled={!dirty}
+              loading={busy}
+              onClick={() => void save()}
+            >
+              {t("context_memory.save")}
+            </Button>
+          )}
+          {dirty ? (
+            <Status tone="warn">{t("status.unsaved", { count: 1 })}</Status>
+          ) : (
+            <Hint>{t("context_memory.unchanged")}</Hint>
+          )}
+        </Row>
+      </Stack>
+    </Pane>
+  );
+}

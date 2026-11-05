@@ -1,0 +1,178 @@
+{
+  "page": {
+    "section": "Datenschutz",
+    "crumb": "Nachweise",
+    "title": "Datenschutz-Nachweise",
+    "description": "Eine PII-freie Prüfliste pro Turn, geschrieben nur, wenn der Privacy Shield eingegriffen hat. Gesichert durch eine Hash-Kette."
+  },
+  "button": {
+    "export": "Signierten Export herunterladen",
+    "verify": "Jetzt prüfen",
+    "report_miss": "Übersehenen Wert melden",
+    "submit_report": "Melden",
+    "back_all": "Alle Nachweise"
+  },
+  "chain": {
+    "title": "Kette",
+    "not_checked": "noch nicht geprüft",
+    "verified": "verifiziert",
+    "unsigned": "unsigniert",
+    "broken": "gebrochen",
+    "verified_detail": "{count, number} Einträge intakt · Kopf-Sequenz {head, number}",
+    "unsigned_detail": "{count, number} Einträge in sich konsistent, ohne Schlüssel nicht beweisbar",
+    "broken_detail": "{count, number} Einträge geprüft · Kopf-Sequenz {head, number}",
+    "not_checked_detail": "Prüft Hash-Kette, Checkpoints und Anker.",
+    "key": "Signaturschlüssel",
+    "checkpoint": "Checkpoint alle {minutes} Min.",
+    "anchor_on": "externer Anker an",
+    "anchor_off": "externer Anker aus",
+    "key_missing": "Kein Signaturschlüssel. <var>AUDIT_SIGNING_KEY</var> setzen, sonst bleiben Checkpoints unsigniert.",
+    "posture_unavailable": "Kettenstatus",
+    "break": "Kettenbruch {kind} bei Sequenz {seq}",
+    "checkpoint_finding": "Checkpoint-Befund {kind} bei Sequenz {seq}",
+    "anchor_finding": "Anker-Befund {kind} bei Sequenz {seq}",
+    "unanchored": "Unverankertes Präfix: Frühe Zeilen wurden entfernt und kein signierter Checkpoint deckt die Kette.",
+    "premature": "Vorzeitige Löschung: Ein Checkpoint belegt, dass eine gelöschte Zeile nach {after} entstand, innerhalb der Aufbewahrung von {days} Tagen.",
+    "note_prefix": "Informativ: Zeilen 1–{seq} entfernt, unsigniert.",
+    "note_awaiting": "Informativ: Warte auf den ersten Checkpoint.",
+    "note_unchecked": "Informativ: {count} Checkpoints ungeprüft, kein Signaturschlüssel.",
+    "note_pre_chain": "Informativ: {count, number} Zeilen vor Kettenbeginn (Präfix entfernt, unsigniert).",
+    "note_anchor_missing": "Informativ: Externer Anker konfiguriert, die Anker-Datei fehlt.",
+    "note_anchor_unreadable": "Informativ: Externer Anker konfiguriert, die Anker-Datei ist nicht lesbar.",
+    "note_anchor_match": "{matched} von {records} Anker-Checkpoints übereinstimmend",
+    "note_anchor_malformed": "Informativ: {count} fehlerhafte Ankerzeilen ignoriert.",
+    "export_error": "Der Export konnte nicht erstellt werden."
+  },
+  "filter": {
+    "range": "Zeitraum",
+    "range_24h": "24 h",
+    "range_7d": "7 Tage",
+    "range_30d": "30 Tage",
+    "range_all": "Alle",
+    "scope": "Scope",
+    "all_scopes": "Alle Scopes",
+    "retention": "Aufbewahrung begrenzt (<var>RECEIPT_RETENTION_DAYS</var>) · Agents auf Abo-CLI schreiben keine Nachweise"
+  },
+  "table": {
+    "turn": "Turn",
+    "time": "Zeit",
+    "channel_model": "Kanal · Modell",
+    "masked": "Maskiert",
+    "interned": "Interniert",
+    "severity": "Schwere",
+    "fallback": "Fallback"
+  },
+  "severity": {
+    "breach": "Verstoß",
+    "bypass": "Bypass",
+    "unprotected": "ungeschützt",
+    "name_failed": "Namenserkennung ausgefallen",
+    "normal": "normal"
+  },
+  "summary": {
+    "breach": "Ein Name ging im Klartext ans Modell, weil die Person selbst ihn genannt hat.",
+    "bypass": "Ein Tool gab Rohdaten ans Modell. Das war eine Betreiber-Entscheidung.",
+    "unprotected": "Tool-Daten erreichten das Modell ungeschützt.",
+    "name_failed": "Die Namenserkennung ist ausgefallen, Namen erreichten das Modell unmaskiert.",
+    "normal": "Der Privacy Shield hat eingegriffen."
+  },
+  "detail": {
+    "meta_scope": "Scope {scope}",
+    "meta_provider": "Provider {provider}",
+    "interned": "Tool-Ergebnisse interniert",
+    "fields": "Felder maskiert / im Klartext",
+    "fields_value": "{masked} / {clear}",
+    "verbs": "Ausgeführte Verben",
+    "pseudonym": "Pseudonym-Projektion",
+    "pseudonym_yes": "genutzt",
+    "prompt": "Im Prompt maskiert",
+    "context": "Aus früheren Gesprächen",
+    "verifier": "Antwortprüfung",
+    "verifier_value": "{requests, plural, one {# Anfrage} other {# Anfragen}} · {spots, plural, one {# Stelle} other {# Stellen}} maskiert",
+    "bypassed": "Nicht maskiert (Bypass)",
+    "unprotected_flag": "ungeschützt",
+    "cleared": "Klartext per Admin-Regel",
+    "named": "Vom Benutzer genannte Namen",
+    "structured": "Strukturierte Ausgabe",
+    "schema_yes": "Schema ja",
+    "schema_no": "Schema nein",
+    "tool_errors": "Tool-Fehler",
+    "name_detector": "Namenserkennung",
+    "none": "keine",
+    "zero": "0",
+    "spans": "{count} ({types})",
+    "kb": "{value} KB"
+  },
+  "span_type": {
+    "person": "Person",
+    "email": "E-Mail",
+    "address": "Adresse",
+    "iban": "IBAN",
+    "phone": "Telefon"
+  },
+  "carrier": {
+    "thrown": "Exception",
+    "returned": "zurückgegeben",
+    "mcp_auth_prompt": "Verbindungsaufforderung"
+  },
+  "outcome": {
+    "withheld": "zurückgehalten",
+    "redacted": "geschwärzt: {spans}",
+    "checked": "geprüft, nichts zu maskieren",
+    "passed": "unverändert weitergegeben"
+  },
+  "detector": {
+    "active": "aktiv",
+    "unconfigured": "nicht eingerichtet",
+    "failed": "ausgefallen",
+    "not_run": "nicht gelaufen"
+  },
+  "explainer": {
+    "breach": "Die Person hat den Namen in ihrer Nachricht selbst genannt. Er ging im Klartext ans Modell.",
+    "digest": "Rohe Tool-Ergebnisse blieben serverseitig. Das Modell sah nur einen identitätsfreien Digest.",
+    "mixed": "Internierte Tool-Ergebnisse blieben serverseitig. Die Bypass-Tools sind die Ausnahme.",
+    "bypassed": "Für mindestens ein Plugin steht der Privacy-Modus auf Bypass. Dessen Ergebnisse erreichten das Modell unmaskiert.",
+    "prompt": "Erkannte Kennungen in der Nachricht wurden vor dem Modellaufruf durch Pseudonyme ersetzt und in der Antwort wiederhergestellt.",
+    "context": "Kennungen aus früheren Gesprächen wurden vor dem Modellaufruf durch Pseudonyme ersetzt.",
+    "name_failed": "Die Namenserkennung ist in diesem Turn ausgefallen. Nur die Muster-Erkennung lief weiter.",
+    "name_off": "Es ist keine Namenserkennung eingerichtet. Nur feste Formate wie E-Mail und IBAN wurden maskiert.",
+    "structured": "Strukturierte Daten erreichten den Browser, nie das Modell. Nichts war zu maskieren.",
+    "verifier": "Die Antwortprüfung hat ihre Modellanfragen unter den Datenschutzregeln dieses Turns gestellt.",
+    "tool_errors": "Ein Tool ist fehlgeschlagen. Der Fehlertext wurde zurückgehalten oder geprüft, bevor er das Modell erreichte."
+  },
+  "report": {
+    "term": "Begriff",
+    "term_hint": "Wird wörtlich gespeichert, höchstens 200 Zeichen.",
+    "context": "Kontext",
+    "context_hint": "Optional, höchstens 2000 Zeichen.",
+    "sent": "Gesendet. Ein Admin prüft das unter Datenschutz-Meldungen.",
+    "failed": "Die Meldung wurde nicht gesendet. Versuche es erneut."
+  },
+  "empty": {
+    "title": "Noch keine Nachweise",
+    "message": "Ein Nachweis entsteht nur, wenn der Privacy Shield in einem Turn eingegriffen hat. Leer heißt nicht kaputt.",
+    "filtered": "Keine Nachweise in diesem Zeitraum oder Scope.",
+    "turn_title": "Kein Nachweis für diesen Turn",
+    "turn": "Ein Turn schreibt nur dann einen Nachweis, wenn der Privacy Shield eingegriffen hat, und Nachweise werden nach der Aufbewahrungsfrist gelöscht."
+  },
+  "error": {
+    "list": "Nachweise",
+    "more": "Weitere Nachweise konnten nicht geladen werden."
+  },
+  "situation": {
+    "not_checked": "Kette noch nicht geprüft.",
+    "verified": "Kette verifiziert.",
+    "unsigned": "Kette unsigniert.",
+    "unsigned_note": "Ohne Schlüssel ist sie nicht beweisbar.",
+    "checked": "{count, plural, one {# Eintrag geprüft.} other {# Einträge geprüft.}}",
+    "broken": "Die Kette ist gebrochen.",
+    "breach": "{count, plural, one {In einem Turn ging ein Name im Klartext ans Modell.} other {In # Turns ging ein Name im Klartext ans Modell.}}",
+    "breach_recent": "{count, plural, one {Einer der letzten {scanned} Nachweise zeigt einen Verstoß.} other {# der letzten {scanned} Nachweise zeigen einen Verstoß.}}",
+    "bypass": "{count, plural, one {Ein Turn ging per Bypass ans Modell.} other {# Turns gingen per Bypass ans Modell.}}",
+    "bypass_recent": "{count, plural, one {Einer der letzten {scanned} Nachweise zeigt einen Bypass.} other {# der letzten {scanned} Nachweise zeigen einen Bypass.}}",
+    "unprotected": "{count, plural, one {Ein Turn erreichte das Modell ungeschützt.} other {# Turns erreichten das Modell ungeschützt.}}",
+    "unprotected_recent": "{count, plural, one {Einer der letzten {scanned} Nachweise zeigt einen ungeschützten Turn.} other {# der letzten {scanned} Nachweise zeigen ungeschützte Turns.}}",
+    "name_failed": "{count, plural, one {In einem Turn fiel die Namenserkennung aus.} other {In # Turns fiel die Namenserkennung aus.}}",
+    "name_failed_recent": "{count, plural, one {In einem der letzten {scanned} Nachweise fiel die Namenserkennung aus.} other {In # der letzten {scanned} Nachweise fiel die Namenserkennung aus.}}"
+  }
+}

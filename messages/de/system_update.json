@@ -1,0 +1,142 @@
+{
+  "page": {
+    "title": "Update",
+    "check_now": "Jetzt prüfen",
+    "checking": "Prüft"
+  },
+  "fact": {
+    "running": "Laufende Version",
+    "latest": "Neuestes Release",
+    "latest_unknown": "unbekannt",
+    "updater": "Updater",
+    "source_release": "{version} · Release",
+    "source_floating": "{version} · wandernder Tag, kein Vergleich möglich",
+    "source_unknown": "{version} · Build nicht gestempelt",
+    "updater_none": "nicht konfiguriert",
+    "updater_reachable": "{engine} · erreichbar",
+    "updater_unreachable": "{engine} · antwortet nicht",
+    "state": "Letzter Lauf",
+    "state_updating": "läuft",
+    "state_succeeded": "erfolgreich",
+    "state_failed": "fehlgeschlagen",
+    "state_rolled_back": "zurückgerollt",
+    "platform": "Plattform",
+    "platform_fly": "Fly · {app} · {machine}"
+  },
+  "status": {
+    "available": "{version} ist verfügbar",
+    "up_to_date": "aktuell",
+    "unknown": "unbekannt, ob ein neueres Release existiert",
+    "stale": "Prüfung veraltet: GitHub nicht erreichbar oder Rate-Limit."
+  },
+  "manual": {
+    "pane": "Manuell aktualisieren",
+    "hint": "Kein Updater konfiguriert. Diese Instanz meldet Versionen, führt aber kein Update aus.",
+    "compose": "Docker Compose",
+    "compose_hint": "Dieselben -f-Dateien angeben, mit denen der Stack läuft. Ein nacktes up -d verliert die Einstellungen aller Overlays.",
+    "fly": "Fly.io",
+    "fly_order": "In dieser Reihenfolge: Die Middleware fährt beim Start die Migrationen, erst ihre neue Version abwarten, dann die Admin-UI nachziehen.",
+    "fly_pin": "Danach die image-Zeile in der fly.toml anpassen: --image gilt nur für diesen Deploy.",
+    "docs": "Kubernetes und andere Plattformen: siehe <code>docs/upgrading.md</code>."
+  },
+  "confirm": {
+    "title": "Auf {version} aktualisieren?",
+    "action": "Auf {version} aktualisieren",
+    "acknowledge": "Ich habe vorher einen Snapshot gezogen oder nehme das Risiko in Kauf.",
+    "type": "Zum Bestätigen {version} eintippen",
+    "warning": "Middleware und Admin-UI werden ersetzt. Schema-Migrationen laufen nur vorwärts: Ein Rollback stellt Images wieder her, nicht die Datenbank. Zieh vorher einen Snapshot.",
+    "pin": "Dieser Updater kann die Version nicht festschreiben: Ein späteres nacktes fly deploy setzt die App aufs alte Tag zurück. Pass die image-Zeile in der fly.toml mit an."
+  },
+  "error": {
+    "load_failed": "Der Update-Status ist nicht lesbar.",
+    "stale_state": "Angezeigt wird der letzte gute Stand.",
+    "generic": "Das Update konnte nicht gestartet werden.",
+    "confirmation_mismatch": "Die Bestätigung stimmt nicht mit der Zielversion überein.",
+    "invalid_target_version": "Nur Release-Tags wie v1.2.3 sind zulässig.",
+    "updater_not_configured": "Auf dieser Instanz ist kein Updater konfiguriert.",
+    "audit_unavailable": "Das Update wurde abgelehnt, weil es nicht protokolliert werden kann.",
+    "update_in_progress": "Es läuft bereits ein Update.",
+    "already_on_target": "Diese Instanz läuft bereits auf dieser Version.",
+    "updater_unreachable": "Der Updater hat nicht geantwortet.",
+    "updater_rejected": "Der Updater hat den Auftrag abgelehnt.",
+    "audit_write_failed": "Der Audit-Eintrag ließ sich nicht schreiben, das Update wurde nicht gestartet."
+  },
+  "notice": {
+    "unreachable_title": "Updater konfiguriert, antwortet nicht",
+    "unreachable_body": "{message}",
+    "audit_title": "Updates deaktiviert: kein Postgres",
+    "audit_body": "Ein Austausch, der nicht protokolliert werden kann, wird nicht angeboten.",
+    "running_title": "Update läuft",
+    "running_body": "Ein Update aus einem anderen Browser läuft. Die Container werden ersetzt."
+  },
+  "rollback": {
+    "generic": "Das letzte Update wurde zurückgerollt: {message}",
+    "never_reachable": "Das Update auf {from} wurde zurückgerollt: Die neue Version hat /health nie beantwortet. Diese Instanz läuft wieder auf {to}.",
+    "version": "Das Update auf {from} wurde zurückgerollt: /health meldete weiter {observed}. Diese Instanz läuft wieder auf {to}.",
+    "replace": "Das Update auf {from} wurde zurückgerollt: Der Dienst {service} ließ sich nicht ersetzen. Diese Instanz läuft wieder auf {to}.",
+    "hint": "Ein neues Image, das nie hochkommt, braucht beim Start meist etwas, das das alte nicht brauchte, oft ein Secret wie CREDENTIAL_KEYCHAIN_KEY. Lies sofort die Middleware-Logs."
+  },
+  "history": {
+    "pane": "Update-Verlauf",
+    "version": "Version",
+    "result": "Ergebnis",
+    "actor": "Akteur",
+    "outcome_requested": "angefordert",
+    "outcome_succeeded": "erfolgreich",
+    "outcome_failed": "fehlgeschlagen"
+  },
+  "step": {
+    "resolve": "Auflösen",
+    "preflight": "Preflight",
+    "preflight_done": "Images geprüft",
+    "preflight_current": "Images prüfen",
+    "pin": "Pin",
+    "replace": "Ersetzen",
+    "replace_done": "Middleware neu gestartet",
+    "replace_current": "Middleware startet jetzt neu",
+    "health_gate": "Health-Gate",
+    "health_gate_current": "bis zu 5 min",
+    "rollback": "Zurückrollen auf {version}",
+    "done": "Fertig"
+  },
+  "progress": {
+    "title_running": "Update läuft",
+    "title_rolling_back": "Rollback: {version} ist nicht hochgekommen",
+    "title_succeeded": "Auf {version} aktualisiert",
+    "title_rolled_back": "Update auf {version} zurückgerollt",
+    "title_failed": "Update auf {version} fehlgeschlagen",
+    "description": "Schließen ist erst am Ende möglich. Rollback stellt Images wieder her, nicht die Datenbank.",
+    "since": "seit {time}",
+    "no_phase": "Warte auf den ersten Schritt.",
+    "restart_title": "Die Middleware startet gerade neu.",
+    "restart_body": "Ausbleibende Antworten sind in dieser Phase erwartet.",
+    "polling": "Fragt alle {seconds} s",
+    "attempts": "{count} Prüfungen",
+    "last_answer": "letzte Antwort vor {seconds} s",
+    "answering": "Middleware antwortet: ja",
+    "not_answering": "Middleware antwortet: noch nicht",
+    "stalled_title": "Das dauert länger als erwartet.",
+    "stalled_body": "Das Health-Gate dauert höchstens 5 Minuten. Vermutlich ist der Updater weg oder diese Seite hat ihn verloren. Der Verlauf und die Container-Logs zeigen, was passiert ist.",
+    "succeeded_body": "Die Middleware meldet {version}.",
+    "succeeded_hint": "Auch die Admin-UI wurde ersetzt. Lade neu, um sie zu sehen.",
+    "log": "Updater-Log",
+    "close": "Schließen",
+    "reload": "Admin-UI neu laden",
+    "dismiss": "Schließen"
+  },
+  "failure": {
+    "rolled_back_body": "Alle Dienste laufen wieder auf {version}. Schema-Migrationen laufen nur vorwärts: Eine migrierte Datenbank bleibt migriert.",
+    "not_rolled_back_body": "Die vorherige Version ließ sich nicht wiederherstellen. Prüfe die Dienste von Hand.",
+    "never_reachable_title": "Die neue Version hat /health nie beantwortet.",
+    "never_reachable_body": "Das ist fast immer ein Absturz beim Start, kein Netzwerkproblem. Wahrscheinliche Ursachen:",
+    "cause_secret": "Ein Secret, das nur die neue Version braucht, am häufigsten CREDENTIAL_KEYCHAIN_KEY.",
+    "cause_migration": "Eine Schema-Migration, die an dieser Datenbank gescheitert ist.",
+    "cause_logs": "Lies jetzt die Middleware-Logs: Gehostete Plattformen behalten sie nur Minuten.",
+    "version_title": "/health meldete weiter {observed} statt der neuen Version.",
+    "version_body": "Es hat etwas geantwortet, aber nicht das neue Image: eine alte Instanz oder ein Proxy davor.",
+    "replace_title": "Der Dienst {service} ließ sich nicht ersetzen.",
+    "replace_body": "Die Plattform hat den Wechsel verweigert. Der genaue Fehler steht im Updater-Log.",
+    "unknown_title": "Das Update ist nicht gelandet.",
+    "docs": "docs/upgrading.md"
+  }
+}

@@ -1,0 +1,407 @@
+"use client";
+
+import { useFormatter, useTranslations } from "next-intl";
+import { useRef, useState } from "react";
+
+import {
+  Button,
+  Code,
+  ErrorBlock,
+  Hint,
+  Modal,
+  ProcessChain,
+  type ProcessStep,
+  Radio,
+  RadioGroup,
+  Row,
+  Stack,
+  Status,
+} from "@/components/ui";
+import {
+  cancelInstallJob,
+  configureInstallJob,
+  createInstallJob,
+  installFromRegistry,
+} from "@/lib/core/api";
+import { serverErrorMessage } from "@/lib/core/api-error-message";
+import type {
+  CapabilityProviderRef,
+  InstallChainResolution,
+  InstallJob,
+  InstallSetupField,
+  UnresolvedCapabilityEntry,
+} from "@/lib/core/store-types";
+
+import { OkNotice } from "./plugin-text";
+import {
+  extractValues,
+  initialDraft,
+  installableFields,
+  type SetupDraft,
+  type SetupErrors,
+  SetupForm,
+  validateDraft,
+} from "./setup-form";
+
+type Selection = {
+  capability: string;
+  providerId: string | null;
+  candidates: CapabilityProviderRef[];
+};
+
+type ChainStep = {
+  pluginId: string;
+  label: string;
+  hub?: { version: string; update: boolean };
+};
+
+type Phase =
+  | { kind: "review" }
+  | {
+      kind: "installing";
+      steps: ChainStep[];
+      index: number;
+      form: InstallSetupField[] | null;
+    }
+  | { kind: "success"; notRunning: string[] }
+  | { kind: "error"; message: string };
+
+function defaultProvider(entry: UnresolvedCapabilityEntry): string | null {
+  if (entry.providers.length === 0) return null;
+  if (entry.providers.length === 1) return entry.providers[0]?.id ?? null;
+  const installed = entry.providers.find((item) => item.already_installed);
+  return installed?.id ?? entry.providers[0]?.id ?? null;
+}
+
+function describe(error: unknown): string {
+  return (
+    serverErrorMessage(error) ??
+    (error instanceof Error ? error.message : String(error))
+  );
+}
+
+function ProviderNote({
+  candidate,
+  only,
+}: {
+  candidate: CapabilityProviderRef;
+  only: boolean;
+}) {
+  const t = useTranslations("plugins");
+  const notes = [
+    only ? t("chain.recommended") : null,
+    candidate.update_from !== undefined
+      ? t("chain.update_from", {
+          from: candidate.update_from,
+          to: candidate.version,
+        })
+      : candidate.already_installed && candidate.active
+        ? t("chain.active")
+        : candidate.already_installed
+          ? t("chain.installed_inactive")
+          : candidate.source === "registry"
+            ? t("chain.from_hub")
+            : null,
+    t(`kind.${candidate.kind}`),
+  ].filter(Boolean);
+  return (
+    <>
+      {candidate.version} · {notes.join(" · ")} ·{" "}
+      <Code size={12} color="meta">
+        {candidate.id}
+      </Code>
+    </>
+  );
+}
+
+/** Installs what a plugin needs, deepest first, the target last. */
+export function DependencyChain({
+  targetId,
+  targetName,
+  resolution,
+  onClose,
+}: {
+  targetId: string;
+  targetName: string;
+  resolution: InstallChainResolution;
+  onClose: () => void;
+}) {
+  const t = useTranslations("plugins");
+  const format = useFormatter();
+  const [selections, setSelections] = useState<Selection[]>(() =>
+    resolution.available_providers.map((entry) => ({
+      capability: entry.capability,
+      providerId: defaultProvider(entry),
+      candidates: entry.providers,
+    })),
+  );
+  const [phase, setPhase] = useState<Phase>({ kind: "review" });
+  const [draft, setDraft] = useState<SetupDraft>({});
+  const [errors, setErrors] = useState<SetupErrors>({});
+  const resolver = useRef<((values: Record<string, unknown>) => void) | null>(
+    null,
+  );
+
+  const allChosen = selections.every((entry) => entry.providerId !== null);
+
+  const planSteps = (): ChainStep[] => {
+    const steps: ChainStep[] = selections.map((selection) => {
+      const id = selection.providerId as string;
+      const candidate = selection.candidates.find((item) => item.id === id);
+      return {
+        pluginId: id,
+        label: `${candidate?.name ?? id} (${selection.capability})`,
+        ...(candidate?.source === "registry"
+          ? {
+              hub: {
+                version: candidate.version,
+                update: candidate.update_from !== undefined,
+              },
+            }
+          : {}),
+      };
+    });
+    return [...steps, { pluginId: targetId, label: targetName }];
+  };
+
+  /** Returns a failure message, `null` when the step left the plugin installed. */
+  const runStep = async (
+    steps: ChainStep[],
+    index: number,
+    notRunning: string[],
+  ): Promise<string | null> => {
+    const step = steps[index] as ChainStep;
+    setPhase({ kind: "installing", steps, index, form: null });
+    if (step.hub) {
+      const ingested = await installFromRegistry(
+        step.pluginId,
+        step.hub.version,
+      );
+      if (ingested.activation_error) {
+        return t("chain.step_activation_failed", {
+          label: step.label,
+          error: ingested.activation_error,
+        });
+      }
+      if (step.hub.update) {
+        return ingested.activated
+          ? null
+          : t("chain.step_updated_not_started", { label: step.label });
+      }
+      if ((ingested.chain?.available_providers.length ?? 0) > 0) {
+        return t("chain.step_needs_parents", { label: step.label });
+      }
+    }
+    const { job } = await createInstallJob(step.pluginId);
+    const fields = installableFields(job.setup_schema?.fields);
+    let values: Record<string, unknown> = {};
+    if (fields.some((field) => field.required)) {
+      setDraft(initialDraft(fields));
+      setErrors({});
+      setPhase({ kind: "installing", steps, index, form: fields });
+      values = await new Promise<Record<string, unknown>>((resolve) => {
+        resolver.current = resolve;
+      });
+      setPhase({ kind: "installing", steps, index, form: null });
+    }
+    const { job: configured } = await configureInstallJob(job.id, values);
+    return settleStep(configured, step, notRunning);
+  };
+
+  const settleStep = async (
+    job: InstallJob,
+    step: ChainStep,
+    notRunning: string[],
+  ): Promise<string | null> => {
+    if (job.state === "active") return null;
+    if (job.state === "errored") {
+      notRunning.push(step.label);
+      return null;
+    }
+    if (job.state === "awaiting_config") {
+      await cancelInstallJob(job.id).catch(() => undefined);
+    }
+    if (job.error?.code === "install.validation_failed") {
+      return t("chain.step_validation_failed", { label: step.label });
+    }
+    return (
+      job.error?.message ??
+      t("chain.step_ended", { label: step.label, state: job.state })
+    );
+  };
+
+  const run = async () => {
+    const steps = planSteps();
+    const notRunning: string[] = [];
+    for (let index = 0; index < steps.length; index += 1) {
+      const step = steps[index] as ChainStep;
+      const failure = await runStep(steps, index, notRunning)
+        .then((message) => message)
+        .catch((cause: unknown) => `${step.label}: ${describe(cause)}`);
+      if (failure) {
+        setPhase({ kind: "error", message: failure });
+        return;
+      }
+    }
+    setPhase({ kind: "success", notRunning });
+  };
+
+  const confirmStep = (fields: InstallSetupField[]) => {
+    const invalid = validateDraft(fields, draft, {});
+    setErrors(invalid);
+    if (Object.keys(invalid).length > 0) return;
+    const resolve = resolver.current;
+    resolver.current = null;
+    resolve?.(extractValues(fields, draft));
+  };
+
+  const installing = phase.kind === "installing";
+  const chainSteps: ProcessStep[] =
+    phase.kind === "installing"
+      ? phase.steps.map((step, index) => ({
+          label: step.label,
+          state:
+            index < phase.index
+              ? ("done" as const)
+              : index === phase.index
+                ? ("current" as const)
+                : ("pending" as const),
+        }))
+      : [];
+
+  return (
+    <Modal
+      open
+      width={640}
+      title={t("chain.title", { name: targetName })}
+      description={
+        phase.kind === "installing"
+          ? t("chain.step_of", {
+              current: phase.index + 1,
+              total: phase.steps.length,
+            })
+          : t("chain.intro")
+      }
+      onClose={installing ? undefined : onClose}
+      footer={
+        phase.kind === "review" ? (
+          <>
+            <Button variant="ghost" onClick={onClose}>
+              {t("button.cancel")}
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!allChosen}
+              onClick={() => void run()}
+            >
+              {t("chain.install_all")}
+            </Button>
+          </>
+        ) : phase.kind === "installing" ? (
+          phase.form ? (
+            <Button
+              variant="primary"
+              onClick={() => confirmStep(phase.form as InstallSetupField[])}
+            >
+              {t("chain.confirm_step")}
+            </Button>
+          ) : undefined
+        ) : (
+          <Button
+            variant={phase.kind === "success" ? "primary" : "secondary"}
+            onClick={onClose}
+          >
+            {t("button.close")}
+          </Button>
+        )
+      }
+    >
+      {phase.kind === "review" && (
+        <Stack gap={16}>
+          {selections.map((selection, index) => (
+            <Stack key={selection.capability} gap={8}>
+              <Row gap={8}>
+                <Hint>{t("chain.prerequisite", { position: index + 1 })}</Hint>
+                <Code>{selection.capability}</Code>
+              </Row>
+              {selection.candidates.length === 0 ? (
+                <Status tone="down">{t("chain.no_provider")}</Status>
+              ) : (
+                <RadioGroup
+                  aria-label={selection.capability}
+                  value={selection.providerId ?? undefined}
+                  onChange={(value) =>
+                    setSelections((current) =>
+                      current.map((entry, position) =>
+                        position === index
+                          ? { ...entry, providerId: value }
+                          : entry,
+                      ),
+                    )
+                  }
+                >
+                  {selection.candidates.map((candidate) => (
+                    <Radio
+                      key={candidate.id}
+                      value={candidate.id}
+                      label={candidate.name}
+                      description={
+                        <ProviderNote
+                          candidate={candidate}
+                          only={selection.candidates.length === 1}
+                        />
+                      }
+                    />
+                  ))}
+                </RadioGroup>
+              )}
+            </Stack>
+          ))}
+          <Row gap={8}>
+            <Hint>
+              {t("chain.target", { position: selections.length + 1 })}
+            </Hint>
+            <span className="text-14 text-ink">{targetName}</span>
+          </Row>
+        </Stack>
+      )}
+      {phase.kind === "installing" && (
+        <Stack gap={16}>
+          <ProcessChain steps={chainSteps} />
+          {phase.form && (
+            <Stack gap={12}>
+              <Hint>{t("chain.provider_needs_config")}</Hint>
+              <SetupForm
+                fields={phase.form}
+                draft={draft}
+                files={{}}
+                errors={errors}
+                onDraft={setDraft}
+                onFiles={() => undefined}
+              />
+            </Stack>
+          )}
+        </Stack>
+      )}
+      {phase.kind === "success" &&
+        (phase.notRunning.length > 0 ? (
+          <Stack gap={6}>
+            <Status tone="warn">{t("chain.not_all_running")}</Status>
+            <Hint>
+              {t("chain.not_running_list", {
+                name: targetName,
+                plugins: format.list(phase.notRunning),
+              })}
+            </Hint>
+          </Stack>
+        ) : (
+          <OkNotice title={t("chain.all_installed")}>
+            {t("chain.all_active", { name: targetName })}
+          </OkNotice>
+        ))}
+      {phase.kind === "error" && (
+        <ErrorBlock what={phase.message} todo={t("chain.error_todo")} />
+      )}
+    </Modal>
+  );
+}

@@ -1,0 +1,206 @@
+{
+  "page": {
+    "section": "Privacy",
+    "title": "Field classification",
+    "description": "Which fields in tool results may the Privacy Guard pass to the model unmasked? Fields stay masked until they are shown to be non-personal."
+  },
+  "field_status": {
+    "suggested": "Suggested",
+    "needs_clarification": "Needs review",
+    "auto_revoked": "Auto-approval revoked",
+    "personal": "Personal",
+    "auto_approved": "Auto-approved",
+    "confirmed": "Confirmed",
+    "confirmed_conflict": "Check conflict",
+    "rejected": "Rejected",
+    "kept_masked": "Kept masked"
+  },
+  "filter": {
+    "status_nav": "Status",
+    "tool": "Tool",
+    "all_tools": "All tools"
+  },
+  "computed": {
+    "never": "never computed",
+    "last": "last computed {when}",
+    "minutes_ago": "{count} min ago"
+  },
+  "button": {
+    "legacy": "Legacy entries",
+    "legacy_count": "Legacy entries ({count})",
+    "recompute": "Recompute",
+    "accept_suggestions": "Accept suggestions",
+    "accept_group": "Accept {count}",
+    "confirm": "Release unmasked",
+    "confirm_again": "Confirm again",
+    "take_ownership": "Take over as admin decision",
+    "keep_masked": "Keep masked",
+    "revert": "Revert",
+    "sample_show": "Sample",
+    "sample_hide": "Hide sample",
+    "convert": "Convert",
+    "back_to_fields": "Back to field classification",
+    "undo_confirm": "Undo",
+    "recompute_confirm": "Recompute now"
+  },
+  "summary": {
+    "suggestion_count": "{count, plural, one {# suggestion} other {# suggestions}}",
+    "known": "{count} known model",
+    "schema": "{count} schema review",
+    "undo_link": "Undo last bulk action · {count} on {date}",
+    "undo_link_no_date": "Undo last bulk action · {count}"
+  },
+  "group": {
+    "title": "{tool} · {scope}",
+    "suggestion_count": "{count, plural, one {# suggestion} other {# suggestions}}",
+    "field_count": "{count, plural, one {# field} other {# fields}}"
+  },
+  "scope": {
+    "model": "Model {model}",
+    "dataset": "Dataset {id}",
+    "none": "every call of this tool"
+  },
+  "shape": {
+    "m2o": "Relation m2o",
+    "text": "Text",
+    "mixed": "Mixed"
+  },
+  "field": {
+    "label": "Schema label: {label}",
+    "writes": "writes",
+    "seen": "{count, plural, one {seen once} other {seen # times}}, last {when}",
+    "schema_only": "read from the Odoo schema on {when}, not seen in a chat yet",
+    "none": "none",
+    "dataset_note": "Column of an uploaded dataset. Sample is masked only, the rows belong to the uploader.",
+    "today": "today"
+  },
+  "legacy_cover": {
+    "status": "covered by a legacy entry",
+    "convert": "convert"
+  },
+  "decision": {
+    "confirm": "Confirmed by {by} on {when}",
+    "reject": "Rejected by {by} on {when}",
+    "keep_masked": "Kept masked by {by} on {when}",
+    "revert": "Reverted by {by} on {when}",
+    "auto_approve": "Auto-approved by {by} on {when}",
+    "auto_revoke": "Auto-approval revoked by {by} on {when}",
+    "unknown_actor": "an admin",
+    "system_actor": "System (auto-classifier)"
+  },
+  "reason": {
+    "person_model": "Points to a person model: {models}.",
+    "known_non_personal": "All relation targets are known non-personal.",
+    "haiku_non_personal": "Schema review: non-personal, confidence {confidence}.",
+    "haiku_personal": "Schema review: personal.",
+    "haiku_uncertain": "Schema review: undecided.",
+    "unknown_model": "The target model is unknown and was not reviewed.",
+    "conflicting_targets": "The field points to different models: {models}.",
+    "identity_hit": "Sample matches identity patterns: {types}.",
+    "name_hit": "Name check found names in the sample.",
+    "name_near_miss": "Name check found near misses in the sample.",
+    "name_detector_unavailable": "Name detection unavailable or no sample. No suggestion until values are checked.",
+    "not_seen_yet": "Known from the Odoo schema only. No chat has read this field, its values are not checked for names.",
+    "no_relation_info": "Field without relation info.",
+    "no_scope": "This source names no model. An entry would apply to every call of the tool, so it is never suggested.",
+    "changed_since_decision": "Changed since the last decision (relation models or value shape).",
+    "confirmed_conflict": "The field is listed but now points to a person model or has changed.",
+    "legacy_entry": "Cleared by the legacy entry {entry}, which applies to all models.",
+    "sample_clean": "Sample clean ({count, plural, one {# value} other {# values}}).",
+    "auto_approved": "Approved by the auto-classifier.",
+    "auto_approved_known": "Approved by the auto-classifier: all relation targets are known non-personal.",
+    "auto_approved_haiku": "Approved by the auto-classifier: schema review non-personal, confidence {confidence}, name check clean.",
+    "auto_revoked": "Auto-approval revoked because the field changed. The field is masked again.",
+    "unknown": "Other reason ({code})."
+  },
+  "sample": {
+    "real": "Sample · real values, admins only, every view is audited",
+    "masked": "Sample · shape-masked only, no real values buffered",
+    "dataset": "Sample · masked only, the rows belong to the uploader",
+    "empty": "no sample yet",
+    "error": "The sample could not be loaded."
+  },
+  "notice": {
+    "saved": "Saved: {entry}",
+    "stale": "The field changed in the meantime. The list was reloaded, please review again.",
+    "gone": "This field no longer exists. The list was reloaded.",
+    "legacy": "Covered by the legacy entry {entry}. Reverting has no effect until it is converted.",
+    "invalid": "This field cannot be written as a single entry.",
+    "not_allowed": "This action is not allowed in the current status. The list was reloaded.",
+    "recompute_done": "List is up to date.",
+    "undo_not_latest": "Only the latest bulk action can be undone, and this is no longer it.",
+    "undo_already": "This bulk action was already undone.",
+    "undone": "{count, plural, =0 {No entry removed} one {# entry removed, the field is masked again} other {# entries removed, the fields are masked again}}"
+  },
+  "empty": {
+    "status": "No fields with this status.",
+    "legacy": "No legacy entries."
+  },
+  "error": {
+    "list": "Field list",
+    "decision": "The decision was not saved.",
+    "preview_load": "The preview could not be loaded."
+  },
+  "bulk": {
+    "title": "Accept suggestions",
+    "title_tool": "Accept suggestions of {tool}",
+    "preview_step": "Preview, free of charge",
+    "body": "Each field gets its model-scoped entry and reaches the model unmasked from then on. The server checks every field again and skips changed ones.",
+    "by_reason": "By reason",
+    "by_tool": "By tool",
+    "basis_known": "known non-personal model",
+    "basis_haiku": "schema review",
+    "basis_unknown": "other ({code})",
+    "fields": "Entries",
+    "more": "{count} more not listed",
+    "nothing": "No suggestion can be accepted right now.",
+    "confirm": "{count, plural, one {Accept # field} other {Accept # fields}}",
+    "confirm_pending": "Accept"
+  },
+  "receipt": {
+    "label": "Receipt",
+    "applied": "{count} accepted",
+    "skipped": "{count} skipped",
+    "remaining": "{count} more possible, run again",
+    "undone_label": "Undone"
+  },
+  "undo": {
+    "title": "Undo the last bulk action?",
+    "body": "{count, plural, one {# entry accepted on {date} is removed, the field is masked again.} other {# entries accepted on {date} are removed, the fields are masked again.}}",
+    "body_no_date": "{count, plural, one {# accepted entry is removed, the field is masked again.} other {# accepted entries are removed, the fields are masked again.}}",
+    "by": "Run by {actor}."
+  },
+  "recompute": {
+    "title": "Recompute the classification?",
+    "candidates": "Fields in total",
+    "eligible": "would auto-approve",
+    "would_revoke": "would revoke",
+    "auto_off": "Auto-approval is off. The number shows what it would do.",
+    "cost": "Sources without a current schema review go to the model, which causes LLM costs per source. Existing reviews stay cached.",
+    "preview_error": "The preview is unavailable. You can still recompute.",
+    "running": "Recalculating fields. This can take a moment."
+  },
+  "legacy": {
+    "title": "Legacy entries",
+    "description": "These entries name no model and clear the field in every model, person models included. Converting replaces them with model-scoped entries for the fields seen so far.",
+    "applies_all": "applies to all models",
+    "covers": "{count, plural, one {covers # seen field} other {covers # seen fields}}",
+    "covers_none": "Converting removes the entry.",
+    "personal": "looks personal, not converted, masked afterwards",
+    "gone": "The entry {entry} is no longer in the setting. The list was reloaded.",
+    "load_error": "Legacy entries",
+    "result_label": "{entry} converted",
+    "added": "{count} added",
+    "skipped": "{count} skipped",
+    "personal_count": "{count} personal, now masked",
+    "conflicts": "{count} still in conflict",
+    "convert_error": "The entry {entry} was not converted."
+  },
+  "situation": {
+    "count": "{count, plural, =0 {No suggestions waiting.} one {# suggestion waiting.} other {# suggestions waiting.}}",
+    "needs_clarification": "{count, plural, one {# field needs review.} other {# fields need review.}}",
+    "confirmed_conflict": "{count, plural, one {# conflict to check.} other {# conflicts to check.}}",
+    "auto_revoked": "{count, plural, one {# auto-approval was revoked.} other {# auto-approvals were revoked.}}",
+    "not_computed": "Not computed yet."
+  }
+}

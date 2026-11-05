@@ -1,0 +1,60 @@
+{
+  "title": {
+    "list": "Topics",
+    "detail": "Topic",
+    "facts": "Überblick",
+    "members": "Mitglieder"
+  },
+  "description": {
+    "list": "Automatische Cluster aller Memories, nach Ähnlichkeit gebildet und vom LLM benannt."
+  },
+  "button": {
+    "reload": "Aktualisieren",
+    "back_to_list": "Zu den Topics"
+  },
+  "recluster": {
+    "title": "Neu clustern",
+    "description": "Löscht alle Topics und baut sie neu. Ohne Vorschau.",
+    "similarity": "Kosinus-Schwelle",
+    "min_size": "Mindestgröße",
+    "start": "Topics neu bilden",
+    "hint": "Bestehende Topics werden ersetzt. Das Benennen kostet LLM-Aufrufe.",
+    "running": "Bildet Topics neu",
+    "failed": "Neu clustern fehlgeschlagen",
+    "confirm_title": "{count} Topics löschen und neu bilden?",
+    "confirm_body": "Alle bestehenden Topics verschwinden. Die Memories selbst bleiben unverändert.",
+    "confirm_start": "Topics neu bilden"
+  },
+  "receipt": {
+    "label": "Ergebnis · {duration}",
+    "created": "{count, plural, one {# neues Topic} other {# neue Topics}}",
+    "deleted": "{count, plural, one {# Topic entfernt} other {# Topics entfernt}}",
+    "scanned": "Gescannte Memories",
+    "with_embedding": "Mit Embedding",
+    "unclustered": "Nicht zugeordnet",
+    "llm_calls": "LLM-Aufrufe"
+  },
+  "column": {
+    "name": "Name",
+    "description": "Beschreibung",
+    "members": "Mitglieder",
+    "created": "Erstellt",
+    "naming": "Benennung",
+    "kind": "Art",
+    "summary": "Zusammenfassung"
+  },
+  "naming": {
+    "fallback": "Fallback-Name",
+    "llm": "vom LLM benannt"
+  },
+  "empty": {
+    "none": "Keine Topics.",
+    "hint": "Bilde sie oben über „Topics neu bilden“.",
+    "no_members": "Keine sichtbaren Mitglieder, oder sie sind durch Berechtigungen verborgen."
+  },
+  "error": {
+    "unavailable": "Das Topic-Clustering ist in dieser Instanz nicht aktiv.",
+    "not_found": "Dieses Topic gibt es nicht mehr.",
+    "not_found_todo": "Neu clustern ersetzt alle Topics, alte Links laufen dann ins Leere."
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "title": {
+    "list": "Memories",
+    "detail": "Memory",
+    "content": "Content",
+    "edit": "Edit memory",
+    "excerpts": "Source quotes",
+    "owners": "Owners",
+    "recheck": "Check again",
+    "audit": "Audit"
+  },
+  "description": {
+    "list": "Curated knowledge you are involved in and own. Notes per chat context live in context memory."
+  },
+  "button": {
+    "reload": "Refresh",
+    "edit": "Edit",
+    "delete": "Delete memory",
+    "save": "Save changes",
+    "save_excerpt": "Save quote",
+    "cancel": "Cancel",
+    "back_to_list": "Back to memories"
+  },
+  "filter": {
+    "label": "Filter by kind",
+    "all": "All"
+  },
+  "column": {
+    "summary": "Summary",
+    "kind": "Kind",
+    "significance": "Significance",
+    "owners": "Owners",
+    "created": "Created",
+    "created_by": "Created by",
+    "rationale": "Rationale",
+    "id": "ID",
+    "id_copy": "Copy memory ID"
+  },
+  "empty": {
+    "none": "No memories yet.",
+    "none_of_kind": "No memories of this kind.",
+    "hint": "Memories come from the chat: ask the agent to remember something, or keep an answer as a memory.",
+    "open_chat": "Open chat"
+  },
+  "hint": {
+    "capped": "Showing the first {count} entries."
+  },
+  "field": {
+    "audit_reason": "Reason (optional, audited)"
+  },
+  "detail": {
+    "no_rationale": "No rationale recorded.",
+    "rationale_hint": "Leaving this empty removes the rationale.",
+    "no_changes": "No changes yet."
+  },
+  "error": {
+    "not_found": "This memory does not exist, or you have no access.",
+    "not_found_todo": "Both look the same here, because access is part of the lookup. Check your list of memories.",
+    "summary_required": "The summary must not be empty.",
+    "last_owner": "The last owner cannot be removed.",
+    "not_an_owner": "Only an owner of this memory can do this."
+  },
+  "confirm": {
+    "delete_title": "Delete memory?",
+    "delete_confirm": "Delete memory",
+    "delete_body": "This cannot be undone. The audit history stays."
+  },
+  "excerpt": {
+    "none": "No source quotes.",
+    "none_hint": "Quotes are created when a memory is taken from the chat.",
+    "description": "Verbatim evidence, five at most.",
+    "position": "Quote {position}",
+    "edit": "Edit",
+    "source": "Source"
+  },
+  "owner": {
+    "description": "{count, plural, one {# owner} other {# owners}}. Only they can see and change this memory.",
+    "none": "No owners recorded.",
+    "remove": "Remove {id}",
+    "add_label": "User UUID",
+    "add_hint": "The new person sees this memory right away.",
+    "add": "Add owner",
+    "invalid_id": "This is not a valid UUID."
+  },
+  "recheck": {
+    "description": "New detection for this one memory. Bulk detection only covers unchecked entries.",
+    "duplicates": "Check for duplicates",
+    "conflicts": "Check for conflicts",
+    "cost": "Conflicts cost up to five LLM calls, duplicates none.",
+    "result_duplicates": "{found, plural, one {# new duplicate} other {# new duplicates}} in {scanned} comparisons",
+    "result_conflicts": "{found, plural, one {# new conflict} other {# new conflicts}} in {scanned} comparisons",
+    "open_maintenance": "Go to maintenance",
+    "unavailable": "The detector is not available. Conflicts need an LLM key."
+  },
+  "audit": {
+    "empty": "No audit entries yet.",
+    "action": "Action",
+    "at": "Time",
+    "actor": "Actor",
+    "owners": "Owners",
+    "reason": "Reason"
+  },
+  "audit_action": {
+    "create": "created",
+    "expand": "owner added",
+    "shrink": "owner removed",
+    "delete": "deleted",
+    "edit": "edited",
+    "edit_excerpt": "quote edited"
+  }
+}

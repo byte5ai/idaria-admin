@@ -1,0 +1,89 @@
+{
+  "title": {
+    "page": "Datasets",
+    "import": "Import a table",
+    "list": "Imported datasets",
+    "detail": "Dataset",
+    "rows": "Row preview"
+  },
+  "description": {
+    "page": "CSV and Excel as structured datasets that agents query through the query_dataset tool. You only see datasets you imported yourself."
+  },
+  "button": {
+    "reload": "Refresh",
+    "delete": "Delete dataset",
+    "close": "Close",
+    "dismiss": "Hide"
+  },
+  "range": "{from}–{to} of {total}",
+  "list": {
+    "no_count": "The server reports no total."
+  },
+  "import": {
+    "limits": "At most {rows} rows and {size} MB. Excel gives one dataset per sheet.",
+    "drop": "Drop CSV or Excel",
+    "drop_hint": "or choose a file · .csv, .xlsx, .xlsm",
+    "file": "File",
+    "size": "Size",
+    "size_value": "{size} KB",
+    "columns": "Columns",
+    "columns_unknown": "shown after the import",
+    "preview": "Preview in your browser, nothing uploaded yet.",
+    "preview_partial": "Preview of the first rows in your browser, nothing uploaded yet.",
+    "preview_empty": "This file has no rows.",
+    "preview_excel": "omadia shows Excel files after the import. Nothing uploaded yet.",
+    "name": "Name (optional)",
+    "name_hint": "Defaults to the file name. With several sheets, the sheet name is appended.",
+    "start": "Import",
+    "other_file": "Other file",
+    "pick_other": "Check the file and choose it again.",
+    "scan_hint": "Every cell is privacy-checked before it is stored.",
+    "running": "Importing and checking the cells"
+  },
+  "receipt": {
+    "title": "{count, plural, one {Import finished} other {Import finished: # sheets}}",
+    "sheet": "Sheet {name}",
+    "rows": "{count, plural, one {# row saved} other {# rows saved}}",
+    "scan": "Privacy scan: {scanned} cells checked, {masked} masked",
+    "truncated": "{count, plural, one {# cell} other {# cells}} over 4,000 characters cut: {columns}"
+  },
+  "column": {
+    "name": "Name",
+    "source": "Source file",
+    "rows": "Rows",
+    "columns": "Columns",
+    "imported": "Imported"
+  },
+  "schema": {
+    "column": "Column",
+    "type": "Type",
+    "sample": "Sample",
+    "pseudonym_hint": "Values flagged for privacy appear as pseudonyms."
+  },
+  "confirm": {
+    "delete_title": "Delete dataset?",
+    "delete_confirm": "Delete dataset",
+    "delete_body": "The dataset disappears with {rows} rows and its graph node. Irreversible."
+  },
+  "notice": {
+    "deleted": "“{name}” deleted."
+  },
+  "hint": {
+    "pick_dataset": "Pick a dataset for its schema and rows."
+  },
+  "empty": {
+    "none": "No datasets yet.",
+    "hint": "Import a table above.",
+    "no_rows": "This dataset has no rows."
+  },
+  "error": {
+    "unavailable": "Datasets need the knowledge graph. It is not active on this instance.",
+    "file_type": "Supported are .csv, .xlsx and .xlsm.",
+    "file_size": "The file is larger than {size} MB.",
+    "no_file": "No file arrived.",
+    "import_failed": "The file could not be imported.",
+    "import_failed_todo": "Check for uneven rows, the row limit and whether the file holds data.",
+    "gone": "This dataset no longer exists.",
+    "gone_todo": "It was probably deleted in another window."
+  }
+}

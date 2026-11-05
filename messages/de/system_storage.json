@@ -1,0 +1,28 @@
+{
+  "page": {
+    "title": "Speicher",
+    "description": "Speicher-Backend des Gedächtnisses festlegen und Gedächtnis gezielt löschen. Ein Wechsel des Backends wirkt erst nach einem Neustart."
+  },
+  "state": {
+    "pane": "Aktueller Stand",
+    "backend": "Aktives Backend",
+    "env_default": "Umgebungs-Standard",
+    "provider": "Aktiver Provider",
+    "set": "gesetzt",
+    "not_set": "nicht gesetzt",
+    "restart_title": "Neustart ausstehend",
+    "restart_body": "Ein Wechsel ist gespeichert, aber noch nicht aktiv."
+  },
+  "choice": {
+    "pane": "Backend wählen",
+    "postgres": "Postgres",
+    "inmemory": "In-Memory (flüchtig, ohne Datenbank)",
+    "needs_database": "erfordert DATABASE_URL",
+    "save": "Wahl speichern",
+    "saved": "Backend {backend} gespeichert, Neustart erforderlich"
+  },
+  "error": {
+    "database_url": "Postgres erfordert DATABASE_URL. Setze sie und starte neu.",
+    "no_provider": "Kein Memory-Provider registriert, die Wahl lässt sich nicht speichern."
+  }
+}

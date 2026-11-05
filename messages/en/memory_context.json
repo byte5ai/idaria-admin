@@ -1,0 +1,91 @@
+{
+  "title": {
+    "page": "Context memory",
+    "tree": "Agents and contexts",
+    "directory": "Folder",
+    "content": "Content"
+  },
+  "description": {
+    "page": "The agents' notes per chat context as a file tree. Knowledge only leaves its context through an audited promotion. Curated entries live under Memories."
+  },
+  "button": {
+    "reload": "Reload",
+    "cancel": "Cancel",
+    "dismiss": "Hide"
+  },
+  "storage": {
+    "postgres": "Postgres · durable",
+    "inmemory": "In-memory · empty after restart"
+  },
+  "tab": {
+    "file": "File",
+    "log": "Log"
+  },
+  "tree": {
+    "loading": "Loading …",
+    "unknown_person": "unknown person",
+    "members_hint": "Notes of a group belong to the people present and cannot be promoted."
+  },
+  "axis": {
+    "team": "Teams",
+    "channel": "Channels",
+    "user": "People",
+    "members": "Groups"
+  },
+  "directory": {
+    "up": "Up one level",
+    "empty": "This folder is empty."
+  },
+  "file": {
+    "pick": "Pick a file on the left."
+  },
+  "empty": {
+    "none": "No context memory yet.",
+    "hint": "It appears once agents write notes in a chat."
+  },
+  "promote": {
+    "open": "Promote",
+    "title": "Promote note",
+    "description": "Copies or moves this note into a wider tier of the same agent. Never across agents, always audited.",
+    "source": "Source",
+    "target_preview": "Target",
+    "tier": "Target tier",
+    "tier_agent": "Agent (all contexts)",
+    "tier_team": "Team",
+    "mode": "Mode",
+    "mode_copy": "Copy",
+    "mode_move": "Move",
+    "move_warning": "Moving removes the source from its context.",
+    "team_key": "Target team key",
+    "team_key_hint": "Existing team keys are suggested, a new one is allowed.",
+    "target_path": "Target path",
+    "reason": "Reason",
+    "reason_hint": "Required. The reason goes into the audit.",
+    "reason_placeholder": "Why may this knowledge leave its context?",
+    "submit_copy": "Copy and promote",
+    "submit_move": "Move and remove source",
+    "forbidden": "Promoting needs operator rights.",
+    "unavailable": "Promoting is not available on this instance.",
+    "success": "Promoted to {path}.",
+    "members_blocked": "Groups cannot be promoted."
+  },
+  "log": {
+    "pick_agent": "Pick an agent or context first.",
+    "unavailable": "The log is not available on this instance.",
+    "empty": "No promotions for this agent.",
+    "latest": "The latest {count} entries.",
+    "at": "Time",
+    "actor": "Actor",
+    "mode": "Mode",
+    "source": "Source",
+    "target": "Target",
+    "reason": "Reason",
+    "bytes": "Size",
+    "no_reason": "No reason recorded"
+  },
+  "error": {
+    "endpoint_missing": "The context memory endpoint does not answer. That says nothing about what is stored.",
+    "path_gone": "This path no longer exists in the store.",
+    "forbidden": "Context memory needs operator rights."
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "title": "omadia Admin",
+    "description": "Decide what may pass the aperture: models, tools and fields."
+  },
+  "brand": {
+    "suffix": "Admin"
+  },
+  "button": {
+    "search": "Search and jump",
+    "account": "Account, appearance, sign out",
+    "sign_in": "Sign in",
+    "open_nav": "Open navigation",
+    "close_nav": "Close navigation"
+  },
+  "session_until": "Session until {time}",
+  "identity_unavailable": "Status not available",
+  "count": {
+    "approvals": "{count, plural, one {# open approval} other {# open approvals}}",
+    "fields": "{count, plural, one {# field to review} other {# fields to review}}",
+    "reports": "{count, plural, one {# open report} other {# open reports}}",
+    "open": "{count} open"
+  },
+  "group": {
+    "agents": "Agents",
+    "capabilities": "Capabilities",
+    "flows": "Flows",
+    "privacy": "Privacy",
+    "knowledge": "Knowledge",
+    "system": "System",
+    "access": "Access",
+    "plugins": "From plugins"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "dashboard": "Dashboard",
+    "orchestrators": "Orchestrators",
+    "channels": "Channel routing",
+    "plugins": "Plugins",
+    "builder": "Builder",
+    "skills": "Skills",
+    "mcp": "MCP servers",
+    "workflows": "Workflows",
+    "approvals": "Approvals",
+    "routines": "Routines",
+    "webhooks": "Webhooks",
+    "fields": "Field classification",
+    "evidence": "Receipts",
+    "reports": "Reports",
+    "memories": "Memories",
+    "context": "Context memory",
+    "datasets": "Datasets",
+    "maintenance": "Maintenance",
+    "topics": "Topics",
+    "bulk_promote": "Bulk promotion",
+    "graph": "Graph explorer",
+    "lifecycle": "Lifecycle",
+    "priorities": "Priorities",
+    "llm": "LLM access",
+    "embeddings": "Embeddings",
+    "transcription": "Transcription",
+    "storage": "Storage",
+    "usage": "Usage & costs",
+    "platform": "Platform",
+    "update": "Update",
+    "registries": "Registries",
+    "domains": "Domains",
+    "users": "Users",
+    "auth": "Sign-in methods",
+    "api_keys": "API keys",
+    "audit": "Audit log",
+    "chat": "Debug chat",
+    "help": "Help",
+    "report": "Report a problem"
+  },
+  "plugin_ui": {
+    "meta_title": "{name} · Plugin surface",
+    "frame_title": "Surface of the plugin {name}",
+    "disclosure": "This plugin surface runs with your session and the same rights. It is not isolated."
+  }
+}

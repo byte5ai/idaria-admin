@@ -1,0 +1,18 @@
+{
+  "not_found": {
+    "meta_title": "Seite nicht gefunden",
+    "title": "Diese Seite gibt es nicht.",
+    "body": "Vielleicht wurde der Orchestrator umbenannt oder gelöscht."
+  },
+  "page": {
+    "status": "Seitenfehler",
+    "title": "Diese Ansicht konnte nicht geladen werden.",
+    "body": "Die übrigen Bereiche funktionieren. Lade neu; wenn es wieder passiert, nenn dem Support die Referenz.",
+    "reference": "Fehlerreferenz"
+  },
+  "button": {
+    "to_overview": "Zur Übersicht",
+    "reload": "Neu laden",
+    "reset_chat": "Lokale Chat-Daten zurücksetzen"
+  }
+}

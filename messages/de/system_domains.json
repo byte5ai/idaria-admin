@@ -1,0 +1,34 @@
+{
+  "page": {
+    "title": "Domänen",
+    "description": "Registrierte Plugins, gruppiert nach ihrer im Manifest deklarierten Domäne.",
+    "read_only": "Nur lesend. Umbenennen und Zusammenlegen sind nicht verfügbar."
+  },
+  "stat": {
+    "plugins": "Plugins",
+    "domains": "Domänen",
+    "fallbacks": "Fallback-Domänen"
+  },
+  "plugin_count": "{count, plural, one {# Plugin} other {# Plugins}}",
+  "column": {
+    "id": "ID",
+    "name": "Name",
+    "kind": "Art",
+    "version": "Version"
+  },
+  "kind": {
+    "agent": "Agent",
+    "tool": "Tool",
+    "integration": "Integration",
+    "channel": "Kanal",
+    "extension": "Erweiterung"
+  },
+  "fallback": {
+    "title": "{count, plural, one {# Plugin} other {# Plugins}} ohne Domäne",
+    "body": "Sie landen automatisch in <code>{name}</code>. Ergänze <code>identity.domain</code> im Manifest oder lade das Plugin über den Builder neu hoch."
+  },
+  "empty": {
+    "message": "Der Katalog ist leer.",
+    "hint": "Sobald Plugins registriert sind, erscheinen sie hier."
+  }
+}

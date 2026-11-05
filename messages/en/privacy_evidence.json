@@ -1,0 +1,178 @@
+{
+  "page": {
+    "section": "Privacy",
+    "crumb": "Evidence",
+    "title": "Privacy evidence",
+    "description": "A PII-free checklist per turn, written only when the Privacy Shield stepped in. Secured by a hash chain."
+  },
+  "button": {
+    "export": "Download signed export",
+    "verify": "Verify now",
+    "report_miss": "Report a missed value",
+    "submit_report": "Report",
+    "back_all": "All evidence"
+  },
+  "chain": {
+    "title": "Chain",
+    "not_checked": "not verified yet",
+    "verified": "verified",
+    "unsigned": "unsigned",
+    "broken": "broken",
+    "verified_detail": "{count, number} entries intact · head sequence {head, number}",
+    "unsigned_detail": "{count, number} entries consistent, not provable without a key",
+    "broken_detail": "{count, number} entries checked · head sequence {head, number}",
+    "not_checked_detail": "Checks hash chain, checkpoints and anchor.",
+    "key": "Signing key",
+    "checkpoint": "Checkpoint every {minutes} min",
+    "anchor_on": "external anchor on",
+    "anchor_off": "external anchor off",
+    "key_missing": "No signing key. Set <var>AUDIT_SIGNING_KEY</var>, otherwise checkpoints stay unsigned.",
+    "posture_unavailable": "Chain status",
+    "break": "Chain break {kind} at sequence {seq}",
+    "checkpoint_finding": "Checkpoint finding {kind} at sequence {seq}",
+    "anchor_finding": "Anchor finding {kind} at sequence {seq}",
+    "unanchored": "Unanchored prefix: early rows were removed and no signed checkpoint covers the chain.",
+    "premature": "Premature deletion: a checkpoint proves a deleted row was created after {after}, inside the {days}-day retention.",
+    "note_prefix": "Note: rows 1–{seq} removed, unsigned.",
+    "note_awaiting": "Note: waiting for the first checkpoint.",
+    "note_unchecked": "Note: {count} checkpoints unchecked, no signing key.",
+    "note_pre_chain": "Note: {count, number} rows before the chain began (prefix removed, unsigned).",
+    "note_anchor_missing": "Note: external anchor configured, the anchor file is missing.",
+    "note_anchor_unreadable": "Note: external anchor configured, the anchor file is unreadable.",
+    "note_anchor_match": "{matched} of {records} anchor checkpoints match",
+    "note_anchor_malformed": "Note: {count} malformed anchor lines ignored.",
+    "export_error": "The export could not be created."
+  },
+  "filter": {
+    "range": "Period",
+    "range_24h": "24 h",
+    "range_7d": "7 days",
+    "range_30d": "30 days",
+    "range_all": "All",
+    "scope": "Scope",
+    "all_scopes": "All scopes",
+    "retention": "Limited retention (<var>RECEIPT_RETENTION_DAYS</var>) · agents on a subscription CLI write no evidence"
+  },
+  "table": {
+    "turn": "Turn",
+    "time": "Time",
+    "channel_model": "Channel · model",
+    "masked": "Masked",
+    "interned": "Interned",
+    "severity": "Severity",
+    "fallback": "Fallback"
+  },
+  "severity": {
+    "breach": "Violation",
+    "bypass": "Bypass",
+    "unprotected": "unprotected",
+    "name_failed": "Name detection down",
+    "normal": "normal"
+  },
+  "summary": {
+    "breach": "A name reached the model in clear because the person named it themselves.",
+    "bypass": "A tool passed raw data to the model. That was an operator decision.",
+    "unprotected": "Tool data reached the model unprotected.",
+    "name_failed": "Name detection failed, names reached the model unmasked.",
+    "normal": "The Privacy Shield stepped in."
+  },
+  "detail": {
+    "meta_scope": "Scope {scope}",
+    "meta_provider": "Provider {provider}",
+    "interned": "Tool results interned",
+    "fields": "Fields masked / in clear",
+    "fields_value": "{masked} / {clear}",
+    "verbs": "Executed verbs",
+    "pseudonym": "Pseudonym projection",
+    "pseudonym_yes": "used",
+    "prompt": "Masked in prompt",
+    "context": "From earlier conversations",
+    "verifier": "Answer check",
+    "verifier_value": "{requests, plural, one {# request} other {# requests}} · {spots, plural, one {# spot} other {# spots}} masked",
+    "bypassed": "Not masked (bypass)",
+    "unprotected_flag": "unprotected",
+    "cleared": "Clear by admin rule",
+    "named": "Names given by the user",
+    "structured": "Structured output",
+    "schema_yes": "schema yes",
+    "schema_no": "schema no",
+    "tool_errors": "Tool errors",
+    "name_detector": "Name detection",
+    "none": "none",
+    "zero": "0",
+    "spans": "{count} ({types})",
+    "kb": "{value} KB"
+  },
+  "span_type": {
+    "person": "person",
+    "email": "email",
+    "address": "address",
+    "iban": "IBAN",
+    "phone": "phone"
+  },
+  "carrier": {
+    "thrown": "exception",
+    "returned": "returned",
+    "mcp_auth_prompt": "connect prompt"
+  },
+  "outcome": {
+    "withheld": "withheld",
+    "redacted": "redacted: {spans}",
+    "checked": "checked, nothing to mask",
+    "passed": "passed unchanged"
+  },
+  "detector": {
+    "active": "active",
+    "unconfigured": "not set up",
+    "failed": "failed",
+    "not_run": "did not run"
+  },
+  "explainer": {
+    "breach": "The person named this in their own message. It reached the model in clear.",
+    "digest": "Raw tool results stayed on the server. The model only saw an identity-free digest.",
+    "mixed": "Interned tool results stayed on the server. The bypass tools are the exception.",
+    "bypassed": "At least one plugin is set to bypass. Its results reached the model unmasked.",
+    "prompt": "Identifiers in the message were replaced with pseudonyms before the model call and restored in the answer.",
+    "context": "Identifiers from earlier conversations were replaced with pseudonyms before the model call.",
+    "name_failed": "Name detection failed in this turn. Only pattern detection kept running.",
+    "name_off": "No name detection is set up. Only fixed formats such as email and IBAN were masked.",
+    "structured": "Structured data reached the browser, never the model. There was nothing to mask.",
+    "verifier": "The answer check sent its model requests under this turn's privacy rules.",
+    "tool_errors": "A tool failed. The error text was withheld or checked before it reached the model."
+  },
+  "report": {
+    "term": "Term",
+    "term_hint": "Stored verbatim, at most 200 characters.",
+    "context": "Context",
+    "context_hint": "Optional, at most 2000 characters.",
+    "sent": "Sent. An admin reviews it under privacy reports.",
+    "failed": "The report was not sent. Try again."
+  },
+  "empty": {
+    "title": "No evidence yet",
+    "message": "Evidence only exists when the Privacy Shield stepped in during a turn. Empty does not mean broken.",
+    "filtered": "No evidence in this period or scope.",
+    "turn_title": "No evidence for this turn",
+    "turn": "A turn only writes evidence when the Privacy Shield stepped in, and evidence is deleted after the retention period."
+  },
+  "error": {
+    "list": "Evidence",
+    "more": "More evidence could not be loaded."
+  },
+  "situation": {
+    "not_checked": "Chain not verified yet.",
+    "verified": "Chain verified.",
+    "unsigned": "Chain unsigned.",
+    "unsigned_note": "It cannot be proven without a key.",
+    "checked": "{count, plural, one {# entry checked.} other {# entries checked.}}",
+    "broken": "The chain is broken.",
+    "breach": "{count, plural, one {In one turn a name reached the model in clear.} other {In # turns a name reached the model in clear.}}",
+    "breach_recent": "{count, plural, one {One of the last {scanned} receipts shows a violation.} other {# of the last {scanned} receipts show a violation.}}",
+    "bypass": "{count, plural, one {One turn reached the model via bypass.} other {# turns reached the model via bypass.}}",
+    "bypass_recent": "{count, plural, one {One of the last {scanned} receipts shows a bypass.} other {# of the last {scanned} receipts show a bypass.}}",
+    "unprotected": "{count, plural, one {One turn reached the model unprotected.} other {# turns reached the model unprotected.}}",
+    "unprotected_recent": "{count, plural, one {One of the last {scanned} receipts shows an unprotected turn.} other {# of the last {scanned} receipts show unprotected turns.}}",
+    "name_failed": "{count, plural, one {Name detection failed in one turn.} other {Name detection failed in # turns.}}",
+    "name_failed_recent": "{count, plural, one {Name detection failed in one of the last {scanned} receipts.} other {Name detection failed in # of the last {scanned} receipts.}}"
+  }
+}

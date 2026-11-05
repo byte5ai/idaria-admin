@@ -1,0 +1,38 @@
+{
+  "title": "Konto und Darstellung",
+  "label": {
+    "brightness": "Helligkeit",
+    "language": "Sprache",
+    "effects": "Effekte",
+    "time_zone": "Zeitzone",
+    "session": "Sitzung",
+    "cone": "Lichtkegel",
+    "particles": "Partikel"
+  },
+  "brightness": {
+    "system": "System",
+    "day": "Tag",
+    "night": "Nacht"
+  },
+  "language": {
+    "browser": "Browser"
+  },
+  "session": {
+    "until": "bis {time}",
+    "until_cap": "bis {time} · höchstens {cap}"
+  },
+  "button": {
+    "sign_out": "Überall abmelden",
+    "sign_out_retry": "Erneut abmelden"
+  },
+  "sign_out": {
+    "failed_title": "Abmeldung hat nicht geklappt.",
+    "failed_body": "Du bist noch angemeldet."
+  },
+  "effects": {
+    "off": "Productive",
+    "standard": "Flare",
+    "transparent": "Experience",
+    "dev_only": "Nur im Dev-Modus · Debug"
+  }
+}

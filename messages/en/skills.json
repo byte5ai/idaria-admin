@@ -1,0 +1,208 @@
+{
+  "title": {
+    "page": "Skills",
+    "load_failed": "Skills could not be loaded",
+    "verdict": "Verdict",
+    "content": "Content",
+    "contracts": "Capability contracts"
+  },
+  "breadcrumb": {
+    "capabilities": "Capabilities"
+  },
+  "text": {
+    "page_description": "Shared library of SKILL.md packages for agents and the Builder."
+  },
+  "button": {
+    "import": "Import skill",
+    "import_confirm": "Import",
+    "preview": "Preview",
+    "close": "Close",
+    "export": "Export",
+    "delete": "Delete",
+    "save": "Save",
+    "save_as_copy": "Save as editable copy",
+    "acknowledge": "Acknowledge verdict",
+    "acknowledge_confirm": "Acknowledge",
+    "scan": "Start deep scan",
+    "check_again": "Check again",
+    "bind": "Bind",
+    "bind_confirm": "Really bind",
+    "unbind": "Unbind",
+    "create": "Create skill",
+    "create_confirm": "Create"
+  },
+  "field": {
+    "search": "Name, slug, description",
+    "verdict_filter": "Filter by verdict",
+    "verdict_all": "All verdicts",
+    "name": "Name",
+    "description": "Description",
+    "body": "Content (Markdown)",
+    "server": "MCP server",
+    "tool": "Tool",
+    "slug": "Slug"
+  },
+  "empty": {
+    "no_skills": "No skills yet.",
+    "no_skills_hint": "Create a skill or import a SKILL.md.",
+    "no_match": "No skill matches this search.",
+    "nothing_selected": "No skill selected.",
+    "nothing_selected_hint": "Pick a skill on the left to view and edit it."
+  },
+  "meta": {
+    "imported_from": "imported from",
+    "forked_from": "copy of",
+    "used_by": "used by {count, plural, one {# agent} other {# agents}}",
+    "used_as_persona": "direct-answer persona of {count, plural, one {# agent} other {# agents}}",
+    "resources": "{count, plural, one {# bundled resource:} other {# bundled resources:}}"
+  },
+  "verdict": {
+    "computed_at": "computed {date}",
+    "llm_result": "Deep scan: {verdict}, {date}",
+    "acknowledged_by": "acknowledged by {name}, {date}",
+    "unknown_person": "unknown",
+    "signal_no_proof": "Signal, not proof",
+    "excerpt": "“{excerpt}”",
+    "scanning": "Deep scan running",
+    "scan_slow": "The deep scan is still running.",
+    "scan_slow_hint": "This is taking longer than usual. Check again later.",
+    "scan_cost_hint": "costs LLM calls, never automatic",
+    "save_first": "Save first: verdict and deep scan apply to the saved content."
+  },
+  "risk": {
+    "instruction_override": "Override earlier instructions",
+    "system_prompt_reference": "Reassign the agent's role or system prompt",
+    "tool_coercion": "Force tool calls or bypass confirmation",
+    "data_exfiltration": "Send data or secrets somewhere",
+    "hidden_content": "Contain hidden or obfuscated content",
+    "credential_harvest": "Collect API keys, passwords or secrets",
+    "silent_permission_escalation": "Request wider access without telling the user"
+  },
+  "scan_failure": {
+    "auth": "The deep scan could not run: the stored API key is invalid.",
+    "rate_limit": "The deep scan could not run: the provider's limit is reached. Try again shortly.",
+    "overloaded": "The deep scan could not run: the provider is overloaded. Try again shortly.",
+    "provider_error": "The deep scan could not run: the LLM provider reported an error.",
+    "timeout": "The deep scan could not run: the provider did not answer in time.",
+    "malformed_json": "The deep scan could not be evaluated: the model returned an unreadable result.",
+    "unsupported_severity": "The deep scan could not be evaluated: the model returned an unknown rating.",
+    "missing_rationale": "The deep scan could not be evaluated: the model gave no reason.",
+    "unexpected": "The deep scan failed unexpectedly.",
+    "fix_provider": "Check LLM access"
+  },
+  "confirm": {
+    "delete_title": "Delete {name}?",
+    "delete_used": "{count, plural, =0 {This skill is not in use. Deleting cannot be undone.} one {Used by # agent, which will lose it. Deleting cannot be undone.} other {Used by # agents, which will lose it. Deleting cannot be undone.}}",
+    "delete_unknown": "Usage could not be determined. Agents may lose this skill. Deleting cannot be undone.",
+    "delete_acknowledge": "I understand the skill will be gone for good.",
+    "acknowledge_title": "Acknowledge verdict?",
+    "acknowledge_text": "The receipt applies to the current content only. Any change voids it.",
+    "scan_title": "Start deep scan for {name}?",
+    "scan_scope": "Scope",
+    "scan_scope_value": "{count, plural, one {# character} other {# characters}}",
+    "scan_cost": "Cost",
+    "scan_cost_value": "LLM calls through your LLM access",
+    "scan_hint": "The deep scan never runs on its own. Its result can only tighten the verdict, never soften it."
+  },
+  "editor": {
+    "imported_title": "Imported skill",
+    "imported_text": "The first save creates an editable copy. The receipt applies to the current content only.",
+    "fork_exists_title": "A copy already exists: {slug}",
+    "fork_exists_text": "Saving overwrites that copy with the content here.",
+    "fork_open": "Open copy",
+    "fork_of": "Fork of {slug}",
+    "receipt_expires": "Saving voids the receipt."
+  },
+  "contract": {
+    "column_contract": "Contract",
+    "column_binding": "Binding",
+    "bound_by": "bound by {name}, {date}",
+    "unbound": "unbound · fails at runtime",
+    "server_removed": "Server removed",
+    "bind_title": "Bind {contract}",
+    "pick_server": "Pick an active server",
+    "pick_tool": "Pick a discovered tool",
+    "tool_hint": "Tools without a scan or a required receipt are locked.",
+    "no_servers": "No active MCP server available.",
+    "open_mcp": "Go to MCP servers",
+    "no_tools": "This server has no tools yet. Run Discover first.",
+    "bind_warning_title": "This skill may use the server.",
+    "bind_warning": "Whenever the skill is active, even when picked automatically for a turn, it may use {server} within this binding."
+  },
+  "import": {
+    "title": "Import skill",
+    "description": "Claude SKILL.md, Codex AGENTS.md or a ChatGPT export. Text only; scripts must come as a plugin.",
+    "drop_label": "Drop a file",
+    "drop_hint": "or choose a file · .md, .txt, .json",
+    "paste_label": "Or paste text",
+    "file_type": "Only .md, .txt and .json can be imported.",
+    "file_unreadable": "The file could not be read.",
+    "outcome": "Result",
+    "outcome_created": "will be created",
+    "outcome_updated": "updates the imported skill",
+    "outcome_unchanged": "already imported, no change",
+    "no_description": "none",
+    "unparsed_title": "These frontmatter lines are not carried over",
+    "unparsed_text": "omadia reads one “key: value” per line. Lists and nested values are dropped.",
+    "risks_title": "Risk findings",
+    "receipt_title": "Import complete",
+    "receipt_created": "{name} created",
+    "receipt_updated": "{name} updated",
+    "receipt_unchanged": "{name} was already imported, nothing changed",
+    "receipt_resources": "{count, plural, one {# bundled resource} other {# bundled resources}} carried over"
+  },
+  "error": {
+    "detail_failed": "The details of this skill could not be loaded.",
+    "export_failed": "The export failed.",
+    "save_failed": "That did not work. The skill was not changed.",
+    "scan_failed": "The deep scan could not be started.",
+    "import_failed": "The import failed.",
+    "bind_failed": "The binding was not set.",
+    "contracts_failed": "The contracts could not be loaded.",
+    "servers_failed": "The MCP servers could not be loaded. Binding works again once the list is back."
+  },
+  "error_code": {
+    "multi_orchestrator_unavailable": {
+      "what": "Skills are unavailable because no orchestrator is running.",
+      "next": "Set up LLM access. The library comes back after that.",
+      "action": "Set up LLM access"
+    },
+    "llm_verifier_unavailable": {
+      "what": "No LLM is available for the deep scan.",
+      "next": "Set up LLM access first, then start the scan again."
+    },
+    "skill_not_hashed": {
+      "what": "This skill has no content hash yet.",
+      "next": "Save it once. Scan and receipt work after that."
+    },
+    "skill_not_found": {
+      "what": "This skill no longer exists.",
+      "next": "Reload the page."
+    },
+    "contract_not_declared": {
+      "what": "The skill no longer declares this contract.",
+      "next": "Reload the page and check the contracts."
+    },
+    "mcp_tool_not_scanned": {
+      "what": "This tool has no current scan verdict.",
+      "next": "Run Discover on the server first."
+    },
+    "mcp_tool_unacked_risk": {
+      "what": "This tool's verdict is not acknowledged.",
+      "next": "Acknowledge the risk in the server's tool list first."
+    }
+  },
+  "situation": {
+    "count": "{count, plural, one {# skill.} other {# skills.}}",
+    "flagged": "{count, plural, one {{name} is flagged.} other {# skills are flagged.}}",
+    "high_risk": "{count, plural, one {{name} has a high risk.} other {# skills have a high risk.}}",
+    "scan_failed": "{count, plural, one {{name}: scan failed.} other {# skills: scan failed.}}"
+  },
+  "create": {
+    "title": "Create skill",
+    "description": "Add a new skill right here. The content is Markdown.",
+    "slug_hint": "Lowercase letters, digits and hyphens. Suggested from the name.",
+    "slug_taken": "This slug is already taken. Pick another one.",
+    "failed": "The skill could not be created."
+  }
+}

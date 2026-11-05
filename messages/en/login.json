@@ -1,0 +1,39 @@
+{
+  "title": "Sign in",
+  "subtitle": "omadia admin",
+  "subtitle_instance": "{instance} · omadia admin",
+  "loading": "Loading sign-in",
+  "label": {
+    "email": "Email",
+    "password": "Password",
+    "or_email": "or with email"
+  },
+  "button": {
+    "submit": "Sign in",
+    "continue_with": "Continue with {provider}"
+  },
+  "limit": {
+    "title": "Too many attempts.",
+    "busy_title": "The server is busy right now.",
+    "body": "Wait {seconds, plural, one {# second} other {# seconds}}, then try again."
+  },
+  "error": {
+    "title": "Sign-in not possible.",
+    "invalid_credentials": "Email or password is incorrect.",
+    "user_disabled": "This account is disabled. Ask an admin to enable it again.",
+    "not_whitelisted": "Your email is not on the admin list. Ask an admin to add it.",
+    "providers_unavailable": "The sign-in methods could not be loaded."
+  },
+  "no_providers": {
+    "title": "No sign-in methods set up.",
+    "body": "Set <code>AUTH_PROVIDERS</code> in the middleware environment and restart it."
+  },
+  "setup_done": {
+    "title": "First setup is already done.",
+    "body": "Sign in with your account."
+  },
+  "footer": {
+    "session_hint": "After 4 hours omadia asks whether you are still there.",
+    "help": "Help"
+  }
+}

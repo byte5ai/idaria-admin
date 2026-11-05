@@ -1,0 +1,37 @@
+{
+  "page": {
+    "title": "Transcription",
+    "description": "Switch the active speech-to-text adapter live."
+  },
+  "consent": {
+    "title": "Raw audio leaves this deployment",
+    "body": "Audio from meetings and recordings goes to the provider's endpoint. Transcripts come back as untrusted input and get masked."
+  },
+  "state": {
+    "pane": "Current state",
+    "active": "Active provider",
+    "none": "none",
+    "published": "Service published",
+    "published_yes": "yes, {provider}",
+    "published_no": "no",
+    "key_missing": "API key missing"
+  },
+  "provider": {
+    "pane": "Installed providers",
+    "empty": "No adapter installed. Install one from the store.",
+    "open_store": "Install from the store",
+    "name": "Name",
+    "plugin": "Plugin",
+    "state": "Status",
+    "active": "active",
+    "inactive": "inactive",
+    "activate": "Activate"
+  },
+  "error": {
+    "target_unavailable": "The target publishes nothing because the API key is missing. The previous provider was restored where possible.",
+    "in_progress": "A switch is already running.",
+    "already_active": "This provider is already active.",
+    "unknown_target": "This plugin is not an installed provider.",
+    "switch_failed": "The switch failed."
+  }
+}

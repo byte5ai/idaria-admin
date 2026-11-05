@@ -1,0 +1,578 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* The light temperature colors only the light, never text or surfaces. Each
+   page sets it, and registered as a color it fades when the page changes. */
+@property --cone {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f3efe6;
+}
+
+:root {
+  transition: --cone 1600ms ease-in-out;
+}
+
+:root[data-light="2700"] {
+  --cone: var(--light-warm);
+}
+
+:root[data-light="6500"] {
+  --cone: var(--light-cool);
+}
+
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo-latin-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* The navigation floats only where the room can show through it. */
+@custom-variant floating-nav (:root[data-transparency="on"]:not([data-effects="reduced"]) &);
+
+@theme {
+  --spacing: 1px;
+  --font-sans: Archivo, "Helvetica Neue", sans-serif;
+  --font-mono:
+    "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo,
+    monospace;
+
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-lit: var(--lit);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-text: var(--text);
+  --color-meta: var(--meta);
+  --color-dim: var(--dim);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-status-success: var(--status-success);
+  --color-status-warning: var(--status-warning);
+  --color-status-danger: var(--status-danger);
+  --color-focus-ring: var(--focus-ring);
+  --color-keycap: var(--keycap);
+  --color-web-card: var(--web-card);
+
+  --text-*: initial;
+  --text-10: 10px;
+  --text-11: 11px;
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-17: 17px;
+  --text-18: 18px;
+  --text-20: 20px;
+  --text-22: 22px;
+  --text-24: 24px;
+  --text-26: 26px;
+  --text-28: 28px;
+  --text-30: 30px;
+  --text-32: 32px;
+  --text-34: 34px;
+  --text-36: 36px;
+  --text-40: 40px;
+  --text-44: 44px;
+  --text-48: 48px;
+  --text-56: 56px;
+
+  --radius-*: initial;
+  --radius-editor: 2px;
+  --radius-small: 4px;
+  --radius-keycap: 6px;
+  --radius-menu: 8px;
+  --radius-control: 10px;
+  --radius-12: 12px;
+  --radius-panel: 14px;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+
+  --shadow-*: initial;
+  --shadow-lit: var(--shadow-lit);
+
+  --ease-light: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-beam-sweep: beam-sweep 1.6s var(--ease-light) infinite;
+  --animate-halo: halo 1.8s var(--ease-light) infinite alternate;
+  --animate-condense: condense 450ms var(--ease-light) both;
+  --animate-skeleton: skeleton 1.6s var(--ease-light) infinite alternate;
+
+  @keyframes beam-sweep {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(400%);
+    }
+  }
+
+  @keyframes halo {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.55;
+    }
+  }
+
+  /* New content rises out of the half-dark instead of fading in. */
+  @keyframes condense {
+    from {
+      color: var(--dim);
+    }
+  }
+
+  @keyframes skeleton {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.6;
+    }
+  }
+}
+
+@layer base {
+  /* The boards assume browser defaults, not the ones Preflight sets. */
+  /* Vertical only: the horizontal axis carries the browser's back swipe. */
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+
+  html {
+    line-height: normal;
+  }
+
+  svg {
+    display: inline;
+    vertical-align: baseline;
+  }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+
+  a:hover {
+    opacity: 0.8;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 1px;
+  }
+}
+
+@utility ring-focus {
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+@utility bg-beam {
+  background: linear-gradient(90deg, var(--line-strong), var(--ink));
+}
+
+/* Content surfaces are solid. With effects on "Transparent" they let the cone
+   through, softened; the fields on them stay solid either way. */
+@utility glass {
+  position: relative;
+  background-color: color-mix(
+    in srgb,
+    var(--surface) var(--glass-alpha, 100%),
+    transparent
+  );
+  backdrop-filter: var(--glass-blur, none);
+}
+
+@utility glass-lit {
+  position: relative;
+  background-color: color-mix(
+    in srgb,
+    var(--lit) var(--glass-lit-alpha, 100%),
+    transparent
+  );
+  backdrop-filter: var(--glass-blur, none);
+}
+
+@utility glass-nav {
+  background-color: color-mix(in srgb, var(--surface) 62%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+@utility scroll-shadow-x-surface {
+  --scroll-base: var(--surface);
+  background:
+    linear-gradient(to right, var(--scroll-base) 30%, rgba(0, 0, 0, 0)) left
+      center / 48px 100% no-repeat local,
+    linear-gradient(to left, var(--scroll-base) 30%, rgba(0, 0, 0, 0)) right
+      center / 48px 100% no-repeat local,
+    radial-gradient(
+        farthest-side at 0 50%,
+        rgba(0, 0, 0, 0.65),
+        rgba(0, 0, 0, 0)
+      )
+      left center / 16px 100% no-repeat scroll,
+    radial-gradient(
+        farthest-side at 100% 50%,
+        rgba(0, 0, 0, 0.65),
+        rgba(0, 0, 0, 0)
+      )
+      right center / 16px 100% no-repeat scroll;
+}
+
+@utility scroll-shadow-x-card {
+  @apply scroll-shadow-x-surface;
+  --scroll-base: var(--web-card);
+  /* The shorthand above would drop a `bg-web-card` on the same element. */
+  background-color: var(--web-card);
+}
+
+@utility scroll-shadow-xy-card {
+  --scroll-base: var(--web-card);
+  background:
+    linear-gradient(to right, var(--scroll-base) 30%, rgba(0, 0, 0, 0)) left
+      center / 48px 100% no-repeat local,
+    linear-gradient(to left, var(--scroll-base) 30%, rgba(0, 0, 0, 0)) right
+      center / 48px 100% no-repeat local,
+    linear-gradient(to bottom, var(--scroll-base) 16px, rgba(0, 0, 0, 0) 44px)
+      center top / 100% 44px no-repeat local,
+    linear-gradient(to top, var(--scroll-base) 16px, rgba(0, 0, 0, 0) 44px)
+      center bottom / 100% 44px no-repeat local,
+    radial-gradient(
+        farthest-side at 0 50%,
+        rgba(0, 0, 0, 0.65),
+        rgba(0, 0, 0, 0)
+      )
+      left center / 16px 100% no-repeat scroll,
+    radial-gradient(
+        farthest-side at 100% 50%,
+        rgba(0, 0, 0, 0.65),
+        rgba(0, 0, 0, 0)
+      )
+      right center / 16px 100% no-repeat scroll,
+    radial-gradient(
+        farthest-side at 50% 0,
+        rgba(0, 0, 0, 0.65),
+        rgba(0, 0, 0, 0)
+      )
+      left 0 top 0 / 100% 16px no-repeat scroll,
+    radial-gradient(
+        farthest-side at 50% 100%,
+        rgba(0, 0, 0, 0.65),
+        rgba(0, 0, 0, 0)
+      )
+      center bottom / 100% 16px no-repeat scroll;
+}
+
+@utility scroll-shadow-xy-surface-head {
+  --scroll-base: var(--surface);
+  background:
+    linear-gradient(to right, var(--scroll-base) 30%, rgba(0, 0, 0, 0)) left
+      center / 48px 100% no-repeat local,
+    linear-gradient(to left, var(--scroll-base) 30%, rgba(0, 0, 0, 0)) right
+      center / 48px 100% no-repeat local,
+    linear-gradient(to bottom, var(--scroll-base) 54px, rgba(0, 0, 0, 0) 82px)
+      center top / 100% 82px no-repeat local,
+    linear-gradient(to top, var(--scroll-base) 16px, rgba(0, 0, 0, 0) 44px)
+      center bottom / 100% 44px no-repeat local,
+    radial-gradient(
+        farthest-side at 0 50%,
+        rgba(0, 0, 0, 0.65),
+        rgba(0, 0, 0, 0)
+      )
+      left center / 16px 100% no-repeat scroll,
+    radial-gradient(
+        farthest-side at 100% 50%,
+        rgba(0, 0, 0, 0.65),
+        rgba(0, 0, 0, 0)
+      )
+      right center / 16px 100% no-repeat scroll,
+    radial-gradient(
+        farthest-side at 50% 0,
+        rgba(0, 0, 0, 0.65),
+        rgba(0, 0, 0, 0)
+      )
+      left 0 top 38px / 100% 16px no-repeat scroll,
+    radial-gradient(
+        farthest-side at 50% 100%,
+        rgba(0, 0, 0, 0.65),
+        rgba(0, 0, 0, 0)
+      )
+      center bottom / 100% 16px no-repeat scroll;
+}
+
+/* Page change: the column leaves fast and upward, then arrives one block at a
+   time. The arrival runs in page-transition.tsx, on the blocks present when it
+   starts, so data landing later never restarts or shifts it. */
+@keyframes route-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+[data-route-stage="hold"] {
+  opacity: 0;
+}
+
+[data-route-stage="out"] > * > * {
+  --route-step: 6;
+}
+
+[data-route-stage="out"] > * > :nth-child(1) {
+  --route-step: 0;
+}
+
+[data-route-stage="out"] > * > :nth-child(2) {
+  --route-step: 1;
+}
+
+[data-route-stage="out"] > * > :nth-child(3) {
+  --route-step: 2;
+}
+
+[data-route-stage="out"] > * > :nth-child(4) {
+  --route-step: 3;
+}
+
+[data-route-stage="out"] > * > :nth-child(5) {
+  --route-step: 4;
+}
+
+[data-route-stage="out"] > * > :nth-child(6) {
+  --route-step: 5;
+}
+
+[data-route-stage="out"] > * > * {
+  animation: route-out 110ms ease-in both;
+  animation-delay: calc(var(--route-step) * 10ms);
+}
+
+/* Where the cone hits a heading it turns `ink`, outside it recedes to `text`,
+   so a title out of the light stays readable. Position and angles follow the
+   cone through the variables `publishCone` sets. */
+[data-cone-lit] {
+  color: transparent;
+  background-image: conic-gradient(
+    from var(--cone-from, 124deg) at
+      calc(var(--cone-x) + var(--cone-shift, 0px) + var(--room-x, 0px))
+      calc(var(--cone-y) + var(--room-y, 0px)),
+    var(--text) 0deg,
+    var(--ink) 7deg,
+    var(--ink) calc(var(--cone-span, 44deg) - 7deg),
+    var(--text) var(--cone-span, 44deg),
+    var(--text) 360deg
+  );
+  background-clip: text;
+}
+
+/* By day the tinted light is darker than the pale surface, so the edge takes
+   the brightest token at full strength. */
+:root[data-theme="day"] {
+  --edge-color: var(--lit);
+  --edge-light: 100%;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="night"]) {
+    --edge-color: var(--lit);
+    --edge-light: 100%;
+  }
+}
+
+/* Where the cone meets a glass surface its edge catches the light: a ring on
+   the border itself, cut to the cone's wedge and fading downwards with the light
+   itself, between 100 and 1100 px below the top of the room. `useConeEdges` keeps `--edge-x` and `--edge-y` current. */
+.glass::before,
+.glass-lit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: conic-gradient(
+    from var(--cone-from, 124deg) at
+      calc(var(--edge-x) + var(--cone-shift, 0px) + var(--room-x, 0px))
+      calc(var(--edge-y) + var(--room-y, 0px)),
+    transparent 0deg,
+    color-mix(
+      in srgb,
+      var(--edge-color, var(--cone)) var(--edge-light, 16%),
+      transparent
+    ) 7deg,
+    color-mix(
+      in srgb,
+      var(--edge-color, var(--cone)) var(--edge-light, 16%),
+      transparent
+    )
+      calc(var(--cone-span, 44deg) - 7deg),
+    transparent var(--cone-span, 44deg),
+    transparent 360deg
+  );
+  mask:
+    linear-gradient(
+      to bottom,
+      #000 calc(var(--edge-y) + 418px),
+      transparent calc(var(--edge-y) + 1418px)
+    ),
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: intersect, exclude;
+}
+
+/* Effects "Off" in the account panel: solid surfaces, no cone in the content
+   and headings in their plain color. */
+:root[data-transparency="on"]:not([data-effects="reduced"]) {
+  --glass-alpha: 70%;
+  --glass-lit-alpha: 78%;
+  --glass-blur: blur(14px);
+}
+
+/* The room fades with the choice. Also covers the server-rendered cone until
+   hydration removes it. */
+[data-cone-beam] {
+  transition: opacity 700ms ease-in-out;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+:root[data-effects="reduced"] [data-cone-beam] {
+  opacity: 0;
+}
+
+/* Sits on the border. A surface that clips its content would cut the ring off,
+   so it clips one pixel further out. Without support it stays just inside. */
+@supports (overflow-clip-margin: 1px) {
+  .glass::before,
+  .glass-lit::before {
+    inset: -1px;
+  }
+
+  .glass.overflow-hidden,
+  .glass-lit.overflow-hidden {
+    overflow: clip;
+    overflow-clip-margin: 1px;
+  }
+}
+
+:root[data-effects="reduced"] .glass::before,
+:root[data-effects="reduced"] .glass-lit::before,
+:root[data-cone="off"] .glass::before,
+:root[data-cone="off"] .glass-lit::before {
+  display: none;
+}
+
+:root[data-effects="reduced"] [data-cone-lit],
+:root[data-cone="off"] [data-cone-lit] {
+  color: var(--cone-rest, var(--ink));
+  background-image: none;
+}
+
+/* Open and close by height. Keep the exit in step with unfold.tsx. */
+@keyframes unfold-in {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@keyframes unfold-out {
+  from {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+[data-unfold] > * {
+  overflow: hidden;
+}
+
+[data-unfold="in"] {
+  animation: unfold-in 260ms var(--ease-light) backwards;
+}
+
+[data-unfold="out"] {
+  animation: unfold-out 170ms ease-in both;
+}
+
+/* Keep the exit in step with `exitMs` on the dialog. */
+@keyframes top-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+}
+
+@keyframes top-dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+dialog[data-motion] > * {
+  transform-origin: top center;
+}
+
+dialog[data-motion="in"] > * {
+  animation: top-dialog-in 240ms var(--ease-light) backwards;
+}
+
+dialog[data-motion="out"] > * {
+  animation: top-dialog-out 130ms ease-in both;
+}
+
+dialog[data-motion="in"]::backdrop {
+  animation: backdrop-in 200ms var(--ease-light) both;
+}
+
+dialog[data-motion="out"]::backdrop {
+  animation: backdrop-out 130ms ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

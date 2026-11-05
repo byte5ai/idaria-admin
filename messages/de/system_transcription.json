@@ -1,0 +1,37 @@
+{
+  "page": {
+    "title": "Transkription",
+    "description": "Aktiven Speech-to-Text-Adapter live wechseln."
+  },
+  "consent": {
+    "title": "Rohaudio verlässt dieses Deployment",
+    "body": "Audio von Meetings und Aufnahmen geht an den Endpunkt des Providers. Transkripte kommen als nicht vertrauenswürdiger Input zurück und werden maskiert."
+  },
+  "state": {
+    "pane": "Aktueller Stand",
+    "active": "Aktiver Provider",
+    "none": "keiner",
+    "published": "Dienst veröffentlicht",
+    "published_yes": "ja, {provider}",
+    "published_no": "nein",
+    "key_missing": "API-Key fehlt"
+  },
+  "provider": {
+    "pane": "Installierte Provider",
+    "empty": "Kein Adapter installiert. Installiere einen aus dem Store.",
+    "open_store": "Aus dem Store installieren",
+    "name": "Name",
+    "plugin": "Plugin",
+    "state": "Status",
+    "active": "aktiv",
+    "inactive": "inaktiv",
+    "activate": "Aktivieren"
+  },
+  "error": {
+    "target_unavailable": "Das Ziel veröffentlicht nichts, weil der API-Key fehlt. Der vorherige Provider wurde wo möglich wiederhergestellt.",
+    "in_progress": "Es läuft bereits ein Wechsel.",
+    "already_active": "Dieser Provider ist bereits aktiv.",
+    "unknown_target": "Dieses Plugin ist kein installierter Provider.",
+    "switch_failed": "Der Wechsel ist fehlgeschlagen."
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "title": {
+    "page": "Maintenance",
+    "inconsistency": "Conflict",
+    "duplicate": "Duplicate",
+    "excerpt_duplicate": "Excerpt duplicate",
+    "detail": "Details"
+  },
+  "description": {
+    "page": "Resolve conflicts and duplicates in memory. An LLM detects conflicts, omadia finds duplicates for free through embeddings."
+  },
+  "button": {
+    "reload": "Refresh",
+    "dismiss": "Hide"
+  },
+  "tab": {
+    "inconsistencies": "Conflicts",
+    "memories": "Duplicates · Memories",
+    "excerpts": "Duplicates · Excerpts"
+  },
+  "filter": {
+    "label": "Filter by status",
+    "open": "Open",
+    "resolved": "Resolved",
+    "dismissed": "Dismissed",
+    "all": "All"
+  },
+  "status": {
+    "open": "open",
+    "resolved": "resolved",
+    "dismissed": "dismissed"
+  },
+  "severity": {
+    "high": "high",
+    "medium": "medium",
+    "low": "low"
+  },
+  "bulk": {
+    "detector_ready": "Detector ready",
+    "detector_unavailable": "Detector not available",
+    "detector_missing_inconsistencies": "No API key",
+    "detector_missing_memories": "Detector not available",
+    "detector_missing_excerpts": "Detector not available",
+    "summary": "{unchecked} unchecked · {checked} checked · {without} without embedding",
+    "loading": "Loading the state of existing entries …",
+    "limit": "Limit",
+    "limit_label": "Limit of this run",
+    "start": "Check existing entries",
+    "running": "Checking existing entries",
+    "failed": "Check failed",
+    "confirm_title_inconsistencies": "Search {count} memories for conflicts?",
+    "confirm_title_memories": "Search {count} memories for duplicates?",
+    "confirm_title_excerpts": "Search {count} excerpts for duplicates?",
+    "confirm_start": "Start search",
+    "fact_unchecked": "Unchecked",
+    "fact_limit": "Limit of this run",
+    "fact_calls": "LLM calls",
+    "fact_cost": "Estimated cost",
+    "calls_up_to": "up to {count}",
+    "calls_none": "none",
+    "cost_about": "about ${cost}",
+    "cost_none": "no LLM cost",
+    "cost_hint_llm": "Up to five calls per memory. Above {threshold} omadia always asks.",
+    "cost_hint_embedding": "Embedding comparison only. Above {threshold} omadia asks, because the run loads the database.",
+    "receipt_label": "Result · {duration}",
+    "receipt_created_inconsistencies": "{count, plural, one {# new conflict} other {# new conflicts}}",
+    "receipt_created_memories": "{count, plural, one {# new duplicate} other {# new duplicates}}",
+    "receipt_created_excerpts": "{count, plural, one {# new duplicate} other {# new duplicates}}",
+    "receipt_skipped": "{count} skipped without embedding",
+    "receipt_failed": "{count} failed",
+    "receipt_note": "{scanned} scanned · {checked} checked"
+  },
+  "side": {
+    "not_accessible": "Memory not accessible: deleted, or you are not an owner.",
+    "excerpt_not_accessible": "Excerpt not accessible: deleted, or you are not an owner.",
+    "hidden": "not accessible",
+    "rationale": "Rationale: {rationale}",
+    "owner": "Owner: {owners} · {date}",
+    "open_memory": "Open memory",
+    "excerpt_meta": "Position {position} · {source}",
+    "parent": "Memory: {summary}",
+    "quoted": "“{text}”"
+  },
+  "duplicate": {
+    "cosine_label": "Cosine"
+  },
+  "resolve": {
+    "label": "Resolution",
+    "reason": "Reason (optional, audited)",
+    "quote_hint": "The confirmation quotes the memory that gets deleted.",
+    "a_wins": "A is correct",
+    "a_wins_hint": "B gets deleted. Irreversible.",
+    "b_wins": "B is correct",
+    "b_wins_hint": "A gets deleted. Irreversible.",
+    "both": "Both correct, different contexts",
+    "both_hint": "No data changes.",
+    "dismiss": "False alarm",
+    "dismiss_hint": "Never checked again.",
+    "keep_a": "Keep A",
+    "keep_a_hint": "B gets deleted. Irreversible.",
+    "keep_b": "Keep B",
+    "keep_b_hint": "A gets deleted. Irreversible.",
+    "keep_a_excerpt_hint": "Excerpt B gets deleted. The audit line stays.",
+    "keep_b_excerpt_hint": "Excerpt A gets deleted. The audit line stays.",
+    "not_duplicate": "Not a duplicate",
+    "not_duplicate_hint": "Never checked again.",
+    "delete_a": "Delete A and resolve",
+    "delete_b": "Delete B and resolve",
+    "submit_both": "Keep both and resolve",
+    "submit_dismiss": "Dismiss as false alarm",
+    "submit_not_duplicate": "Dismiss as not a duplicate",
+    "stale_title": "This pair was resolved in the meantime.",
+    "stale_body": "Someone else was faster. The list is reloaded, nothing was changed.",
+    "quote_hint_excerpt": "The confirmation quotes the excerpt that gets deleted."
+  },
+  "confirm": {
+    "delete_title": "Delete this memory?",
+    "delete_excerpt_title": "Delete this excerpt?",
+    "delete_body": "This cannot be undone. The audit history stays.",
+    "resolve_title": "Resolve as “{label}”?"
+  },
+  "resolved": {
+    "resolution": "Resolution",
+    "at": "Resolved at",
+    "by": "Resolved by",
+    "read_only_resolved": "Resolved pairs are read-only.",
+    "read_only_dismissed": "Dismissed pairs are read-only and never checked again.",
+    "read_only_open": ""
+  },
+  "detail": {
+    "loading": "Loading …"
+  },
+  "empty": {
+    "filtered": "No entries in this selection.",
+    "open_inconsistencies": "No open conflicts.",
+    "open_hint_inconsistencies": "New memories are checked automatically. Existing ones run through “Check existing entries”.",
+    "open_memories": "No open duplicates.",
+    "open_hint_memories": "New memories are compared automatically. Existing ones run through “Check existing entries”.",
+    "open_excerpts": "No open excerpt duplicates.",
+    "open_hint_excerpts": "Existing entries run through “Check existing entries”."
+  },
+  "unavailable": {
+    "inconsistencies": "Conflict detection is not active on this instance.",
+    "memories": "Duplicate detection is not active on this instance.",
+    "excerpts": "The excerpt list does not answer. Without dev endpoints there is no second way to reach it. Bulk detection still runs."
+  },
+  "error": {
+    "not_found": "This pair no longer exists.",
+    "not_an_owner": "Only an owner of the affected memory can do this."
+  },
+  "notice": {
+    "resolved": "Resolved. The decision is in the audit."
+  },
+  "situation": {
+    "count": "{count, plural, =0 {No open conflicts.} one {# open conflict.} other {# open conflicts.}}",
+    "count_capped": "At least {count} open conflicts.",
+    "high": "{count, plural, one {One is rated high.} other {# are rated high.}}",
+    "high_capped": "{count, plural, one {At least one is rated high.} other {At least # are rated high.}}"
+  }
+}

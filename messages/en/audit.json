@@ -1,0 +1,54 @@
+{
+  "page": {
+    "section": "Access",
+    "title": "Audit log",
+    "description": "Read-only. Every administrative change, newest first."
+  },
+  "filter": {
+    "label": "Filter by action",
+    "all": "All actions",
+    "user": "User accounts",
+    "auth": "Sign-in & sessions",
+    "plugin": "Plugin changes",
+    "api_key": "API keys",
+    "memory": "Memory purges",
+    "conductor": "Conductor changes",
+    "profile_snapshot": "Profile snapshots",
+    "registry": "Plugin registries",
+    "channel": "Channels",
+    "mcp_server": "MCP servers",
+    "privacy_decision": "Privacy field decisions",
+    "privacy_preview": "Privacy field value previews",
+    "privacy_auto_approve": "Privacy field auto-approvals",
+    "privacy_auto_revoke": "Revoked auto-approvals"
+  },
+  "table": {
+    "time": "Time",
+    "actor": "Actor",
+    "action": "Action",
+    "target": "Target",
+    "toggle": "Before and after"
+  },
+  "actor": {
+    "system": "System (automatic)"
+  },
+  "detail": {
+    "before": "Before",
+    "after": "After",
+    "none": "(none)"
+  },
+  "paging": {
+    "range": "Entries {from}–{to}",
+    "newer": "Newer",
+    "older": "Older"
+  },
+  "empty": {
+    "none": "No audit entries yet.",
+    "filtered": "No entries for this filter."
+  },
+  "error": {
+    "list": "Audit log",
+    "invalid_query": "Filter or page are invalid.",
+    "invalid_query_todo": "Reset the filter and try again."
+  }
+}

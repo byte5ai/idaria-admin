@@ -1,0 +1,375 @@
+{
+  "title": {
+    "page": "MCP servers"
+  },
+  "breadcrumb": {
+    "capabilities": "Capabilities"
+  },
+  "flow": {
+    "add": "Add",
+    "connect": "Connect",
+    "discover": "Discover and scan",
+    "acknowledge": "Acknowledge risks",
+    "release": "Release"
+  },
+  "tab": {
+    "servers": "Servers",
+    "marketplace": "Marketplace",
+    "grants": "Releases",
+    "plugins": "Plugin access",
+    "bindings": "API bindings",
+    "audit": "Audit log"
+  },
+  "button": {
+    "rescan_all": "Rescan all",
+    "add_server": "Add server",
+    "dismiss": "Dismiss",
+    "discover": "Discover",
+    "enable": "Enable",
+    "disable": "Disable",
+    "assign_tools": "Assign tools",
+    "delete": "Delete",
+    "delete_server": "Delete server",
+    "unmask": "Switch to unmasked",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "check_status": "Check status",
+    "save_and_connect": "Save and connect",
+    "save": "Save",
+    "test": "Test",
+    "run_test": "Run test call",
+    "close": "Close",
+    "clear": "Clear",
+    "refresh": "Refresh",
+    "add_registry": "Add registry",
+    "remove_registry": "Remove registry",
+    "grant": "Release",
+    "grant_all": "Release all tools",
+    "revoke": "Revoke",
+    "restore": "Restore access",
+    "edit": "Edit",
+    "save_binding": "Save binding"
+  },
+  "column": {
+    "server": "Server",
+    "transport": "Transport",
+    "status": "Status",
+    "tools": "Tools",
+    "worst_verdict": "Worst verdict",
+    "masked": "Masked",
+    "kg_ingest": "KG ingest",
+    "tool": "Tool",
+    "risk_codes": "Risk codes",
+    "verdict": "Verdict",
+    "holder": "Holder",
+    "time": "Time",
+    "caller": "Caller",
+    "identity": "Acting identity",
+    "result": "Result",
+    "duration": "Duration"
+  },
+  "status": {
+    "enabled": "active",
+    "disabled": "disabled",
+    "needs_auth": "needs authorization",
+    "discovering": "Discover running …",
+    "deprecated": "deprecated"
+  },
+  "menu": {
+    "actions_for": "Actions for {name}"
+  },
+  "field": {
+    "name": "Name",
+    "transport": "Transport",
+    "endpoint": "Endpoint",
+    "optional": "optional",
+    "server": "Server",
+    "url": "URL",
+    "token": "Bearer token"
+  },
+  "add": {
+    "title": "Add server",
+    "description": "Servers added by hand are enabled right away. They only become usable through a release.",
+    "show_deprecated": "Show deprecated transports",
+    "deprecated_hint": "sse keeps working, new servers should use http.",
+    "stdio_title": "stdio runs inside the middleware",
+    "stdio_text": "The process has the middleware's rights. Turn it off with MCP_STDIO_ENABLED=false.",
+    "endpoint_invalid": "An absolute http(s) URL such as https://example.com/mcp, or a placeholder like '{tenant_id}'.",
+    "existing_title": "A server named “{name}” already exists.",
+    "existing_action": "Open existing server"
+  },
+  "rescan": {
+    "title": "Rescanned",
+    "applied": "{servers, plural, one {# server} other {# servers}} scanned, {tools, plural, one {# tool} other {# tools}}",
+    "failed": "{count, plural, one {# server failed} other {# servers failed}}"
+  },
+  "empty": {
+    "no_servers": "No MCP servers registered yet.",
+    "no_servers_hint": "Add a server or connect one from the Marketplace.",
+    "no_tools": "No tools found yet. Run Discover first.",
+    "no_registries": "No registry set up yet.",
+    "no_registries_hint": "Add one under “Manage registries”.",
+    "no_grants": "No releases yet. Release a tool above.",
+    "no_plugins": "No installed plugin declares MCP access.",
+    "no_bindings": "No bindings yet. Without a binding an API key reaches nothing.",
+    "no_calls": "No MCP calls logged yet."
+  },
+  "server": {
+    "endpoint": "Endpoint",
+    "no_endpoint": "none",
+    "last_discovered": "Last discovered",
+    "never": "never",
+    "source": "Origin",
+    "source_manual": "Added by hand",
+    "source_marketplace": "Marketplace",
+    "unlicensed": "unlicensed, check before enabling",
+    "source_link": "Source",
+    "discover_needs_auth": "Discover returned 409: needs authorization via {host}",
+    "placeholder_title": "The endpoint still contains placeholders.",
+    "placeholder_text": "Open: {placeholders}. Create the server again with the real value.",
+    "config_required_title": "This server needs its required fields first.",
+    "config_required_text": "Missing: {fields}. Fill them in under Configuration and run Discover again.",
+    "unmasked_title": "This server is unmasked.",
+    "unmasked_text": "Tool results bypass the Privacy Shield, personal data is visible.",
+    "kg_digest": "KG ingest: successful results go into the knowledge graph as a value-free digest, recallable and bound to their owner.",
+    "kg_raw": "KG ingest: because the server is also unmasked, successful results go into the knowledge graph raw, recallable and bound to their owner.",
+    "assign_prompt": "{count, plural, one {# tool found} other {# tools found}}, unusable without a release.",
+    "discover_needs_auth_unknown": "Discover returned 409: needs authorization"
+  },
+  "auth": {
+    "title": "Authorization",
+    "connected": "connected",
+    "not_connected": "not connected",
+    "mode_cimd": "metadata document",
+    "mode_dcr": "auto-registered",
+    "mode_manual": "registered app",
+    "cimd_unreachable": "The issuer supports metadata documents, but this deployment cannot be reached from outside. The manual path works.",
+    "cimd_reason": "Reason: {reason}",
+    "client_needed": "One-time client registration needed. Enter this redirect URI at the provider:",
+    "copy_redirect": "Copy redirect URI",
+    "client_id": "Client ID",
+    "client_secret": "Client secret",
+    "client_secret_qualifier": "Secret · Vault",
+    "client_secret_hint": "Optional.",
+    "client_secret_unset": "not set",
+    "hint_cimd": "The server recognizes omadia through a metadata document. Just connect and sign in.",
+    "hint_brokered": "The server registers omadia automatically. Just connect and sign in.",
+    "hint_delegated": "The server delegates sign-in to {host}.",
+    "continue_login": "Continue to login at {host}",
+    "after_login": "Opens a new tab. The status checks itself when you return.",
+    "continue_login_unknown": "Continue to login",
+    "not_detected": "no sign-in detected",
+    "not_detected_hint": "If the server does require sign-in, it did not answer in time. omadia asks again after about 5 minutes."
+  },
+  "delegation": {
+    "title": "Acting identity",
+    "per_user": "Per user",
+    "service": "Service",
+    "per_user_text": "Everyone acts as themselves. Without an assigned identity the call fails closed.",
+    "service_text": "Everyone shares one identity, the operator's.",
+    "no_identity_title": "This session has no {server} identity.",
+    "no_identity_text": "Test calls from the admin fail until you connect."
+  },
+  "config": {
+    "title": "Configuration",
+    "description": "Values for this server's placeholders.",
+    "secret": "Secret",
+    "secret_stored": "stored – leave empty to keep",
+    "missing": "Required field missing",
+    "storage_hint": "Non-secret values live in the database, secrets encrypted in the vault.",
+    "saved": "Saved"
+  },
+  "tool": {
+    "title": "Discovered tools ({count})",
+    "structured_output": "structured output",
+    "test_disabled": "Testing only works on enabled servers."
+  },
+  "test": {
+    "title": "Test: {tool}",
+    "description": "Runs through the same guard and audit as a real call.",
+    "no_params": "This tool declares no parameters.",
+    "invalid_json": "Not valid JSON.",
+    "invalid_number": "Not a valid number.",
+    "ok": "ok",
+    "failed": "failed",
+    "duration": "{ms} ms"
+  },
+  "marketplace": {
+    "search": "Search catalog",
+    "registry": "Registry",
+    "manage": "Manage registries",
+    "count": "{count, plural, one {# server} other {# servers}} in {name}",
+    "count_for": "{count, plural, one {# match} other {# matches}} for “{query}” in {name}",
+    "cached_page": "cached page only",
+    "import_hint": "Imports start disabled.",
+    "nothing": "No catalog entries.",
+    "nothing_for": "Nothing matches “{query}”.",
+    "nothing_hint": "Try a shorter term or another registry.",
+    "browse_only": "browse only",
+    "unlicensed": "unlicensed",
+    "auth_remote": "may need authorization",
+    "auth_local": "local (env credentials)",
+    "imported_title": "{name} created, disabled.",
+    "imported_text": "Run Discover, check the verdicts, then enable the server.",
+    "open_server": "Go to server",
+    "failure_timeout": "The registry {name} did not answer in time.",
+    "failure_timeout_hint": "Clear the search to list the catalog, or try again.",
+    "failure_unreachable": "The registry {name} cannot be reached.",
+    "failure_unreachable_hint": "Pick another registry or try again shortly.",
+    "failure_blocked": "The registry {name} is blocked for security reasons.",
+    "failure_blocked_hint": "Link-local and cloud metadata addresses are forbidden, private ones are allowed. Change the URL or pick another registry.",
+    "failure_generic": "The catalog of {name} could not be read."
+  },
+  "grant": {
+    "title": "Release tools",
+    "description": "A server is unusable without a release.",
+    "orchestrator": "Orchestrator",
+    "pick_server": "Pick an enabled server",
+    "pick_hint": "Pick a server to release its tools.",
+    "no_tools": "This server has no tools yet. Run Discover first.",
+    "granted": "released",
+    "blocked_ack": "acknowledge first",
+    "blocked_scan": "scan first",
+    "gate_hint": "Locked tools stay out. The server checks the verdict itself and fails closed.",
+    "receipt_applied": "{count, plural, one {# tool released} other {# tools released}}",
+    "receipt_skipped": "{count, plural, one {# tool skipped} other {# tools skipped}}",
+    "receipt_failed": "{count, plural, one {# tool failed} other {# tools failed}}",
+    "matrix_title": "Release matrix",
+    "kind_agent": "Orchestrator",
+    "kind_subagent": "Sub-agent",
+    "kind_skill": "Skill",
+    "kind_plugin": "Plugin",
+    "state_active": "active",
+    "state_blocked": "blocked by policy",
+    "state_unscanned": "not scanned, blocked at dispatch",
+    "manage_skill": "manage in the skill editor",
+    "manage_plugin": "manage under Plugin access"
+  },
+  "plugin": {
+    "description": "Release servers per plugin, nothing is implicit. Tool safety still applies at call time.",
+    "suggested": "Author suggests: {hint}"
+  },
+  "binding": {
+    "title": "Create binding",
+    "description": "Each API key reaches exactly one agent and exactly the tools named. Without a binding a key reaches nothing.",
+    "list_title": "Bindings",
+    "key_id": "Key ID",
+    "key_id_hint": "You find the ID with the API keys.",
+    "key_id_link": "Go to API keys",
+    "copy_key": "Copy key ID",
+    "agent": "Agent",
+    "agent_placeholder": "Pick an agent",
+    "read_tools": "Read tools",
+    "write_tools": "Write tools",
+    "tools_hint": "Separated by comma or line.",
+    "write_tools_hint": "Separated by comma or line. Also needs the matching mcp:write: scope on the key.",
+    "write_rate": "Writes per minute",
+    "write_rate_error": "Whole number from 0 to 600.",
+    "updated": "Last changed",
+    "none": "none",
+    "active": "active",
+    "parked": "revoked",
+    "warning_short": "reaches nothing",
+    "warning_key_id_unknown": "No API key with this ID exists. The binding is saved but reaches nothing. Check the ID for a typo.",
+    "warning_agent_id_unknown": "This binding names an agent that no longer exists. It reaches nothing.",
+    "parked_save_title": "This key is revoked.",
+    "parked_save_text": "Saving changes the binding but does not reactivate the key. Only “Restore access” does."
+  },
+  "audit": {
+    "filter": "Filter by server",
+    "all_servers": "All servers",
+    "ok": "ok",
+    "failed": "failed",
+    "unresolved": "not resolved",
+    "duration_value": "{ms} ms",
+    "kind_agent": "Orchestrator",
+    "kind_subagent": "Sub-agent",
+    "kind_skill": "Skill",
+    "kind_plugin": "Plugin",
+    "kind_unattributed": "unattributed",
+    "kind_api_key": "API key"
+  },
+  "confirm": {
+    "unmask_title": "Switch {name} to unmasked?",
+    "unmask_text": "Tool results then bypass the Privacy Shield, personal data is visible.",
+    "delete_title": "Delete {name}?",
+    "delete_text": "Delete the server and all its releases? Agents lose the tools at once.",
+    "delete_acknowledge": "I understand this cannot be undone.",
+    "remove_registry_title": "Remove registry {name}?",
+    "remove_registry_text": "Servers already imported stay in place.",
+    "revoke_grant_title": "Revoke release of {tool}?",
+    "revoke_grant_text": "{holder} loses this tool at once.",
+    "binding_revoke_title": "Revoke binding?",
+    "binding_revoke_text": "The key {key} reaches nothing from now on. The binding stays visible, parked.",
+    "binding_restore_title": "Restore access?",
+    "binding_restore_text": "The key {key} gets these tools back at once:"
+  },
+  "error": {
+    "servers_failed": "MCP servers could not be loaded.",
+    "rescan_failed": "The scan could not run.",
+    "auth_status_failed": "The authorization status is not available.",
+    "config_failed": "The configuration is not available.",
+    "registries_failed": "The registries are not available.",
+    "orchestrators_failed": "The orchestrator list is not available.",
+    "grants_failed": "The releases are not available.",
+    "plugins_failed": "Plugin access is not available.",
+    "bindings_failed": "The bindings are not available.",
+    "audit_failed": "The audit log is not available."
+  },
+  "error_code": {
+    "multi_orchestrator_unavailable": {
+      "what": "MCP servers are unavailable because no orchestrator is running.",
+      "next": "Set up LLM access. This area comes back after that.",
+      "action": "Set up LLM access"
+    },
+    "blocked_host": {
+      "what": "This address is blocked for security reasons.",
+      "next": "Link-local and cloud metadata addresses are forbidden, private ones are allowed. Change the URL."
+    },
+    "stdio_disabled": {
+      "what": "stdio servers are turned off on this installation.",
+      "next": "Use a remote server, or set MCP_STDIO_ENABLED=true and restart the middleware."
+    },
+    "mcp_server_not_found": {
+      "what": "This server no longer exists.",
+      "next": "Reload the page."
+    },
+    "mcp_server_disabled": {
+      "what": "This server is disabled.",
+      "next": "Enable it before testing tools."
+    },
+    "mcp_discover_failed": {
+      "what": "Discover failed.",
+      "next": "Check the server's endpoint and reachability."
+    },
+    "mcp_tool_not_scanned": {
+      "what": "This tool has no current scan verdict.",
+      "next": "Run Discover on the server first."
+    },
+    "mcp_tool_unacked_risk": {
+      "what": "This tool's verdict is not acknowledged.",
+      "next": "Acknowledge the risk in the server's tool list first."
+    },
+    "mcp_tool_verdict_not_found": {
+      "what": "This tool no longer has a verdict.",
+      "next": "Run Discover again."
+    },
+    "orchestrator_not_found": {
+      "what": "This orchestrator no longer exists.",
+      "next": "Reload the page."
+    },
+    "grant_not_found": {
+      "what": "This release no longer exists.",
+      "next": "Reload the page."
+    },
+    "agent_not_found": {
+      "what": "This agent does not exist.",
+      "next": "Pick an existing agent."
+    }
+  },
+  "situation": {
+    "count": "{servers, plural, one {# server} other {# servers}}, {tools, plural, one {# tool} other {# tools}}.",
+    "needs_ack": "{count, plural, one {One tool is waiting for acknowledgement.} other {# tools are waiting for acknowledgement.}}",
+    "needs_auth": "{count, plural, one {{name} needs authorization.} other {# servers need authorization.}}"
+  }
+}

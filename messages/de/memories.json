@@ -1,0 +1,111 @@
+{
+  "title": {
+    "list": "Memories",
+    "detail": "Memory",
+    "content": "Inhalt",
+    "edit": "Memory bearbeiten",
+    "excerpts": "Quellzitate",
+    "owners": "Eigentümer",
+    "recheck": "Erneut prüfen",
+    "audit": "Audit"
+  },
+  "description": {
+    "list": "Kuratiertes Wissen, an dem du beteiligt und dessen Eigentümerin oder Eigentümer du bist. Die Notizen je Chat-Kontext findest du im Kontext-Gedächtnis."
+  },
+  "button": {
+    "reload": "Aktualisieren",
+    "edit": "Bearbeiten",
+    "delete": "Memory löschen",
+    "save": "Änderungen speichern",
+    "save_excerpt": "Zitat speichern",
+    "cancel": "Abbrechen",
+    "back_to_list": "Zu den Memories"
+  },
+  "filter": {
+    "label": "Nach Art filtern",
+    "all": "Alle"
+  },
+  "column": {
+    "summary": "Zusammenfassung",
+    "kind": "Art",
+    "significance": "Signifikanz",
+    "owners": "Eigentümer",
+    "created": "Erstellt",
+    "created_by": "Erstellt von",
+    "rationale": "Begründung",
+    "id": "ID",
+    "id_copy": "Memory-ID kopieren"
+  },
+  "empty": {
+    "none": "Noch keine Memories.",
+    "none_of_kind": "Keine Memories dieser Art.",
+    "hint": "Memories entstehen im Chat: Bitte den Agenten, sich etwas zu merken, oder nimm eine Antwort als Memory auf.",
+    "open_chat": "Chat öffnen"
+  },
+  "hint": {
+    "capped": "Zeigt die ersten {count} Einträge."
+  },
+  "field": {
+    "audit_reason": "Grund (optional, auditiert)"
+  },
+  "detail": {
+    "no_rationale": "Keine Begründung hinterlegt.",
+    "rationale_hint": "Leer lassen entfernt die Begründung.",
+    "no_changes": "Noch keine Änderung."
+  },
+  "error": {
+    "not_found": "Diese Memory gibt es nicht, oder du hast keinen Zugriff.",
+    "not_found_todo": "Beides sieht hier gleich aus, weil die Berechtigung Teil der Suche ist. Prüfe die Liste deiner Memories.",
+    "summary_required": "Die Zusammenfassung darf nicht leer sein.",
+    "last_owner": "Der letzte Eigentümer lässt sich nicht entfernen.",
+    "not_an_owner": "Das darf nur, wer Eigentümer dieser Memory ist."
+  },
+  "confirm": {
+    "delete_title": "Memory löschen?",
+    "delete_confirm": "Memory löschen",
+    "delete_body": "Das lässt sich nicht rückgängig machen. Der Audit-Verlauf bleibt erhalten."
+  },
+  "excerpt": {
+    "none": "Keine Quellzitate.",
+    "none_hint": "Zitate entstehen, wenn eine Memory aus dem Chat übernommen wird.",
+    "description": "Wörtliche Belege, höchstens fünf.",
+    "position": "Zitat {position}",
+    "edit": "Bearbeiten",
+    "source": "Quelle"
+  },
+  "owner": {
+    "description": "{count, plural, one {# Eigentümer} other {# Eigentümer}}. Nur sie sehen und ändern diese Memory.",
+    "none": "Keine Eigentümer eingetragen.",
+    "remove": "{id} entfernen",
+    "add_label": "Benutzer-UUID",
+    "add_hint": "Die neue Person sieht diese Memory ab sofort.",
+    "add": "Eigentümer hinzufügen",
+    "invalid_id": "Das ist keine gültige UUID."
+  },
+  "recheck": {
+    "description": "Neue Erkennung für genau diese Memory. Die Sammelerkennung deckt nur Ungeprüftes ab.",
+    "duplicates": "Auf Duplikate prüfen",
+    "conflicts": "Auf Widersprüche prüfen",
+    "cost": "Widersprüche kosten bis zu fünf LLM-Aufrufe, Duplikate keine.",
+    "result_duplicates": "{found, plural, one {# neues Duplikat} other {# neue Duplikate}} bei {scanned} Vergleichen",
+    "result_conflicts": "{found, plural, one {# neuer Widerspruch} other {# neue Widersprüche}} bei {scanned} Vergleichen",
+    "open_maintenance": "Zur Pflege",
+    "unavailable": "Der Detektor ist nicht verfügbar. Für Widersprüche braucht er einen LLM-Key."
+  },
+  "audit": {
+    "empty": "Noch keine Audit-Einträge.",
+    "action": "Aktion",
+    "at": "Zeitpunkt",
+    "actor": "Akteur",
+    "owners": "Eigentümer",
+    "reason": "Grund"
+  },
+  "audit_action": {
+    "create": "angelegt",
+    "expand": "Eigentümer hinzugefügt",
+    "shrink": "Eigentümer entfernt",
+    "delete": "gelöscht",
+    "edit": "bearbeitet",
+    "edit_excerpt": "Zitat bearbeitet"
+  }
+}

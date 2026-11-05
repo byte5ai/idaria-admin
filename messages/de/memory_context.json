@@ -1,0 +1,91 @@
+{
+  "title": {
+    "page": "Kontext-Gedächtnis",
+    "tree": "Agenten und Kontexte",
+    "directory": "Ordner",
+    "content": "Inhalt"
+  },
+  "description": {
+    "page": "Die Notizen der Agenten je Chat-Kontext als Dateibaum. Wissen verlässt seinen Kontext nur durch eine auditierte Beförderung. Kuratierte Einträge findest du unter Memories."
+  },
+  "button": {
+    "reload": "Neu laden",
+    "cancel": "Abbrechen",
+    "dismiss": "Ausblenden"
+  },
+  "storage": {
+    "postgres": "Postgres · dauerhaft",
+    "inmemory": "In-Memory · nach Neustart leer"
+  },
+  "tab": {
+    "file": "Datei",
+    "log": "Protokoll"
+  },
+  "tree": {
+    "loading": "Lädt …",
+    "unknown_person": "unbekannte Person",
+    "members_hint": "Notizen eines Personenkreises gehören den Anwesenden und lassen sich nicht befördern."
+  },
+  "axis": {
+    "team": "Teams",
+    "channel": "Kanäle",
+    "user": "Personen",
+    "members": "Personenkreise"
+  },
+  "directory": {
+    "up": "Ebene höher",
+    "empty": "Dieser Ordner ist leer."
+  },
+  "file": {
+    "pick": "Wähle links eine Datei."
+  },
+  "empty": {
+    "none": "Noch kein Kontext-Gedächtnis.",
+    "hint": "Es entsteht, sobald Agenten in einem Chat Notizen schreiben."
+  },
+  "promote": {
+    "open": "Befördern",
+    "title": "Notiz befördern",
+    "description": "Kopiert oder verschiebt diese Notiz in eine breitere Ebene desselben Agenten. Nie agentübergreifend, immer auditiert.",
+    "source": "Quelle",
+    "target_preview": "Ziel",
+    "tier": "Zielebene",
+    "tier_agent": "Agent (alle Kontexte)",
+    "tier_team": "Team",
+    "mode": "Modus",
+    "mode_copy": "Kopieren",
+    "mode_move": "Verschieben",
+    "move_warning": "Verschieben entfernt die Quelle aus ihrem Kontext.",
+    "team_key": "Ziel-Team-Schlüssel",
+    "team_key_hint": "Vorhandene Team-Schlüssel werden vorgeschlagen, ein neuer ist erlaubt.",
+    "target_path": "Zielpfad",
+    "reason": "Grund",
+    "reason_hint": "Pflicht. Der Grund steht im Audit.",
+    "reason_placeholder": "Warum darf dieses Wissen seinen Kontext verlassen?",
+    "submit_copy": "Kopieren und befördern",
+    "submit_move": "Verschieben und Quelle entfernen",
+    "forbidden": "Befördern braucht Operator-Rechte.",
+    "unavailable": "Das Befördern ist in dieser Instanz nicht verfügbar.",
+    "success": "Befördert nach {path}.",
+    "members_blocked": "Personenkreise lassen sich nicht befördern."
+  },
+  "log": {
+    "pick_agent": "Wähle zuerst einen Agenten oder Kontext.",
+    "unavailable": "Das Protokoll ist in dieser Instanz nicht verfügbar.",
+    "empty": "Für diesen Agenten gibt es keine Beförderungen.",
+    "latest": "Die letzten {count} Einträge.",
+    "at": "Zeitpunkt",
+    "actor": "Akteur",
+    "mode": "Modus",
+    "source": "Quelle",
+    "target": "Ziel",
+    "reason": "Grund",
+    "bytes": "Größe",
+    "no_reason": "Kein Grund hinterlegt"
+  },
+  "error": {
+    "endpoint_missing": "Der Endpunkt für das Kontext-Gedächtnis antwortet nicht. Über den Inhalt des Speichers sagt das nichts aus.",
+    "path_gone": "Diesen Pfad gibt es im Speicher nicht mehr.",
+    "forbidden": "Das Kontext-Gedächtnis braucht Operator-Rechte."
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "title": {
+    "page": "Sammel-Beförderung",
+    "preview": "Vorschau",
+    "parameters": "Parameter"
+  },
+  "description": {
+    "page": "Bewertet historische Turns ohne Signifikanz per LLM und befördert die hoch bewerteten zu Memories. Wiederholbar: Ein neuer Lauf erledigt nur neue Arbeit."
+  },
+  "button": {
+    "refresh_preview": "Vorschau aktualisieren",
+    "start": "Job starten"
+  },
+  "preview": {
+    "free": "Kostenlos, kein LLM-Aufruf.",
+    "loading": "Lädt …",
+    "unscored": "Turns ohne Signifikanz",
+    "eligible": "Beförderbar (≥ {threshold})",
+    "promoted": "Bereits befördert",
+    "scorer": "Bewerter",
+    "scorer_ready": "verfügbar",
+    "scorer_missing": "kein API-Key gesetzt"
+  },
+  "field": {
+    "threshold": "Schwelle",
+    "score_limit": "Bewertungslimit",
+    "promote_limit": "Beförderungslimit",
+    "limit_hint": "1 bis 1.000 pro Lauf."
+  },
+  "confirm": {
+    "title": "Bis zu {count} Turns bewerten?",
+    "start": "Job starten",
+    "limit": "Bewertungslimit",
+    "calls": "LLM-Aufrufe",
+    "calls_up_to": "bis zu {count}",
+    "cost": "Geschätzte Kosten",
+    "cost_about": "ca. {cost} $",
+    "hint": "Ein Aufruf pro Turn. Über {threshold} fragt omadia immer nach."
+  },
+  "hint": {
+    "no_scorer": "Ohne Bewerter kann der Job nicht starten. Hinterlege einen LLM-Key.",
+    "idempotent": "Bereits Befördertes wird nicht doppelt angelegt.",
+    "running": "Bewertet und befördert"
+  },
+  "receipt": {
+    "duration": "Dauer {duration}",
+    "score_title": "1 · Bewertung",
+    "promote_title": "2 · Beförderung",
+    "scored": "{count, plural, one {# Turn bewertet} other {# Turns bewertet}}",
+    "scanned": "{count} gescannt",
+    "failed": "{count} fehlgeschlagen",
+    "promoted": "{count, plural, one {# Turn befördert} other {# Turns befördert}}",
+    "skipped": "{scanned} gescannt · {already} bereits befördert · {below} unter Schwelle",
+    "rerun": "Ein weiterer Lauf holt Fehlgeschlagenes nach."
+  },
+  "error": {
+    "unavailable": "Die Sammel-Beförderung ist in dieser Instanz nicht aktiv.",
+    "limit": "Eine ganze Zahl von 1 bis 1.000.",
+    "failed": "Job fehlgeschlagen"
+  }
+}

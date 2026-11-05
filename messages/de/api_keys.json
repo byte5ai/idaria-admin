@@ -1,0 +1,116 @@
+{
+  "page": {
+    "section": "Zugang",
+    "crumb": "API-Keys",
+    "title": "Öffentliche API-Keys",
+    "description": "Server-zu-Server-Keys für die öffentliche Chat-API und den MCP-Endpunkt. Ändern heißt: widerrufen und neu anlegen. Tools erreicht ein Key erst über eine Bindung."
+  },
+  "situation": {
+    "count": "{count, plural, =0 {Keine aktiven Keys.} one {# aktiver Key.} other {# aktive Keys.}}",
+    "new_key": "Der neue Key ist nur jetzt sichtbar."
+  },
+  "button": {
+    "create": "Key anlegen",
+    "revoke": "Widerrufen",
+    "delete": "Löschen",
+    "copied": "Ich habe ihn kopiert"
+  },
+  "secret": {
+    "title": "Key „{label}“ angelegt",
+    "title_unlabeled": "Key angelegt",
+    "message": "Nur jetzt sichtbar. Danach ist er nicht mehr abrufbar, auch nicht für Admins.",
+    "blocked": "Neue Keys sind bis dahin gesperrt."
+  },
+  "filter": {
+    "show_inactive": "Widerrufene und abgelaufene zeigen ({count})"
+  },
+  "table": {
+    "key": "Key",
+    "status": "Status",
+    "scopes": "Scopes",
+    "id": "Key-ID",
+    "rate": "Rate",
+    "last_used": "Zuletzt genutzt",
+    "copy_id": "Key-ID kopieren",
+    "rate_value": "{value}/min"
+  },
+  "key": {
+    "unlabeled": "ohne Label",
+    "unknown_creator": "unbekannt",
+    "never_used": "noch nicht genutzt",
+    "expires": "läuft ab {date}",
+    "expired": "abgelaufen am {date}",
+    "today": "heute",
+    "minutes_ago": "vor {count} min",
+    "hours_ago": "vor {count} h"
+  },
+  "status": {
+    "active": "aktiv",
+    "revoked": "widerrufen",
+    "expired": "abgelaufen"
+  },
+  "revoke": {
+    "title": "Key „{label}“ widerrufen?",
+    "text": "Alles, was diesen Key nutzt, hört sofort auf zu funktionieren. Das lässt sich nicht rückgängig machen.",
+    "confirm": "Key widerrufen"
+  },
+  "remove": {
+    "title": "Key „{label}“ löschen?",
+    "text": "Key und Nutzungsverlauf verschwinden. Die Audit-Einträge bleiben.",
+    "confirm": "Key löschen"
+  },
+  "activity": {
+    "title": "{label} · letzte Aktivität",
+    "time": "Zeit",
+    "request": "Anfrage",
+    "result": "Ergebnis",
+    "empty": "Keine Anfragen dieses Keys im Protokoll.",
+    "error": "Letzte Aktivität",
+    "ok": "ok",
+    "rate_limited": "rate_limited",
+    "forbidden": "forbidden · Scope fehlt",
+    "invalid_request": "invalid_request",
+    "failed": "error"
+  },
+  "create": {
+    "title": "Key anlegen",
+    "label": "Label",
+    "rate": "Rate-Limit",
+    "rate_hint": "Anfragen pro Minute, 1 bis 6000. Vorgabe {default}.",
+    "expiry": "Ablaufdatum",
+    "expiry_hint": "Heute bis in 5 Jahren. Gilt bis Tagesende in deiner Zeitzone.",
+    "scopes": "Scopes",
+    "tools": "Schreib-Tools",
+    "tools_hint": "Kommagetrennt, jedes wird zu {prefix}name.",
+    "submit": "Key anlegen",
+    "scopes_fallback": "Die Scope-Liste ist nicht verfügbar, nur chat:write steht zur Wahl."
+  },
+  "scope_help": {
+    "chat": "öffentlicher Chat",
+    "mcp_list": "öffentliche MCP-Tools auflisten",
+    "mcp_invoke": "lesende MCP-Tools aufrufen",
+    "wildcard": "alles außer MCP-Schreib-Tools",
+    "plugin": "Plugin-Scope"
+  },
+  "validation": {
+    "rate": "Eine ganze Zahl von 1 bis 6000.",
+    "expiry": "Das Datum muss heute oder später liegen, höchstens 5 Jahre voraus.",
+    "tools": "Beginnt mit einem Kleinbuchstaben, danach a–z, 0–9, _ oder -.",
+    "scopes": "Mindestens ein Scope, sonst kann der Key nichts."
+  },
+  "api_error": {
+    "not_found": "Dieser Key existiert nicht mehr. Die Liste ist aktualisiert.",
+    "invalid_scope": "Dieser Scope ist unbekannt.",
+    "invalid_expiry": "Das Ablaufdatum ist ungültig.",
+    "invalid_request": "Die Anfrage war ungültig, prüfe die Werte.",
+    "key_active": "Widerrufe den Key vor dem Löschen.",
+    "todo": "Prüfe die Eingabe und versuche es erneut."
+  },
+  "empty": {
+    "message": "Noch keine API-Keys.",
+    "inactive": "Keine aktiven Keys. Widerrufene und abgelaufene sind ausgeblendet."
+  },
+  "error": {
+    "list": "API-Keys"
+  }
+}

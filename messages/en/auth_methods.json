@@ -1,0 +1,39 @@
+{
+  "page": {
+    "section": "Access",
+    "title": "Sign-in methods",
+    "description": "Which methods the sign-in offers. Takes effect without a restart. Only what <var>AUTH_PROVIDERS</var> allows is available."
+  },
+  "table": {
+    "method": "Method",
+    "kind": "Type",
+    "status": "Status"
+  },
+  "kind": {
+    "password": "Password",
+    "oidc": "Single sign-on (OIDC)"
+  },
+  "status": {
+    "active": "active",
+    "inactive": "inactive"
+  },
+  "button": {
+    "enable": "Enable",
+    "disable": "Disable"
+  },
+  "hint": {
+    "own": "your session runs on this",
+    "last": "last active method"
+  },
+  "error": {
+    "list": "Sign-in methods",
+    "self_lockout": "You cannot disable the method you are signed in with.",
+    "last_active": "At least one method has to stay active, otherwise nobody can get in.",
+    "not_allowed": "This method is not allowed in <var>AUTH_PROVIDERS</var>.",
+    "enable_failed": "Error {status}: enabling failed.",
+    "disable_failed": "Error {status}: disabling failed."
+  },
+  "empty": {
+    "message": "No method is allowed."
+  }
+}

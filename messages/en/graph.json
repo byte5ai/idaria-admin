@@ -1,0 +1,164 @@
+{
+  "title": {
+    "page": "Graph explorer"
+  },
+  "description": {
+    "page": "Sessions, turns, entities, memories, topics and plans as a graph. Depends on the developer endpoints."
+  },
+  "button": {
+    "reload": "Reload"
+  },
+  "stats": {
+    "summary": "{nodes} nodes · {edges} edges · {sessions} sessions · {turns} turns · {memories} memories",
+    "loading": "Loading totals …"
+  },
+  "view": {
+    "label": "View",
+    "graph": "Graph",
+    "list": "List",
+    "memory": "Memory",
+    "all_memories": "All memories · {count}",
+    "all_sessions": "All sessions · {loaded}/{total}",
+    "loading_sessions": "Loading sessions",
+    "loading_session": "Loading session …",
+    "session_missing": "This session could not be loaded.",
+    "layers_missing": "Not loaded: {layers}"
+  },
+  "layer": {
+    "entities": "Entities",
+    "crossRefs": "Cross-references",
+    "mentions": "Mentions",
+    "trace": "Trace",
+    "memories": "Memories",
+    "topics": "Topics",
+    "issues": "Issues",
+    "plans": "Plans"
+  },
+  "scope": {
+    "all_sessions": "All sessions",
+    "all_sessions_hint": "{count, plural, one {# session} other {# sessions}}",
+    "all_memories": "All memories",
+    "all_memories_hint": "With provenance over two hops",
+    "filter": "Filter sessions",
+    "filtered": "{shown} of {total}",
+    "count": "{count, plural, one {# session} other {# sessions}}",
+    "turn_entities": "{turns} turns · {entities} entities",
+    "session_missing": "Not loaded"
+  },
+  "canvas": {
+    "zoom_in": "Larger",
+    "zoom_out": "Smaller",
+    "fit": "Fit",
+    "relayout": "Rearrange",
+    "empty": "No nodes. Pick a session or adjust the layers.",
+    "help": "Click selects, double click loads neighbors, Enter jumps to the match",
+    "search": "Search the graph",
+    "matches": "{count, plural, one {# match} other {# matches}}",
+    "arrangement": "Arrangement",
+    "tree": "Tree",
+    "network": "Network"
+  },
+  "node": {
+    "close": "Close details",
+    "copy_id": "Copy node ID",
+    "tier": "Tier",
+    "entry_type": "Entry type",
+    "decay": "Decay score",
+    "access_count": "Accesses",
+    "significance": "Significance",
+    "manual": "Manually authored",
+    "manual_boost": "×1.3",
+    "expand": "Expand neighbours",
+    "provenance": "Provenance",
+    "level1_memory": "Level 1 · turn, person, entities",
+    "level1_excerpt": "Level 1 · memory",
+    "level2_memory": "Level 2 · session",
+    "level2_excerpt": "Level 2 · turn, person, entities",
+    "none": "None",
+    "neighbors": "{count, plural, one {# neighbour} other {# neighbours}}",
+    "no_neighbors": "No neighbours.",
+    "memory": "Memory",
+    "open_memory": "Open memory",
+    "owners": "Owners",
+    "audit": "Audit",
+    "audit_empty": "No audit entries.",
+    "loading": "Loading …",
+    "delete": "Delete memory",
+    "delete_title": "Delete memory?",
+    "delete_confirm": "Delete memory",
+    "delete_body": "This cannot be undone. The audit history stays."
+  },
+  "list": {
+    "empty": "This session has no turns.",
+    "run_trace": "Run trace",
+    "tools": "{count} tools",
+    "no_entities": "No entities in this turn.",
+    "loading_run": "Loading run …",
+    "no_run": "No run trace recorded.",
+    "no_tools": "Run without tool calls.",
+    "no_produced": "No entities produced.",
+    "run": "Run",
+    "iterations": "{count} iterations",
+    "tool_calls": "{count, plural, one {# tool call} other {# tool calls}}",
+    "tool_ok": "ok",
+    "tool_failed": "Error"
+  },
+  "empty": {
+    "no_sessions": "No sessions yet.",
+    "no_sessions_hint": "Ask something in the chat and the first session appears here."
+  },
+  "error": {
+    "dev_endpoints": "The graph explorer depends on the developer endpoints. Set DEV_ENDPOINTS_ENABLED=true in the middleware."
+  },
+  "type": {
+    "Session": "Session",
+    "Turn": "Turn",
+    "OdooEntity": "Odoo record",
+    "ConfluencePage": "Confluence page",
+    "PluginEntity": "Plugin record",
+    "User": "Person",
+    "ChannelIdentity": "Channel identity",
+    "Run": "Run",
+    "AgentInvocation": "Agent call",
+    "ToolCall": "Tool call",
+    "Fact": "Fact",
+    "MemorableKnowledge": "Memory",
+    "PalaiaExcerpt": "Excerpt",
+    "Inconsistency": "Conflict",
+    "MergeCandidate": "Duplicate",
+    "ExcerptMergeCandidate": "Excerpt duplicate",
+    "Topic": "Topic",
+    "Plan": "Plan",
+    "PlanStep": "Plan step"
+  },
+  "edge": {
+    "HAS_TURN": "contains",
+    "RAN": "ran as",
+    "TRIGGERED": "started by",
+    "CALLED": "called",
+    "INVOKED": "invoked",
+    "PRODUCED": "produced",
+    "MENTIONS": "mentions",
+    "RELATED": "related",
+    "BELONGS_TO": "belongs to",
+    "DERIVED_FROM": "derived from",
+    "INVOLVED": "involves",
+    "REQUIRES": "requires",
+    "IN_SESSION": "in session",
+    "EXCERPT_OF": "excerpt of",
+    "HAS_TOPIC": "topic",
+    "HAS_TOPIC_INDIRECT": "topic (indirect)",
+    "CONFLICTS_WITH": "conflicts with",
+    "DUPLICATE_OF": "duplicate of",
+    "DUPLICATE_EXCERPT_OF": "duplicate of",
+    "STEP_OF": "step of",
+    "DEPENDS_ON": "depends on"
+  },
+  "family": {
+    "conversation": "Conversation",
+    "knowledge": "Knowledge",
+    "entity": "People and things",
+    "plan": "Plan",
+    "issue": "Problem"
+  }
+}

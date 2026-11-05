@@ -1,0 +1,87 @@
+{
+  "action": {
+    "delete": "Delete",
+    "disable": "Disable",
+    "enable": "Enable",
+    "hide_history": "Close history",
+    "history": "History",
+    "menu": "Enable, rotate secret, delete",
+    "rotate": "Rotate secret"
+  },
+  "breadcrumb": {
+    "flows": "Flows"
+  },
+  "col": {
+    "status": "Status"
+  },
+  "description": "Inbound endpoints start workflow runs, outbound subscriptions receive run events. Both are HMAC-signed.",
+  "error": {
+    "invalid_input": "The input is invalid.",
+    "not_found": "Not found. Reload the page.",
+    "request_failed": "The request failed (HTTP {status}).",
+    "server_failed": "The server could not do this.",
+    "unavailable": "Webhooks are not available on this server.",
+    "unexpected": "Something unexpected happened.",
+    "url_forbidden": "Only public http(s) targets are allowed."
+  },
+  "field": {
+    "description": "Description",
+    "optional": "optional"
+  },
+  "inbound": {
+    "col_delivery": "Delivery ID",
+    "col_event": "Event",
+    "col_outcome": "Outcome",
+    "col_received": "Received",
+    "col_url": "Inbound URL",
+    "copy_url": "Copy URL",
+    "create": "Create",
+    "create_title": "Create endpoint",
+    "delete_body": "Senders then receive 401.",
+    "delete_title": "Delete endpoint {event}?",
+    "description": "A signed call raises an event and starts matching workflows.",
+    "empty": "No endpoints yet.",
+    "event": "Event ID",
+    "no_deliveries": "No deliveries yet.",
+    "outcome_disabled": "disabled",
+    "outcome_duplicate": "duplicate",
+    "outcome_invalid_payload": "invalid payload",
+    "outcome_no_subscribers": "no subscribers",
+    "outcome_rate_limited": "rate limited",
+    "outcome_received": "received",
+    "outcome_started": "started",
+    "title": "Inbound endpoints"
+  },
+  "outbound": {
+    "col_attempts": "Attempts",
+    "col_created": "Created",
+    "col_event": "Event",
+    "col_last_error": "Last error",
+    "col_next": "Next attempt",
+    "create": "Create",
+    "create_title": "Create subscription",
+    "delete_body": "No more events are delivered.",
+    "delete_title": "Delete subscription {event}?",
+    "description": "A public URL receives signed run events. Failures retry with backoff.",
+    "empty": "No subscriptions yet.",
+    "event": "Event",
+    "no_deliveries": "No deliveries yet.",
+    "status_delivered": "delivered",
+    "status_exhausted": "given up",
+    "status_failed": "failed",
+    "status_pending": "pending",
+    "title": "Outbound subscriptions",
+    "url": "URL"
+  },
+  "secret": {
+    "blocked": "Creating and rotating stay locked in this area until you confirm.",
+    "confirm": "I have copied it",
+    "message": "You only see this secret now. A rotated secret replaces the old one at once.",
+    "title": "Signing secret"
+  },
+  "status": {
+    "disabled": "disabled",
+    "enabled": "active"
+  },
+  "title": "Webhooks"
+}

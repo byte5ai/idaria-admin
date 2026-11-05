@@ -1,0 +1,89 @@
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+
+import { AgentDot, Icon, IconButton } from "@/components/ui";
+import { useChatSessionsCtx } from "@/lib/core/chat-sessions-context";
+import {
+  dismissSeenTurns,
+  isStreamActive,
+  useStreamStore,
+} from "@/lib/core/stream-store";
+
+import { ChatConversation } from "./chat-conversation";
+
+const CHAT_PATH = "/workbench/chat";
+
+/**
+ * The debug chat on every page. It shows the conversation only; maximizing
+ * opens the same session on the full page with sessions and insights.
+ */
+export function ChatBubble() {
+  const t = useTranslations("workbench");
+  const pathname = usePathname();
+  const router = useRouter();
+  const { activeId, hydrating, createSession } = useChatSessionsCtx();
+  const store = useStreamStore();
+  const [open, setOpen] = useState(false);
+
+  if (pathname.startsWith(CHAT_PATH)) return null;
+
+  const running = isStreamActive(store.get(activeId));
+
+  return (
+    <div className="pointer-events-none fixed right-24 bottom-24 z-40 flex flex-col items-end gap-12 max-[820px]:right-16 max-[820px]:bottom-16">
+      {open && (
+        <div
+          role="dialog"
+          aria-label={t("bubble.title")}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setOpen(false);
+          }}
+          className="pointer-events-auto flex h-[min(680px,calc(100dvh-120px))] w-[min(460px,calc(100vw-32px))] animate-condense flex-col overflow-hidden rounded-panel border border-line-strong bg-surface shadow-lit"
+        >
+          <div className="flex items-center gap-4 border-b border-b-line px-16 py-8">
+            <span className="flex-1 text-13 font-medium text-meta">
+              {t("bubble.title")}
+            </span>
+            <IconButton
+              icon="plus"
+              label={t("session.new")}
+              disabled={hydrating}
+              onClick={() => {
+                dismissSeenTurns(store, activeId);
+                createSession();
+              }}
+            />
+            <IconButton
+              icon="external"
+              label={t("bubble.maximize")}
+              onClick={() => {
+                setOpen(false);
+                router.push(CHAT_PATH);
+              }}
+            />
+            <IconButton
+              icon="x"
+              label={t("button.close")}
+              onClick={() => setOpen(false)}
+            />
+          </div>
+          <section className="flex min-h-0 flex-1 flex-col gap-12 px-16 pt-12 pb-14">
+            <ChatConversation compact />
+          </section>
+        </div>
+      )}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label={t(open ? "bubble.close" : "bubble.open")}
+        onClick={() => setOpen((value) => !value)}
+        className="pointer-events-auto flex size-48 cursor-pointer items-center justify-center rounded-pill border border-line-strong bg-lit text-ink shadow-lit hover:border-ink"
+      >
+        {running ? <AgentDot size={22} /> : <Icon name="chat" size={20} />}
+      </button>
+    </div>
+  );
+}

@@ -1,0 +1,59 @@
+{
+  "warning": {
+    "title": "Your session is ending",
+    "body": "Unsaved input stays as long as you extend.",
+    "refused": "Cannot be extended any further.",
+    "failed": "Extending did not work.",
+    "cap": "Maximum duration reached."
+  },
+  "button": {
+    "still_here": "I am still here",
+    "renewing": "Extending …",
+    "later": "Later",
+    "relogin": "Sign in again",
+    "relogin_now": "Sign in now",
+    "retry": "Try again",
+    "dismiss": "Dismiss"
+  },
+  "renewed": "Session until {time}",
+  "expired": {
+    "title": "Session expired",
+    "body": "You were inactive for more than 4 hours. Sign in again, you will land back on this page."
+  },
+  "ended": {
+    "title": "Session ended",
+    "body": "You were signed out on another device, or an admin ended the session."
+  },
+  "readiness": {
+    "no_llm_access": {
+      "title": "Orchestrators are not responding right now.",
+      "body": "No LLM access set up. Chats and routines only run once a provider is connected.",
+      "action": "Set up LLM access"
+    },
+    "no_assignment": {
+      "title": "Orchestrators are not responding right now.",
+      "body": "Access exists, but the orchestrator is not assigned to a provider.",
+      "action": "Open LLM access"
+    },
+    "unknown": {
+      "title": "Orchestrators are not responding right now.",
+      "body": "Access and assignment are in place, the runtime still does not respond.",
+      "action": "Open LLM access"
+    },
+    "unreachable": {
+      "title": "Orchestrators are not responding right now.",
+      "body": "The middleware is not reachable.",
+      "action": "Open update"
+    },
+    "database_unavailable": {
+      "title": "Orchestrators are not responding right now.",
+      "body": "The database is not reachable.",
+      "action": "Open platform"
+    }
+  },
+  "dev_key": {
+    "title": "Development master key in use.",
+    "body": "{which, select, vault {VAULT_KEY is} keychain {CREDENTIAL_KEYCHAIN_KEY is} other {VAULT_KEY and CREDENTIAL_KEYCHAIN_KEY are}} not set. The key therefore sits in a dev file next to the data it encrypts. Fine for local development, not for production.",
+    "action": "Open platform"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "title": "Report a problem",
+  "description": {
+    "compose": "Describe it in your own words, in any language. omadia turns it into an issue.",
+    "preview": "omadia reworded your text. You can change everything.",
+    "done": "The issue is public in byte5ai/omadia."
+  },
+  "step": {
+    "compose": "Write",
+    "review": "Review",
+    "done": "Done"
+  },
+  "label": {
+    "category": "Category",
+    "text": "What happened?",
+    "text_placeholder": "What happened, or what would you like?",
+    "title": "Title",
+    "body": "Text · Markdown"
+  },
+  "category": {
+    "bug": "Bug",
+    "feature": "Feature",
+    "improvement": "Improvement"
+  },
+  "counter": "{current} / {max}",
+  "connection": {
+    "connected_as": "connected as @{login}",
+    "connected": "connected",
+    "intro": "Connect your GitHub account to create the issue under your name.",
+    "not_configured": "GitHub issues are not configured on this instance.",
+    "unavailable": "Status not available",
+    "device_message": "Open the page and enter the code.",
+    "denied": "The authorization was denied.",
+    "expired": "The code expired. Connect again."
+  },
+  "diagnostics": {
+    "attach": "Attach recent errors from this session",
+    "attach_hint": "Up to 20 browser errors, shortened. Known secrets are redacted before sending.",
+    "preview": "Diagnostics preview",
+    "read_only": "Diagnostics, read-only"
+  },
+  "review": {
+    "public_title": "The issue will be public.",
+    "public_body": "It appears in byte5ai/omadia under your GitHub account. Check title and text for internal names.",
+    "empty_preview": "Nothing to show."
+  },
+  "done": {
+    "created": "Issue #{number} created"
+  },
+  "button": {
+    "cancel": "Cancel",
+    "next": "Continue",
+    "back": "Back",
+    "create": "Create issue",
+    "another": "Create another",
+    "close": "Close",
+    "connect": "Connect GitHub",
+    "disconnect": "Disconnect",
+    "edit": "Edit",
+    "preview": "Preview",
+    "open_on_github": "Open on GitHub"
+  },
+  "error": {
+    "title": "That did not work.",
+    "generic": "Try again.",
+    "text_too_long": "At most 5000 characters",
+    "rate_limited": "Your LLM provider reached a limit. Try later or switch providers.",
+    "no_llm": "No LLM is connected that could phrase the text.",
+    "reformulate": "Rewording failed. Try again.",
+    "diagnostics": "The diagnostics were rejected. Try again or continue without them.",
+    "not_connected": "Connect your GitHub account first."
+  }
+}

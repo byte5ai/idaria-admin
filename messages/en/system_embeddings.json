@@ -1,0 +1,115 @@
+{
+  "page": {
+    "title": "Embeddings",
+    "description": "Switch the active embedding adapter live. See the dimension gate, the stored corpus and what a switch costs."
+  },
+  "button": {
+    "reactivate": "Reactivate provider",
+    "rebuild": "Rebuild vector columns",
+    "fetch": "Fetch model now"
+  },
+  "value": {
+    "unknown": "unknown",
+    "dimensions": "{value}d"
+  },
+  "state": {
+    "pane": "Current state",
+    "polling": "Re-read every 10 seconds",
+    "provider": "Active provider",
+    "none": "none",
+    "model": "Model",
+    "dimensions": "Vector width",
+    "auto_migrate": "Auto-migrate vector columns",
+    "auto_on": "allowed",
+    "auto_off": "forbidden",
+    "auto_hint": "This never happens at restart, columns change only through a confirmed switch. Setting: knowledge graph auto_migrate_vector_columns.",
+    "open_store": "Install from the store",
+    "stale_title": "State not updated",
+    "stale_body": "The last read failed. Showing the last good state."
+  },
+  "gap": {
+    "title": "No embedding client published",
+    "generic": "The active adapter publishes no client. It runs but is not configured.",
+    "missing_credentials": "The active adapter runs, but API key or base URL is missing.",
+    "missing_weights": "The active adapter is the keyless one. The model weights are missing on this machine. Fetch them and reactivate the provider.",
+    "no_provider": "No embedding provider is active. Process memory, semantic search and duplicate detection stay off.",
+    "not_published": "The weights are there, yet the adapter published nothing. Usually a second adapter holds the capability. Remove it and reactivate here."
+  },
+  "local": {
+    "pane": "Keyless embedder: model not loaded",
+    "body": "Runs without a key and without your own server. The weights ({size} MB) are fetched once.",
+    "progress": "Loading… {done}/{total} MB ({file})",
+    "failed": "The download failed.",
+    "ready": "The model weights are complete.",
+    "threshold": "For this model set <code>process_dedup_threshold</code> to 0.45. At the default 0.90 duplicate detection never fires, without any error."
+  },
+  "collision": {
+    "title": "Width conflict with the vector columns",
+    "body": "The model computes {provider} dimensions, the columns are {columns} wide. Vector writes stay off, full-text search keeps running.",
+    "empty": "The columns are empty, a rebuild discards nothing.",
+    "populated": "The columns hold vectors. Use the switch below, which asks for confirmation.",
+    "unknown": "Whether the columns are empty is unknown. Nothing gets rebuilt for that reason."
+  },
+  "reactivate": {
+    "published": "Provider reactivated. It now publishes an embedding client.",
+    "not_published": "Provider reactivated, it still publishes nothing.",
+    "dedup_applied": "Duplicate threshold set to {value}.",
+    "dedup_kept": "Duplicate threshold stays at {current} because it was set. Recommended would be {recommended}."
+  },
+  "drift": {
+    "title": "Provider drift",
+    "body": "The registry serves {active}, the gate verdict applies to {gate}. Nothing is broken. A switch here gates again."
+  },
+  "gate": {
+    "pane": "Dimension gate",
+    "none": "No verdict: no Postgres knowledge graph active.",
+    "writes": "Vector writes",
+    "allowed": "allowed",
+    "blocked": "blocked",
+    "status": "Result",
+    "reason": "Reason",
+    "detail": "Detail",
+    "migrating": "The columns were rebuilt. Re-embedding is running, recall quality stays limited until then.",
+    "clear_complete": "Clearing old vectors is done, writes run again. Re-embedding is running.",
+    "clear_pending": "Clearing old vectors is pending. Writes stay off until it is done."
+  },
+  "corpus": {
+    "pane": "Stored corpus",
+    "none": "No model recorded yet.",
+    "model": "Recorded model",
+    "dimensions": "Width",
+    "vectors": "Vectors",
+    "column": "Column",
+    "clear_pending": "Clear pending",
+    "no_graph": "No Postgres knowledge graph active.",
+    "read_failed": "Corpus not readable: {message}"
+  },
+  "switch": {
+    "pane": "Switch provider",
+    "target": "Target provider",
+    "none": "No second provider installed.",
+    "none_hint": "Install one from the store. Exactly one may be active.",
+    "width_change": "Width {from}d → {to}d",
+    "width_same": "Width stays",
+    "width_unknown": "Width unknown until activation",
+    "discard_title": "The stored corpus gets discarded",
+    "discard_count": "{count, plural, =0 {Nothing is stored.} one {{formatted} vector gets discarded.} other {{formatted} vectors get discarded.}}",
+    "discard_unknown": "The count is unknown. Assume all vectors.",
+    "discard_tenants": "The column is shared: all tenants lose their embeddings.",
+    "discard_cost": "Re-embedding costs money, one provider call per row.",
+    "confirm": "I understand that the vectors get discarded and recomputed.",
+    "action": "Switch provider",
+    "switched": "Switched to {provider}",
+    "switched_hint": "The gate result above shows what happened."
+  },
+  "error": {
+    "corpus_not_empty": "The columns still hold vectors. Use the switch below.",
+    "no_provider": "No provider is active.",
+    "in_progress": "A switch is already running. Wait until it finishes.",
+    "forbidden": "Not allowed (403).",
+    "confirmation_required": "The confirmation is missing.",
+    "unknown_target": "This plugin is not an installed embedding provider.",
+    "already_active": "This provider is already active.",
+    "target_unavailable": "The target could not take over, the previous provider is active again. Configure key or URL first."
+  }
+}

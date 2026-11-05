@@ -1,0 +1,38 @@
+{
+  "title": "Account and appearance",
+  "label": {
+    "brightness": "Brightness",
+    "language": "Language",
+    "effects": "Effects",
+    "time_zone": "Time zone",
+    "session": "Session",
+    "cone": "Light cone",
+    "particles": "Particles"
+  },
+  "brightness": {
+    "system": "System",
+    "day": "Day",
+    "night": "Night"
+  },
+  "language": {
+    "browser": "Browser"
+  },
+  "session": {
+    "until": "until {time}",
+    "until_cap": "until {time} · at most {cap}"
+  },
+  "button": {
+    "sign_out": "Sign out everywhere",
+    "sign_out_retry": "Sign out again"
+  },
+  "sign_out": {
+    "failed_title": "Sign-out did not work.",
+    "failed_body": "You are still signed in."
+  },
+  "effects": {
+    "off": "Productive",
+    "standard": "Flare",
+    "transparent": "Experience",
+    "dev_only": "Dev mode only · Debug"
+  }
+}

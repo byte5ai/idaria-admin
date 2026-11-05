@@ -1,0 +1,375 @@
+{
+  "title": {
+    "page": "MCP-Server"
+  },
+  "breadcrumb": {
+    "capabilities": "Fähigkeiten"
+  },
+  "flow": {
+    "add": "Hinzufügen",
+    "connect": "Verbinden",
+    "discover": "Discover und Scan",
+    "acknowledge": "Risiken quittieren",
+    "release": "Freigeben"
+  },
+  "tab": {
+    "servers": "Server",
+    "marketplace": "Marketplace",
+    "grants": "Freigaben",
+    "plugins": "Plugin-Zugriff",
+    "bindings": "API-Bindungen",
+    "audit": "Audit-Log"
+  },
+  "button": {
+    "rescan_all": "Alle neu scannen",
+    "add_server": "Server hinzufügen",
+    "dismiss": "Ausblenden",
+    "discover": "Discover",
+    "enable": "Aktivieren",
+    "disable": "Deaktivieren",
+    "assign_tools": "Tools zuordnen",
+    "delete": "Löschen",
+    "delete_server": "Server löschen",
+    "unmask": "Unmaskiert schalten",
+    "connect": "Verbinden",
+    "disconnect": "Trennen",
+    "check_status": "Status prüfen",
+    "save_and_connect": "Speichern und verbinden",
+    "save": "Speichern",
+    "test": "Testen",
+    "run_test": "Testaufruf ausführen",
+    "close": "Schließen",
+    "clear": "Leeren",
+    "refresh": "Aktualisieren",
+    "add_registry": "Registry hinzufügen",
+    "remove_registry": "Registry entfernen",
+    "grant": "Freigeben",
+    "grant_all": "Alle Tools freigeben",
+    "revoke": "Widerrufen",
+    "restore": "Zugriff wiederherstellen",
+    "edit": "Bearbeiten",
+    "save_binding": "Bindung speichern"
+  },
+  "column": {
+    "server": "Server",
+    "transport": "Transport",
+    "status": "Status",
+    "tools": "Tools",
+    "worst_verdict": "Schlechtestes Urteil",
+    "masked": "Maskiert",
+    "kg_ingest": "KG-Ingest",
+    "tool": "Tool",
+    "risk_codes": "Risikocodes",
+    "verdict": "Urteil",
+    "holder": "Inhaber",
+    "time": "Zeit",
+    "caller": "Aufrufer",
+    "identity": "Handelnde Identität",
+    "result": "Ergebnis",
+    "duration": "Dauer"
+  },
+  "status": {
+    "enabled": "aktiv",
+    "disabled": "deaktiviert",
+    "needs_auth": "braucht Autorisierung",
+    "discovering": "Discover läuft …",
+    "deprecated": "veraltet"
+  },
+  "menu": {
+    "actions_for": "Aktionen für {name}"
+  },
+  "field": {
+    "name": "Name",
+    "transport": "Transport",
+    "endpoint": "Endpunkt",
+    "optional": "optional",
+    "server": "Server",
+    "url": "URL",
+    "token": "Bearer-Token"
+  },
+  "add": {
+    "title": "Server hinzufügen",
+    "description": "Manuell angelegte Server sind sofort aktiviert. Nutzbar werden sie erst durch eine Freigabe.",
+    "show_deprecated": "Veraltete Transporte zeigen",
+    "deprecated_hint": "sse funktioniert weiter, neue Server sollten http nutzen.",
+    "stdio_title": "stdio läuft in der Middleware",
+    "stdio_text": "Der Prozess hat die Rechte der Middleware. Abschaltbar mit MCP_STDIO_ENABLED=false.",
+    "endpoint_invalid": "Eine absolute http(s)-URL, z. B. https://beispiel.de/mcp, oder ein Platzhalter wie '{tenant_id}'.",
+    "existing_title": "Ein Server „{name}“ existiert bereits.",
+    "existing_action": "Bestehenden Server öffnen"
+  },
+  "rescan": {
+    "title": "Neu gescannt",
+    "applied": "{servers, plural, one {# Server} other {# Server}} gescannt, {tools, plural, one {# Tool} other {# Tools}}",
+    "failed": "{count, plural, one {# Server fehlgeschlagen} other {# Server fehlgeschlagen}}"
+  },
+  "empty": {
+    "no_servers": "Noch keine MCP-Server registriert.",
+    "no_servers_hint": "Lege einen Server an oder verbinde einen aus dem Marketplace.",
+    "no_tools": "Noch keine Tools gefunden. Zuerst Discover ausführen.",
+    "no_registries": "Noch keine Registry eingerichtet.",
+    "no_registries_hint": "Füge unter „Registries verwalten“ eine hinzu.",
+    "no_grants": "Noch keine Freigaben. Oben ein Tool freigeben.",
+    "no_plugins": "Kein installiertes Plugin deklariert MCP-Zugriff.",
+    "no_bindings": "Noch keine Bindungen. Ohne Bindung erreicht ein API-Key nichts.",
+    "no_calls": "Noch keine MCP-Aufrufe protokolliert."
+  },
+  "server": {
+    "endpoint": "Endpunkt",
+    "no_endpoint": "keiner",
+    "last_discovered": "Zuletzt discovert",
+    "never": "nie",
+    "source": "Herkunft",
+    "source_manual": "Manuell angelegt",
+    "source_marketplace": "Marketplace",
+    "unlicensed": "unlizenziert, vor Aktivierung prüfen",
+    "source_link": "Quelle",
+    "discover_needs_auth": "Discover meldete 409: braucht Autorisierung über {host}",
+    "placeholder_title": "Der Endpunkt enthält noch Platzhalter.",
+    "placeholder_text": "Offen: {placeholders}. Lege den Server mit dem echten Wert neu an.",
+    "config_required_title": "Dieser Server braucht erst seine Pflichtfelder.",
+    "config_required_text": "Fehlt: {fields}. Trage sie in der Konfiguration ein und starte Discover erneut.",
+    "unmasked_title": "Dieser Server ist unmaskiert.",
+    "unmasked_text": "Tool-Ergebnisse umgehen den Privacy Shield, personenbezogene Daten sind sichtbar.",
+    "kg_digest": "KG-Ingest: Erfolgreiche Ergebnisse landen als wertfreier Digest im Wissensgraphen, abrufbar und an den Inhaber gebunden.",
+    "kg_raw": "KG-Ingest: Weil der Server zugleich unmaskiert ist, landen erfolgreiche Ergebnisse roh im Wissensgraphen, abrufbar und an den Inhaber gebunden.",
+    "assign_prompt": "{count, plural, one {# Tool gefunden} other {# Tools gefunden}}, ohne Freigabe nicht nutzbar.",
+    "discover_needs_auth_unknown": "Discover meldete 409: braucht Autorisierung"
+  },
+  "auth": {
+    "title": "Autorisierung",
+    "connected": "verbunden",
+    "not_connected": "nicht verbunden",
+    "mode_cimd": "Metadaten-Dokument",
+    "mode_dcr": "automatisch registriert",
+    "mode_manual": "registrierte App",
+    "cimd_unreachable": "Der Issuer unterstützt Metadaten-Dokumente, dieses Deployment ist von außen aber nicht erreichbar. Der manuelle Weg funktioniert.",
+    "cimd_reason": "Grund: {reason}",
+    "client_needed": "Einmalige Client-Registrierung nötig. Diese Redirect-URI beim Provider eintragen:",
+    "copy_redirect": "Redirect-URI kopieren",
+    "client_id": "Client-ID",
+    "client_secret": "Client-Secret",
+    "client_secret_qualifier": "Geheimnis · Tresor",
+    "client_secret_hint": "Optional.",
+    "client_secret_unset": "nicht gesetzt",
+    "hint_cimd": "Der Server erkennt omadia über ein Metadaten-Dokument. Einfach verbinden und anmelden.",
+    "hint_brokered": "Der Server registriert omadia automatisch. Einfach verbinden und anmelden.",
+    "hint_delegated": "Der Server delegiert die Anmeldung an {host}.",
+    "continue_login": "Weiter zum Login bei {host}",
+    "after_login": "Öffnet einen neuen Tab. Der Status prüft sich bei der Rückkehr selbst.",
+    "continue_login_unknown": "Weiter zum Login",
+    "not_detected": "keine Anmeldung erkannt",
+    "not_detected_hint": "Verlangt der Server trotzdem eine Anmeldung, hat er gerade nicht rechtzeitig geantwortet. omadia fragt nach rund 5 Minuten neu."
+  },
+  "delegation": {
+    "title": "Handelnde Identität",
+    "per_user": "Pro Benutzer",
+    "service": "Dienst",
+    "per_user_text": "Jeder handelt als er selbst. Ohne zugeordnete Identität schlägt der Aufruf geschlossen fehl.",
+    "service_text": "Alle teilen eine gemeinsame Identität, die des Operators.",
+    "no_identity_title": "Diese Sitzung hat keine {server}-Identität.",
+    "no_identity_text": "Testaufrufe aus dem Admin scheitern, bis du dich verbindest."
+  },
+  "config": {
+    "title": "Konfiguration",
+    "description": "Werte für die Platzhalter dieses Servers.",
+    "secret": "Geheimnis",
+    "secret_stored": "gespeichert – leer lassen zum Behalten",
+    "missing": "Pflichtfeld fehlt",
+    "storage_hint": "Nicht-Geheimes liegt in der Datenbank, Geheimes verschlüsselt im Tresor.",
+    "saved": "Gespeichert"
+  },
+  "tool": {
+    "title": "Gefundene Tools ({count})",
+    "structured_output": "strukturierte Ausgabe",
+    "test_disabled": "Testen geht nur bei aktivierten Servern."
+  },
+  "test": {
+    "title": "Testen: {tool}",
+    "description": "Läuft durch denselben Guard und dasselbe Audit wie ein echter Aufruf.",
+    "no_params": "Dieses Tool deklariert keine Parameter.",
+    "invalid_json": "Kein gültiges JSON.",
+    "invalid_number": "Keine gültige Zahl.",
+    "ok": "ok",
+    "failed": "fehlgeschlagen",
+    "duration": "{ms} ms"
+  },
+  "marketplace": {
+    "search": "Katalog durchsuchen",
+    "registry": "Registry",
+    "manage": "Registries verwalten",
+    "count": "{count, plural, one {# Server} other {# Server}} in {name}",
+    "count_for": "{count, plural, one {# Treffer} other {# Treffer}} für „{query}“ in {name}",
+    "cached_page": "nur zwischengespeicherte Seite",
+    "import_hint": "Importe starten deaktiviert.",
+    "nothing": "Keine Katalogeinträge.",
+    "nothing_for": "Nichts passt zu „{query}“.",
+    "nothing_hint": "Probiere einen kürzeren Begriff oder eine andere Registry.",
+    "browse_only": "nur ansehen",
+    "unlicensed": "unlizenziert",
+    "auth_remote": "evtl. Autorisierung nötig",
+    "auth_local": "lokal (Env-Credentials)",
+    "imported_title": "{name} angelegt, deaktiviert.",
+    "imported_text": "Führe Discover aus, prüfe die Urteile und aktiviere den Server dann.",
+    "open_server": "Zum Server",
+    "failure_timeout": "Die Registry {name} hat nicht rechtzeitig geantwortet.",
+    "failure_timeout_hint": "Leere die Suche, um den Katalog zu listen, oder versuche es erneut.",
+    "failure_unreachable": "Die Registry {name} ist nicht erreichbar.",
+    "failure_unreachable_hint": "Wähle eine andere Registry oder versuche es gleich noch einmal.",
+    "failure_blocked": "Die Registry {name} ist aus Sicherheitsgründen gesperrt.",
+    "failure_blocked_hint": "Link-Local- und Cloud-Metadaten-Adressen sind verboten, private Adressen erlaubt. Ändere die URL oder wähle eine andere Registry.",
+    "failure_generic": "Der Katalog von {name} konnte nicht gelesen werden."
+  },
+  "grant": {
+    "title": "Tools freigeben",
+    "description": "Ohne Freigabe ist ein Server nicht nutzbar.",
+    "orchestrator": "Orchestrator",
+    "pick_server": "Aktivierten Server wählen",
+    "pick_hint": "Wähle einen Server, um seine Tools freizugeben.",
+    "no_tools": "Dieser Server hat noch keine Tools. Führe zuerst Discover aus.",
+    "granted": "freigegeben",
+    "blocked_ack": "erst quittieren",
+    "blocked_scan": "erst scannen",
+    "gate_hint": "Gesperrte Tools bleiben außen vor. Der Server prüft das Urteil selbst und schlägt geschlossen fehl.",
+    "receipt_applied": "{count, plural, one {# Tool freigegeben} other {# Tools freigegeben}}",
+    "receipt_skipped": "{count, plural, one {# Tool übersprungen} other {# Tools übersprungen}}",
+    "receipt_failed": "{count, plural, one {# Tool fehlgeschlagen} other {# Tools fehlgeschlagen}}",
+    "matrix_title": "Freigabe-Matrix",
+    "kind_agent": "Orchestrator",
+    "kind_subagent": "Sub-Agent",
+    "kind_skill": "Skill",
+    "kind_plugin": "Plugin",
+    "state_active": "aktiv",
+    "state_blocked": "durch Richtlinie blockiert",
+    "state_unscanned": "nicht gescannt, beim Dispatch blockiert",
+    "manage_skill": "im Skill-Editor verwalten",
+    "manage_plugin": "unter Plugin-Zugriff verwalten"
+  },
+  "plugin": {
+    "description": "Pro Plugin gezielt Server freigeben, nichts ist implizit. Die Tool-Sicherheit gilt weiter beim Aufruf.",
+    "suggested": "Vorschlag des Autors: {hint}"
+  },
+  "binding": {
+    "title": "Bindung anlegen",
+    "description": "Jeder API-Key erreicht genau einen Agent und genau die genannten Tools. Ohne Bindung erreicht ein Key nichts.",
+    "list_title": "Bindungen",
+    "key_id": "Key-ID",
+    "key_id_hint": "Die ID steht bei den API-Keys.",
+    "key_id_link": "Zu den API-Keys",
+    "copy_key": "Key-ID kopieren",
+    "agent": "Agent",
+    "agent_placeholder": "Agent wählen",
+    "read_tools": "Lese-Tools",
+    "write_tools": "Schreib-Tools",
+    "tools_hint": "Komma- oder zeilengetrennt.",
+    "write_tools_hint": "Komma- oder zeilengetrennt. Braucht zusätzlich den passenden Scope mcp:write: am Key.",
+    "write_rate": "Schreibvorgänge pro Minute",
+    "write_rate_error": "Ganze Zahl von 0 bis 600.",
+    "updated": "Zuletzt geändert",
+    "none": "keine",
+    "active": "aktiv",
+    "parked": "widerrufen",
+    "warning_short": "reicht ins Leere",
+    "warning_key_id_unknown": "Einen API-Key mit dieser ID gibt es nicht. Die Bindung ist gespeichert, erreicht aber nichts. Prüfe die ID auf Tippfehler.",
+    "warning_agent_id_unknown": "Diese Bindung nennt einen Agent, den es nicht mehr gibt. Sie erreicht nichts.",
+    "parked_save_title": "Dieser Key ist widerrufen.",
+    "parked_save_text": "Speichern ändert die Bindung, reaktiviert den Key aber nicht. Das geht nur über „Zugriff wiederherstellen“."
+  },
+  "audit": {
+    "filter": "Nach Server filtern",
+    "all_servers": "Alle Server",
+    "ok": "ok",
+    "failed": "fehlgeschlagen",
+    "unresolved": "nicht aufgelöst",
+    "duration_value": "{ms} ms",
+    "kind_agent": "Orchestrator",
+    "kind_subagent": "Sub-Agent",
+    "kind_skill": "Skill",
+    "kind_plugin": "Plugin",
+    "kind_unattributed": "nicht zugeordnet",
+    "kind_api_key": "API-Key"
+  },
+  "confirm": {
+    "unmask_title": "{name} unmaskiert schalten?",
+    "unmask_text": "Tool-Ergebnisse umgehen dann den Privacy Shield, personenbezogene Daten sind sichtbar.",
+    "delete_title": "{name} löschen?",
+    "delete_text": "Server und alle Freigaben löschen? Agents verlieren die Tools sofort.",
+    "delete_acknowledge": "Ich verstehe, dass sich das nicht rückgängig machen lässt.",
+    "remove_registry_title": "Registry {name} entfernen?",
+    "remove_registry_text": "Bereits importierte Server bleiben bestehen.",
+    "revoke_grant_title": "Freigabe für {tool} widerrufen?",
+    "revoke_grant_text": "{holder} verliert dieses Tool sofort.",
+    "binding_revoke_title": "Bindung widerrufen?",
+    "binding_revoke_text": "Der Key {key} erreicht ab sofort nichts mehr. Die Bindung bleibt sichtbar und geparkt.",
+    "binding_restore_title": "Zugriff wiederherstellen?",
+    "binding_restore_text": "Der Key {key} erhält diese Tools sofort zurück:"
+  },
+  "error": {
+    "servers_failed": "MCP-Server konnten nicht geladen werden.",
+    "rescan_failed": "Der Scan konnte nicht laufen.",
+    "auth_status_failed": "Der Autorisierungsstatus ist nicht verfügbar.",
+    "config_failed": "Die Konfiguration ist nicht verfügbar.",
+    "registries_failed": "Die Registries sind nicht verfügbar.",
+    "orchestrators_failed": "Die Orchestrator-Liste ist nicht verfügbar.",
+    "grants_failed": "Die Freigaben sind nicht verfügbar.",
+    "plugins_failed": "Der Plugin-Zugriff ist nicht verfügbar.",
+    "bindings_failed": "Die Bindungen sind nicht verfügbar.",
+    "audit_failed": "Das Audit-Log ist nicht verfügbar."
+  },
+  "error_code": {
+    "multi_orchestrator_unavailable": {
+      "what": "MCP-Server sind gerade nicht verfügbar, weil kein Orchestrator läuft.",
+      "next": "Richte den LLM-Zugang ein. Danach steht dieser Bereich wieder bereit.",
+      "action": "LLM-Zugang einrichten"
+    },
+    "blocked_host": {
+      "what": "Diese Adresse ist aus Sicherheitsgründen gesperrt.",
+      "next": "Link-Local- und Cloud-Metadaten-Adressen sind verboten, private Adressen erlaubt. Ändere die URL."
+    },
+    "stdio_disabled": {
+      "what": "stdio-Server sind auf dieser Installation abgeschaltet.",
+      "next": "Nutze einen Remote-Server oder setze MCP_STDIO_ENABLED=true und starte die Middleware neu."
+    },
+    "mcp_server_not_found": {
+      "what": "Diesen Server gibt es nicht mehr.",
+      "next": "Lade die Seite neu."
+    },
+    "mcp_server_disabled": {
+      "what": "Dieser Server ist deaktiviert.",
+      "next": "Aktiviere ihn, bevor du Tools testest."
+    },
+    "mcp_discover_failed": {
+      "what": "Discover ist fehlgeschlagen.",
+      "next": "Prüfe Endpunkt und Erreichbarkeit des Servers."
+    },
+    "mcp_tool_not_scanned": {
+      "what": "Dieses Tool hat kein aktuelles Scan-Urteil.",
+      "next": "Führe auf dem Server zuerst Discover aus."
+    },
+    "mcp_tool_unacked_risk": {
+      "what": "Das Urteil dieses Tools ist nicht quittiert.",
+      "next": "Quittiere das Risiko zuerst in der Tool-Liste des Servers."
+    },
+    "mcp_tool_verdict_not_found": {
+      "what": "Für dieses Tool gibt es kein Urteil mehr.",
+      "next": "Führe Discover erneut aus."
+    },
+    "orchestrator_not_found": {
+      "what": "Diesen Orchestrator gibt es nicht mehr.",
+      "next": "Lade die Seite neu."
+    },
+    "grant_not_found": {
+      "what": "Diese Freigabe gibt es nicht mehr.",
+      "next": "Lade die Seite neu."
+    },
+    "agent_not_found": {
+      "what": "Diesen Agent gibt es nicht.",
+      "next": "Wähle einen vorhandenen Agent."
+    }
+  },
+  "situation": {
+    "count": "{servers, plural, other {# Server}}, {tools, plural, one {# Tool} other {# Tools}}.",
+    "needs_ack": "{count, plural, one {Ein Tool wartet auf Quittung.} other {# Tools warten auf Quittung.}}",
+    "needs_auth": "{count, plural, one {{name} braucht eine Autorisierung.} other {# Server brauchen eine Autorisierung.}}"
+  }
+}

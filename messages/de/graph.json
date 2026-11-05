@@ -1,0 +1,164 @@
+{
+  "title": {
+    "page": "Graph-Explorer"
+  },
+  "description": {
+    "page": "Sitzungen, Turns, Entitäten, Memories, Topics und Pläne als Graph. Hängt an den Entwickler-Endpunkten."
+  },
+  "button": {
+    "reload": "Neu laden"
+  },
+  "stats": {
+    "summary": "{nodes} Knoten · {edges} Kanten · {sessions} Sitzungen · {turns} Turns · {memories} Memories",
+    "loading": "Lädt Summen …"
+  },
+  "view": {
+    "label": "Ansicht",
+    "graph": "Graph",
+    "list": "Liste",
+    "memory": "Memory",
+    "all_memories": "Alle Memories · {count}",
+    "all_sessions": "Alle Sitzungen · {loaded}/{total}",
+    "loading_sessions": "Lädt Sitzungen",
+    "loading_session": "Lädt Sitzung …",
+    "session_missing": "Diese Sitzung ließ sich nicht laden.",
+    "layers_missing": "Nicht geladen: {layers}"
+  },
+  "layer": {
+    "entities": "Entitäten",
+    "crossRefs": "Querverweise",
+    "mentions": "Erwähnungen",
+    "trace": "Trace",
+    "memories": "Memories",
+    "topics": "Topics",
+    "issues": "Probleme",
+    "plans": "Pläne"
+  },
+  "scope": {
+    "all_sessions": "Alle Sitzungen",
+    "all_sessions_hint": "{count, plural, one {# Sitzung} other {# Sitzungen}}",
+    "all_memories": "Alle Memories",
+    "all_memories_hint": "Mit Herkunft über zwei Stufen",
+    "filter": "Sitzungen filtern",
+    "filtered": "{shown} von {total}",
+    "count": "{count, plural, one {# Sitzung} other {# Sitzungen}}",
+    "turn_entities": "{turns} Turns · {entities} Entitäten",
+    "session_missing": "Nicht geladen"
+  },
+  "canvas": {
+    "zoom_in": "Größer",
+    "zoom_out": "Kleiner",
+    "fit": "Einpassen",
+    "relayout": "Neu anordnen",
+    "empty": "Keine Knoten. Wähle eine Sitzung oder passe die Ebenen an.",
+    "help": "Klick wählt aus, Doppelklick lädt Nachbarn, Enter springt zum Treffer",
+    "search": "Im Graph suchen",
+    "matches": "{count, plural, one {# Treffer} other {# Treffer}}",
+    "arrangement": "Anordnung",
+    "tree": "Baum",
+    "network": "Netz"
+  },
+  "node": {
+    "close": "Details schließen",
+    "copy_id": "Knoten-ID kopieren",
+    "tier": "Tier",
+    "entry_type": "Eintragsart",
+    "decay": "Verfallswert",
+    "access_count": "Zugriffe",
+    "significance": "Signifikanz",
+    "manual": "Manuell verfasst",
+    "manual_boost": "×1,3",
+    "expand": "Nachbarn erweitern",
+    "provenance": "Herkunft",
+    "level1_memory": "Stufe 1 · Turn, Person, Entitäten",
+    "level1_excerpt": "Stufe 1 · Memory",
+    "level2_memory": "Stufe 2 · Sitzung",
+    "level2_excerpt": "Stufe 2 · Turn, Person, Entitäten",
+    "none": "Keine",
+    "neighbors": "{count, plural, one {# Nachbar} other {# Nachbarn}}",
+    "no_neighbors": "Keine Nachbarn.",
+    "memory": "Memory",
+    "open_memory": "Memory öffnen",
+    "owners": "Eigentümer",
+    "audit": "Audit",
+    "audit_empty": "Keine Audit-Einträge.",
+    "loading": "Lädt …",
+    "delete": "Memory löschen",
+    "delete_title": "Memory löschen?",
+    "delete_confirm": "Memory löschen",
+    "delete_body": "Das lässt sich nicht rückgängig machen. Der Audit-Verlauf bleibt erhalten."
+  },
+  "list": {
+    "empty": "Diese Sitzung hat keine Turns.",
+    "run_trace": "Lauf-Trace",
+    "tools": "{count} Tools",
+    "no_entities": "Keine Entitäten in diesem Turn.",
+    "loading_run": "Lädt Lauf …",
+    "no_run": "Kein Lauf-Trace erfasst.",
+    "no_tools": "Lauf ohne Tool-Aufrufe.",
+    "no_produced": "Keine erzeugten Entitäten.",
+    "run": "Lauf",
+    "iterations": "{count} Iterationen",
+    "tool_calls": "{count, plural, one {# Tool-Aufruf} other {# Tool-Aufrufe}}",
+    "tool_ok": "ok",
+    "tool_failed": "Fehler"
+  },
+  "empty": {
+    "no_sessions": "Noch keine Sitzungen.",
+    "no_sessions_hint": "Frag im Chat etwas, dann erscheint hier die erste Sitzung."
+  },
+  "error": {
+    "dev_endpoints": "Der Graph-Explorer hängt an den Entwickler-Endpunkten. Setze DEV_ENDPOINTS_ENABLED=true in der Middleware."
+  },
+  "type": {
+    "Session": "Sitzung",
+    "Turn": "Turn",
+    "OdooEntity": "Odoo-Eintrag",
+    "ConfluencePage": "Confluence-Seite",
+    "PluginEntity": "Plugin-Eintrag",
+    "User": "Person",
+    "ChannelIdentity": "Kanal-Identität",
+    "Run": "Lauf",
+    "AgentInvocation": "Agent-Aufruf",
+    "ToolCall": "Tool-Aufruf",
+    "Fact": "Fakt",
+    "MemorableKnowledge": "Memory",
+    "PalaiaExcerpt": "Excerpt",
+    "Inconsistency": "Konflikt",
+    "MergeCandidate": "Duplikat",
+    "ExcerptMergeCandidate": "Excerpt-Duplikat",
+    "Topic": "Topic",
+    "Plan": "Plan",
+    "PlanStep": "Plan-Schritt"
+  },
+  "edge": {
+    "HAS_TURN": "enthält",
+    "RAN": "lief als",
+    "TRIGGERED": "gestartet von",
+    "CALLED": "rief auf",
+    "INVOKED": "beauftragte",
+    "PRODUCED": "erzeugte",
+    "MENTIONS": "erwähnt",
+    "RELATED": "verwandt",
+    "BELONGS_TO": "gehört zu",
+    "DERIVED_FROM": "stammt aus",
+    "INVOLVED": "betrifft",
+    "REQUIRES": "braucht",
+    "IN_SESSION": "in Sitzung",
+    "EXCERPT_OF": "Auszug aus",
+    "HAS_TOPIC": "Thema",
+    "HAS_TOPIC_INDIRECT": "Thema (indirekt)",
+    "CONFLICTS_WITH": "widerspricht",
+    "DUPLICATE_OF": "Duplikat von",
+    "DUPLICATE_EXCERPT_OF": "Duplikat von",
+    "STEP_OF": "Schritt von",
+    "DEPENDS_ON": "hängt ab von"
+  },
+  "family": {
+    "conversation": "Gespräch",
+    "knowledge": "Wissen",
+    "entity": "Personen und Dinge",
+    "plan": "Plan",
+    "issue": "Problem"
+  }
+}

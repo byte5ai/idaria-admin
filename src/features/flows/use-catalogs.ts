@@ -1,0 +1,30 @@
+"use client";
+
+import {
+  getConductorActions,
+  getConductorAgents,
+  getConductorEventCatalog,
+  getConductorRoles,
+} from "@/lib/core/api";
+import { useResource } from "@/lib/use-resource";
+
+export type Catalogs = {
+  agents: { slug: string; name: string }[];
+  actions: string[];
+  events: string[];
+  roles: { key: string; label?: string; holders?: string[] }[];
+};
+
+/** Catalogs load one by one. A failed one only means free text there. */
+export function useCatalogs(): Catalogs {
+  const agents = useResource(() => getConductorAgents(), []);
+  const actions = useResource(() => getConductorActions(), []);
+  const events = useResource(() => getConductorEventCatalog(), []);
+  const roles = useResource(() => getConductorRoles(), []);
+  return {
+    agents: (agents.data?.agents ?? []).filter((agent) => agent.slug),
+    actions: (actions.data?.actions ?? []).filter(Boolean),
+    events: [...new Set(events.data?.events ?? [])],
+    roles: (roles.data?.roles ?? []).filter((role) => role.key),
+  };
+}

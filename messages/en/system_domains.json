@@ -1,0 +1,34 @@
+{
+  "page": {
+    "title": "Domains",
+    "description": "Registered plugins, grouped by the domain declared in their manifest.",
+    "read_only": "Read only. Renaming and merging are not available."
+  },
+  "stat": {
+    "plugins": "Plugins",
+    "domains": "Domains",
+    "fallbacks": "Fallback domains"
+  },
+  "plugin_count": "{count, plural, one {# plugin} other {# plugins}}",
+  "column": {
+    "id": "ID",
+    "name": "Name",
+    "kind": "Kind",
+    "version": "Version"
+  },
+  "kind": {
+    "agent": "Agent",
+    "tool": "Tool",
+    "integration": "Integration",
+    "channel": "Channel",
+    "extension": "Extension"
+  },
+  "fallback": {
+    "title": "{count, plural, one {# plugin} other {# plugins}} without a domain",
+    "body": "They land in <code>{name}</code> automatically. Add <code>identity.domain</code> to the manifest or re-upload the plugin through the Builder."
+  },
+  "empty": {
+    "message": "The catalog is empty.",
+    "hint": "Plugins show up here once they are registered."
+  }
+}

@@ -1,0 +1,287 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useCallback, useState } from "react";
+
+import {
+  Button,
+  Code,
+  ErrorBlock,
+  Hint,
+  Pre,
+  ProcessParked,
+  Row,
+  Stack,
+  Status,
+  Table,
+  TableScroll,
+  Td,
+  TextLink,
+  Th,
+} from "@/components/ui";
+import { type ConductorRunResult, respondToAwait } from "@/lib/core/api";
+import { useResource } from "@/lib/use-resource";
+
+import { apiCode, type FlowAwait, listFlowAwaits } from "./api";
+import { actorLabel, isActiveRun, RunStatus } from "./run-status";
+import { useClickGuard } from "./use-click-guard";
+import { useWhen } from "./when";
+
+const STUCK_CODES = new Set([
+  "ambiguous_guards",
+  "no_transition_no_fallback",
+  "postcondition_unmet_no_fallback",
+  "fallback_transition_missing",
+]);
+
+const OUTCOME_TONE = { met: "ok", unmet: "warn" } as const;
+
+function Outcome({ value }: { value: string | null }) {
+  const t = useTranslations("workflows");
+  if (value === "met" || value === "unmet") {
+    return (
+      <Status tone={OUTCOME_TONE[value]}>{t(`run.outcome_${value}`)}</Status>
+    );
+  }
+  if (value === null)
+    return <Status tone="rest">{t("run.outcome_open")}</Status>;
+  if (STUCK_CODES.has(value)) {
+    return <Status tone="down">{t(`run.stuck_${value}`)}</Status>;
+  }
+  return (
+    <Status tone="rest">{value === "n/a" ? t("run.outcome_na") : value}</Status>
+  );
+}
+
+type OpenAwaits = { open: FlowAwait | undefined; reload: () => void };
+
+/**
+ * A waiting run is parked on a person, not failed. Answering the open request
+ * from here continues the run where it stands; the server has no other resume.
+ */
+function ParkedRun({
+  awaits,
+  onChanged,
+}: {
+  awaits: OpenAwaits;
+  onChanged?: () => void;
+}) {
+  const t = useTranslations("workflows");
+  const guard = useClickGuard();
+  const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
+  const [failure, setFailure] = useState<unknown>(undefined);
+  const open = awaits.open;
+
+  const respond = useCallback(
+    async (awaitId: string, approved: boolean) => {
+      if (!guard()) return;
+      setBusy(approved ? "approve" : "reject");
+      setFailure(undefined);
+      await respondToAwait(awaitId, { approved })
+        .then(() => onChanged?.())
+        .catch((error: unknown) => {
+          setFailure(error);
+          awaits.reload();
+        });
+      setBusy(null);
+    },
+    [awaits, guard, onChanged],
+  );
+
+  return (
+    <ProcessParked
+      title={t("run.parked_title")}
+      action={
+        open ? (
+          <Row gap={8}>
+            <Button
+              size={32}
+              variant="ghost"
+              loading={busy === "reject"}
+              disabled={busy !== null}
+              onClick={() => void respond(open.id, false)}
+            >
+              {t("run.parked_reject")}
+            </Button>
+            <Button
+              size={32}
+              variant="primary"
+              loading={busy === "approve"}
+              disabled={busy !== null}
+              onClick={() => void respond(open.id, true)}
+            >
+              {t("run.parked_approve")}
+            </Button>
+          </Row>
+        ) : (
+          <Button size={32} href="/flows/approvals">
+            {t("run.parked_open_approvals")}
+          </Button>
+        )
+      }
+    >
+      <Stack gap={8}>
+        <span>{open?.message || t("run.parked_body")}</span>
+        {failure !== undefined && (
+          <ErrorBlock
+            error={failure}
+            what={
+              apiCode(failure) === "conductor.await_not_pending"
+                ? t("run.await_gone")
+                : apiCode(failure) === "conductor.await_forbidden"
+                  ? t("run.await_forbidden")
+                  : undefined
+            }
+          />
+        )}
+      </Stack>
+    </ProcessParked>
+  );
+}
+
+export type RunTraceProps = {
+  result: ConductorRunResult;
+  /** Called after a parked run was answered. */
+  onChanged?: () => void;
+  /** Right end of the status row: „Lauf abbrechen“. */
+  action?: React.ReactNode;
+};
+
+/** The step a person still has to answer; the server records it afterwards. */
+function OpenStep({ item, seq }: { item: FlowAwait; seq: number }) {
+  const t = useTranslations("workflows");
+  const holders = (item.resolvedHolders ?? []).join(", ");
+  return (
+    <tr>
+      <Td strong>
+        <code className="font-mono text-13 text-text">{seq}</code>
+      </Td>
+      <Td>
+        <code className="font-mono text-13 text-ink">{item.stepId}</code>
+      </Td>
+      <Td>
+        {item.principalKind === "role" ? (
+          <>
+            {t("run.actor_role")}{" "}
+            <Code size={13} color="text">
+              {item.principalRef}
+            </Code>
+          </>
+        ) : (
+          item.principalRef
+        )}
+        {holders && ` · ${holders}`}
+      </Td>
+      <Td>
+        <Outcome value={null} />
+      </Td>
+      <Td>–</Td>
+    </tr>
+  );
+}
+
+/** One run: status, trigger, times, current step, steps, context on demand. */
+export function RunTrace({ result, onChanged, action }: RunTraceProps) {
+  const t = useTranslations("workflows");
+  const when = useWhen();
+  const [showContext, setShowContext] = useState(false);
+  const { run, steps } = result;
+  const waiting = run.status === "waiting";
+  const awaits = useResource(
+    () => (waiting ? listFlowAwaits() : Promise.resolve([])),
+    [waiting],
+  );
+  const open = awaits.data?.find((item) => item.runId === run.id);
+  const openStep = steps.some((step) => step.stepId === open?.stepId)
+    ? undefined
+    : open;
+  const triggerKey = `trigger.${run.triggerKind}`;
+  return (
+    <Stack>
+      <Row gap={12} justify="between">
+        <RunStatus status={run.status} />
+        <Hint>
+          {t("run.meta", {
+            trigger: t.has(triggerKey) ? t(triggerKey) : run.triggerKind,
+            started: when(run.startedAt, true),
+          })}
+          {run.endedAt
+            ? ` · ${t("run.ended", { ended: when(run.endedAt, true) })}`
+            : ""}
+          {run.currentStepId && (
+            <>
+              {` · ${t("run.current_step")} `}
+              <Code size={13} color="text">
+                {run.currentStepId}
+              </Code>
+            </>
+          )}
+        </Hint>
+        {action}
+      </Row>
+      {run.cancelRequestedAt && isActiveRun(run.status) && (
+        <Hint>{t("run.cancel_pending")}</Hint>
+      )}
+      {waiting && !run.cancelRequestedAt && (
+        <ParkedRun
+          awaits={{ open, reload: () => void awaits.reload() }}
+          onChanged={onChanged}
+        />
+      )}
+      {steps.length === 0 && !openStep ? (
+        <Hint>{t("run.no_steps")}</Hint>
+      ) : (
+        <TableScroll>
+          <Table rowHeight={44}>
+            <thead>
+              <tr>
+                <Th>{t("run.col_seq")}</Th>
+                <Th>{t("run.col_step")}</Th>
+                <Th>{t("run.col_actor")}</Th>
+                <Th>{t("run.col_postcondition")}</Th>
+                <Th>{t("run.col_transition")}</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {steps.map((step) => (
+                <tr key={step.id}>
+                  <Td strong>
+                    <code className="font-mono text-13 text-text">
+                      {step.seq}
+                    </code>
+                  </Td>
+                  <Td>
+                    <code className="font-mono text-13 text-ink">
+                      {step.stepId}
+                    </code>
+                  </Td>
+                  <Td>{actorLabel(step.actor)}</Td>
+                  <Td>
+                    <Outcome value={step.postconditionOutcome} />
+                  </Td>
+                  <Td>
+                    {step.transitionTaken ? (
+                      <code className="font-mono text-13 text-text">
+                        {step.transitionTaken}
+                      </code>
+                    ) : (
+                      "–"
+                    )}
+                  </Td>
+                </tr>
+              ))}
+              {openStep && <OpenStep item={openStep} seq={steps.length + 1} />}
+            </tbody>
+          </Table>
+        </TableScroll>
+      )}
+      <TextLink
+        icon="chevron-down"
+        onClick={() => setShowContext(!showContext)}
+      >
+        {t("run.context")}
+      </TextLink>
+      {showContext && <Pre>{JSON.stringify(run.context, null, 2)}</Pre>}
+    </Stack>
+  );
+}

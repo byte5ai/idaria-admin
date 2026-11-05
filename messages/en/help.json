@@ -1,0 +1,38 @@
+{
+  "title": "Help",
+  "intro": "Answers to the states where people get stuck most, and where to turn when they are not enough.",
+  "section": {
+    "faq": "Frequent questions",
+    "links": "Documentation and contact"
+  },
+  "links_hint": "The version below helps when reporting.",
+  "faq": {
+    "invalid_key": {
+      "question": "My API key is reported as invalid",
+      "answer": "A stored key is not yet a working key. Open LLM access, test the key and check it in the provider console. An expired or revoked key looks the same until tested.",
+      "action": "Open LLM access"
+    },
+    "plugin_needs_config": {
+      "question": "A plugin says it needs configuration",
+      "answer": "The plugin is installed, but at least one required field has no value. Open the plugin and fill in the fields. Secrets never want an account password, they want a technical key from the provider console.",
+      "action": "Open plugins"
+    },
+    "cli_not_installed": {
+      "question": "A subscription CLI shows as not installed",
+      "answer": "The CLI has to be installed on the server running omadia, not on your laptop. LLM access shows the exact command, then check again.",
+      "action": "Open LLM access"
+    },
+    "no_models": {
+      "question": "No models appear for a provider",
+      "answer": "Models come from the provider plugin. If the list is empty, the plugin is not active. Check LLM access and the plugin status.",
+      "action": "Open LLM access"
+    }
+  },
+  "link": {
+    "documentation": "Documentation",
+    "repository": "Repository",
+    "discussions": "Discussions",
+    "open_issue": "Open an issue"
+  },
+  "build": "Build version"
+}

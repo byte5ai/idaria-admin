@@ -1,0 +1,73 @@
+{
+  "title": "Problem melden",
+  "description": {
+    "compose": "Beschreib es in deinen Worten, in jeder Sprache. omadia formuliert daraus ein Issue.",
+    "preview": "omadia hat deinen Text umformuliert. Du kannst alles ändern.",
+    "done": "Das Issue ist öffentlich in byte5ai/omadia."
+  },
+  "step": {
+    "compose": "Verfassen",
+    "review": "Prüfen",
+    "done": "Fertig"
+  },
+  "label": {
+    "category": "Kategorie",
+    "text": "Was ist passiert?",
+    "text_placeholder": "Was ist passiert oder was wünschst du dir?",
+    "title": "Titel",
+    "body": "Text · Markdown"
+  },
+  "category": {
+    "bug": "Bug",
+    "feature": "Feature",
+    "improvement": "Verbesserung"
+  },
+  "counter": "{current} / {max}",
+  "connection": {
+    "connected_as": "verbunden als @{login}",
+    "connected": "verbunden",
+    "intro": "Verbinde dein GitHub-Konto, um das Issue unter deinem Namen zu erstellen.",
+    "not_configured": "GitHub-Issues sind auf dieser Instanz nicht konfiguriert.",
+    "unavailable": "Status nicht verfügbar",
+    "device_message": "Öffne die Seite und gib den Code ein.",
+    "denied": "Die Autorisierung wurde abgelehnt.",
+    "expired": "Der Code ist abgelaufen. Verbinde erneut."
+  },
+  "diagnostics": {
+    "attach": "Letzte Fehler dieser Sitzung anhängen",
+    "attach_hint": "Bis zu 20 Browserfehler, gekürzt. Bekannte Secrets werden vor dem Absenden geschwärzt.",
+    "preview": "Vorschau der Diagnose",
+    "read_only": "Diagnose, schreibgeschützt"
+  },
+  "review": {
+    "public_title": "Das Issue wird öffentlich.",
+    "public_body": "Es erscheint in byte5ai/omadia unter deinem GitHub-Konto. Prüf Titel und Text auf interne Namen.",
+    "empty_preview": "Nichts zum Anzeigen."
+  },
+  "done": {
+    "created": "Issue #{number} erstellt"
+  },
+  "button": {
+    "cancel": "Abbrechen",
+    "next": "Weiter",
+    "back": "Zurück",
+    "create": "Issue erstellen",
+    "another": "Weiteres erstellen",
+    "close": "Schließen",
+    "connect": "GitHub verbinden",
+    "disconnect": "Trennen",
+    "edit": "Bearbeiten",
+    "preview": "Vorschau",
+    "open_on_github": "Auf GitHub öffnen"
+  },
+  "error": {
+    "title": "Das hat nicht geklappt.",
+    "generic": "Versuch es erneut.",
+    "text_too_long": "Höchstens 5000 Zeichen",
+    "rate_limited": "Dein LLM-Provider hat ein Limit erreicht. Versuch es später oder wechsle den Provider.",
+    "no_llm": "Es ist kein LLM verbunden, das den Text formulieren kann.",
+    "reformulate": "Das Umformulieren ist fehlgeschlagen. Versuch es erneut.",
+    "diagnostics": "Die Diagnose wurde abgelehnt. Versuch es erneut oder fahre ohne Anhang fort.",
+    "not_connected": "Verbinde zuerst dein GitHub-Konto."
+  }
+}

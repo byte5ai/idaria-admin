@@ -1,0 +1,74 @@
+{
+  "routing": {
+    "meta_title": "Channels · omadia",
+    "title": "Channels",
+    "subtitle": "Eingehende Webhooks pro Channel-Key auf einen Orchestrator routen. Jeder Channel-Plugin meldet seine eigenen Keys, du wählst nur, welcher Orchestrator sie beantwortet.",
+    "load_error": "Konnte Channels nicht laden",
+    "awaiting_orchestrator": "Das Kanal-Routing steht zur Verfügung, sobald ein Orchestrator läuft.",
+    "empty_heading": "Noch keine Kanäle bekannt.",
+    "empty_explain": "Kanal-Plugins (Teams, Telegram, …) melden ihre Kanäle bei der Aktivierung. Sobald ein Kanal-Plugin installiert und aktiv ist, erscheinen seine Kanäle hier.",
+    "empty_directories_known": "Registrierte Channel-Typen: {types}",
+    "fallback_hint": "Channels ohne explizite Zuordnung landen beim Standard-Orchestrator ({fallback}).",
+    "fallback_hint_none": "kein Standard gesetzt",
+    "origin_label": "via",
+    "members_line": "Mitglieder: {names}",
+    "members_more": "{count, plural, one {+# weiteres} other {+# weitere}}",
+    "stale_badge": "veraltet",
+    "routes_to": "→ Orchestrator:",
+    "routes_to_fallback": "(Standard · {fallback})",
+    "clear_stale": "Binding entfernen",
+    "disclosure": {
+      "heading": "KI-Kennzeichnung weicht vom Standard ab",
+      "body": "Auf diesen Channels werden Antworten anders gekennzeichnet als im Auslieferungszustand: {channels}.",
+      "inert": "Konfiguriert, aber noch nicht wirksam: {channels}. Turns auf diesen Kanälen melden ihren Kanaltyp nicht, daher gilt dort die globale Einstellung.",
+      "note": "Das ist deine Entscheidung, nichts wird blockiert.",
+      "level": {
+        "standard": "volle Kennzeichnung",
+        "concise": "kurze Kennzeichnung",
+        "off": "keine Kennzeichnung"
+      },
+      "uses": {
+        "standard": "nutzt die volle Kennzeichnung",
+        "concise": "nutzt die kurze Kennzeichnung",
+        "off": "nutzt keine Kennzeichnung"
+      }
+    }
+  },
+  "page": {
+    "title": "Kanal-Routing",
+    "agents": "Agents",
+    "description": "Pro eingehendem Kanal festlegen, welcher Orchestrator antwortet. Die Kanäle melden die Kanal-Plugins selbst.",
+    "fallback_line": "Ohne Bindung antwortet der Standard, {fallback}.",
+    "search": "Kanal oder Schlüssel suchen",
+    "disclosure_details": "Details",
+    "clear_binding": "Bindung lösen",
+    "default_with": "Standard ({slug})",
+    "default_none": "Standard (keiner)",
+    "no_match": "Kein Kanal passt zu „{query}“.",
+    "channel_count": "{count, plural, one {# Kanal} other {# Kanäle}}",
+    "marking": {
+      "concise": "Kennzeichnung kurz",
+      "off": "keine Kennzeichnung",
+      "standard": "volle Kennzeichnung"
+    },
+    "registered_without_keys": "Registriert, noch ohne Kanäle:"
+  },
+  "table": {
+    "channel": "Kanal",
+    "members": "Mitglieder",
+    "origin": "Gemeldet von",
+    "orchestrator": "Orchestrator"
+  },
+  "error": {
+    "agent_not_found": "Diesen Orchestrator gibt es nicht mehr. Lade die Seite neu.",
+    "channel_owned_by_provisioned_bot": "Dieser Schlüssel gehört dem eigenen Bot eines anderen Orchestrators. Dessen Identität entscheidet, eine Bindung würde nie greifen.",
+    "config_validation": "Der Server hat die Bindung abgelehnt.",
+    "invalid_body": "Der Server hat die Anfrage abgelehnt.",
+    "multi_orchestrator_unavailable": "Die Orchestrator-Laufzeit ist nicht verfügbar.",
+    "unknown": "Die Änderung ist fehlgeschlagen: {detail}"
+  },
+  "situation": {
+    "count": "{count, plural, one {# Kanal} other {# Kanäle}}, {bound, plural, other {# gebunden}}.",
+    "stale": "{count, plural, one {Eine Bindung ist veraltet.} other {# Bindungen sind veraltet.}}"
+  }
+}

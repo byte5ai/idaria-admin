@@ -1,0 +1,54 @@
+{
+  "page": {
+    "section": "Zugang",
+    "title": "Audit-Log",
+    "description": "Nur lesend. Jede administrative Änderung, neueste zuerst."
+  },
+  "filter": {
+    "label": "Aktion filtern",
+    "all": "Alle Aktionen",
+    "user": "Benutzerkonten",
+    "auth": "Anmeldung & Sitzungen",
+    "plugin": "Plugin-Änderungen",
+    "api_key": "API-Keys",
+    "memory": "Gedächtnis-Löschungen",
+    "conductor": "Conductor-Änderungen",
+    "profile_snapshot": "Profil-Snapshots",
+    "registry": "Plugin-Registries",
+    "channel": "Kanäle",
+    "mcp_server": "MCP-Server",
+    "privacy_decision": "Datenschutz-Feldentscheidungen",
+    "privacy_preview": "Datenschutz-Feldwert-Vorschauen",
+    "privacy_auto_approve": "Datenschutz-Feld-Auto-Freigaben",
+    "privacy_auto_revoke": "Widerrufene Auto-Freigaben"
+  },
+  "table": {
+    "time": "Zeit",
+    "actor": "Akteur",
+    "action": "Aktion",
+    "target": "Ziel",
+    "toggle": "Vorher und nachher"
+  },
+  "actor": {
+    "system": "System (automatisch)"
+  },
+  "detail": {
+    "before": "Vorher",
+    "after": "Nachher",
+    "none": "(keine)"
+  },
+  "paging": {
+    "range": "Einträge {from}–{to}",
+    "newer": "Neuer",
+    "older": "Älter"
+  },
+  "empty": {
+    "none": "Noch keine Audit-Einträge.",
+    "filtered": "Keine Einträge für diesen Filter."
+  },
+  "error": {
+    "list": "Audit-Log",
+    "invalid_query": "Filter oder Seite sind ungültig.",
+    "invalid_query_todo": "Setze den Filter zurück und versuche es erneut."
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "Delete memory",
+    "description": "Delete memory along one axis, irreversibly. Preview first, then confirm.",
+    "never": "Never deleted: chat sessions, transcripts under <code>/memories/sessions</code>, brand assets, core settings, UI preferences."
+  },
+  "axis": {
+    "all": "Everything",
+    "agent": "Agent",
+    "user": "User",
+    "team": "Team",
+    "channel": "Channel"
+  },
+  "target": {
+    "pane": "1 · Target",
+    "axis": "Axis",
+    "selector": "Selector",
+    "reseed": "Reset rules to the bundled defaults",
+    "reseed_hint": "Deletes /memories/_rules including rules added at runtime and writes the defaults back.",
+    "preview": "Create preview"
+  },
+  "placeholder": {
+    "agent": "de.byte5.agent.calendar",
+    "user": "teams~AAD-OBJECT-ID",
+    "team": "teams~19:abc@thread.tacv2",
+    "channel": "telegram~-1001234567890"
+  },
+  "hint": {
+    "agent": "Agent slug. Scratch area, context trees, remembered facts and conversation history of the agent.",
+    "user": "Always <code>channelType~id</code> or an omadia user ID.",
+    "team": "Always <code>channelType~id</code>. Context trees only, the knowledge graph has no teams.",
+    "channel": "Always <code>channelType~id</code>. Context trees only, the knowledge graph has no channels."
+  },
+  "preview": {
+    "pane": "2 · Preview",
+    "empty": "No preview for this selection yet.",
+    "scratch": "Agent scratch",
+    "facts": "Remembered facts (KG)",
+    "history": "Conversation history (KG)",
+    "reseed": "To reset",
+    "reseed_entries": "Will be reset: {entries}",
+    "scope": "The preview applies to exactly this selection. Any change above discards it.",
+    "scratch_value": "{count, plural, one {# file} other {# files}}",
+    "history_value": "{count, plural, one {# turn} other {# turns}}"
+  },
+  "confirm": {
+    "pane": "3 · Confirm",
+    "preview_first": "Create a preview first.",
+    "nothing": "The preview found nothing. Check the selector.",
+    "type": "Type to confirm: <code>{phrase}</code>",
+    "action": "Delete irreversibly",
+    "after": "After deleting, every further deletion needs a new preview.",
+    "type_selector": "Type the selector to confirm: <code>{phrase}</code>"
+  },
+  "result": {
+    "pane": "Deleted",
+    "reseeded": "Files written back"
+  },
+  "warning": {
+    "kg_not_modelled": "The knowledge graph knows {axis, select, team {no teams} channel {no channels} other {no such axis}}, only context trees get deleted",
+    "kg_history_unsupported": "This KG provider cannot delete the history",
+    "user_axis_kg_only": "This person's context trees exist only in the graph",
+    "user_axis_scratch_only": "Only context trees matched, no graph data",
+    "audit_unavailable": "No Postgres: the deletion is not recorded",
+    "audit_update_failed": "The audit entry {auditId} could not be completed",
+    "reseed_failed": "The defaults could not be written back"
+  },
+  "error": {
+    "forbidden": "Not allowed (403).",
+    "invalid_selector": "The selector must read channelType~id.",
+    "selector_required": "This axis requires a selector.",
+    "preview_required": "The preview expired or belongs to another selection. Create it again.",
+    "confirmation_mismatch": "The confirmation does not match.",
+    "audit_write_failed": "The audit log could not be written, nothing was deleted."
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "title": "Befehl",
+  "label": {
+    "search": "Befehl suchen",
+    "results": "Treffer"
+  },
+  "section": {
+    "destinations": "Ziele",
+    "orchestrators": "Orchestratoren",
+    "plugins": "Plugins",
+    "flows": "Workflows und Routinen",
+    "actions": "Aktionen"
+  },
+  "kind": {
+    "destination": "Ziel",
+    "orchestrator": "Orchestrator",
+    "plugin": "Plugin",
+    "workflow": "Workflow",
+    "routine": "Routine",
+    "action": "Aktion"
+  },
+  "note": {
+    "disabled": "deaktiviert",
+    "paused": "pausiert",
+    "installed": "installiert"
+  },
+  "action": {
+    "create_orchestrator": "Orchestrator anlegen",
+    "test_routing": "Routing testen: Welcher Orchestrator bekommt …"
+  },
+  "source_unavailable": "Status nicht verfügbar",
+  "empty": "Nichts gefunden für „{query}“.",
+  "result_count": "{count, plural, =0 {Keine Treffer} one {# Treffer} other {# Treffer}}",
+  "hint": {
+    "open": "↵ öffnen",
+    "select": "↑↓ wählen",
+    "new_tab": "⌘↵ in neuem Tab"
+  }
+}

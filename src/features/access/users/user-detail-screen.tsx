@@ -1,0 +1,71 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
+import {
+  Button,
+  ErrorBlock,
+  Page,
+  PageHeader,
+  Pane,
+  Skeleton,
+} from "@/components/ui";
+import { getAdminUser, listAdminUsers } from "@/lib/core/api";
+import { useResource } from "@/lib/use-resource";
+
+import { userHref, USERS_PATH } from "../paths";
+import { useSelf } from "../use-self";
+import { UserEditor } from "./user-editor";
+import { providerLabel } from "./user-text";
+
+export function UserDetailScreen({ id }: { id: string }) {
+  const t = useTranslations("users");
+  const resource = useResource(() => getAdminUser(id), [id]);
+  const all = useResource(listAdminUsers);
+  const { isSelf } = useSelf();
+  const user = resource.data?.user;
+  const activeCount = all.data?.users.filter(
+    (entry) => entry.status === "active",
+  ).length;
+
+  return (
+    <Page>
+      <PageHeader
+        title={user?.email ?? t("page.title")}
+        breadcrumbs={[
+          { label: t("page.section") },
+          { label: t("page.title"), href: USERS_PATH },
+          ...(user ? [{ label: user.email, href: userHref(id) }] : []),
+        ]}
+        description={
+          user ? `${providerLabel(user.provider, t)} · ${user.id}` : undefined
+        }
+        actions={
+          <Button variant="ghost" href={USERS_PATH}>
+            {t("button.back")}
+          </Button>
+        }
+      />
+      {resource.loading && !user && <Skeleton height={420} />}
+      {resource.error != null && !user && (
+        <ErrorBlock
+          title={t("error.detail")}
+          error={resource.error}
+          onRetry={() => void resource.reload()}
+          action={{ label: t("button.back"), href: USERS_PATH }}
+        />
+      )}
+      {user && (
+        <Pane pad={16} gap={12}>
+          <UserEditor
+            key={user.id}
+            user={user}
+            self={isSelf(user)}
+            lastActive={activeCount === 1}
+            onSaved={(next) => resource.mutate({ user: next })}
+          />
+        </Pane>
+      )}
+    </Page>
+  );
+}

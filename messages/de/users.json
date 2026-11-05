@@ -1,0 +1,87 @@
+{
+  "page": {
+    "section": "Zugang",
+    "title": "Benutzer",
+    "description": "Lokale Konten verwalten. Entra-Identitäten erscheinen nach der ersten Anmeldung von selbst."
+  },
+  "situation": {
+    "count": "{total, plural, one {# Konto} other {# Konten}}, {active, number} aktiv.",
+    "all_admin": "{count, plural, one {Es ist Administrator.} other {Alle sind Administrator.}}"
+  },
+  "button": {
+    "create": "Benutzer anlegen",
+    "save": "Speichern",
+    "reset_password": "Passwort zurücksetzen",
+    "delete": "Löschen",
+    "delete_confirm": "Benutzer löschen",
+    "back": "Zur Liste"
+  },
+  "role": {
+    "title": "Jeder Benutzer ist Administrator.",
+    "text": "Rollen gibt es noch nicht. Wer sich anmelden kann, kann alles."
+  },
+  "table": {
+    "user": "Benutzer",
+    "provider": "Anmeldung über",
+    "status": "Status",
+    "last_login": "Letzte Anmeldung",
+    "you": "du"
+  },
+  "provider": {
+    "local": "lokal",
+    "entra": "Entra"
+  },
+  "status": {
+    "active": "aktiv",
+    "disabled": "deaktiviert"
+  },
+  "time": {
+    "today": "heute {time}",
+    "yesterday": "gestern {time}",
+    "never": "—"
+  },
+  "field": {
+    "email": "E-Mail",
+    "id": "ID",
+    "display_name": "Anzeigename",
+    "password": "Passwort",
+    "password_hint": "8 bis 1024 Zeichen.",
+    "new_password": "Neues Passwort",
+    "new_password_hint": "Mindestens 8 Zeichen. Beendet alle Sitzungen. Der Benutzer wird nicht benachrichtigt, gib es sicher weiter.",
+    "active": "Aktiv",
+    "active_hint": "Deaktivieren beendet sofort alle Sitzungen."
+  },
+  "self": {
+    "no_disable": "Du kannst dich nicht selbst deaktivieren. Das muss ein anderer Admin tun.",
+    "no_delete": "Du kannst dich nicht selbst löschen.",
+    "last_admin": "Du bist der letzte aktive Admin. Lege zuerst einen zweiten an, sonst kommt niemand mehr hinein."
+  },
+  "saved": {
+    "profile": "Gespeichert",
+    "password": "Passwort gesetzt, alle Sitzungen beendet"
+  },
+  "delete": {
+    "title": "Benutzer löschen",
+    "text": "Unumkehrbar. Der Audit-Eintrag bleibt.",
+    "confirm_title": "{email} löschen?",
+    "confirm_text": "Das Konto ist sofort weg und lässt sich nicht wiederherstellen. Der Audit-Eintrag bleibt.",
+    "acknowledge": "Ich verstehe, dass das nicht rückgängig zu machen ist."
+  },
+  "create": {
+    "title": "Benutzer anlegen",
+    "text": "Nur lokale Konten. Der Benutzer wird nicht benachrichtigt, gib das Passwort sicher weiter.",
+    "submit": "Anlegen"
+  },
+  "validation": {
+    "email_required": "Gib eine E-Mail-Adresse ein.",
+    "email_invalid": "Das ist keine gültige E-Mail-Adresse.",
+    "email_in_use": "Diese E-Mail ist bereits vergeben.",
+    "password_short": "Mindestens 8 Zeichen.",
+    "password_long": "Höchstens 1024 Zeichen.",
+    "not_local": "Nur lokale Konten haben ein Passwort. Föderierte Identitäten verwaltet der Identity Provider."
+  },
+  "error": {
+    "list": "Benutzer",
+    "detail": "Benutzer"
+  }
+}

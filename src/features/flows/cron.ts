@@ -1,0 +1,126 @@
+export type ScheduleMode =
+  "hourly" | "daily" | "weekly" | "monthly" | "advanced";
+
+export type CronParts = {
+  mode: ScheduleMode;
+  minute: number;
+  hour: number;
+  dayOfMonth: number;
+  /** 0 Sunday … 6 Saturday. */
+  dayOfWeek: number;
+  raw: string;
+};
+
+const DEFAULTS: CronParts = {
+  mode: "daily",
+  minute: 0,
+  hour: 9,
+  dayOfMonth: 1,
+  dayOfWeek: 1,
+  raw: "0 9 * * *",
+};
+
+const numeric = (field: string): number | null =>
+  /^\d+$/.test(field) ? Number(field) : null;
+
+/** Best-effort parse into a known preset; anything else is `advanced`. */
+export function parseCron(cron: string): CronParts {
+  const raw = (cron ?? "").trim();
+  if (!raw) return { ...DEFAULTS };
+  const fields = raw.split(/\s+/);
+  if (fields.length !== 5) return { ...DEFAULTS, mode: "advanced", raw };
+  const [min = "", hr = "", dom = "", mon = "", dow = ""] = fields;
+  if (min === "0" && hr === "*" && dom === "*" && mon === "*" && dow === "*") {
+    return { ...DEFAULTS, mode: "hourly", raw };
+  }
+  const minute = numeric(min);
+  const hour = numeric(hr);
+  if (minute === null || hour === null || mon !== "*") {
+    return { ...DEFAULTS, mode: "advanced", raw };
+  }
+  if (dom === "*" && dow === "*") {
+    return { ...DEFAULTS, mode: "daily", minute, hour, raw };
+  }
+  const dayOfWeek = numeric(dow);
+  if (dom === "*" && dayOfWeek !== null && dayOfWeek <= 7) {
+    return {
+      ...DEFAULTS,
+      mode: "weekly",
+      minute,
+      hour,
+      dayOfWeek: dayOfWeek % 7,
+      raw,
+    };
+  }
+  const dayOfMonth = numeric(dom);
+  if (dayOfMonth !== null && dow === "*") {
+    return { ...DEFAULTS, mode: "monthly", minute, hour, dayOfMonth, raw };
+  }
+  return { ...DEFAULTS, mode: "advanced", raw };
+}
+
+export function buildCron(parts: CronParts): string {
+  const { minute, hour, dayOfMonth, dayOfWeek, mode, raw } = parts;
+  if (mode === "hourly") return "0 * * * *";
+  if (mode === "daily") return `${minute} ${hour} * * *`;
+  if (mode === "weekly") return `${minute} ${hour} * * ${dayOfWeek}`;
+  if (mode === "monthly") return `${minute} ${hour} ${dayOfMonth} * *`;
+  return raw;
+}
+
+export function clockTime(parts: Pick<CronParts, "hour" | "minute">): string {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${pad(parts.hour)}:${pad(parts.minute)}`;
+}
+
+/** Reads `09:00`. Returns null while the text is not a time yet. */
+export function parseClock(
+  text: string,
+): Pick<CronParts, "hour" | "minute"> | null {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(text.trim());
+  if (!match) return null;
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  return hour <= 23 && minute <= 59 ? { hour, minute } : null;
+}
+
+type Translate = (
+  key: string,
+  values?: Record<string, string | number>,
+) => string;
+
+/** Sentence: „Jeden Montag um 09:00“. */
+export function describeCron(cron: string, t: Translate): string {
+  const parts = parseCron(cron);
+  const time = clockTime(parts);
+  const { mode, dayOfMonth, dayOfWeek } = parts;
+  if (mode === "hourly") return t("schedule.preview_hourly");
+  if (mode === "daily") return t("schedule.preview_daily", { time });
+  if (mode === "weekly") {
+    const day = t(`schedule.weekday_${dayOfWeek}`);
+    return t("schedule.preview_weekly", { day, time });
+  }
+  if (mode === "monthly") {
+    return t("schedule.preview_monthly", { day: dayOfMonth, time });
+  }
+  return t("schedule.preview_advanced");
+}
+
+/** Table form: „Mo 08:00“. Null when only the expression can say it. */
+export function shortCron(cron: string, t: Translate): string | null {
+  const parts = parseCron(cron);
+  const time = clockTime(parts);
+  const { mode, dayOfMonth, dayOfWeek } = parts;
+  if (mode === "hourly") return t("schedule.short_hourly");
+  if (mode === "daily") return t("schedule.short_daily", { time });
+  if (mode === "weekly") {
+    return t("schedule.short_weekly", {
+      day: t(`schedule.weekday_short_${dayOfWeek}`),
+      time,
+    });
+  }
+  if (mode === "monthly") {
+    return t("schedule.short_monthly", { day: dayOfMonth, time });
+  }
+  return null;
+}

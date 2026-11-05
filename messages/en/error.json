@@ -1,0 +1,18 @@
+{
+  "not_found": {
+    "meta_title": "Page not found",
+    "title": "This page does not exist.",
+    "body": "Maybe the orchestrator was renamed or deleted."
+  },
+  "page": {
+    "status": "Page error",
+    "title": "This view could not be loaded.",
+    "body": "The other areas work. Reload; if it happens again, give support the reference.",
+    "reference": "Error reference"
+  },
+  "button": {
+    "to_overview": "To the overview",
+    "reload": "Reload",
+    "reset_chat": "Reset local chat data"
+  }
+}

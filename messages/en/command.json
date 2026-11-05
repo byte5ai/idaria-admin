@@ -1,0 +1,39 @@
+{
+  "title": "Command",
+  "label": {
+    "search": "Search commands",
+    "results": "Results"
+  },
+  "section": {
+    "destinations": "Destinations",
+    "orchestrators": "Orchestrators",
+    "plugins": "Plugins",
+    "flows": "Workflows and routines",
+    "actions": "Actions"
+  },
+  "kind": {
+    "destination": "Destination",
+    "orchestrator": "Orchestrator",
+    "plugin": "Plugin",
+    "workflow": "Workflow",
+    "routine": "Routine",
+    "action": "Action"
+  },
+  "note": {
+    "disabled": "disabled",
+    "paused": "paused",
+    "installed": "installed"
+  },
+  "action": {
+    "create_orchestrator": "Create orchestrator",
+    "test_routing": "Test routing: which orchestrator gets …"
+  },
+  "source_unavailable": "Status not available",
+  "empty": "Nothing found for “{query}”.",
+  "result_count": "{count, plural, =0 {No results} one {# result} other {# results}}",
+  "hint": {
+    "open": "↵ open",
+    "select": "↑↓ select",
+    "new_tab": "⌘↵ in new tab"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "title": {
+    "page": "Prioritäten",
+    "form": "Eintrag anlegen oder überschreiben",
+    "entries": "Einträge"
+  },
+  "description": {
+    "page": "Pro Agent das Retrieval-Ranking übersteuern: Block nimmt einen Turn oder eine Sitzung aus dem Recall, Boost multipliziert den Score."
+  },
+  "button": {
+    "reload": "Aktualisieren",
+    "edit": "Bearbeiten",
+    "remove": "{id} entfernen"
+  },
+  "agent": {
+    "label": "Agent",
+    "default": "Standard-Orchestrator",
+    "other": "Andere ID eingeben",
+    "custom_label": "Agent-ID",
+    "custom_placeholder": "agent-slug",
+    "list_unavailable": "Die Agentenliste ist nicht verfügbar. Wähle den Standard oder gib die ID von Hand ein."
+  },
+  "form": {
+    "description": "Eine vorhandene ID wird überschrieben.",
+    "entry": "Entry-ID",
+    "entry_hint": "Beginnt mit turn:<scope>:<zeit> oder Session::<scope>.",
+    "entry_placeholder": "turn:<scope>:<zeit>",
+    "entry_invalid": "Die ID muss mit turn: oder Session:: beginnen.",
+    "overrides": "Diese ID gibt es schon, sie wird überschrieben.",
+    "action": "Aktion",
+    "weight": "Gewicht",
+    "weight_invalid": "Eine Zahl ab 0.",
+    "block_hint": "Block entfernt den Eintrag aus dem Recall-Pool.",
+    "boost_hint": "Boost multipliziert den Score mit dem Gewicht. Standard ist 1,3.",
+    "reason": "Begründung (optional)",
+    "save": "Eintrag speichern",
+    "overwrite": "Eintrag überschreiben"
+  },
+  "action": {
+    "block": "block",
+    "boost": "boost"
+  },
+  "column": {
+    "entry": "Entry-ID",
+    "action": "Aktion",
+    "weight": "Gewicht",
+    "reason": "Begründung",
+    "updated": "Aktualisiert",
+    "menu": "Aktionen"
+  },
+  "empty": {
+    "none": "Keine Einträge für diesen Agenten.",
+    "hint": "Ohne Eintrag rankt das Retrieval normal.",
+    "pick_agent": "Wähle einen Agenten oder gib eine ID ein."
+  },
+  "error": {
+    "unavailable": "Verfügbar nur, wenn das Knowledge-Graph-Plugin auf Postgres läuft."
+  }
+}

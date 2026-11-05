@@ -1,0 +1,484 @@
+{
+  "title": {
+    "debug_tool": "Debug-Werkzeug, nicht das Endnutzer-Erlebnis"
+  },
+  "bubble": {
+    "title": "Debug-Chat",
+    "maximize": "Maximieren",
+    "open": "Debug-Chat öffnen",
+    "close": "Debug-Chat schließen"
+  },
+  "button": {
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "stop": "Stoppen",
+    "reload": "Erneut laden",
+    "to_latest": "Zum Neuesten"
+  },
+  "session": {
+    "title": "Sitzungen",
+    "new": "Neue Sitzung",
+    "default_title": "Neuer Chat",
+    "menu": "Aktionen für {title}",
+    "rename": "Umbenennen",
+    "delete": "Sitzung löschen",
+    "delete_title": "Sitzung löschen?",
+    "delete_body": "„{title}“ wird in diesem Browser und auf dem Server gelöscht. Das lässt sich nicht rückgängig machen. Gedächtnis und Knowledge Graph bleiben.",
+    "ready": "bereit",
+    "failed": "fehlgeschlagen",
+    "announce_ready": "{title}: Antwort bereit",
+    "announce_failed": "{title}: Antwort fehlgeschlagen"
+  },
+  "orchestrator": {
+    "label": "Orchestrator für den ersten Turn",
+    "pinned": "angeheftet an",
+    "pinned_hint": "Die Sitzung ist angeheftet. Umhängen geht über Orchestrator, Drain.",
+    "privacy": "Datenschutzprofil {profile}",
+    "default": "Standard",
+    "unavailable": "Orchestrator-Liste nicht verfügbar."
+  },
+  "recovery": {
+    "none_title": "Es läuft kein Orchestrator",
+    "none_body": "Noch ist keinem Orchestrator ein LLM-Anbieter zugeordnet, daher kann kein Agent antworten.",
+    "open_llm": "LLM-Zugang öffnen",
+    "unavailable_title": "Der Orchestrator dieser Sitzung ist nicht mehr verfügbar",
+    "unavailable_body": "<slug></slug> wurde gelöscht oder deaktiviert. Wie soll diese Sitzung weiterlaufen?",
+    "rebind": "An Standard neu binden",
+    "delete_body": "Die Sitzung wird gelöscht. Das lässt sich nicht rückgängig machen."
+  },
+  "empty": {
+    "title": "Stell dem Orchestrator eine Frage. Die Antwort kommt live, mit allen Tool-Aufrufen.",
+    "hint": "Enter sendet, Shift+Enter macht eine neue Zeile."
+  },
+  "composer": {
+    "label": "Nachricht",
+    "placeholder": "Frag {agent} … (#agent spricht einen Spezialisten direkt an)",
+    "default_agent": "omadia",
+    "steer_placeholder": "Laufenden Turn lenken …",
+    "direct_placeholder": "Nachricht an {label} …",
+    "send": "Senden",
+    "steer": "Lenken",
+    "keys": "Enter sendet · Shift+Enter neue Zeile",
+    "reset": "⌘⇧K Chat zurücksetzen",
+    "placeholder_rich": "Frag {agent} … (<code>#agent</code> spricht einen Spezialisten direkt an)"
+  },
+  "steer": {
+    "hint": "Tippen lenkt diesen Turn, die Nachricht greift beim nächsten Schritt. Oder stoppen.",
+    "sent": "Gesendet, greift beim nächsten Schritt.",
+    "ended": "Der Turn ist gerade beendet, bitte senden.",
+    "too_long": "Eine Lenkung fasst höchstens 4000 Zeichen.",
+    "trace": "Gelenkt:"
+  },
+  "reset": {
+    "title": "Chat zurücksetzen?",
+    "body": "Der Verlauf geht, das Gedächtnis bleibt. Eine laufende Antwort wird abgebrochen, der Server verwirft Turns und Routinen-Zustellungen. Einträge im Gedächtnis und im Knowledge Graph bleiben unberührt.",
+    "confirm": "Chat zurücksetzen",
+    "cleared": "Chat geleert. Das Gedächtnis bleibt.",
+    "empty": "Hier gibt es nichts zu leeren.",
+    "partial_title": "Nur in diesem Browser geleert",
+    "partial_body": "Der Server war nicht erreichbar und kann diese Unterhaltung noch enthalten, zumindest ihre Routinen-Nachrichten, die hier wiederkommen können. Setze den Chat später noch einmal zurück."
+  },
+  "error": {
+    "title": "Antwort fehlgeschlagen",
+    "open_llm": "LLM-Zugang öffnen",
+    "support_ref": "Support-ID: {id}",
+    "support_ref_label": "Support-ID",
+    "aborted": "Abgebrochen.",
+    "proxy": "Proxy-Fehler (HTTP {status}). Prüf die Middleware-Logs.",
+    "upstream_page": "Der Server hat statt einer Antwort eine Fehlerseite geliefert (HTTP 500). Der Fehler liegt serverseitig, prüf die Middleware-Logs.",
+    "agent_unavailable": "Der Orchestrator dieser Sitzung ist nicht mehr aktiv.",
+    "no_agents_active": "Es läuft noch kein Orchestrator. Ordne unter LLM-Zugang einen Anbieter zu und versuche es erneut.",
+    "provider_generic": "Beim Zugriff auf den KI-Anbieter ist etwas schiefgelaufen. Bitte versuch es erneut.",
+    "provider_auth": "Der KI-Anbieter hat den hinterlegten API-Schlüssel abgelehnt. Prüfe ihn unter LLM-Zugang und hinterlege gegebenenfalls einen neuen.",
+    "provider_rate_limit": "Der KI-Anbieter bremst gerade die Anfragen. Kurz warten und erneut versuchen, an den Einstellungen muss nichts geändert werden.",
+    "provider_overloaded": "Der KI-Anbieter ist gerade überlastet. Versuch es gleich noch einmal."
+  },
+  "meta": {
+    "triage": "Triage: {bucket} → {model}",
+    "bucket": {
+      "simple": "einfach",
+      "complex": "komplex",
+      "fallback": "Fallback"
+    },
+    "provider_fallback": "Fallback-Modell {model}, Primär-Provider ausgefallen",
+    "provider_fallback_hint": "Das primäre Modell war nicht verfügbar — diese Antwort kam vom Fallback des Agenten ({model} bei {provider}).",
+    "persona_matched": "antwortet als Skill",
+    "persona_none": "Standardidentität",
+    "persona_fallback": "Persona-Klassifikator nicht verfügbar",
+    "plan": "Plan {done}/{total}",
+    "routine": "geplante Routine · {name}",
+    "routine_plain": "geplante Routine",
+    "dropped_attachments": "{count, plural, one {# Anhang wurde} other {# Anhänge wurden}} in der Web-Zustellung weggelassen.",
+    "dropped_interactive": "{kind, select, choice {Eine Auswahl} slots {Eine Terminauswahl} topic {Eine Themen-Rückfrage} routine_list {Eine Routinenliste} mcp_input {Ein Eingabeformular} other {Ein interaktives Element}} wurde in der Web-Zustellung weggelassen.",
+    "decision": {
+      "answered": "ohne LLM beantwortet",
+      "data": "Datenquelle",
+      "model": "Modell nötig",
+      "direct": "gelernte Abfrage",
+      "stats": "{confidence} % · {ms} ms",
+      "steps": "Schritte",
+      "task": {
+        "gate": "Gate",
+        "data": "Nur Daten",
+        "complex": "Komplex",
+        "plan": "Plan nötig",
+        "source": "Datenquelle",
+        "direct": "Gelernte Abfrage",
+        "slot": "Wert",
+        "layout": "Darstellung",
+        "other": "Entscheidung"
+      },
+      "choice": {
+        "yes": "ja",
+        "no": "nein",
+        "data": "Daten, kein Modell",
+        "model_simple": "Modell, einfach",
+        "model_complex": "Modell, komplex",
+        "none": "keine",
+        "plan_new": "neue Abfrage",
+        "plan": "gespeicherte Abfrage",
+        "value": "aus der Nachricht",
+        "table": "Tabelle",
+        "chart_bar": "Balkendiagramm",
+        "chart_line": "Liniendiagramm",
+        "chart_pie": "Kreisdiagramm"
+      }
+    }
+  },
+  "plan": {
+    "title": "Plan",
+    "counts": "{done} von {total} erledigt",
+    "empty": "Noch kein Plan in dieser Sitzung",
+    "reused": "Aus gespeichertem Prozess {title} wiederverwendet",
+    "status": {
+      "pending": "offen",
+      "in_progress": "läuft",
+      "done": "erledigt",
+      "failed": "fehlgeschlagen",
+      "skipped": "übersprungen"
+    }
+  },
+  "recalled": {
+    "title": "Aus früheren Sitzungen · {plans} Pläne · {processes} Prozesse · {insights} Erkenntnisse",
+    "plans": "Offene Pläne",
+    "processes": "Gespeicherte Prozesse",
+    "insights": "Verwandte Erkenntnisse",
+    "progress": "{done}/{total} Schritte erledigt",
+    "steps": "{count, plural, one {# Schritt} other {# Schritte}}",
+    "open": "offen"
+  },
+  "trace": {
+    "title": "{count, plural, one {# Tool-Aufruf} other {# Tool-Aufrufe}}",
+    "running": "läuft",
+    "very_slow": "läuft sehr lange",
+    "failed": "Fehler",
+    "no_result": "ohne Ergebnis",
+    "foreign": "fremdes Tool",
+    "foreign_explain": "Dieser Aufruf lief am omadia-Gateway vorbei. Die Abo-CLI hat ein eigenes eingebautes Werkzeug benutzt, omadias Rechteprüfung hat dafür nicht gegriffen. Bitte melde das deinem Betreiber.",
+    "input": "Eingabe",
+    "output": "Ausgabe",
+    "sub_calls": "{count, plural, one {# Sub-Aufruf} other {# Sub-Aufrufe}}",
+    "iteration": "Iteration {iteration}",
+    "show_all": "Alles anzeigen ({count} Zeichen)"
+  },
+  "task": {
+    "started": "im Hintergrund gestartet: {label}",
+    "running": "im Hintergrund",
+    "deferred": "Das läuft eigenständig weiter. Das Ergebnis kommt in einer späteren Nachricht, nicht in dieser.",
+    "id": "Task",
+    "phase": "Phase"
+  },
+  "mcp": {
+    "required": "Autorisierung erforderlich",
+    "required_body": "{server} muss verbunden werden, bevor es genutzt werden kann.",
+    "connect": "{server} verbinden",
+    "modal_body": "Autorisiere {server}, damit diese und künftige Anfragen es nutzen können.",
+    "connected": "verbunden",
+    "not_connected": "nicht verbunden",
+    "authorize": "Verbinden",
+    "disconnect": "Trennen",
+    "not_protected": "Dieser Server braucht keine Autorisierung.",
+    "hint_brokered": "Du wirst zur Anmeldung beim Anbieter weitergeleitet.",
+    "hint_delegated": "Die Anmeldung läuft über {host}.",
+    "continue_login": "Bei {host} anmelden",
+    "after_login": "Nach der Anmeldung zurückkommen, der Status aktualisiert sich dann.",
+    "check_status": "Status prüfen",
+    "client_title": "OAuth-Client registrieren",
+    "client_why": "{host} verlangt eine einmalige App-Registrierung. Lege dort einen Client an und trage ihn hier ein.",
+    "redirect_uri": "Weiterleitungs-URI",
+    "client_id": "Client-ID",
+    "client_secret": "Client-Secret",
+    "save_client": "Speichern und verbinden",
+    "delegation": "Delegationsmodus",
+    "delegation_user": "pro Benutzer",
+    "delegation_service": "Dienstkonto",
+    "to_service": "Auf Dienstkonto umstellen",
+    "to_user": "Auf pro Benutzer umstellen",
+    "delegation_user_why": "Jeder Aufruf läuft mit der Autorisierung des jeweiligen Benutzers. Gilt für jeden Agenten mit Zugriff auf diesen Server.",
+    "delegation_service_why": "Alle Aufrufe laufen mit einer gemeinsamen Autorisierung. Gilt für jeden Agenten mit Zugriff auf diesen Server.",
+    "identity_missing": "Diese Sitzung hat keine Identität, Aufrufe schlagen deshalb fehl."
+  },
+  "nudge": {
+    "title": "Vorschlag",
+    "hide": "In diesem Browser nicht mehr anzeigen"
+  },
+  "direct": {
+    "active": "Du sprichst direkt mit {label}.",
+    "exit": "Zurück zum Orchestrator",
+    "answer_from": "Direkte Antwort von {label}",
+    "answer_caption": "Wörtlich übermittelt. Der Orchestrator kann das nicht ändern.",
+    "transition": {
+      "entered": "Direkte Leitung zu {label} aufgebaut.",
+      "switched": "Direkte Leitung zu {label} gewechselt.",
+      "continued": "Direkte Leitung zu {label} läuft weiter.",
+      "left": "Direkte Leitung beendet.",
+      "unavailable": "Spezialist nicht verfügbar.",
+      "refused": "Direkte Leitung abgelehnt."
+    },
+    "refused": {
+      "no-scope": "Dieses Gespräch hat keinen Scope.",
+      "shared-scope": "Dieses Gespräch teilt sich einen Scope.",
+      "synthetic-scope": "Dieses Gespräch läuft in einem synthetischen Scope."
+    }
+  },
+  "incomplete": {
+    "title": "Nicht fertig geworden",
+    "body": "Die gelisteten Aktionen liefen, danach konnte keine Antwort entstehen. Deine Frage ist weiterhin offen. Seiteneffekte nicht blind wiederholen.",
+    "body_no_tools": "Beim Abbruch waren bereits Aktionen gelaufen, danach konnte keine Antwort entstehen. Deine Frage ist weiterhin offen. Seiteneffekte nicht blind wiederholen.",
+    "tools": "Ausgeführt:"
+  },
+  "blocked": {
+    "title": "Antwort von der Faktenprüfung zurückgehalten",
+    "body": "Die Faktenprüfung konnte diese Antwort nicht bestätigen, deshalb wird sie nicht angezeigt. Stelle die Frage erneut oder prüfe die Angaben direkt im Quellsystem.",
+    "cause": {
+      "contradicted": "Die Faktenprüfung hat {count, plural, one {einen Widerspruch} other {# Widersprüche}} zu den Quelldaten gefunden, deshalb wird die Antwort nicht angezeigt. Stelle die Frage erneut oder prüfe die Angaben direkt im Quellsystem.",
+      "tool_not_called": "Die Antwort enthielt Daten oder ein Zugriffsproblem, ohne dass die Daten in diesem Durchlauf abgerufen wurden, deshalb wird sie nicht angezeigt. Bitte stelle die Frage erneut.",
+      "citation_missing": "Die Antwort stützte sich auf gespeichertes Wissen, nannte dafür aber keine Quellen und ließ sich deshalb nicht prüfen. Bitte stelle die Frage erneut.",
+      "insufficient_evidence": "Nicht alle Angaben der Antwort ließen sich mit den abgerufenen Daten belegen, deshalb wird sie nicht angezeigt. Stelle die Frage erneut oder prüfe die Angaben direkt im Quellsystem.",
+      "check_failed": "Die Faktenprüfung konnte wegen einer technischen Störung nicht abgeschlossen werden, deshalb wird die Antwort nicht angezeigt. Bitte versuche es erneut; tritt das wiederholt auf, wende dich an den Support.",
+      "not_checked": "Die Antwort konnte der Faktenprüfung nicht übergeben werden, deshalb wird sie nicht angezeigt. Stelle die Frage erneut oder prüfe die Angaben direkt im Quellsystem."
+    }
+  },
+  "prose": {
+    "masked_legend": "<mark>Unterstrichen</mark>: echte Werte aus dem Quellsystem, die das Modell nie gesehen hat."
+  },
+  "consulted": {
+    "title": "Konsultiert · {count, plural, one {# Agent} other {# Agenten}}",
+    "steps": "{count, plural, one {# Schritt} other {# Schritte}}",
+    "trace": "Trace"
+  },
+  "live": {
+    "elapsed": "läuft seit {time}",
+    "phase": {
+      "thinking": "denkt",
+      "streaming": "schreibt",
+      "tool_running": "Tool läuft",
+      "idle": "wartet"
+    },
+    "tokens": "{count} Tokens",
+    "rate": "{rate}/s",
+    "cache": "Cache {count}",
+    "iteration": "Iteration {iteration}",
+    "activity": "letzte Aktivität vor {seconds} s",
+    "tools": "{count, plural, one {# Tool} other {# Tools}} in dieser Iteration",
+    "stuck": "hängt vermutlich"
+  },
+  "mcp_input": {
+    "title": "{server} fragt für {tool} nach Eingaben",
+    "untrusted": "Text des Servers, nicht von omadia und nicht geprüft:",
+    "secret_hint": "Bei der Eingabe verborgen — an den Server geht der Wert unverändert.",
+    "warning": "Was du hier eingibst, geht an den externen Server „{server}“. Gib nur Daten ein, die dieser Server bekommen darf.",
+    "submit": "An Server senden",
+    "sent": "Eingaben an den externen Server gesendet."
+  },
+  "attachment": {
+    "enlarge": "{name} groß anzeigen",
+    "cached": "zwischengespeichert",
+    "download": "Herunterladen",
+    "expired": "Signierte Links verfallen nach rund 15 Minuten und lassen sich hier nicht erneuern."
+  },
+  "follow_up": {
+    "title": "Nächste Varianten"
+  },
+  "verbosity": {
+    "title": "Antwortumfang",
+    "shorter": "Kürzer",
+    "longer": "Mehr Details"
+  },
+  "memory": {
+    "save": "Als Memory speichern",
+    "title": "Als Memory speichern",
+    "kind": "Art",
+    "kind_value": {
+      "decision": "Entscheidung",
+      "insight": "Erkenntnis",
+      "preference": "Präferenz",
+      "reference": "Referenz"
+    },
+    "summary": "Zusammenfassung",
+    "rationale": "Begründung",
+    "optional": "optional",
+    "excerpts": "Zitate, zum Einfügen anklicken",
+    "linked": "Verknüpft mit Turn",
+    "source": {
+      "llm": "Vorschlag des Extraktors",
+      "hint": "Klassifiziert anhand deines Hint-Tags",
+      "fallback": "Eingeschränkter Vorschlag"
+    },
+    "saved_title": "Gespeichert",
+    "open": "Memory öffnen",
+    "auto": "als {kind} gespeichert",
+    "view": "Ansehen",
+    "discard": "Verwerfen",
+    "discard_title": "Gespeichertes Memory verwerfen?",
+    "discard_body": "Das Memory wird endgültig gelöscht. Danach kannst du diesen Turn von Hand neu speichern."
+  },
+  "footer": {
+    "tools": "{count, plural, one {# Tool} other {# Tools}}",
+    "iterations": "{count, plural, one {# Iteration} other {# Iterationen}}",
+    "seconds": "{seconds} s",
+    "masked": "{count, plural, one {# Wert} other {# Werte}} maskiert",
+    "system_data": "Originale Systemdaten",
+    "system_data_hint": "Die Werte dieser Antwort hat der Server unverändert aus dem Quellsystem eingesetzt – das KI-Modell hat sie nicht geschrieben. Der Text drumherum und die Spaltenüberschriften stammen vom Modell.",
+    "evidence": "Nachweis",
+    "report": "Wert übersehen melden"
+  },
+  "verifier": {
+    "label": {
+      "verified": "verifiziert · {count, plural, one {# Aussage} other {# Aussagen}} bestätigt",
+      "partial": "teilweise geprüft",
+      "corrected": "korrigiert · {count, plural, one {# Aussage} other {# Aussagen}} bestätigt",
+      "failed": "{count, plural, one {# Widerspruch} other {# Widersprüche}} zu den Quellen",
+      "unverified": "nicht geprüft",
+      "unavailable": "Prüfung nicht verfügbar"
+    },
+    "hint": {
+      "verified": "Der Verifier hat {count, plural, one {# Aussage} other {# Aussagen}} dieser Antwort gegen die Quellen geprüft und alle bestätigt.",
+      "partial": "Ein Widerspruch zu den Quellen wurde nicht festgestellt, aber {count, plural, one {# Aussage konnte} other {# Aussagen konnten}} nicht bestätigt werden.",
+      "partialUnchecked": "Der Verifier hat die übrigen Aussagen bestätigt, aber {count, plural, one {# Aussage dieser Antwort konnte} other {# Aussagen dieser Antwort konnten}} nicht geprüft werden.",
+      "partialCoverage": "Der Verifier hat {count, plural, one {# Aussage} other {# Aussagen}} bestätigt, aber nicht die ganze Antwort geprüft.",
+      "corrected": "Die erste Antwort widersprach den Quellen; der Verifier hat {count, plural, one {die # Aussage} other {alle # Aussagen}} dieser korrigierten Antwort bestätigt.",
+      "failed": "{count, plural, one {# Aussage widerspricht} other {# Aussagen widersprechen}} den Quellen.",
+      "unverified": "Nicht geprüft: Keine Prüfung hat diese Antwort bestätigt.",
+      "noneConfirmed": "Nicht bestätigt: Der Verifier hat {count, plural, one {# Aussage} other {# Aussagen}} dieser Antwort geprüft, konnte aber keine bestätigen.",
+      "noTrigger": "Nicht geprüft: Die Antwort enthält keine Beträge, Daten oder Referenzen, die der Verifier prüft.",
+      "systemDataProse": "Nicht geprüft: Der Verifier hat nur den Text geprüft, den das Modell selbst geschrieben hat, und darin nichts Prüfbares gefunden. Die Werte in der Tabelle stammen unverändert aus dem Quellsystem.",
+      "noClaims": "Nicht geprüft: Der Verifier hat in dieser Antwort keine Faktenaussagen gefunden.",
+      "noCheckableClaims": "Nicht geprüft: Keine Aussage dieser Antwort lässt sich gegen eine Quelle prüfen.",
+      "incompleteCoverage": "Nicht geprüft: Der Verifier hat nur einen Teil dieser Antwort erfasst und darin nichts Prüfbares gefunden.",
+      "unavailable": "Der Verifier konnte für diese Antwort nicht laufen, es wurde nichts geprüft.",
+      "checkFailed": "Die Prüfungen des Verifiers sind für diese Antwort fehlgeschlagen, es wurde keine Aussage bestätigt."
+    }
+  },
+  "receipt": {
+    "title": "Datenschutz-Nachweis",
+    "severity": {
+      "ok": "Der Privacy Shield hat für diesen Turn nichts Auffälliges gemeldet.",
+      "warn": "Ein Teil der Daten lief an der Maskierung vorbei.",
+      "down": "Ein Name ging im Klartext an das Modell."
+    },
+    "datasets": "Tool-Ergebnisse",
+    "fields_masked": "Felder maskiert",
+    "fields_cleartext": "Felder Klartext",
+    "verbs": "Verben",
+    "pseudonym": "Pseudonyme",
+    "used": "verwendet",
+    "unused": "nicht verwendet",
+    "none": "keine",
+    "yes": "ja",
+    "no": "nein",
+    "prompt_masked": "Maskiert in deiner Nachricht",
+    "context_masked": "Maskiert aus früheren Gesprächen",
+    "identity": "Namen ans Modell, selbst genannt",
+    "verifier": "Antwortprüfung",
+    "verifier_requests": "{count, plural, one {# Modellanfrage} other {# Modellanfragen}}",
+    "operator_cleared": "Per Admin-Regel im Klartext",
+    "bypassed": "Nicht maskiert, Operator-Entscheidung",
+    "structured": "Strukturierte Ausgabe empfangen",
+    "tool_errors": "Behandelte Tool-Fehler",
+    "tool_error_withheld": "Text zurückgehalten",
+    "tool_error_passed": "unverändert weitergegeben",
+    "tool_error_checked": "geprüft, nichts zu maskieren",
+    "tool_error_redacted": "redigiert: {spans}",
+    "full": "Vollständiger Nachweis",
+    "explain": {
+      "breach": "Du hast eine Person namentlich genannt — dieser Name ging im Klartext an das Modell.",
+      "boundary": "Rohe Tool-Ergebnisse blieben server-seitig hinter der Data-Plane-Boundary — das Modell sah nur einen identitätsfreien Digest.",
+      "mixed": "Die internierten Tool-Ergebnisse blieben server-seitig hinter der Data-Plane-Boundary — von ihnen sah das Modell nur einen identitätsfreien Digest. Die oben aufgeführten Bypass-Tools sind die Ausnahme.",
+      "bypassed": "Der Operator hat für mindestens ein Plugin den Privacy-Mode auf »Bypass« gestellt — dessen Tool-Ergebnisse erreichten das Modell unmaskiert. Eingesetzt für vertrauenswürdige interne Quellen, deren Inhalte der Privacy Shield strukturell nicht sinnvoll digestieren kann.",
+      "prompt_masked": "In deiner eigenen Nachricht erkannte Identifikatoren wurden vor dem Modellaufruf durch Pseudonyme ersetzt und in der Antwort wiederhergestellt.",
+      "context_masked": "Identifikatoren in abgerufenen oder wiederholten früheren Unterhaltungen wurden vor dem Modellaufruf durch Pseudonyme ersetzt und in der Antwort wiederhergestellt. Deine eigene Nachricht zählt hier nicht mit.",
+      "name_detector_failed": "Der Namensdetektor (C1) ist in diesem Turn ausgefallen. Für den Rest des Turns liefen nur die Muster-Detektoren, deshalb erreichten Personennamen in diesem Turn das Modell unmaskiert.",
+      "name_detector_off": "Personennamen werden nicht erkannt: Es ist kein Namensdetektor (C1) eingerichtet, deshalb wurden nur feste Formate wie E-Mail-Adressen und IBANs maskiert. Namen in diesem Text erreichten das Modell unmaskiert.",
+      "structured": "Ein verbundenes Tool lieferte strukturierte Daten. Sie erreichten den Browser — die vertrauenswürdige Seite — aber nie das Modell, das nur den internen Digest sah. Hier zur Transparenz aufgeführt; es wurde nichts maskiert, weil auf diesem Pfad nichts zu maskieren war.",
+      "verifier": "Die Antwortprüfung hat ihre Modellanfragen unter den Datenschutzregeln dieser Anfrage gestellt: deine Nachricht so, wie das Modell sie gesehen hat, die Antwort des Modells und Belege aus dem Wissensgraphen, in denen Namen und Kennungen durch Platzhalter ersetzt wurden. Dieser Beleg wurde erst nach diesen Anfragen abgeschlossen.",
+      "tool_errors": "In diesem Turn ist ein Tool fehlgeschlagen. Den Text einer Exception hat das Modell nie gesehen — nur die Fehlerklasse, einen Code und eine Referenz, unter der ein Operator den Fehler im Server-Log findet. Einen Fehlertext, den ein Tool zurückgab, hat der Privacy Shield auf personenbezogene Daten geprüft und maskiert oder zurückgehalten, wenn er sich nicht prüfen ließ. Die Anmeldeaufforderung eines verbundenen Servers geht unverändert weiter; sie enthält keine Tool-Daten."
+    }
+  },
+  "report": {
+    "title": "Übersehenen Wert melden",
+    "hint": "Der hier eingegebene Begriff wird unverändert in der Operator-Review-Queue gespeichert und kann dort zur Deny-List-Regel werden.",
+    "term": "Der Wert, der hätte maskiert werden sollen",
+    "context": "Kontext",
+    "submit": "Melden",
+    "sent_title": "Gemeldet",
+    "sent": "Ein Admin prüft die Meldung unter Datenschutz, Meldungen."
+  },
+  "usage": {
+    "title": "Agent-Nutzung",
+    "calls": "{count, plural, one {# Aufruf} other {# Aufrufe}}",
+    "empty": "Noch keine Aufrufe in dieser Sitzung.",
+    "offset": "nach {seconds} s",
+    "iterations": "{count, plural, one {# innere Iteration} other {# innere Iterationen}}",
+    "note": "Nur oberste Ebene. Innere Iterationen zählen nicht als eigene Aufrufe."
+  },
+  "walk": {
+    "title": "Graph-Walk",
+    "counts": "{roots, plural, one {# Wurzel} other {# Wurzeln}} · {nodes} Knoten · {inserted} neu geschrieben",
+    "empty": "Noch kein Walk in dieser Sitzung",
+    "graph_label": "Graph des letzten Turns",
+    "list": "Knoten nach Sprung",
+    "hop": "Sprung {hop}",
+    "hop_roots": "Wurzeln",
+    "new": "neu",
+    "summary": "{found, plural, =0 {Kein vorhandenes Wissen beteiligt, alles neu geschrieben.} other {{inserted, plural, =0 {Aus vorhandenem Wissen abgerufen, nichts neu geschrieben.} other {{found} aus vorhandenem Wissen, {inserted} neu geschrieben.}}}}",
+    "legend_known": "vorhanden",
+    "legend_new": "neu geschrieben",
+    "kind": {
+      "session": "Sitzung",
+      "turn": "Turn",
+      "odoo_entity": "Odoo",
+      "confluence_page": "Confluence",
+      "plugin_entity": "Entität",
+      "user": "Nutzer",
+      "channel_identity": "Kanal",
+      "run": "Lauf",
+      "agent_invocation": "Agent",
+      "tool_call": "Tool",
+      "fact": "Fakt",
+      "memorable_knowledge": "Wissen",
+      "palaia_excerpt": "Auszug",
+      "inconsistency": "Widerspruch",
+      "merge_candidate": "Duplikat",
+      "excerpt_merge_candidate": "Duplikat",
+      "topic": "Thema",
+      "plan": "Plan",
+      "plan_step": "Schritt",
+      "process": "Prozess"
+    }
+  },
+  "memory_effect": {
+    "title": "Gedächtnis-Wirkung",
+    "stored": "gespeichert",
+    "dropped": "verworfen",
+    "score": "Score {score}",
+    "empty": "Für den letzten Turn nicht gemeldet.",
+    "details": "Details",
+    "visibility": "Sichtbarkeit",
+    "embedding": "Embedding",
+    "private_blocks": "'<private>'-Blöcke entfernt",
+    "hint_tags": "'<palaia-hint>'-Tags",
+    "entities": "{count, plural, one {# verknüpfte Entität} other {# verknüpfte Entitäten}}"
+  }
+}

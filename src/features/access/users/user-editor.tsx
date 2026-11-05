@@ -1,0 +1,273 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+
+import {
+  Button,
+  Code,
+  ConfirmAction,
+  Divider,
+  ErrorBlock,
+  Fact,
+  FactGrid,
+  Field,
+  Hint,
+  Row,
+  Stack,
+  Status,
+  Switch,
+  TextInput,
+} from "@/components/ui";
+import {
+  type AdminUser,
+  ApiError,
+  deleteAdminUser,
+  resetAdminUserPassword,
+  updateAdminUser,
+} from "@/lib/core/api";
+
+import { USERS_PATH } from "../paths";
+import { passwordError, providerLabel } from "./user-text";
+
+function ProfileForm({
+  user,
+  self,
+  onSaved,
+}: {
+  user: AdminUser;
+  self: boolean;
+  onSaved: (user: AdminUser) => void;
+}) {
+  const t = useTranslations("users");
+  const [displayName, setDisplayName] = useState(user.display_name);
+  const [active, setActive] = useState(user.status === "active");
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<unknown>(undefined);
+  const [lockout, setLockout] = useState(false);
+
+  const save = async () => {
+    setBusy(true);
+    setSaved(false);
+    setLockout(false);
+    setError(undefined);
+    await updateAdminUser(user.id, {
+      display_name: displayName,
+      status: active ? "active" : "disabled",
+    })
+      .then((result) => {
+        setSaved(true);
+        onSaved(result.user);
+        return result;
+      })
+      .catch((cause: unknown) => {
+        if (
+          cause instanceof ApiError &&
+          cause.body.includes("admin_users.self_lockout")
+        ) {
+          setActive(true);
+          setLockout(true);
+          return;
+        }
+        setError(cause);
+      });
+    setBusy(false);
+  };
+
+  return (
+    <>
+      <Field label={t("field.display_name")}>
+        <TextInput
+          value={displayName}
+          placeholder={user.email}
+          onChange={(event) => {
+            setSaved(false);
+            setDisplayName(event.target.value);
+          }}
+        />
+      </Field>
+      <Switch
+        checked={active}
+        disabled={self}
+        label={t("field.active")}
+        description={self ? t("self.no_disable") : t("field.active_hint")}
+        onChange={(value) => {
+          setSaved(false);
+          setActive(value);
+        }}
+      />
+      <Row gap={12}>
+        <Button
+          size={32}
+          variant="primary"
+          loading={busy}
+          onClick={() => void save()}
+        >
+          {t("button.save")}
+        </Button>
+        {saved && <Status tone="ok">{t("saved.profile")}</Status>}
+        {lockout && <Status tone="down">{t("self.no_disable")}</Status>}
+      </Row>
+      {error != null && <ErrorBlock error={error} />}
+    </>
+  );
+}
+
+function PasswordForm({ user }: { user: AdminUser }) {
+  const t = useTranslations("users");
+  const [password, setPassword] = useState("");
+  const [invalid, setInvalid] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<unknown>(undefined);
+
+  const reset = async () => {
+    setDone(false);
+    setError(undefined);
+    const problem = passwordError(password, t);
+    setInvalid(problem);
+    if (problem) return;
+    setBusy(true);
+    await resetAdminUserPassword(user.id, password)
+      .then(() => {
+        setDone(true);
+        setPassword("");
+        return undefined;
+      })
+      .catch((cause: unknown) => {
+        if (
+          cause instanceof ApiError &&
+          cause.code === "admin_users.not_local"
+        ) {
+          setInvalid(t("validation.not_local"));
+          return;
+        }
+        if (
+          cause instanceof ApiError &&
+          cause.code === "admin_users.password_too_short"
+        ) {
+          setInvalid(t("validation.password_short"));
+          return;
+        }
+        setError(cause);
+      });
+    setBusy(false);
+  };
+
+  return (
+    <>
+      <Field
+        label={t("field.new_password")}
+        hint={t("field.new_password_hint")}
+        error={invalid ?? undefined}
+      >
+        <TextInput
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+      </Field>
+      <Button size={32} loading={busy} onClick={() => void reset()}>
+        {t("button.reset_password")}
+      </Button>
+      {done && <Status tone="ok">{t("saved.password")}</Status>}
+      {error != null && <ErrorBlock error={error} />}
+    </>
+  );
+}
+
+function DeleteRow({
+  user,
+  self,
+  onDeleted,
+}: {
+  user: AdminUser;
+  self: boolean;
+  onDeleted: () => void;
+}) {
+  const t = useTranslations("users");
+  return (
+    <div className="flex min-w-0 items-center justify-between gap-12">
+      <div className="flex min-w-0 flex-col gap-2">
+        <span className="text-14 font-medium text-ink">
+          {t("delete.title")}
+        </span>
+        <Hint>{self ? t("self.no_delete") : t("delete.text")}</Hint>
+      </div>
+      <ConfirmAction
+        level={2}
+        tone="down"
+        title={t("delete.confirm_title", { email: user.email })}
+        confirmLabel={t("button.delete_confirm")}
+        acknowledgeLabel={t("delete.acknowledge")}
+        onConfirm={() => deleteAdminUser(user.id).then(onDeleted)}
+        trigger={({ start, busy }) => (
+          <Button
+            size={32}
+            variant="danger"
+            disabled={self}
+            loading={busy}
+            onClick={start}
+          >
+            {t("button.delete")}
+          </Button>
+        )}
+      >
+        <span className="text-14 leading-[1.5] text-text">
+          {t("delete.confirm_text")}
+        </span>
+      </ConfirmAction>
+    </div>
+  );
+}
+
+export type UserEditorProps = {
+  user: AdminUser;
+  self: boolean;
+  /** The only active account left: it is the one signed in. */
+  lastActive: boolean;
+  onSaved: (user: AdminUser) => void;
+  onDeleted?: () => void;
+};
+
+export function UserEditor({
+  user,
+  self,
+  lastActive,
+  onSaved,
+  onDeleted,
+}: UserEditorProps) {
+  const t = useTranslations("users");
+  const router = useRouter();
+  const local = user.provider === "local";
+  return (
+    <Stack>
+      <FactGrid columns={3}>
+        <Fact label={t("field.email")}>{user.email}</Fact>
+        <Fact label={t("table.provider")}>
+          {providerLabel(user.provider, t)}
+        </Fact>
+        <Fact label={t("field.id")}>
+          <Code>{user.id}</Code>
+        </Fact>
+      </FactGrid>
+      {self && lastActive && <Hint>{t("self.last_admin")}</Hint>}
+      <ProfileForm user={user} self={self} onSaved={onSaved} />
+      {local && (
+        <>
+          <Divider />
+          <PasswordForm user={user} />
+        </>
+      )}
+      <Divider />
+      <DeleteRow
+        user={user}
+        self={self}
+        onDeleted={onDeleted ?? (() => router.replace(USERS_PATH))}
+      />
+    </Stack>
+  );
+}

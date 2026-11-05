@@ -1,0 +1,25 @@
+{
+  "area": {
+    "title": "Knowledge"
+  },
+  "kind": {
+    "decision": "decision",
+    "insight": "insight",
+    "preference": "preference",
+    "reference": "reference"
+  },
+  "session": {
+    "expired": "Your session has expired.",
+    "expired_todo": "Sign in again. You will come back here afterwards.",
+    "sign_in": "Sign in again",
+    "forbidden": "You do not have access to this area.",
+    "forbidden_todo": "Check your account or ask someone with admin access."
+  },
+  "time": {
+    "now": "just now",
+    "minutes_ago": "{count} min ago",
+    "hours_ago": "{count} h ago",
+    "yesterday": "yesterday",
+    "seconds": "{value} s"
+  }
+}

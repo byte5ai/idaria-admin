@@ -1,0 +1,28 @@
+{
+  "page": {
+    "title": "Storage",
+    "description": "Set the memory storage backend and delete memory selectively. Changing the backend takes effect only after a restart."
+  },
+  "state": {
+    "pane": "Current state",
+    "backend": "Active backend",
+    "env_default": "Environment default",
+    "provider": "Active provider",
+    "set": "set",
+    "not_set": "not set",
+    "restart_title": "Restart pending",
+    "restart_body": "A change is saved but not active yet."
+  },
+  "choice": {
+    "pane": "Choose backend",
+    "postgres": "Postgres",
+    "inmemory": "In-memory (volatile, no database)",
+    "needs_database": "requires DATABASE_URL",
+    "save": "Save choice",
+    "saved": "Backend {backend} saved, restart required"
+  },
+  "error": {
+    "database_url": "Postgres requires DATABASE_URL. Set it and restart.",
+    "no_provider": "No memory provider registered, the choice cannot be saved."
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "page": {
+    "title": "Registries",
+    "description": "Quellen, aus denen omadia Plugins und MCP-Server bezieht.",
+    "plugins_hint": "Quellen, aus denen der Store Plugins bezieht. Neue Instanzen starten mit <code>hub.omadia.ai</code>. Änderungen wirken ohne Neustart, eine geleerte Liste bleibt leer.",
+    "mcp_hint": "Kataloge, die der MCP-Marktplatz durchsucht. Bereits importierte Server bleiben bestehen, wenn du eine Registry entfernst."
+  },
+  "tab": {
+    "label": "Registry-Art",
+    "plugins": "Plugins",
+    "mcp": "MCP-Server"
+  },
+  "add": {
+    "pane": "Registry hinzufügen"
+  },
+  "list": {
+    "pane": "Registries",
+    "hint": "Token sind nur schreibbar und werden nie angezeigt.",
+    "index": "Letzter Index-Abruf",
+    "empty": "Keine Registries konfiguriert.",
+    "empty_hint": "Ohne Registry zeigt der Store nur Lokales."
+  },
+  "field": {
+    "name": "Name",
+    "url": "URL",
+    "token": "Token",
+    "optional": "optional",
+    "replace_token": "Token ersetzen",
+    "token_hint": "nur für private Registries",
+    "token_unchanged": "unverändert",
+    "token_none": "keiner"
+  },
+  "token": {
+    "set": "gesetzt",
+    "public": "öffentlich"
+  },
+  "state": {
+    "unchecked": "noch nicht geprüft",
+    "reachable": "erreichbar · {count, plural, one {# Plugin} other {# Plugins}}",
+    "unreachable": "nicht erreichbar",
+    "detail": "Technisches Detail"
+  },
+  "reason": {
+    "timeout": "Zeitüberschreitung.",
+    "network": "Netzwerkfehler.",
+    "http": "HTTP-Fehler.",
+    "badIndex": "Ungültiger Index.",
+    "tooLarge": "Index zu groß.",
+    "unknown": "Unbekannter Fehler."
+  },
+  "button": {
+    "add": "Hinzufügen",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "edit": "Bearbeiten",
+    "remove": "Registry entfernen",
+    "remove_token": "Token entfernen",
+    "actions": "Aktionen für {name}"
+  },
+  "remove": {
+    "title": "Registry {name} entfernen?",
+    "body": "Plugins aus dieser Quelle tauchen nicht mehr im Store auf. Installierte Plugins bleiben."
+  },
+  "error": {
+    "duplicate": "Eine Registry mit diesem Namen existiert bereits.",
+    "invalid_url": "Die URL ist ungültig, http(s) ist Pflicht.",
+    "invalid_name": "Der Name darf nur Buchstaben, Ziffern und . _ - enthalten.",
+    "missing_fields": "Name und URL sind Pflicht.",
+    "not_found": "Registry nicht gefunden.",
+    "generic": "Fehler {status}."
+  }
+}

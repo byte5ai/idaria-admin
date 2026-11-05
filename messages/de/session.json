@@ -1,0 +1,59 @@
+{
+  "warning": {
+    "title": "Deine Sitzung läuft ab",
+    "body": "Ungespeicherte Eingaben bleiben erhalten, solange du verlängerst.",
+    "refused": "Kann nicht weiter verlängert werden.",
+    "failed": "Verlängern hat nicht geklappt.",
+    "cap": "Maximale Dauer erreicht."
+  },
+  "button": {
+    "still_here": "Ich bin noch da",
+    "renewing": "Verlängere …",
+    "later": "Später",
+    "relogin": "Neu anmelden",
+    "relogin_now": "Jetzt anmelden",
+    "retry": "Erneut versuchen",
+    "dismiss": "Ausblenden"
+  },
+  "renewed": "Sitzung bis {time}",
+  "expired": {
+    "title": "Sitzung abgelaufen",
+    "body": "Du warst länger als 4 Stunden nicht aktiv. Melde dich neu an, du landest wieder auf dieser Seite."
+  },
+  "ended": {
+    "title": "Sitzung beendet",
+    "body": "Du wurdest auf einem anderen Gerät abgemeldet oder ein Admin hat die Sitzung beendet."
+  },
+  "readiness": {
+    "no_llm_access": {
+      "title": "Orchestratoren antworten gerade nicht.",
+      "body": "Kein LLM-Zugang eingerichtet. Chats und Routinen laufen erst, wenn ein Provider verbunden ist.",
+      "action": "LLM-Zugang einrichten"
+    },
+    "no_assignment": {
+      "title": "Orchestratoren antworten gerade nicht.",
+      "body": "Zugang da, aber der Orchestrator ist keinem Provider zugeordnet.",
+      "action": "LLM-Zugang öffnen"
+    },
+    "unknown": {
+      "title": "Orchestratoren antworten gerade nicht.",
+      "body": "Zugang und Zuordnung stehen, die Laufzeit antwortet trotzdem nicht.",
+      "action": "LLM-Zugang öffnen"
+    },
+    "unreachable": {
+      "title": "Orchestratoren antworten gerade nicht.",
+      "body": "Die Middleware ist nicht erreichbar.",
+      "action": "Update öffnen"
+    },
+    "database_unavailable": {
+      "title": "Orchestratoren antworten gerade nicht.",
+      "body": "Die Datenbank ist nicht erreichbar.",
+      "action": "Plattform öffnen"
+    }
+  },
+  "dev_key": {
+    "title": "Entwicklungs-Master-Key in Verwendung.",
+    "body": "{which, select, vault {VAULT_KEY ist} keychain {CREDENTIAL_KEYCHAIN_KEY ist} other {VAULT_KEY und CREDENTIAL_KEYCHAIN_KEY sind}} nicht gesetzt. Der Key liegt deshalb in einer Dev-Datei neben den Daten, die er verschlüsselt. Für lokale Entwicklung in Ordnung, nicht für Produktion.",
+    "action": "Plattform öffnen"
+  }
+}
