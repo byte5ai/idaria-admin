@@ -152,14 +152,14 @@
     "client_secret_qualifier": "Geheimnis · Tresor",
     "client_secret_hint": "Optional.",
     "client_secret_unset": "nicht gesetzt",
-    "hint_cimd": "Der Server erkennt omadia über ein Metadaten-Dokument. Einfach verbinden und anmelden.",
-    "hint_brokered": "Der Server registriert omadia automatisch. Einfach verbinden und anmelden.",
+    "hint_cimd": "Der Server erkennt idaria über ein Metadaten-Dokument. Einfach verbinden und anmelden.",
+    "hint_brokered": "Der Server registriert idaria automatisch. Einfach verbinden und anmelden.",
     "hint_delegated": "Der Server delegiert die Anmeldung an {host}.",
     "continue_login": "Weiter zum Login bei {host}",
     "after_login": "Öffnet einen neuen Tab. Der Status prüft sich bei der Rückkehr selbst.",
     "continue_login_unknown": "Weiter zum Login",
     "not_detected": "keine Anmeldung erkannt",
-    "not_detected_hint": "Verlangt der Server trotzdem eine Anmeldung, hat er gerade nicht rechtzeitig geantwortet. omadia fragt nach rund 5 Minuten neu."
+    "not_detected_hint": "Verlangt der Server trotzdem eine Anmeldung, hat er gerade nicht rechtzeitig geantwortet. idaria fragt nach rund 5 Minuten neu."
   },
   "delegation": {
     "title": "Handelnde Identität",

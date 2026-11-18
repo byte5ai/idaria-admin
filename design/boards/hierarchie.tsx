@@ -222,7 +222,7 @@ export default function Hierarchie() {
                     />
                   </div>
                   <span className="text-13 leading-[1.45] text-meta">
-                    Ohne Pfad. omadia hängt /xmlrpc selbst an.
+                    Ohne Pfad. idaria hängt /xmlrpc selbst an.
                   </span>
                 </div>
               </div>

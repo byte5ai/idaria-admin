@@ -23,7 +23,7 @@
       "expires_in": "The code expires in {seconds} seconds.",
       "consent_hint": "If the sign-in page asks for approval first: approve here, then enter the code.",
       "consent_link": "Open the consent page",
-      "waiting": "omadia is waiting for the sign-in to finish. This page updates by itself."
+      "waiting": "idaria is waiting for the sign-in to finish. This page updates by itself."
     },
     "signed_in": {
       "badge": "Signed in",
@@ -33,10 +33,10 @@
       "token_expires": "Current access token valid until",
       "tenant": "Tenant",
       "scopes": "Permissions",
-      "stale_note": "The current access token has expired, not a fault, and nothing to act on. omadia renews it before the next use and the sign-in stays valid.",
+      "stale_note": "The current access token has expired, not a fault, and nothing to act on. idaria renews it before the next use and the sign-in stays valid.",
       "self_renewing": "The sign-in stays valid and renews itself. You only have to sign in again when this panel says the sign-in is missing.",
       "technical_heading": "Technical details",
-      "token_expires_hint": "Microsoft sets the access token lifetime (roughly 60 to 90 minutes) and it cannot be configured. It says nothing about the sign-in: omadia fetches a fresh token before each use."
+      "token_expires_hint": "Microsoft sets the access token lifetime (roughly 60 to 90 minutes) and it cannot be configured. It says nothing about the sign-in: idaria fetches a fresh token before each use."
     },
     "expired": {
       "headline": "The sign-in code expired.",

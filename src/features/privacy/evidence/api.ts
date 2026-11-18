@@ -36,7 +36,7 @@ function fileNameOf(header: string | null): string {
   const match = header?.match(/filename="?([^";]+)"?/);
   return (
     match?.[1] ??
-    `omadia-audit-export-${new Date().toISOString().slice(0, 10)}.jsonl`
+    `idaria-audit-export-${new Date().toISOString().slice(0, 10)}.jsonl`
   );
 }
 

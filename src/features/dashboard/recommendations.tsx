@@ -112,7 +112,7 @@ function Recommendation({
           external
           href={requestUrl(
             `[Plugin request] ${name}`,
-            `Business case: ${caseName}\nCategory: ${categoryName}\nPlugin: ${name} (${id})\n\nRequested from the omadia onboarding.`,
+            `Business case: ${caseName}\nCategory: ${categoryName}\nPlugin: ${name} (${id})\n\nRequested from the idaria onboarding.`,
           )}
         >
           {t("plugin.request")}

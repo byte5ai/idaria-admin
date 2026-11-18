@@ -13,7 +13,7 @@ export default function Freigaben() {
             <span className="inline-flex items-center gap-8">
               <Mark size={18} />
               <span className="text-15 font-medium text-ink font-stretch-[108%]">
-                omadia
+                idaria
               </span>
               <span className="text-15 font-light text-meta">Admin</span>
             </span>

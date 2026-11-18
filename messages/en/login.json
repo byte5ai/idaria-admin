@@ -1,7 +1,7 @@
 {
   "title": "Sign in",
-  "subtitle": "omadia admin",
-  "subtitle_instance": "{instance} · omadia admin",
+  "subtitle": "idaria admin",
+  "subtitle_instance": "{instance} · idaria admin",
   "loading": "Loading sign-in",
   "label": {
     "email": "Email",
@@ -33,7 +33,7 @@
     "body": "Sign in with your account."
   },
   "footer": {
-    "session_hint": "After 4 hours omadia asks whether you are still there.",
+    "session_hint": "After 4 hours idaria asks whether you are still there.",
     "help": "Help"
   }
 }

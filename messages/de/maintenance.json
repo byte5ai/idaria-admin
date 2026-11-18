@@ -7,7 +7,7 @@
     "detail": "Details"
   },
   "description": {
-    "page": "Widersprüche und Duplikate im Gedächtnis auflösen. Ein LLM erkennt Widersprüche, Duplikate findet omadia kostenlos über Embeddings."
+    "page": "Widersprüche und Duplikate im Gedächtnis auflösen. Ein LLM erkennt Widersprüche, Duplikate findet idaria kostenlos über Embeddings."
   },
   "button": {
     "reload": "Aktualisieren",
@@ -60,8 +60,8 @@
     "calls_none": "keine",
     "cost_about": "ca. {cost} $",
     "cost_none": "keine LLM-Kosten",
-    "cost_hint_llm": "Bis zu fünf Aufrufe pro Memory. Über {threshold} fragt omadia immer nach.",
-    "cost_hint_embedding": "Reiner Embedding-Vergleich. Über {threshold} fragt omadia nach, weil der Lauf die Datenbank belastet.",
+    "cost_hint_llm": "Bis zu fünf Aufrufe pro Memory. Über {threshold} fragt idaria immer nach.",
+    "cost_hint_embedding": "Reiner Embedding-Vergleich. Über {threshold} fragt idaria nach, weil der Lauf die Datenbank belastet.",
     "receipt_label": "Ergebnis · {duration}",
     "receipt_created_inconsistencies": "{count, plural, one {# neuer Widerspruch} other {# neue Widersprüche}}",
     "receipt_created_memories": "{count, plural, one {# neues Duplikat} other {# neue Duplikate}}",

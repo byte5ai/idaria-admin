@@ -109,7 +109,7 @@ Aufbau: `<Pane flush title="…"><TableScroll><Table><thead><tr><Th/></tr></thea
 
 ## Warten
 
-Skeleton, wo die Form bekannt ist. Agent-Punkt nur, wo omadia denkt. Technische Jobs: Kette mit Strahl. Kein Spinner.
+Skeleton, wo die Form bekannt ist. Agent-Punkt nur, wo idaria denkt. Technische Jobs: Kette mit Strahl. Kein Spinner.
 
 | Baustein | Props | Board |
 |---|---|---|

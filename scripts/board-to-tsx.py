@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Converts a design board (.dc.html) into a static TSX reference.
 
-Inline styles become Tailwind classes against the omadia theme, colors become
+Inline styles become Tailwind classes against the idaria theme, colors become
 tokens and the 16 px strokes become <Icon>. The result is the literal markup of
 the board; pages copy from it, nothing imports it.
 """

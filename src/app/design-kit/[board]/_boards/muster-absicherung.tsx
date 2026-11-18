@@ -170,7 +170,7 @@ export function MusterAbsicherung() {
                 <Fact label="Geschätzte Kosten">ca. 2,40 $</Fact>
               </FactGrid>
               <Hint>
-                Bis zu fünf Aufrufe pro Memory. Über 25 fragt omadia immer nach.
+                Bis zu fünf Aufrufe pro Memory. Über 25 fragt idaria immer nach.
               </Hint>
             </Stack>
           </ConfirmPanel>

@@ -13,7 +13,7 @@ export default function Dashboard() {
             <span className="inline-flex items-center gap-8">
               <Mark size={18} />
               <span className="text-15 font-medium text-ink font-stretch-[108%]">
-                omadia
+                idaria
               </span>
               <span className="text-15 font-light text-meta">Admin</span>
             </span>
@@ -171,7 +171,7 @@ export default function Dashboard() {
             <header className="flex flex-col gap-12">
               <div className="flex flex-wrap items-center justify-between gap-12">
                 <span className="text-13 text-meta">
-                  Übersicht · omadia 1.14.2 · byte5-prod
+                  Übersicht · idaria 1.14.2 · byte5-prod
                 </span>
                 <span className="text-13 text-meta">
                   Stand 09:41, frisch bei jedem Aufruf

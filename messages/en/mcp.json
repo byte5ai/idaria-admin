@@ -152,14 +152,14 @@
     "client_secret_qualifier": "Secret · Vault",
     "client_secret_hint": "Optional.",
     "client_secret_unset": "not set",
-    "hint_cimd": "The server recognizes omadia through a metadata document. Just connect and sign in.",
-    "hint_brokered": "The server registers omadia automatically. Just connect and sign in.",
+    "hint_cimd": "The server recognizes idaria through a metadata document. Just connect and sign in.",
+    "hint_brokered": "The server registers idaria automatically. Just connect and sign in.",
     "hint_delegated": "The server delegates sign-in to {host}.",
     "continue_login": "Continue to login at {host}",
     "after_login": "Opens a new tab. The status checks itself when you return.",
     "continue_login_unknown": "Continue to login",
     "not_detected": "no sign-in detected",
-    "not_detected_hint": "If the server does require sign-in, it did not answer in time. omadia asks again after about 5 minutes."
+    "not_detected_hint": "If the server does require sign-in, it did not answer in time. idaria asks again after about 5 minutes."
   },
   "delegation": {
     "title": "Acting identity",

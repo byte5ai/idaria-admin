@@ -13,7 +13,7 @@ export default function Builder() {
             <span className="inline-flex items-center gap-8">
               <Mark size={18} />
               <span className="text-15 font-medium text-ink font-stretch-[108%]">
-                omadia
+                idaria
               </span>
               <span className="text-15 font-light text-meta">Admin</span>
             </span>
@@ -382,7 +382,7 @@ export default function Builder() {
                     <div className="flex items-center gap-10">
                       <svg
                         role="img"
-                        aria-label="omadia arbeitet"
+                        aria-label="idaria arbeitet"
                         width="22"
                         height="22"
                         viewBox="0 0 22 22"

@@ -38,10 +38,10 @@ export default function Main() {
         </svg>
         <div className="relative flex flex-col gap-48">
           <div className="relative flex flex-col gap-18">
-            <p className="m-0 text-15 text-meta">omadia Admin · Konzept</p>
+            <p className="m-0 text-15 text-meta">idaria Admin · Konzept</p>
             <h1 className="m-0 max-w-[18ch] text-56 leading-[1.08] font-light tracking-[-1.8px] text-ink">
               <span className="text-dim">
-                omadia UI ist der Raum, in dem Menschen arbeiten.
+                idaria UI ist der Raum, in dem Menschen arbeiten.
               </span>{" "}
               Das Admin ist der Raum hinter der Blende.
             </h1>
@@ -88,7 +88,7 @@ export default function Main() {
             <div className="flex flex-col gap-8 border-t border-t-line-strong px-0 pt-18 pb-0">
               <span className="font-mono text-12 text-meta">04</span>
               <span className="text-17 font-medium text-ink">
-                Der Punkt nur, wo omadia denkt
+                Der Punkt nur, wo idaria denkt
               </span>
               <span className="text-14 leading-[1.55] text-text">
                 Builder-KI, Tiefenscans, Umformulieren und Debug-Chat zeigen den

@@ -31,7 +31,7 @@
     "preview": "Preview in your browser, nothing uploaded yet.",
     "preview_partial": "Preview of the first rows in your browser, nothing uploaded yet.",
     "preview_empty": "This file has no rows.",
-    "preview_excel": "omadia shows Excel files after the import. Nothing uploaded yet.",
+    "preview_excel": "idaria shows Excel files after the import. Nothing uploaded yet.",
     "name": "Name (optional)",
     "name_hint": "Defaults to the file name. With several sheets, the sheet name is appended.",
     "start": "Import",

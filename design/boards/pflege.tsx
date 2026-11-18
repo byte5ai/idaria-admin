@@ -13,7 +13,7 @@ export default function Pflege() {
             <span className="inline-flex items-center gap-8">
               <Mark size={18} />
               <span className="text-15 font-medium text-ink font-stretch-[108%]">
-                omadia
+                idaria
               </span>
               <span className="text-15 font-light text-meta">Admin</span>
             </span>
@@ -271,7 +271,7 @@ export default function Pflege() {
                   </p>
                   <p className="m-0 max-w-[72ch] text-14 leading-[1.5] text-meta">
                     Widersprüche und Duplikate im Gedächtnis auflösen. Ein LLM
-                    erkennt Widersprüche, Duplikate findet omadia kostenlos über
+                    erkennt Widersprüche, Duplikate findet idaria kostenlos über
                     Embeddings.
                   </p>
                 </div>

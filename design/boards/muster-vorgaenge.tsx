@@ -259,7 +259,7 @@ export default function MusterVorgaenge() {
               </h2>
               <p className="m-0 max-w-[70ch] text-14 leading-[1.5] text-text">
                 Erst kostenlose Zahlen, dann der Lauf, dann eine Quittung mit
-                Gründen. Wo omadia selbst prüft, steht der Punkt.
+                Gründen. Wo idaria selbst prüft, steht der Punkt.
               </p>
             </div>
             <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-12">
@@ -294,7 +294,7 @@ export default function MusterVorgaenge() {
                     <div className="flex min-w-0 flex-wrap items-center justify-start gap-8">
                       <svg
                         role="img"
-                        aria-label="omadia arbeitet"
+                        aria-label="idaria arbeitet"
                         width="22"
                         height="22"
                         viewBox="0 0 22 22"

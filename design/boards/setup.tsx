@@ -46,7 +46,7 @@ export default function Setup() {
           <span className="inline-flex items-center gap-8">
             <Mark size={18} />
             <span className="text-15 font-medium text-ink font-stretch-[108%]">
-              omadia
+              idaria
             </span>
             <span className="text-15 font-light text-meta">Admin</span>
           </span>
@@ -75,7 +75,7 @@ export default function Setup() {
                 Erster Admin
               </h1>
               <p className="m-0 text-15 leading-[1.5] text-text">
-                Leg das Konto an, mit dem du omadia verwaltest. Einen LLM-Key
+                Leg das Konto an, mit dem du idaria verwaltest. Einen LLM-Key
                 brauchst du dafür nicht, den verbindest du danach unter
                 LLM-Zugang.
               </p>

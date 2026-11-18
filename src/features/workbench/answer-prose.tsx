@@ -138,7 +138,7 @@ const COMPONENTS: Components = {
   ),
 };
 
-/** The voice of omadia: `app-voice`, quieter than the interface. */
+/** The voice of idaria: `app-voice`, quieter than the interface. */
 export function AnswerProse({
   source,
   maskedValues,

@@ -19,7 +19,7 @@
     },
     "cli_not_installed": {
       "question": "Eine Abo-CLI wird als nicht installiert angezeigt",
-      "answer": "Die CLI muss auf dem Server installiert sein, der omadia betreibt, nicht auf deinem Laptop. Unter LLM-Zugang steht der genaue Befehl, danach erneut prüfen.",
+      "answer": "Die CLI muss auf dem Server installiert sein, der idaria betreibt, nicht auf deinem Laptop. Unter LLM-Zugang steht der genaue Befehl, danach erneut prüfen.",
       "action": "LLM-Zugang öffnen"
     },
     "no_models": {

@@ -556,7 +556,7 @@
         "next": "Nothing is wrong with the configuration. Start provisioning again in a few minutes; it resumes from the last step that succeeded."
       },
       "unknown": {
-        "what": "Provisioning stopped for a reason omadia cannot classify.",
+        "what": "Provisioning stopped for a reason idaria cannot classify.",
         "next": "Read the technical detail below, fix the cause, then start provisioning again."
       },
       "config_sync_failed": {
@@ -566,7 +566,7 @@
       },
       "bot_handle_unavailable": {
         "what": "Microsoft refused the bot name: it is already registered to another bot application.",
-        "next": "Azure bot handles share one global namespace across every Azure customer, like a domain name, not a name inside your tenant. omadia already qualifies the handle automatically with the app registration's id, so this name is taken even in its qualified form. Give the orchestrator a different bot slug and start provisioning again."
+        "next": "Azure bot handles share one global namespace across every Azure customer, like a domain name, not a name inside your tenant. idaria already qualifies the handle automatically with the app registration's id, so this name is taken even in its qualified form. Give the orchestrator a different bot slug and start provisioning again."
       },
       "tenant_sign_in_link": "Go to the Teams sign-in for this tenant",
       "delegated_sign_in_required": {
@@ -870,11 +870,11 @@
     "mode_cimd": "Metadata document",
     "mode_dcr": "Auto-registered",
     "mode_manual": "Registered app",
-    "cimd_badge_why": "This server accepts a client ID metadata document, so omadia identifies itself by a URL this deployment publishes. No app registration was needed.",
-    "mode_dcr_why": "This server registered omadia automatically (dynamic client registration). The MCP spec is phasing this out in favour of metadata documents, but it keeps working, there is nothing to do.",
-    "mode_manual_why": "omadia uses an OAuth app you registered once at this issuer. This is the standard path for Microsoft Entra ID and Okta and stays fully supported.",
-    "hint_cimd": "This server identifies omadia by a metadata document published on this deployment, nothing to register, just connect and log in.",
-    "cimd_unreachable": "This server would accept a client ID metadata document, but this deployment cannot publish one it can fetch. That usually means omadia is not reachable from the internet, normal for an on-premises install, since the identity provider has to fetch the document itself.",
+    "cimd_badge_why": "This server accepts a client ID metadata document, so idaria identifies itself by a URL this deployment publishes. No app registration was needed.",
+    "mode_dcr_why": "This server registered idaria automatically (dynamic client registration). The MCP spec is phasing this out in favour of metadata documents, but it keeps working, there is nothing to do.",
+    "mode_manual_why": "idaria uses an OAuth app you registered once at this issuer. This is the standard path for Microsoft Entra ID and Okta and stays fully supported.",
+    "hint_cimd": "This server identifies idaria by a metadata document published on this deployment, nothing to register, just connect and log in.",
+    "cimd_unreachable": "This server would accept a client ID metadata document, but this deployment cannot publish one it can fetch. That usually means idaria is not reachable from the internet, normal for an on-premises install, since the identity provider has to fetch the document itself.",
     "cimd_unreachable_reason": "Reason",
     "manual_still_supported": "Nothing is broken: register a one-time OAuth app for this issuer below and connect as usual.",
     "manual_is_enterprise_path": "This is the standard enterprise path, not a workaround. Microsoft Entra ID and Okta use pre-registered app registrations by design and will keep using this form."

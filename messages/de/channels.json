@@ -1,6 +1,6 @@
 {
   "routing": {
-    "meta_title": "Channels · omadia",
+    "meta_title": "Channels · idaria",
     "title": "Channels",
     "subtitle": "Eingehende Webhooks pro Channel-Key auf einen Orchestrator routen. Jeder Channel-Plugin meldet seine eigenen Keys, du wählst nur, welcher Orchestrator sie beantwortet.",
     "load_error": "Konnte Channels nicht laden",

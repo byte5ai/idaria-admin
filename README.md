@@ -1,6 +1,6 @@
-# omadia Admin
+# idaria Admin
 
-Das eigenständige Admin-Interface für die omadia Middleware. Next.js 16, React 19, Tailwind 4, next-intl (de/en). Es lebt außerhalb von `omadia-core` und spricht nur über die Admin-API mit der Middleware.
+Das eigenständige Admin-Interface für die idaria Middleware. Next.js 16, React 19, Tailwind 4, next-intl (de/en). Es lebt außerhalb von `omadia-core` und spricht nur über die Admin-API mit der Middleware.
 
 ## Starten
 

@@ -27,7 +27,7 @@
   },
   "hint": {
     "agent": "Agent-Slug. Scratch-Bereich, Kontextbäume, gemerkte Fakten und Gesprächsverlauf des Agenten.",
-    "user": "Immer <code>channelType~id</code> oder eine omadia-Benutzer-ID.",
+    "user": "Immer <code>channelType~id</code> oder eine idaria-Benutzer-ID.",
     "team": "Immer <code>channelType~id</code>. Nur Kontextbäume, der Wissensgraph kennt keine Teams.",
     "channel": "Immer <code>channelType~id</code>. Nur Kontextbäume, der Wissensgraph kennt keine Kanäle."
   },

@@ -17,7 +17,7 @@ export default function ProblemMelden() {
               <span className="inline-flex items-center gap-8">
                 <Mark size={18} />
                 <span className="text-15 font-medium text-ink font-stretch-[108%]">
-                  omadia
+                  idaria
                 </span>
                 <span className="text-15 font-light text-meta">Admin</span>
               </span>
@@ -215,7 +215,7 @@ export default function ProblemMelden() {
                 Problem melden
               </h2>
               <p className="m-0 text-14 leading-[1.5] text-text">
-                omadia hat deinen Text umformuliert. Du kannst alles ändern.
+                idaria hat deinen Text umformuliert. Du kannst alles ändern.
               </p>
             </div>
             <div className="flex flex-col gap-14 px-24 pt-12 pb-4">

@@ -54,7 +54,7 @@
   "composer": {
     "label": "Message",
     "placeholder": "Ask {agent} … (#agent addresses a specialist directly)",
-    "default_agent": "omadia",
+    "default_agent": "idaria",
     "steer_placeholder": "Steer the running turn …",
     "direct_placeholder": "Message to {label} …",
     "send": "Send",
@@ -175,7 +175,7 @@
     "failed": "error",
     "no_result": "no result",
     "foreign": "foreign tool",
-    "foreign_explain": "This call bypassed the omadia gateway. The subscription CLI used one of its own built-in tools, so omadia’s permission check did not apply. Please report this to your operator.",
+    "foreign_explain": "This call bypassed the idaria gateway. The subscription CLI used one of its own built-in tools, so idaria’s permission check did not apply. Please report this to your operator.",
     "input": "Input",
     "output": "Output",
     "sub_calls": "{count, plural, one {# sub call} other {# sub calls}}",
@@ -286,7 +286,7 @@
   },
   "mcp_input": {
     "title": "{server} asks for input for {tool}",
-    "untrusted": "Text from the server, not from omadia and not verified:",
+    "untrusted": "Text from the server, not from idaria and not verified:",
     "secret_hint": "Hidden while typing — the value is still sent to the server as entered.",
     "warning": "Whatever you enter is sent to the external server “{server}”. Only provide details you want that server to have.",
     "submit": "Send to server",

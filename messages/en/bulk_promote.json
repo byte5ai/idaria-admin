@@ -35,7 +35,7 @@
     "calls_up_to": "up to {count}",
     "cost": "Estimated cost",
     "cost_about": "about ${cost}",
-    "hint": "One call per turn. Above {threshold} omadia always asks."
+    "hint": "One call per turn. Above {threshold} idaria always asks."
   },
   "hint": {
     "no_scorer": "Without a scorer the job cannot start. Add an LLM key.",

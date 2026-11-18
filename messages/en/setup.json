@@ -1,7 +1,7 @@
 {
   "eyebrow": "First setup · once per installation",
   "title": "First admin",
-  "intro": "Create the account you manage omadia with. You do not need an LLM key for this, you connect it afterwards under LLM access.",
+  "intro": "Create the account you manage idaria with. You do not need an LLM key for this, you connect it afterwards under LLM access.",
   "loading": "Loading first setup",
   "label": {
     "token": "Setup token",

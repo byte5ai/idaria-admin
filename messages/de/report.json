@@ -1,8 +1,8 @@
 {
   "title": "Problem melden",
   "description": {
-    "compose": "Beschreib es in deinen Worten, in jeder Sprache. omadia formuliert daraus ein Issue.",
-    "preview": "omadia hat deinen Text umformuliert. Du kannst alles ändern.",
+    "compose": "Beschreib es in deinen Worten, in jeder Sprache. idaria formuliert daraus ein Issue.",
+    "preview": "idaria hat deinen Text umformuliert. Du kannst alles ändern.",
     "done": "Das Issue ist öffentlich in byte5ai/omadia."
   },
   "step": {

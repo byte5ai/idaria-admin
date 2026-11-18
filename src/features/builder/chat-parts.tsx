@@ -26,7 +26,7 @@ export function UserBubble({ text }: { text: string }) {
   );
 }
 
-/** The voice of omadia: light, quieter than the UI. */
+/** The voice of idaria: light, quieter than the UI. */
 export function AgentVoice({ text }: { text: string }) {
   return (
     <div className="flex max-w-[62ch] flex-col gap-10 text-16 leading-[1.6] font-light text-ink">
@@ -113,7 +113,7 @@ export function ChoiceCard({
   );
 }
 
-/** Where omadia is working on the turn. */
+/** Where idaria is working on the turn. */
 export function WorkingLine({
   text,
   onStop,

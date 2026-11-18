@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Registries",
-    "description": "Quellen, aus denen omadia Plugins und MCP-Server bezieht.",
+    "description": "Quellen, aus denen idaria Plugins und MCP-Server bezieht.",
     "plugins_hint": "Quellen, aus denen der Store Plugins bezieht. Neue Instanzen starten mit <code>hub.omadia.ai</code>. Änderungen wirken ohne Neustart, eine geleerte Liste bleibt leer.",
     "mcp_hint": "Kataloge, die der MCP-Marktplatz durchsucht. Bereits importierte Server bleiben bestehen, wenn du eine Registry entfernst."
   },

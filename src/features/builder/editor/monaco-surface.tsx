@@ -14,7 +14,7 @@ const MonacoEditor = dynamic(
   },
 );
 
-const THEME = "omadia-editor";
+const THEME = "idaria-editor";
 
 function token(name: string): string | undefined {
   const value = getComputedStyle(document.documentElement)

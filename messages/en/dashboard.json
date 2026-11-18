@@ -18,7 +18,7 @@
   },
   "hint": {
     "overview": "Overview",
-    "version": "omadia {version}",
+    "version": "idaria {version}",
     "checked_at": "As of {time}, fresh on every visit",
     "system_state": "What needs attention sits on top and in the light."
   },
@@ -159,7 +159,7 @@
     "connect_subscription": "Connect subscription",
     "change": "change",
     "case_open": "not chosen yet",
-    "case_question": "What do you use omadia for first?",
+    "case_question": "What do you use idaria for first?",
     "pick_case_first": "choose a use case first",
     "recommended_count": "{installed} of {total} installed",
     "installed_count": "{count} installed",
@@ -214,7 +214,7 @@
     "outcome_updated": "Updates the existing imported skill.",
     "outcome_unchanged": "Already imported, no changes.",
     "frontmatter_title": "Parts of the frontmatter were not taken over",
-    "frontmatter_body": "omadia reads one “key: value” per line. Lists and nested values are dropped, everything else imports normally.",
+    "frontmatter_body": "idaria reads one “key: value” per line. Lists and nested values are dropped, everything else imports normally.",
     "risks_title": "Check before importing",
     "risk_instruction_override": "Overrides earlier instructions",
     "risk_system_prompt_reference": "Redefines the agent's role",

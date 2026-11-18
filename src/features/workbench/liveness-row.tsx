@@ -13,7 +13,7 @@ import type { Message } from "@/lib/core/chat-sessions";
 
 import { STUCK_AFTER_MS } from "./chat-model";
 
-/** Only while a turn runs: where omadia stands and what it spent so far. */
+/** Only while a turn runs: where idaria stands and what it spent so far. */
 export function LivenessRow({
   message,
   onStop,

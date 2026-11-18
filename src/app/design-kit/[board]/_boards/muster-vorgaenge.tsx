@@ -97,7 +97,7 @@ export function MusterVorgaenge() {
 
           <SectionHeader
             title="Vorschau, Ausführen, Quittung"
-            description="Erst kostenlose Zahlen, dann der Lauf, dann eine Quittung mit Gründen. Wo omadia selbst prüft, steht der Punkt."
+            description="Erst kostenlose Zahlen, dann der Lauf, dann eine Quittung mit Gründen. Wo idaria selbst prüft, steht der Punkt."
           />
           <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-12">
             <Pane pad={16} gap={8}>

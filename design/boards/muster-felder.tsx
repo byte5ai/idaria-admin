@@ -104,7 +104,7 @@ export default function MusterFelder() {
                       gespeichert, zum Überschreiben neu eingeben
                     </span>
                     <span className="text-13 leading-[1.45] text-meta">
-                      omadia fragt nie nach einem Account-Passwort. Gemeint ist
+                      idaria fragt nie nach einem Account-Passwort. Gemeint ist
                       ein technischer Key aus der Provider-Konsole.
                     </span>
                   </div>

@@ -35,7 +35,7 @@
     "calls_up_to": "bis zu {count}",
     "cost": "Geschätzte Kosten",
     "cost_about": "ca. {cost} $",
-    "hint": "Ein Aufruf pro Turn. Über {threshold} fragt omadia immer nach."
+    "hint": "Ein Aufruf pro Turn. Über {threshold} fragt idaria immer nach."
   },
   "hint": {
     "no_scorer": "Ohne Bewerter kann der Job nicht starten. Hinterlege einen LLM-Key.",

@@ -13,7 +13,7 @@ export default function PluginDetail() {
             <span className="inline-flex items-center gap-8">
               <Mark size={18} />
               <span className="text-15 font-medium text-ink font-stretch-[108%]">
-                omadia
+                idaria
               </span>
               <span className="text-15 font-light text-meta">Admin</span>
             </span>
@@ -404,7 +404,7 @@ export default function PluginDetail() {
                           gespeichert, zum Überschreiben neu eingeben
                         </span>
                         <span className="text-13 leading-[1.45] text-meta">
-                          omadia fragt nie nach einem Account-Passwort. Gemeint
+                          idaria fragt nie nach einem Account-Passwort. Gemeint
                           ist ein technischer Key aus der Provider-Konsole.
                         </span>
                       </div>

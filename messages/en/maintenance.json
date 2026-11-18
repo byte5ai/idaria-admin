@@ -7,7 +7,7 @@
     "detail": "Details"
   },
   "description": {
-    "page": "Resolve conflicts and duplicates in memory. An LLM detects conflicts, omadia finds duplicates for free through embeddings."
+    "page": "Resolve conflicts and duplicates in memory. An LLM detects conflicts, idaria finds duplicates for free through embeddings."
   },
   "button": {
     "reload": "Refresh",
@@ -60,8 +60,8 @@
     "calls_none": "none",
     "cost_about": "about ${cost}",
     "cost_none": "no LLM cost",
-    "cost_hint_llm": "Up to five calls per memory. Above {threshold} omadia always asks.",
-    "cost_hint_embedding": "Embedding comparison only. Above {threshold} omadia asks, because the run loads the database.",
+    "cost_hint_llm": "Up to five calls per memory. Above {threshold} idaria always asks.",
+    "cost_hint_embedding": "Embedding comparison only. Above {threshold} idaria asks, because the run loads the database.",
     "receipt_label": "Result · {duration}",
     "receipt_created_inconsistencies": "{count, plural, one {# new conflict} other {# new conflicts}}",
     "receipt_created_memories": "{count, plural, one {# new duplicate} other {# new duplicates}}",

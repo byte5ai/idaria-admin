@@ -113,7 +113,7 @@ export function MusterFelder() {
               <Field
                 label="API-Key"
                 qualifier="Geheimnis · Tresor"
-                hint="omadia fragt nie nach einem Account-Passwort. Gemeint ist ein technischer Key aus der Provider-Konsole."
+                hint="idaria fragt nie nach einem Account-Passwort. Gemeint ist ein technischer Key aus der Provider-Konsole."
               >
                 <SecretInput stored />
               </Field>

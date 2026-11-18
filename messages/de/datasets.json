@@ -31,7 +31,7 @@
     "preview": "Vorschau im Browser, noch nichts hochgeladen.",
     "preview_partial": "Vorschau der ersten Zeilen im Browser, noch nichts hochgeladen.",
     "preview_empty": "In dieser Datei stehen keine Zeilen.",
-    "preview_excel": "Excel zeigt omadia erst nach dem Import. Noch nichts hochgeladen.",
+    "preview_excel": "Excel zeigt idaria erst nach dem Import. Noch nichts hochgeladen.",
     "name": "Name (optional)",
     "name_hint": "Standard ist der Dateiname. Bei mehreren Tabellenblättern wird der Blattname angehängt.",
     "start": "Importieren",

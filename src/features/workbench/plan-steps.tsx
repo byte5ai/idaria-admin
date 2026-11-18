@@ -30,7 +30,7 @@ function activeStep(plan: PlanSnapshot, running: boolean): number {
   return running ? open : -1;
 }
 
-/** The agent dot walks the plan while omadia works on it. */
+/** The agent dot walks the plan while idaria works on it. */
 export function PlanSteps({
   plan,
   running,

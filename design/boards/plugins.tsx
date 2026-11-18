@@ -13,7 +13,7 @@ export default function Plugins() {
             <span className="inline-flex items-center gap-8">
               <Mark size={18} />
               <span className="text-15 font-medium text-ink font-stretch-[108%]">
-                omadia
+                idaria
               </span>
               <span className="text-15 font-light text-meta">Admin</span>
             </span>
@@ -678,7 +678,7 @@ export default function Plugins() {
               </article>
             </div>
             <span className="text-13 leading-[1.45] text-meta">
-              omadia 1.14.2 · Sortiert nach Name · Keine Massenaktionen
+              idaria 1.14.2 · Sortiert nach Name · Keine Massenaktionen
             </span>
           </div>
         </main>

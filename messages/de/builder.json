@@ -365,7 +365,7 @@
     "note": "Der Builder-Chat bleibt im Einfach-Modus der Ort für Gespräche. Hier wird von Hand gearbeitet; „Mit Builder beheben“ schickt den Fehler dorthin."
   },
   "issue": {
-    "title": "Core-Fehler an omadia melden",
+    "title": "Core-Fehler an idaria melden",
     "public_warning": "Dieser Text geht in ein öffentliches Repository und lässt sich dort nicht zurückholen. Secrets und personenbezogene Daten wurden automatisch entfernt, prüfe ihn trotzdem.",
     "filed": "Issue #{number} angelegt",
     "open": "Issue öffnen",
@@ -427,7 +427,7 @@
     "ingest_failed_title": "Ingest fehlgeschlagen",
     "ingest_failed_hint": "Versuch es erneut.",
     "incompatible_core_title": "Core inkompatibel",
-    "incompatible_core_hint": "Passe die Core-Kompatibilität an oder aktualisiere omadia."
+    "incompatible_core_hint": "Passe die Core-Kompatibilität an oder aktualisiere idaria."
   },
   "workspace": {
     "deleted": "Dieser Entwurf ist gelöscht",

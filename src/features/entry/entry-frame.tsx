@@ -76,7 +76,7 @@ export function EntryFrame({
         <span className="inline-flex items-center gap-8 text-ink">
           <Mark size={18} />
           <span className="text-15 font-medium text-ink font-stretch-[108%]">
-            omadia
+            idaria
           </span>
           <span className="text-15 font-light text-meta">
             {t("brand.suffix")}

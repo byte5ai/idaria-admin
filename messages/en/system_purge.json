@@ -27,7 +27,7 @@
   },
   "hint": {
     "agent": "Agent slug. Scratch area, context trees, remembered facts and conversation history of the agent.",
-    "user": "Always <code>channelType~id</code> or an omadia user ID.",
+    "user": "Always <code>channelType~id</code> or an idaria user ID.",
     "team": "Always <code>channelType~id</code>. Context trees only, the knowledge graph has no teams.",
     "channel": "Always <code>channelType~id</code>. Context trees only, the knowledge graph has no channels."
   },

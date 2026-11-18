@@ -365,7 +365,7 @@
     "note": "Simple mode stays the place for conversations with the builder. Here you work by hand; “Fix with builder” sends the error there."
   },
   "issue": {
-    "title": "Report a core bug to omadia",
+    "title": "Report a core bug to idaria",
     "public_warning": "This text goes to a public repository and cannot be taken back there. Secrets and personal data were removed automatically, check it anyway.",
     "filed": "Issue #{number} created",
     "open": "Open issue",
@@ -427,7 +427,7 @@
     "ingest_failed_title": "Ingest failed",
     "ingest_failed_hint": "Try again.",
     "incompatible_core_title": "Core incompatible",
-    "incompatible_core_hint": "Adjust the core compatibility or update omadia."
+    "incompatible_core_hint": "Adjust the core compatibility or update idaria."
   },
   "workspace": {
     "deleted": "This draft is deleted",

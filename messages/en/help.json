@@ -19,7 +19,7 @@
     },
     "cli_not_installed": {
       "question": "A subscription CLI shows as not installed",
-      "answer": "The CLI has to be installed on the server running omadia, not on your laptop. LLM access shows the exact command, then check again.",
+      "answer": "The CLI has to be installed on the server running idaria, not on your laptop. LLM access shows the exact command, then check again.",
       "action": "Open LLM access"
     },
     "no_models": {

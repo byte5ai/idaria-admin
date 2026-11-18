@@ -132,7 +132,7 @@
   },
   "subscription": {
     "explainer_title": "Abo oder API-Key",
-    "explainer_body": "Ein API-Key rechnet pro Token ab. Eine Abo-CLI läuft über deinen bestehenden Tarif: Du meldest dich einmal mit dem offiziellen Tool an, omadia nutzt diese Sitzung weiter.",
+    "explainer_body": "Ein API-Key rechnet pro Token ab. Eine Abo-CLI läuft über deinen bestehenden Tarif: Du meldest dich einmal mit dem offiziellen Tool an, idaria nutzt diese Sitzung weiter.",
     "explainer_single": "Abo-Guthaben gehört einem einzelnen Operator und lässt sich nicht teilen. Für ein geteiltes Gateway nimm einen API-Key.",
     "explainer_verifier": "Auf dem Abo-Pfad prüft der Antwort-Verifier nicht. Alles andere funktioniert wie gewohnt.",
     "assign_link": "Nach der Anmeldung den Orchestrator unter API-Keys zuordnen. Automatisch, wenn kein anderer Provider konfiguriert ist",

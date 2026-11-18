@@ -25,7 +25,7 @@ export default function GlobalError({
   return (
     <html lang="de">
       <body>
-        <title>omadia Admin</title>
+        <title>idaria Admin</title>
         <div className="flex min-h-dvh flex-col gap-14 bg-ground p-48">
           <div className="mt-140 flex max-w-420 flex-col gap-14">
             <span className="inline-flex items-center gap-7 text-14 font-medium whitespace-nowrap text-status-danger">

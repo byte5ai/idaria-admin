@@ -1,8 +1,8 @@
 {
   "title": "Report a problem",
   "description": {
-    "compose": "Describe it in your own words, in any language. omadia turns it into an issue.",
-    "preview": "omadia reworded your text. You can change everything.",
+    "compose": "Describe it in your own words, in any language. idaria turns it into an issue.",
+    "preview": "idaria reworded your text. You can change everything.",
     "done": "The issue is public in byte5ai/omadia."
   },
   "step": {

@@ -13,7 +13,7 @@ export default function OrchestratorTeams() {
             <span className="inline-flex items-center gap-8">
               <Mark size={18} />
               <span className="text-15 font-medium text-ink font-stretch-[108%]">
-                omadia
+                idaria
               </span>
               <span className="text-15 font-light text-meta">Admin</span>
             </span>
@@ -544,7 +544,7 @@ export default function OrchestratorTeams() {
                         </span>
                         <span className="text-14 wrap-anywhere text-ink">
                           <code className="bg-transparent font-mono text-13 text-ink">
-                            omadia-sales-bot
+                            idaria-sales-bot
                           </code>
                         </span>
                       </div>

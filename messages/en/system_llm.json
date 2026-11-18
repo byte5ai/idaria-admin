@@ -132,7 +132,7 @@
   },
   "subscription": {
     "explainer_title": "Subscription or API key",
-    "explainer_body": "An API key bills per token. A subscription CLI runs on your existing plan: you sign in once with the official tool, omadia keeps using that session.",
+    "explainer_body": "An API key bills per token. A subscription CLI runs on your existing plan: you sign in once with the official tool, idaria keeps using that session.",
     "explainer_single": "Subscription credit belongs to one operator and cannot be shared. For a shared gateway use an API key.",
     "explainer_verifier": "On the subscription path the answer verifier does not check. Everything else works as usual.",
     "assign_link": "After signing in, assign the orchestrator under API keys. Automatic if no other provider is configured",

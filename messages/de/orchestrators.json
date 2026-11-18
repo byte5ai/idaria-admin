@@ -556,7 +556,7 @@
         "next": "An der Konfiguration ist nichts falsch. Starte die Provisionierung in ein paar Minuten erneut; es setzt beim letzten erfolgreichen Schritt auf."
       },
       "unknown": {
-        "what": "Die Provisionierung wurde aus einem Grund gestoppt, den omadia nicht einordnen kann.",
+        "what": "Die Provisionierung wurde aus einem Grund gestoppt, den idaria nicht einordnen kann.",
         "next": "Sieh dir das technische Detail unten an, behebe die Ursache und starte die Provisionierung erneut."
       },
       "config_sync_failed": {
@@ -566,7 +566,7 @@
       },
       "bot_handle_unavailable": {
         "what": "Microsoft hat den Bot-Namen abgelehnt: Er ist bereits für eine andere Bot-Anwendung registriert.",
-        "next": "Azure-Bot-Handles teilen sich einen einzigen globalen Namensraum über alle Azure-Kunden hinweg, wie ein Domainname, nicht wie ein Name innerhalb deines Tenants. omadia qualifiziert den Handle bereits automatisch mit der ID der App-Registrierung, dieser Name ist also auch in qualifizierter Form vergeben. Vergib dem Orchestratoren einen anderen Bot-Slug und starte die Provisionierung erneut."
+        "next": "Azure-Bot-Handles teilen sich einen einzigen globalen Namensraum über alle Azure-Kunden hinweg, wie ein Domainname, nicht wie ein Name innerhalb deines Tenants. idaria qualifiziert den Handle bereits automatisch mit der ID der App-Registrierung, dieser Name ist also auch in qualifizierter Form vergeben. Vergib dem Orchestratoren einen anderen Bot-Slug und starte die Provisionierung erneut."
       },
       "tenant_sign_in_link": "Zur Teams-Anmeldung für diesen Tenant",
       "delegated_sign_in_required": {
@@ -870,11 +870,11 @@
     "mode_cimd": "Metadaten-Dokument",
     "mode_dcr": "Automatisch registriert",
     "mode_manual": "Registrierte App",
-    "cimd_badge_why": "Dieser Server akzeptiert ein Client-ID-Metadaten-Dokument. omadia weist sich dadurch über eine URL aus, die diese Installation veröffentlicht, eine App-Registrierung war nicht nötig.",
-    "mode_dcr_why": "Dieser Server hat omadia automatisch registriert (Dynamic Client Registration). Die MCP-Spezifikation löst das schrittweise durch Metadaten-Dokumente ab, es funktioniert aber weiterhin, es gibt nichts zu tun.",
-    "mode_manual_why": "omadia nutzt eine OAuth-App, die Du einmal bei diesem Issuer registriert hast. Das ist der Standardweg für Microsoft Entra ID und Okta und bleibt vollständig unterstützt.",
-    "hint_cimd": "Dieser Server erkennt omadia über ein Metadaten-Dokument, das diese Installation veröffentlicht, nichts zu registrieren, einfach verbinden und anmelden.",
-    "cimd_unreachable": "Dieser Server würde ein Client-ID-Metadaten-Dokument akzeptieren, aber diese Installation kann keines veröffentlichen, das er abrufen kann. Meist heißt das: omadia ist aus dem Internet nicht erreichbar, bei einer On-Premises-Installation normal, denn der Identity Provider muss das Dokument selbst abrufen.",
+    "cimd_badge_why": "Dieser Server akzeptiert ein Client-ID-Metadaten-Dokument. idaria weist sich dadurch über eine URL aus, die diese Installation veröffentlicht, eine App-Registrierung war nicht nötig.",
+    "mode_dcr_why": "Dieser Server hat idaria automatisch registriert (Dynamic Client Registration). Die MCP-Spezifikation löst das schrittweise durch Metadaten-Dokumente ab, es funktioniert aber weiterhin, es gibt nichts zu tun.",
+    "mode_manual_why": "idaria nutzt eine OAuth-App, die Du einmal bei diesem Issuer registriert hast. Das ist der Standardweg für Microsoft Entra ID und Okta und bleibt vollständig unterstützt.",
+    "hint_cimd": "Dieser Server erkennt idaria über ein Metadaten-Dokument, das diese Installation veröffentlicht, nichts zu registrieren, einfach verbinden und anmelden.",
+    "cimd_unreachable": "Dieser Server würde ein Client-ID-Metadaten-Dokument akzeptieren, aber diese Installation kann keines veröffentlichen, das er abrufen kann. Meist heißt das: idaria ist aus dem Internet nicht erreichbar, bei einer On-Premises-Installation normal, denn der Identity Provider muss das Dokument selbst abrufen.",
     "cimd_unreachable_reason": "Grund",
     "manual_still_supported": "Es ist nichts kaputt: Registriere unten einmalig eine OAuth-App für diesen Issuer und verbinde wie gewohnt.",
     "manual_is_enterprise_path": "Das ist der reguläre Enterprise-Weg, kein Notbehelf. Microsoft Entra ID und Okta setzen bewusst auf vorab registrierte App-Registrierungen und werden dieses Formular weiterhin nutzen."

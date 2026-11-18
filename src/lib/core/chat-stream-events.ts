@@ -67,7 +67,7 @@ export type ChatStreamEvent =
       input: unknown;
       /** Server-resolved agent metadata; absent for helper tools. */
       agent?: ToolEvent["agent"];
-      /** OM-81 / #1008 — call did not go through omadia's loopback MCP
+      /** OM-81 / #1008 — call did not go through idaria's loopback MCP
        *  server, i.e. a CLI built-in slipped past the spawn gate. */
       foreign?: true;
     }

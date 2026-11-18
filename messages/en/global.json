@@ -1,6 +1,6 @@
 {
   "agent": {
-    "working": "omadia is working"
+    "working": "idaria is working"
   },
   "breadcrumb": {
     "label": "Path"
@@ -66,7 +66,7 @@
       },
       "incompatible_core": {
         "what": "This plugin needs a plugin API version this server does not provide, so the install was refused.",
-        "next": "Install a version of the plugin made for this server, or update omadia first. The details below show both versions."
+        "next": "Install a version of the plugin made for this server, or update idaria first. The details below show both versions."
       },
       "invalid_body": {
         "what": "The setup step sent its answers in a shape the server rejected.",
@@ -130,12 +130,12 @@
     },
     "package": {
       "id_conflict_bundled": {
-        "what": "This plugin id belongs to a plugin that ships with omadia, so the upload was refused.",
+        "what": "This plugin id belongs to a plugin that ships with idaria, so the upload was refused.",
         "next": "Give your package its own id in manifest.yaml and package.json, then upload it again."
       },
       "incompatible_core": {
         "what": "The package's compat.core range does not include this server's plugin API version, so the upload was refused.",
-        "next": "Compare compat.core in its manifest.yaml with the version in the details below, then upload a fitting version or update omadia."
+        "next": "Compare compat.core in its manifest.yaml with the version in the details below, then upload a fitting version or update idaria."
       }
     },
     "providers": {
@@ -145,7 +145,7 @@
       },
       "dependent_rebuild_failed": {
         "what": "The assignment was saved, but the background memory features that inherit it did not restart.",
-        "next": "Use Retry to restart them. Until they run again, a restart of omadia would leave this plugin down as well. If it keeps failing, the support details name the plugin and its activation error."
+        "next": "Use Retry to restart them. Until they run again, a restart of idaria would leave this plugin down as well. If it keeps failing, the support details name the plugin and its activation error."
       },
       "invalid_request": {
         "what": "The assignment was missing the plugin, the provider or the model.",

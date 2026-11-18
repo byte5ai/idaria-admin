@@ -8,13 +8,13 @@ import { cn } from "@/lib/cn";
 export type AgentDotProps = {
   /** 22 by default, 18 in dense lists. */
   size?: 22 | 18;
-  /** Soft halo while omadia computes. */
+  /** Soft halo while idaria computes. */
   thinking?: boolean;
-  /** Overrides „omadia arbeitet“. */
+  /** Overrides „idaria arbeitet“. */
   label?: string;
 };
 
-/** The dot is omadia. Use it only where omadia itself is working. */
+/** The dot is idaria. Use it only where idaria itself is working. */
 export function AgentDot({ size = 22, thinking = true, label }: AgentDotProps) {
   const t = useTranslations("global");
   const id = useId();
@@ -53,7 +53,7 @@ export function AgentDot({ size = 22, thinking = true, label }: AgentDotProps) {
 export type AgentRailProps = {
   /** List rows. The dot stands beside the row at `active`. */
   rows: readonly ReactNode[];
-  /** Row omadia works on now. `-1` before start, `rows.length` when finished. */
+  /** Row idaria works on now. `-1` before start, `rows.length` when finished. */
   active: number;
   thinking?: boolean;
   label?: string;

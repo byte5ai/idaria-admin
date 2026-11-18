@@ -79,9 +79,9 @@ export interface ToolEvent {
     tone: "cyan" | "navy" | "magenta" | "warning";
   };
   /** OM-81 / #1008 — the subscription-CLI agent made this call OUTSIDE
-   *  omadia's loopback MCP server, i.e. it was one of the CLI's own built-in
+   *  idaria's loopback MCP server, i.e. it was one of the CLI's own built-in
    *  tools. Those are removed at spawn time, so this should never be set; the
-   *  trace marks it so a call that slips through cannot pass for an omadia
+   *  trace marks it so a call that slips through cannot pass for an idaria
    *  tool. Carried on the matching `tool_result` too. */
   foreign?: true;
 }

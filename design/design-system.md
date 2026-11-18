@@ -1,6 +1,6 @@
-# omadia
+# idaria
 
-Licht als Brand. omadia ist eine Blende zwischen deinen Daten und der KI: Alles ist dunkel, die KI sieht nur, worauf wir Licht fallen lassen. Dieses System gilt für die App omadia UI (Nacht und Tag) und für die Website omadia.ai (nur Nacht).
+Licht als Brand. idaria ist eine Blende zwischen deinen Daten und der KI: Alles ist dunkel, die KI sieht nur, worauf wir Licht fallen lassen. Dieses System gilt für die App idaria UI (Nacht und Tag) und für die Website omadia.ai (nur Nacht).
 
 ## Die Idee in einem Satz
 
@@ -19,7 +19,7 @@ Licht als Brand. omadia ist eine Blende zwischen deinen Daten und der KI: Alles 
 |---|---|---|
 | **Kegel** | trägt eine Aussage. Fällt von rechts oben nach links unten, weiche Kanten, Quelle außerhalb des Bildes, oben nur ein weiches Glühen. Wo er eine Headline trifft, wird sie `ink`, außerhalb `dim`. | Website-Hero, CTA, leerer Canvas, Kaltstart, Onboarding. Nie hinter Listen, Tabellen oder Text. |
 | **Strahl** | verbindet oder unterschreibt. Feine Linie von transparent zu `ink`, am Ende ein kleiner Punkt. | Footer-Signatur, Nav-Logo, Beam-Feld, Fortschritt, Regler, Verweis auf eine Zelle, Inspektor-Bindung |
-| **Punkt** | ist omadia. Zeigt die eine Stelle, an der omadia gerade arbeitet. | Agent-Punkt in der App, Punkt im Logo |
+| **Punkt** | ist idaria. Zeigt die eine Stelle, an der idaria gerade arbeitet. | Agent-Punkt in der App, Punkt im Logo |
 | **Belichtung** | hebt Ergebnisse hervor, ohne Form: relevant in `ink`, der Rest in `dim`. | Tabellen, Listen, zweiteilige Headlines |
 
 Kegel und Strahl erscheinen nie in derselben Szene.
@@ -36,7 +36,7 @@ Status ist **Text**, nicht Badge: ein kurzes Wort, davor ein 6-px-Zeichen in der
 Statt Paletten gibt es drei Lichttemperaturen: `light-warm` (2700 K, Solutions, Entscheider), `light-neutral` (4500 K, Standard), `light-cool` (6500 K, Platform, Developers). In der App wählt der Nutzer sie wie einen Systemakzent. Sie färbt nur das Licht (Kegel, Lichtkanten), nie Text, Flächen oder Status.
 
 ### Schrift
-Eine Familie: **Archivo** (variabel, `fonts/archivo-latin-variable.woff2`). **Gewicht folgt dem Licht:** große Überschriften leicht (300, Website-Hero bis 200), kleine kräftiger, UI-Text 400, Hervorhebung 500. Die Stimme von omadia, also Prosa des Agenten, ist `app-voice` (Light 17) und damit leiser als die UI. **Geist Mono** nur für Code, IDs und Zeitcodes, nie als Dekoration oder für Eyebrows. Zahlen immer `tabular-nums`.
+Eine Familie: **Archivo** (variabel, `fonts/archivo-latin-variable.woff2`). **Gewicht folgt dem Licht:** große Überschriften leicht (300, Website-Hero bis 200), kleine kräftiger, UI-Text 400, Hervorhebung 500. Die Stimme von idaria, also Prosa des Agenten, ist `app-voice` (Light 17) und damit leiser als die UI. **Geist Mono** nur für Code, IDs und Zeitcodes, nie als Dekoration oder für Eyebrows. Zahlen immer `tabular-nums`.
 
 ### Form
 - Radien nach Rolle: `radius-control` für Steuerelemente, `radius-panel` für Panes, `radius-card` und `radius-pill` auf der Website, `radius-editor` (2 px) für Editor-Flächen.
@@ -45,17 +45,17 @@ Eine Familie: **Archivo** (variabel, `fonts/archivo-latin-variable.woff2`). **Ge
 - Editor-Flächen sind hart und opak: Das Licht hört an der Kante des Werks auf.
 
 ### Bewegung
-Eine Kurve für alles: `cubic-bezier(.22,1,.36,1)`. Neues taucht aus dem Halbdunkel auf („Verdichtung“: von `dim` zur Zielfarbe, 450 ms), statt einzublenden. Keine Spinner: Wo omadia arbeitet, steht der Agent-Punkt, wo die Form bekannt ist, ein Skeleton. `prefers-reduced-motion` macht aus jeder Bewegung einen Zustandswechsel.
+Eine Kurve für alles: `cubic-bezier(.22,1,.36,1)`. Neues taucht aus dem Halbdunkel auf („Verdichtung“: von `dim` zur Zielfarbe, 450 ms), statt einzublenden. Keine Spinner: Wo idaria arbeitet, steht der Agent-Punkt, wo die Form bekannt ist, ein Skeleton. `prefers-reduced-motion` macht aus jeder Bewegung einen Zustandswechsel.
 
 ## Der Agent-Punkt
-Der Punkt im Logo ist omadia. In der App zeigt er genau die eine Stelle, an der omadia gerade arbeitet: in einer 24-px-Rinne links neben einer Liste läuft er von Zeile zu Zeile, seine Spur zeigt, was erledigt ist. Solange omadia rechnet, hat er einen weichen Halo. **Kein anderes Element darf ein gefüllter Punkt sein.** Die Auswahl des Nutzers ist Licht (`lit`), Desktop-Farben sind Quadrate, Wizard-Schritte haben Haken.
+Der Punkt im Logo ist idaria. In der App zeigt er genau die eine Stelle, an der idaria gerade arbeitet: in einer 24-px-Rinne links neben einer Liste läuft er von Zeile zu Zeile, seine Spur zeigt, was erledigt ist. Solange idaria rechnet, hat er einen weichen Halo. **Kein anderes Element darf ein gefüllter Punkt sein.** Die Auswahl des Nutzers ist Licht (`lit`), Desktop-Farben sind Quadrate, Wizard-Schritte haben Haken.
 
 ## Inhalt und Ton
 - Klar und konkret, aktive Verben, Satzanfang groß, keine Füllwörter. Die App spricht Deutsch („Ansicht bauen“, „Erneut versuchen“), die Website Englisch.
 - Buttons sagen, was passiert: „Umverteilung vorschlagen“, nicht „OK“.
 - Fehler entschuldigen sich nicht, sie sagen, was passiert ist, was noch funktioniert und was du tun kannst: „ERP nicht erreichbar. Die übrigen Daten sind aktuell.“
-- omadia spricht in der App als Stimme (`app-voice`): kurze Sätze, am Ende eine konkrete Frage, wenn eine Entscheidung nötig ist.
-- Website-Headlines sind zweiteilig: Kontext in `dim`, Aussage in `ink` („Most agent platforms live in someone else's cloud. **omadia runs on yours.**“).
+- idaria spricht in der App als Stimme (`app-voice`): kurze Sätze, am Ende eine konkrete Frage, wenn eine Entscheidung nötig ist.
+- Website-Headlines sind zweiteilig: Kontext in `dim`, Aussage in `ink` („Most agent platforms live in someone else's cloud. **idaria runs on yours.**“).
 
 ## Ikonografie
 Strichsymbole auf einem 16-px-Raster, Strichstärke 1.5, runde Enden und Ecken, Farbe `text`, aktiv `ink`. Keine gefüllten Symbole, keine Emoji. Icon-Buttons 32 px mit `aria-label`; aktiv heißt: Fläche `lit` mit Rahmen `line`.
@@ -67,7 +67,7 @@ Offenes „o“ mit runden Enden, Öffnung 64° nach links, darin der Punkt, dan
 Akzentfarben, Paletten, Glows (außer dem Halo am rechnenden Agent-Punkt), Glas und Unschärfe, Verläufe als Stimmung, Partikel, Spinner, Status-Badges, Monospace als Dekoration, Schatten im Nachtmodus, reines Weiß als Text, Versalien-Eyebrows.
 
 ## Wenn etwas nicht beschrieben ist
-Frag: Was ist hier im Licht, also wichtig? Das bekommt `lit` und `ink`. Was ist Hintergrund? `surface` und `text`. Was ist gerade nicht relevant? `dim`. Arbeitet omadia hier? Dann, und nur dann, der Punkt. Hat etwas einen Status? Text in der Statusfarbe.
+Frag: Was ist hier im Licht, also wichtig? Das bekommt `lit` und `ink`. Was ist Hintergrund? `surface` und `text`. Was ist gerade nicht relevant? `dim`. Arbeitet idaria hier? Dann, und nur dann, der Punkt. Hat etwas einen Status? Text in der Statusfarbe.
 
 ## Weiterführend
 Ausführliche Specs für die Umsetzung liegen in den Übergabepaketen: `omadia-ui-brand` (App: alle 24 Primitives, Traits, Host-Chrome, Agent-Präsenz) und `omadia-website-brand` (Website: Sektionen mit Texten, Hero-Shader, responsives Raster).

@@ -46,7 +46,7 @@ export default function Login() {
           <span className="inline-flex items-center gap-8">
             <Mark size={18} />
             <span className="text-15 font-medium text-ink font-stretch-[108%]">
-              omadia
+              idaria
             </span>
             <span className="text-15 font-light text-meta">Admin</span>
           </span>
@@ -72,7 +72,7 @@ export default function Login() {
                 Anmelden
               </h1>
               <p className="m-0 text-15 leading-[1.5] text-text">
-                byte5-prod · Admin von omadia
+                byte5-prod · Admin von idaria
               </p>
             </div>
             <button
@@ -151,7 +151,7 @@ export default function Login() {
           </div>
         </main>
         <footer className="relative flex flex-wrap justify-center gap-18 px-24 pt-0 pb-28 text-13 text-meta">
-          <span>Nach 4 Stunden fragt omadia nach, ob du noch da bist.</span>
+          <span>Nach 4 Stunden fragt idaria nach, ob du noch da bist.</span>
           <a href="#" className="text-meta">
             Hilfe
           </a>

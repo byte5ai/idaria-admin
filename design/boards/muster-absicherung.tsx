@@ -352,7 +352,7 @@ export default function MusterAbsicherung() {
                     </div>
                   </div>
                   <span className="text-13 leading-[1.45] text-meta">
-                    Bis zu fünf Aufrufe pro Memory. Über 25 fragt omadia immer
+                    Bis zu fünf Aufrufe pro Memory. Über 25 fragt idaria immer
                     nach.
                   </span>
                 </div>

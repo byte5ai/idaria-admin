@@ -23,7 +23,7 @@
       "expires_in": "Der Code läuft in {seconds} Sekunden ab.",
       "consent_hint": "Falls die Anmeldeseite zuerst eine Genehmigung verlangt: hier zustimmen, danach den Code eingeben.",
       "consent_link": "Zustimmungsseite öffnen",
-      "waiting": "omadia wartet auf den Abschluss der Anmeldung. Diese Seite aktualisiert sich von selbst."
+      "waiting": "idaria wartet auf den Abschluss der Anmeldung. Diese Seite aktualisiert sich von selbst."
     },
     "signed_in": {
       "badge": "Angemeldet",
@@ -33,10 +33,10 @@
       "token_expires": "Aktuelles Zugriffstoken gültig bis",
       "tenant": "Tenant",
       "scopes": "Berechtigungen",
-      "stale_note": "Das aktuelle Zugriffstoken ist abgelaufen, kein Fehler und kein Handlungsbedarf. omadia erneuert es vor dem nächsten Zugriff, die Anmeldung bleibt bestehen.",
+      "stale_note": "Das aktuelle Zugriffstoken ist abgelaufen, kein Fehler und kein Handlungsbedarf. idaria erneuert es vor dem nächsten Zugriff, die Anmeldung bleibt bestehen.",
       "self_renewing": "Die Anmeldung bleibt bestehen und erneuert sich selbst. Erneut anmelden musst du dich erst, wenn hier steht, dass die Anmeldung fehlt.",
       "technical_heading": "Technische Details",
-      "token_expires_hint": "Die Laufzeit des Zugriffstokens gibt Microsoft vor (rund 60 bis 90 Minuten), sie lässt sich nicht einstellen. Über die Anmeldung sagt sie nichts aus: omadia besorgt sich vor jedem Zugriff ein frisches Token."
+      "token_expires_hint": "Die Laufzeit des Zugriffstokens gibt Microsoft vor (rund 60 bis 90 Minuten), sie lässt sich nicht einstellen. Über die Anmeldung sagt sie nichts aus: idaria besorgt sich vor jedem Zugriff ein frisches Token."
     },
     "expired": {
       "headline": "Der Anmeldecode ist abgelaufen.",

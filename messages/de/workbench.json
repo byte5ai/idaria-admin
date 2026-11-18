@@ -54,7 +54,7 @@
   "composer": {
     "label": "Nachricht",
     "placeholder": "Frag {agent} … (#agent spricht einen Spezialisten direkt an)",
-    "default_agent": "omadia",
+    "default_agent": "idaria",
     "steer_placeholder": "Laufenden Turn lenken …",
     "direct_placeholder": "Nachricht an {label} …",
     "send": "Senden",
@@ -175,7 +175,7 @@
     "failed": "Fehler",
     "no_result": "ohne Ergebnis",
     "foreign": "fremdes Tool",
-    "foreign_explain": "Dieser Aufruf lief am omadia-Gateway vorbei. Die Abo-CLI hat ein eigenes eingebautes Werkzeug benutzt, omadias Rechteprüfung hat dafür nicht gegriffen. Bitte melde das deinem Betreiber.",
+    "foreign_explain": "Dieser Aufruf lief am idaria-Gateway vorbei. Die Abo-CLI hat ein eigenes eingebautes Werkzeug benutzt, idarias Rechteprüfung hat dafür nicht gegriffen. Bitte melde das deinem Betreiber.",
     "input": "Eingabe",
     "output": "Ausgabe",
     "sub_calls": "{count, plural, one {# Sub-Aufruf} other {# Sub-Aufrufe}}",
@@ -286,7 +286,7 @@
   },
   "mcp_input": {
     "title": "{server} fragt für {tool} nach Eingaben",
-    "untrusted": "Text des Servers, nicht von omadia und nicht geprüft:",
+    "untrusted": "Text des Servers, nicht von idaria und nicht geprüft:",
     "secret_hint": "Bei der Eingabe verborgen — an den Server geht der Wert unverändert.",
     "warning": "Was du hier eingibst, geht an den externen Server „{server}“. Gib nur Daten ein, die dieser Server bekommen darf.",
     "submit": "An Server senden",

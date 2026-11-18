@@ -185,7 +185,7 @@ function NodeList({
   );
 }
 
-/** The walk of the latest turn. Marks are rings: only omadia is a dot. */
+/** The walk of the latest turn. Marks are rings: only idaria is a dot. */
 export function KgWalkView({ walk }: { walk: KgWalkPayload }) {
   const t = useTranslations("workbench");
   const kindLabel = useKindLabel();

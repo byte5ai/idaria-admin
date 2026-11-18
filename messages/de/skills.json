@@ -143,7 +143,7 @@
     "outcome_unchanged": "bereits importiert, keine Änderung",
     "no_description": "keine",
     "unparsed_title": "Diese Frontmatter-Zeilen werden nicht übernommen",
-    "unparsed_text": "omadia liest ein „Schlüssel: Wert“ pro Zeile. Listen und verschachtelte Werte fallen weg.",
+    "unparsed_text": "idaria liest ein „Schlüssel: Wert“ pro Zeile. Listen und verschachtelte Werte fallen weg.",
     "risks_title": "Risikobefunde",
     "receipt_title": "Import abgeschlossen",
     "receipt_created": "{name} angelegt",

@@ -143,7 +143,7 @@
     "outcome_unchanged": "already imported, no change",
     "no_description": "none",
     "unparsed_title": "These frontmatter lines are not carried over",
-    "unparsed_text": "omadia reads one “key: value” per line. Lists and nested values are dropped.",
+    "unparsed_text": "idaria reads one “key: value” per line. Lists and nested values are dropped.",
     "risks_title": "Risk findings",
     "receipt_title": "Import complete",
     "receipt_created": "{name} created",
