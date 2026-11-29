@@ -329,7 +329,7 @@
     "help_per_tool": "Results are masked by the Privacy Shield. Only the listed tools pass raw data to the model.",
     "load_failed": "Privacy mode not loaded.",
     "locked": "Locked by policy",
-    "locked_help": "OMADIA_PRIVACY_FORCE_GUARDED is set for this instance: every plugin runs guarded and the LLM only sees identity-free digests, whatever is selected here.",
+    "locked_help": "IDARIA_PRIVACY_FORCE_GUARDED is set for this instance: every plugin runs guarded and the LLM only sees identity-free digests, whatever is selected here.",
     "locked_stored": "The stored setting “{mode}” has no effect while the org policy is active.",
     "mode_bypass": "Bypass",
     "mode_guarded": "Guarded",
@@ -523,7 +523,7 @@
   "uninstall": {
     "acknowledge_shield": "I understand that masking stops for all chats.",
     "action": "Uninstall",
-    "blocked_by_policy": "Uninstall blocked by policy: this is the only Privacy Shield and OMADIA_PRIVACY_FORCE_GUARDED requires masking.",
+    "blocked_by_policy": "Uninstall blocked by policy: this is the only Privacy Shield and IDARIA_PRIVACY_FORCE_GUARDED requires masking.",
     "body": "The uninstall hook runs, the plugin is detached at once, and its secrets are deleted.",
     "built_in_persistent": "{name} ships with idaria. It stays uninstalled after a restart.",
     "built_in_reinstalled": "{name} ships with idaria. If the instance needs it, it is reinstalled on the next start.",

@@ -51,12 +51,12 @@ function reactScaffold(routeId: string, fetchError: string, noData: string) {
   fetchError: string | null;
 }
 
-// Keep data-omadia-page="${routeId}" on the root element.
+// Keep data-idaria-page="${routeId}" on the root element.
 // The hydration script uses this attribute to find the mount.
 export default function ${name}Page({ data, fetchError }: PageProps) {
   if (fetchError) {
     return (
-      <main data-omadia-page="${routeId}" className="max-w-3xl mx-auto p-6">
+      <main data-idaria-page="${routeId}" className="max-w-3xl mx-auto p-6">
         <p>${fetchError} {fetchError}</p>
       </main>
     );
@@ -64,13 +64,13 @@ export default function ${name}Page({ data, fetchError }: PageProps) {
   const items = Array.isArray(data) ? data : [];
   if (items.length === 0) {
     return (
-      <main data-omadia-page="${routeId}" className="max-w-3xl mx-auto p-6 text-center">
+      <main data-idaria-page="${routeId}" className="max-w-3xl mx-auto p-6 text-center">
         ${noData}
       </main>
     );
   }
   return (
-    <main data-omadia-page="${routeId}" className="max-w-3xl mx-auto p-6 space-y-2">
+    <main data-idaria-page="${routeId}" className="max-w-3xl mx-auto p-6 space-y-2">
       <h1 className="text-2xl font-semibold mb-3">${name}</h1>
       <pre>{JSON.stringify(items, null, 2)}</pre>
     </main>

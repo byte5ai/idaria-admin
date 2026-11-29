@@ -83,7 +83,7 @@ type Draft = {
   picked: Record<string, PickedPerson>;
 };
 
-const STORE_KEY = "omadia.flows.chat-draft";
+const STORE_KEY = "idaria.flows.chat-draft";
 
 const EMPTY_DRAFT: Draft = {
   items: [],

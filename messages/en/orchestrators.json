@@ -1274,7 +1274,7 @@
     "dependency_missing_badge": "Parents missing",
     "dependency_missing_tooltip": "This plugin depends on \"{parent}\", parent is not attached in the same column.",
     "orphan_detach_all": "Remove all",
-    "orphan_explain": "Plugin ids from earlier seeds that no longer exist in the current catalog (typically a rename like de.byte5.orchestrator.* → @omadia/*). Dropped on next Save unless you tick \"Keep\".",
+    "orphan_explain": "Plugin ids from earlier seeds that no longer exist in the current catalog (typically a rename like de.byte5.orchestrator.* → @idaria/*). Dropped on next Save unless you tick \"Keep\".",
     "orphan_keep": "Keep",
     "seeded_description": "Auto-created on first boot. Receives channel traffic that has no explicit binding, until you configure one."
   },

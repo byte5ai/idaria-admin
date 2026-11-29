@@ -3,7 +3,7 @@
   "description": {
     "compose": "Describe it in your own words, in any language. idaria turns it into an issue.",
     "preview": "idaria reworded your text. You can change everything.",
-    "done": "The issue is public in byte5ai/omadia."
+    "done": "The issue is public in byte5ai/idaria."
   },
   "step": {
     "compose": "Write",
@@ -41,7 +41,7 @@
   },
   "review": {
     "public_title": "The issue will be public.",
-    "public_body": "It appears in byte5ai/omadia under your GitHub account. Check title and text for internal names.",
+    "public_body": "It appears in byte5ai/idaria under your GitHub account. Check title and text for internal names.",
     "empty_preview": "Nothing to show."
   },
   "done": {

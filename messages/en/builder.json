@@ -963,7 +963,7 @@
       "data_source_hint": "The tool runs on every page request with empty input.",
       "no_tool": "None",
       "interactive": "Interactive",
-      "interactive_hint": "For components with state. The root element must carry data-omadia-page={id}.",
+      "interactive_hint": "For components with state. The root element must carry data-idaria-page={id}.",
       "component": "Component (TSX, default export)",
       "component_hint": "Props: data and fetchError",
       "render": "HTML fragment",

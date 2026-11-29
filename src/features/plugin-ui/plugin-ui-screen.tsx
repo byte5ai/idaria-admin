@@ -8,8 +8,8 @@ import { readLight } from "@/components/shell/use-appearance";
 import { Page, PageHeader, Skeleton } from "@/components/ui";
 import { pluginUiEntryPath } from "@/lib/core/plugin-id";
 
-const READY_MESSAGE = "omadia:plugin-ui:ready";
-const APPEARANCE_MESSAGE = "omadia:plugin-ui:appearance";
+const READY_MESSAGE = "idaria:plugin-ui:ready";
+const APPEARANCE_MESSAGE = "idaria:plugin-ui:appearance";
 
 type PluginTheme = "light" | "dark";
 

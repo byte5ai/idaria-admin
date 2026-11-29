@@ -287,7 +287,7 @@ export default function ProblemMelden() {
                       Das Issue wird öffentlich.
                     </span>
                     <span className="text-14 leading-[1.5] text-text">
-                      Es erscheint in byte5ai/omadia unter deinem GitHub-Konto.
+                      Es erscheint in byte5ai/idaria unter deinem GitHub-Konto.
                       Prüf Titel und Text auf interne Namen.
                     </span>
                   </div>

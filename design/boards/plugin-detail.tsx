@@ -224,7 +224,7 @@ export default function PluginDetail() {
                   </h1>
                   <div className="flex flex-wrap items-center gap-16">
                     <code className="bg-transparent font-mono text-13 text-meta">
-                      @omadia/odoo
+                      @idaria/odoo
                     </code>
                     <span className="inline-flex items-center gap-7 text-13 font-normal whitespace-nowrap text-status-success">
                       <span className="box-content inline-block h-6 w-6 shrink-0 rounded-pill bg-status-success"></span>
@@ -858,7 +858,7 @@ export default function PluginDetail() {
                     <div className="flex min-w-0 flex-col gap-3">
                       <span className="text-12 text-meta">Herkunft</span>
                       <span className="text-14 wrap-anywhere text-ink">
-                        hub.omadia.ai
+                        hub.idaria.ai
                       </span>
                     </div>
                     <div className="flex min-w-0 flex-col gap-3">

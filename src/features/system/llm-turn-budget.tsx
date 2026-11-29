@@ -18,7 +18,7 @@ import {
   updateInstalledPluginConfig,
 } from "@/lib/core/api";
 
-const PLUGIN_ID = "@omadia/orchestrator";
+const PLUGIN_ID = "@idaria/orchestrator";
 const CONFIG_KEY = "cli_turn_seconds";
 const DEFAULT_SECONDS = 600;
 const MIN_SECONDS = 30;

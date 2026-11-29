@@ -30,7 +30,7 @@ import { KgWalkView } from "./kg-walk-view";
 import { Payload } from "./payload";
 import { planDone, PlanSteps } from "./plan-steps";
 
-const PREF_EVENT = "omadia:viz-pref";
+const PREF_EVENT = "idaria:viz-pref";
 
 function subscribePref(listener: () => void) {
   window.addEventListener("storage", listener);
@@ -249,8 +249,8 @@ export function InsightPanel({
   running: boolean;
 }) {
   const t = useTranslations("workbench");
-  const [walkOn, setWalkOn] = useStoredSwitch("omadia.kgWalkEnabled", true);
-  const [planOn, setPlanOn] = useStoredSwitch("omadia.planDagEnabled", true);
+  const [walkOn, setWalkOn] = useStoredSwitch("idaria.kgWalkEnabled", true);
+  const [planOn, setPlanOn] = useStoredSwitch("idaria.planDagEnabled", true);
   const walk = latestMessageWith(session.messages, (message) => message.kgWalk);
   const plan = latestMessageWith(session.messages, (message) =>
     message.plan?.steps.length ? message.plan : undefined,

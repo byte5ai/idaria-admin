@@ -13,7 +13,7 @@ import {
   TextLink,
 } from "@/components/ui";
 
-const REPOSITORY = "https://github.com/byte5ai/omadia";
+const REPOSITORY = "https://github.com/byte5ai/idaria";
 
 const FAQ = [
   { key: "invalid_key", href: "/system/llm" },

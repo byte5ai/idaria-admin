@@ -6,7 +6,7 @@ type DesktopBridge = {
 function bridge(): DesktopBridge | undefined {
   return typeof window === "undefined"
     ? undefined
-    : (window as unknown as { omadia?: DesktopBridge }).omadia;
+    : (window as unknown as { idaria?: DesktopBridge }).idaria;
 }
 
 function call(run: () => void) {

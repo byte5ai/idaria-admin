@@ -1,6 +1,6 @@
 # idaria Admin
 
-Das eigenständige Admin-Interface für die idaria Middleware. Next.js 16, React 19, Tailwind 4, next-intl (de/en). Es lebt außerhalb von `omadia-core` und spricht nur über die Admin-API mit der Middleware.
+Das eigenständige Admin-Interface für die idaria Middleware. Next.js 16, React 19, Tailwind 4, next-intl (de/en). Es lebt außerhalb von `idaria-core` und spricht nur über die Admin-API mit der Middleware.
 
 ## Starten
 
@@ -27,7 +27,7 @@ Regeln, Struktur und Routen stehen in [CLAUDE.md](CLAUDE.md). Der Baukasten ist 
 
 - `design/tokens.json` und `design/design-system.md` kommen aus dem Designsystem. `npm run tokens` erzeugt daraus `src/app/tokens.css`.
 - `design/boards/` enthält jedes Board als statische TSX-Referenz, erzeugt von `scripts/board-to-tsx.py`. Im Dev-Server zeigt `/design-preview/<board>` das Board, `/design-kit/<board>` die Muster aus dem Baukasten nachgestellt.
-- `src/lib/core/` ist aus `omadia-core/web-ui/app/_lib` übernommen: die typisierte API-Schicht. Ändert sich die Admin-API im Core, muss diese Schicht nachgezogen werden.
+- `src/lib/core/` ist aus `idaria-core/web-ui/app/_lib` übernommen: die typisierte API-Schicht. Ändert sich die Admin-API im Core, muss diese Schicht nachgezogen werden.
 
 ## Prüfen
 

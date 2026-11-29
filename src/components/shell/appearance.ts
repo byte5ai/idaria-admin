@@ -10,12 +10,12 @@ export type LightTemperature = 2700 | 4500 | 6500;
 export const DEV_EFFECTS = process.env.NODE_ENV === "development";
 
 /** Per browser: the middleware stores nothing beyond palette and appearance. */
-export const EFFECTS_COOKIE = "omadia_effects";
+export const EFFECTS_COOKIE = "idaria_effects";
 export const REDUCED_EFFECTS = "reduced";
-export const TRANSPARENCY_COOKIE = "omadia_transparency";
-export const FLOATING_NAV_COOKIE = "omadia_floating_nav";
-export const CONE_COOKIE = "omadia_cone";
-export const DUST_COOKIE = "omadia_dust";
+export const TRANSPARENCY_COOKIE = "idaria_transparency";
+export const FLOATING_NAV_COOKIE = "idaria_floating_nav";
+export const CONE_COOKIE = "idaria_cone";
+export const DUST_COOKIE = "idaria_dust";
 export const EFFECT_ON = "on";
 export const EFFECT_OFF = "off";
 

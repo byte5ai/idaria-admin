@@ -64,7 +64,7 @@ const config = [
     },
   },
   {
-    // Ported from omadia-core; kept in sync with core rather than reworked.
+    // Ported from idaria-core; kept in sync with core rather than reworked.
     files: ["src/lib/core/**"],
     rules: {
       "max-depth": "off",

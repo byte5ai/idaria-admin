@@ -44,7 +44,7 @@ import { type PollingInfo, UpdateProgressModal } from "./update-progress-modal";
 
 const IDLE_POLL_MS = 30_000;
 const ACTIVE_POLL_MS = 4_000;
-const INFLIGHT_KEY = "omadia.adminUpdate.inflight";
+const INFLIGHT_KEY = "idaria.adminUpdate.inflight";
 const INFLIGHT_TTL_MS = 60 * 60_000;
 
 const KNOWN_ERRORS = new Set([
@@ -153,9 +153,9 @@ function ManualInstructions({
   const uiApp = webUiApp ?? "<web-ui-app>";
   const flyCommand = [
     `fly deploy --app ${middlewareApp} --config fly/middleware.fly.toml \\`,
-    `  --image ghcr.io/byte5ai/omadia-middleware:${version}`,
+    `  --image ghcr.io/byte5ai/idaria-middleware:${version}`,
     `fly deploy --app ${uiApp} --config fly/web-ui.fly.toml \\`,
-    `  --image ghcr.io/byte5ai/omadia-web-ui:${version}`,
+    `  --image ghcr.io/byte5ai/idaria-web-ui:${version}`,
   ].join("\n");
 
   return (
@@ -166,7 +166,7 @@ function ManualInstructions({
             {t("manual.compose")}
           </span>
           <Pre>
-            {`OMADIA_VERSION=${version} docker compose -f docker-compose.yaml [-f docker-compose.OVERLAY.yaml …] up -d`}
+            {`IDARIA_VERSION=${version} docker compose -f docker-compose.yaml [-f docker-compose.OVERLAY.yaml …] up -d`}
           </Pre>
           <Hint>{t("manual.compose_hint")}</Hint>
         </Stack>

@@ -963,7 +963,7 @@
       "data_source_hint": "Die Fähigkeit läuft bei jedem Seitenaufruf mit leerer Eingabe.",
       "no_tool": "Keine",
       "interactive": "Interaktiv",
-      "interactive_hint": "Für Komponenten mit Zustand. Das Wurzelelement muss data-omadia-page={id} tragen.",
+      "interactive_hint": "Für Komponenten mit Zustand. Das Wurzelelement muss data-idaria-page={id} tragen.",
       "component": "Komponente (TSX, Default-Export)",
       "component_hint": "Props: data und fetchError",
       "render": "HTML-Fragment",

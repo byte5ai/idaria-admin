@@ -203,7 +203,7 @@ function MemorySection({
             <ListRow
               key={entry.id}
               title={tm(`audit_action.${entry.action}`)}
-              subtitle={`${format.dateTime(entry.createdAt)} · ${entry.actorOmadiaUserId}${entry.reason ? ` · ${entry.reason}` : ""}`}
+              subtitle={`${format.dateTime(entry.createdAt)} · ${entry.actorIdariaUserId}${entry.reason ? ` · ${entry.reason}` : ""}`}
             />
           ))}
         </div>

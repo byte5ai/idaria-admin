@@ -1274,7 +1274,7 @@
     "dependency_missing_badge": "Eltern fehlen",
     "dependency_missing_tooltip": "Dieses Plugin hängt von „{parent}\" ab, Parent ist nicht in der gleichen Spalte angehängt.",
     "orphan_detach_all": "Alle entfernen",
-    "orphan_explain": "Plugin-IDs aus früheren Seeds, die im aktuellen Katalog nicht mehr existieren (typisch: Umbenennung de.byte5.agent.* → @omadia/*). Werden beim nächsten „Speichern\" verworfen, außer du markierst sie als „Behalten\".",
+    "orphan_explain": "Plugin-IDs aus früheren Seeds, die im aktuellen Katalog nicht mehr existieren (typisch: Umbenennung de.byte5.agent.* → @idaria/*). Werden beim nächsten „Speichern\" verworfen, außer du markierst sie als „Behalten\".",
     "orphan_keep": "Behalten",
     "seeded_description": "Beim ersten Start automatisch angelegt. Empfängt Kanalverkehr ohne explizite Zuordnung, bis du eine einrichtest."
   },

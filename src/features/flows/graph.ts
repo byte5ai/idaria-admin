@@ -374,7 +374,7 @@ export function describeActionId(actionId: string): {
   return { label: tool || actionId, isMcp: true };
 }
 
-const HANDOFF_KEY = "omadia.flows.designer-handoff";
+const HANDOFF_KEY = "idaria.flows.designer-handoff";
 
 export type DesignerHandoff = {
   graph: unknown;
@@ -395,7 +395,7 @@ export function takeHandoff(): DesignerHandoff | null {
   return (safeJson(stored) as DesignerHandoff | undefined) ?? null;
 }
 
-const PROPOSAL_KEY = "omadia.flows.template-proposal";
+const PROPOSAL_KEY = "idaria.flows.template-proposal";
 
 export type TemplateProposalHandoff = {
   templateId: string;

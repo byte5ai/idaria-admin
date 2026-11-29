@@ -363,7 +363,7 @@ export default function Plugins() {
                   Registry „partner-hub“ nicht erreichbar
                 </span>
                 <span className="text-14 leading-[1.5] text-text">
-                  Zeitüberschreitung nach 10 s. Plugins aus hub.omadia.ai sind
+                  Zeitüberschreitung nach 10 s. Plugins aus hub.idaria.ai sind
                   vollständig.
                 </span>
                 <div className="mt-6 flex flex-wrap gap-8">
