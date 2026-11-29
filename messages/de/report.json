@@ -3,7 +3,7 @@
   "description": {
     "compose": "Beschreib es in deinen Worten, in jeder Sprache. idaria formuliert daraus ein Issue.",
     "preview": "idaria hat deinen Text umformuliert. Du kannst alles ändern.",
-    "done": "Das Issue ist öffentlich in byte5ai/omadia."
+    "done": "Das Issue ist öffentlich in byte5ai/idaria."
   },
   "step": {
     "compose": "Verfassen",
@@ -41,7 +41,7 @@
   },
   "review": {
     "public_title": "Das Issue wird öffentlich.",
-    "public_body": "Es erscheint in byte5ai/omadia unter deinem GitHub-Konto. Prüf Titel und Text auf interne Namen.",
+    "public_body": "Es erscheint in byte5ai/idaria unter deinem GitHub-Konto. Prüf Titel und Text auf interne Namen.",
     "empty_preview": "Nichts zum Anzeigen."
   },
   "done": {

@@ -24,7 +24,7 @@ export default async function LoginPage({
       returnPath={sanitiseReturnPath(params["return"])}
       forceForm={params["reauth"] === "1"}
       setupDone={params["setup"] === "done"}
-      instance={process.env["OMADIA_UI_INSTANCE_NAME"]?.trim() || host}
+      instance={process.env["IDARIA_UI_INSTANCE_NAME"]?.trim() || host}
     />
   );
 }

@@ -316,7 +316,7 @@ function PluginRegistries() {
               <TextInput
                 mono
                 value={url}
-                placeholder="https://hub.omadia.ai"
+                placeholder="https://hub.idaria.ai"
                 onChange={(event) => setUrl(event.target.value)}
               />
             </Field>

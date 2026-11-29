@@ -127,7 +127,7 @@
     "privacy_action": "Open Privacy Guard",
     "shield_title": "Privacy Shield is off",
     "shield_off": "No Privacy Guard is running. Every chat sends tool results, history and retrieved context unmasked to the LLM, and no receipt is created. Reinstall the Privacy Guard.",
-    "shield_forced": "No Privacy Guard is running although OMADIA_PRIVACY_FORCE_GUARDED is set. Without it the org policy cannot mask anything. Reinstall the Privacy Guard.",
+    "shield_forced": "No Privacy Guard is running although IDARIA_PRIVACY_FORCE_GUARDED is set. Without it the org policy cannot mask anything. Reinstall the Privacy Guard.",
     "shield_not_running": "The Privacy Guard is installed but not running. Nothing is masked. Open it to see why it did not start.",
     "detector_off_title": "Names are not masked",
     "detector_off_body": "The Privacy Shield runs without name detection. Fixed formats like email addresses and IBANs are masked, person names reach the LLM provider in clear text.",

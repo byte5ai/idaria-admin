@@ -452,7 +452,7 @@ export default function Plattform() {
                       <span className="text-12 text-meta">Bucket</span>
                       <span className="text-14 wrap-anywhere text-ink">
                         <code className="bg-transparent font-mono text-13 text-ink">
-                          s3://byte5-omadia-backup
+                          s3://byte5-idaria-backup
                         </code>
                       </span>
                     </div>

@@ -296,7 +296,7 @@ export default function AuditLog() {
                         </td>
                         <td className="h-52 border-b border-b-line px-14 py-8 align-middle text-14 font-normal text-text">
                           <code className="bg-transparent font-mono text-13 text-text">
-                            @omadia/odoo
+                            @idaria/odoo
                           </code>
                         </td>
                         <td className="h-52 border-b border-b-line px-14 py-8 align-middle text-14 font-normal text-text">
@@ -329,7 +329,7 @@ export default function AuditLog() {
                         </td>
                         <td className="h-52 border-b border-b-line px-14 py-8 align-middle text-14 font-normal text-text">
                           <code className="bg-transparent font-mono text-13 text-text">
-                            @omadia/odoo
+                            @idaria/odoo
                           </code>
                         </td>
                         <td className="h-52 border-b border-b-line px-14 py-8 align-middle text-14 font-normal text-text">
@@ -362,7 +362,7 @@ export default function AuditLog() {
                         </td>
                         <td className="h-52 border-b border-b-line px-14 py-8 align-middle text-14 font-normal text-text">
                           <code className="bg-transparent font-mono text-13 text-text">
-                            @omadia/m365
+                            @idaria/m365
                           </code>
                         </td>
                         <td className="h-52 border-b border-b-line px-14 py-8 align-middle text-14 font-normal text-text">
@@ -395,7 +395,7 @@ export default function AuditLog() {
                         </td>
                         <td className="h-52 border-b border-b-line px-14 py-8 align-middle text-14 font-normal text-text">
                           <code className="bg-transparent font-mono text-13 text-text">
-                            @omadia/teams
+                            @idaria/teams
                           </code>
                         </td>
                         <td className="h-52 border-b border-b-line px-14 py-8 align-middle text-14 font-normal text-text">
@@ -428,7 +428,7 @@ export default function AuditLog() {
                         </td>
                         <td className="h-52 border-b border-b-line px-14 py-8 align-middle text-14 font-normal text-text">
                           <code className="bg-transparent font-mono text-13 text-text">
-                            @omadia/legacy-calendar
+                            @idaria/legacy-calendar
                           </code>
                         </td>
                         <td className="h-52 border-b border-b-line px-14 py-8 align-middle text-14 font-normal text-text">

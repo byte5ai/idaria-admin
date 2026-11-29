@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export function GET(): Response {
   return Response.json({
     status: "ok",
-    service: "omadia-admin",
+    service: "idaria-admin",
     version: APP_VERSION,
   });
 }

@@ -2,7 +2,7 @@
   "page": {
     "title": "Registries",
     "description": "Sources idaria pulls plugins and MCP servers from.",
-    "plugins_hint": "Sources the store pulls plugins from. New instances start with <code>hub.omadia.ai</code>. Changes apply without a restart, an emptied list stays empty.",
+    "plugins_hint": "Sources the store pulls plugins from. New instances start with <code>hub.idaria.ai</code>. Changes apply without a restart, an emptied list stays empty.",
     "mcp_hint": "Catalogs the MCP marketplace searches. Servers you already imported stay when you remove a registry."
   },
   "tab": {

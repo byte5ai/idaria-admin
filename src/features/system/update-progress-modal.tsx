@@ -28,7 +28,7 @@ import {
 } from "./update-failure";
 
 const DOCS_URL =
-  "https://github.com/byte5ai/omadia/blob/main/docs/upgrading.md";
+  "https://github.com/byte5ai/idaria/blob/main/docs/upgrading.md";
 /** Health gate is 5 min; 12 min covers pull, gate and rollback. */
 const STALL_AFTER_MS = 12 * 60_000;
 

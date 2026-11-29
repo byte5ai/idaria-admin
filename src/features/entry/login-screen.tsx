@@ -28,7 +28,7 @@ import {
 
 import { EntryFrame, EntryHeading } from "./entry-frame";
 
-const DOCS_URL = "https://github.com/byte5ai/omadia/tree/main/docs";
+const DOCS_URL = "https://github.com/byte5ai/idaria/tree/main/docs";
 const LIMIT_CODES: ReadonlySet<string> = new Set([
   "auth.rate_limited",
   "auth.busy",

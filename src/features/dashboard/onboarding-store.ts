@@ -2,8 +2,8 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-const HIDDEN_KEY = "omadia.dashboard.onboarding.hidden";
-const CASE_KEY = "omadia.dashboard.onboarding.case";
+const HIDDEN_KEY = "idaria.dashboard.onboarding.hidden";
+const CASE_KEY = "idaria.dashboard.onboarding.case";
 
 const listeners = new Set<() => void>();
 

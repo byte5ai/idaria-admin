@@ -223,7 +223,7 @@ export interface ToggleAgentPluginResponse {
 
 /**
  * Enable/disable ONE plugin on an agent (issue #861). The plugin id travels
- * in the body, not the path: plugin ids contain `/` (`@omadia/odoo`), which
+ * in the body, not the path: plugin ids contain `/` (`@idaria/odoo`), which
  * an Express path segment cannot carry without double-encoding. Server-side
  * the toggle preserves the row's existing per-agent config; disabling a
  * plugin that was never assigned yields a 404 with `error:
@@ -956,7 +956,7 @@ export function parseTeamsBotsSync(value: unknown): TeamsBotsSyncDto {
     plugin_id:
       typeof pluginId === "string" && pluginId !== ""
         ? pluginId
-        : "@omadia/channel-teams",
+        : "@idaria/channel-teams",
     config_key:
       typeof configKey === "string" && configKey !== ""
         ? configKey
@@ -1293,7 +1293,7 @@ export async function rehydrateFallback(): Promise<{
 
 /**
  * Slug of the auto-seeded fallback orchestrator (kept in sync with
- * `FALLBACK_AGENT_SLUG` in `@omadia/orchestrator`). The fallback orchestrator
+ * `FALLBACK_AGENT_SLUG` in `@idaria/orchestrator`). The fallback orchestrator
  * is the catch-all for unbound channel traffic, so its Disable/Delete actions
  * are blocked in the UI (and server-side). Treat an orchestrator as the
  * protected fallback when it carries this slug OR is the active platform

@@ -569,7 +569,7 @@ export default function LlmZugang() {
                               Orchestrator
                             </span>
                             <code className="bg-transparent font-mono text-12 text-meta">
-                              @omadia/orchestrator
+                              @idaria/orchestrator
                             </code>
                           </div>
                         </td>
@@ -623,7 +623,7 @@ export default function LlmZugang() {
                               Verifier
                             </span>
                             <code className="bg-transparent font-mono text-12 text-meta">
-                              @omadia/verifier
+                              @idaria/verifier
                             </code>
                           </div>
                         </td>
@@ -676,7 +676,7 @@ export default function LlmZugang() {
                               Background-Scorer
                             </span>
                             <code className="bg-transparent font-mono text-12 text-meta">
-                              @omadia/orchestrator-extras
+                              @idaria/orchestrator-extras
                             </code>
                           </div>
                         </td>

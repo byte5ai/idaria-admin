@@ -1,6 +1,6 @@
 # idaria
 
-Licht als Brand. idaria ist eine Blende zwischen deinen Daten und der KI: Alles ist dunkel, die KI sieht nur, worauf wir Licht fallen lassen. Dieses System gilt für die App idaria UI (Nacht und Tag) und für die Website omadia.ai (nur Nacht).
+Licht als Brand. idaria ist eine Blende zwischen deinen Daten und der KI: Alles ist dunkel, die KI sieht nur, worauf wir Licht fallen lassen. Dieses System gilt für die App idaria UI (Nacht und Tag) und für die Website idaria.ai (nur Nacht).
 
 ## Die Idee in einem Satz
 
@@ -70,4 +70,4 @@ Akzentfarben, Paletten, Glows (außer dem Halo am rechnenden Agent-Punkt), Glas 
 Frag: Was ist hier im Licht, also wichtig? Das bekommt `lit` und `ink`. Was ist Hintergrund? `surface` und `text`. Was ist gerade nicht relevant? `dim`. Arbeitet idaria hier? Dann, und nur dann, der Punkt. Hat etwas einen Status? Text in der Statusfarbe.
 
 ## Weiterführend
-Ausführliche Specs für die Umsetzung liegen in den Übergabepaketen: `omadia-ui-brand` (App: alle 24 Primitives, Traits, Host-Chrome, Agent-Präsenz) und `omadia-website-brand` (Website: Sektionen mit Texten, Hero-Shader, responsives Raster).
+Ausführliche Specs für die Umsetzung liegen in den Übergabepaketen: `idaria-ui-brand` (App: alle 24 Primitives, Traits, Host-Chrome, Agent-Präsenz) und `omadia-website-brand` (Website: Sektionen mit Texten, Hero-Shader, responsives Raster).

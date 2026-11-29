@@ -110,7 +110,7 @@
         "next": "Lade die Seite neu, um zu sehen, wo die Installation wirklich steht."
       },
       "privacy_guard_required": {
-        "what": "Dieses Plugin ist der einzige Privacy Shield, und die Org-Richtlinie OMADIA_PRIVACY_FORCE_GUARDED verlangt Maskierung, deshalb lässt es sich nicht deinstallieren.",
+        "what": "Dieses Plugin ist der einzige Privacy Shield, und die Org-Richtlinie IDARIA_PRIVACY_FORCE_GUARDED verlangt Maskierung, deshalb lässt es sich nicht deinstallieren.",
         "next": "Installiere zuerst einen anderen Privacy-Shield-Provider oder schalte die Org-Richtlinie in der Middleware-Umgebung ab."
       }
     },

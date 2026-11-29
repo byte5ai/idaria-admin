@@ -11,7 +11,7 @@ export type HealthSnapshot = {
 /** The instance label of the pairing descriptor. Never rejects. */
 async function readInstanceName(): Promise<string | null> {
   const base = process.env["MIDDLEWARE_URL"] ?? "http://localhost:3979";
-  return fetch(`${base}/.well-known/omadia-ui`, {
+  return fetch(`${base}/.well-known/idaria-ui`, {
     headers: { accept: "application/json" },
     cache: "no-store",
     signal: AbortSignal.timeout(3_000),

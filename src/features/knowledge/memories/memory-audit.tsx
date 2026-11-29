@@ -85,7 +85,7 @@ export function MemoryAudit({
                   <Td>{format.dateTime(entry.createdAt)}</Td>
                   <Td>
                     <Code size={12} color="text">
-                      {entry.actorOmadiaUserId}
+                      {entry.actorIdariaUserId}
                     </Code>
                     {entry.actorChannelIdentityId && (
                       <>

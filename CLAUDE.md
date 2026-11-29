@@ -1,6 +1,6 @@
-# omadia-admin
+# idaria-admin
 
-Eigenständiges Admin-Interface für die idaria Middleware. Next.js 16 (App Router), React 19, TypeScript, next-intl, Tailwind 4. Lebt außerhalb von `omadia-core`.
+Eigenständiges Admin-Interface für die idaria Middleware. Next.js 16 (App Router), React 19, TypeScript, next-intl, Tailwind 4. Lebt außerhalb von `idaria-core`.
 
 ## Wahrheit
 
@@ -9,7 +9,7 @@ Eigenständiges Admin-Interface für die idaria Middleware. Next.js 16 (App Rout
 - Die Boards zeigen Beispieldaten (Mara Köhler, byte5-prod, Odoo …). In der App kommen alle Werte aus der API. Nie Beispieldaten aus einem Board in die App übernehmen.
 - Designregeln: `design/design-system.md`. Kurzform: Licht statt Akzentfarbe. Licht ist knapp (Board `hierarchie`): Abschnitte stehen auf `surface`, nur Felder, Hinweise, Fokus, Auswahl und Dialoge auf `lit`. Jeder Screen führt mit vier Stufen: Lage, Aufmerksamkeit, Struktur, Hilfe. Farbe nur für Status. Status ist Text mit 6-px-Zeichen, nie ein Badge. Keine Spinner: Skeleton, wo die Form bekannt ist; Agent-Punkt nur, wo idaria denkt; technische Jobs zeigen die Kette mit Strahl. Der Kegel steht im leeren Raum (Anmeldung und Ersteinrichtung mit Partikeln, leere Bereiche statisch) und mit eingeschalteten Effekten hinter dem Inhaltsbereich; Flächen stehen deckend davor. Trifft er den Seitentitel, wird der `ink`, außerhalb `text` (`useConeLight`). Kein anderes Element ist ein gefüllter Punkt. Keine Emoji. IDs, Slugs, Hashes, Cron-Ausdrücke in `font-mono`. Zahlen `tabular-nums`. Nie „sicher“ sagen: „keine Signale“.
 - Funktionsumfang: `../admin-ui-funktionskatalog.md`. Jeder Abschnitt listet Regeln, Zustände und Endpunkte. Es muss alles abgedeckt sein, was der Katalog für den Screen nennt, auch Zustände, die das Board nicht zeigt.
-- Logik-Referenz: die alte UI in `../omadia-core/web-ui/app/...` (Verhalten, Validierung, API-Reihenfolge), nie ihr Aussehen.
+- Logik-Referenz: die alte UI in `../idaria-core/web-ui/app/...` (Verhalten, Validierung, API-Reihenfolge), nie ihr Aussehen.
 - Für Ziele ohne eigenes Board: aus den Mustern (`muster-*.tsx`) und dem nächstähnlichen Screen ableiten. Gleicher Seitenaufbau, gleiche Tabellen, gleiche Formulare.
 
 ## Styling
@@ -34,7 +34,7 @@ src/app/(admin)/...      alles mit Navigation; page.tsx bleibt dünn
 src/features/<bereich>/  Screens und ihre Teile (Client Components)
 src/components/ui/       Baukasten aus den Mustern. Immer zuerst hier nachsehen.
 src/components/shell/    Navigation, Sitzung, ⌘K, Hinweise
-src/lib/core/            aus omadia-core portierte API- und Typ-Schicht. Nicht umbauen.
+src/lib/core/            aus idaria-core portierte API- und Typ-Schicht. Nicht umbauen.
 src/lib/use-resource.ts  Daten laden im Browser
 messages/<locale>/<namespace>.json
 ```
@@ -55,7 +55,7 @@ Dateien und Ordner kebab-case. Komponenten PascalCase, benannte Exporte; nur `pa
 - next-intl, de und en. Keine Literale in Komponenten. Die deutschen Texte sind die aus dem Board, wörtlich.
 - Ein Namespace pro Datei: `messages/de/plugins.json` und `messages/en/plugins.json`, immer beide. `useTranslations("plugins")`.
 - Schlüssel: `kategorie.inhalt` in snake_case, Kategorie im Singular (`button.save`, `title.privacy_shield`, `status.not_configured`). Generisches kommt in den Namespace `global`.
-- Englisch: sinngemäß, gleicher Ton. `../omadia-core/web-ui/messages/en.json` hilft bei Fachbegriffen.
+- Englisch: sinngemäß, gleicher Ton. `../idaria-core/web-ui/messages/en.json` hilft bei Fachbegriffen.
 - Die neue Benennung aus dem Design gilt (Orchestrator, Nachweise, Pflege, Freigaben …).
 
 ## Routen

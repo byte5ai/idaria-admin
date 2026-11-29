@@ -1,6 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "omadia-admin", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3400 }
+    { "name": "idaria-admin", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3400 }
   ]
 }

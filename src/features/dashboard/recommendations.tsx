@@ -50,7 +50,7 @@ export function isRecommendationInstalled(
 
 function requestUrl(title: string, body: string): string {
   const params = new URLSearchParams({ labels: "enhancement", title, body });
-  return `https://github.com/byte5ai/omadia/issues/new?${params.toString()}`;
+  return `https://github.com/byte5ai/idaria/issues/new?${params.toString()}`;
 }
 
 function storeHref(id: string, install = false): string {

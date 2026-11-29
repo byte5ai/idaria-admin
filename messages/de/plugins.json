@@ -329,7 +329,7 @@
     "help_per_tool": "Ergebnisse werden vom Privacy Shield maskiert. Nur die gelisteten Tools geben Rohdaten ans Modell.",
     "load_failed": "Datenschutzmodus nicht geladen.",
     "locked": "Durch Richtlinie gesperrt",
-    "locked_help": "OMADIA_PRIVACY_FORCE_GUARDED ist für diese Instanz gesetzt: Jedes Plugin läuft geschützt und das LLM sieht nur identitätsfreie Digests, egal was hier ausgewählt ist.",
+    "locked_help": "IDARIA_PRIVACY_FORCE_GUARDED ist für diese Instanz gesetzt: Jedes Plugin läuft geschützt und das LLM sieht nur identitätsfreie Digests, egal was hier ausgewählt ist.",
     "locked_stored": "Die gespeicherte Einstellung „{mode}“ wirkt nicht, solange die Org-Richtlinie aktiv ist.",
     "mode_bypass": "Umgehen",
     "mode_guarded": "Geschützt",
@@ -523,7 +523,7 @@
   "uninstall": {
     "acknowledge_shield": "Ich verstehe, dass die Maskierung für alle Chats ausfällt.",
     "action": "Deinstallieren",
-    "blocked_by_policy": "Deinstallation durch Richtlinie blockiert: Das ist der einzige Privacy Shield, und OMADIA_PRIVACY_FORCE_GUARDED verlangt Maskierung.",
+    "blocked_by_policy": "Deinstallation durch Richtlinie blockiert: Das ist der einzige Privacy Shield, und IDARIA_PRIVACY_FORCE_GUARDED verlangt Maskierung.",
     "body": "Der Uninstall-Hook läuft, das Plugin wird sofort abgekoppelt, seine Secrets werden gelöscht.",
     "built_in_persistent": "{name} ist in idaria enthalten. Es bleibt auch nach einem Neustart deinstalliert.",
     "built_in_reinstalled": "{name} ist in idaria enthalten. Braucht die Instanz es, wird es beim nächsten Start neu installiert.",

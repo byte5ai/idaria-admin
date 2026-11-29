@@ -87,11 +87,11 @@ export function patchMemoryExcerpt(
 
 export function addMemoryOwner(
   id: string,
-  omadiaUserId: string,
+  idariaUserId: string,
   reason?: string,
 ): Promise<{ owners: string[] }> {
   return send("POST", `/v1/memory/${encodeURIComponent(id)}/owners`, {
-    omadiaUserId,
+    idariaUserId,
     ...(reason ? { reason } : {}),
   });
 }

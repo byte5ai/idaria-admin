@@ -305,7 +305,7 @@ export default function PluginInstallation() {
                 Microsoft 365 installieren
               </h2>
               <p className="m-0 text-14 leading-[1.5] text-text">
-                1.8.2 aus hub.omadia.ai · sha256 geprüft
+                1.8.2 aus hub.idaria.ai · sha256 geprüft
               </p>
             </div>
             <div className="flex flex-col gap-14 px-24 pt-12 pb-4">

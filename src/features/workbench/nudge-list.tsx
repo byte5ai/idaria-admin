@@ -6,7 +6,7 @@ import { useCallback, useSyncExternalStore } from "react";
 import { InlineNotice, TextLink } from "@/components/ui";
 import type { NudgeEvent } from "@/lib/core/chat-sessions";
 
-const STORAGE_KEY = "omadia.chat.hiddenNudges";
+const STORAGE_KEY = "idaria.chat.hiddenNudges";
 const EMPTY: readonly string[] = [];
 const listeners = new Set<() => void>();
 let cache: readonly string[] | null = null;
