@@ -71,7 +71,12 @@
     "audit": "Audit log",
     "chat": "Debug chat",
     "help": "Help",
-    "report": "Report a problem"
+    "report": "Report a problem",
+    "directory": "Directory",
+    "credentials": "Credentials",
+    "triggers": "Triggers",
+    "sandboxes": "Sandboxes",
+    "published_apps": "Published apps"
   },
   "plugin_ui": {
     "meta_title": "{name} · Plugin surface",
