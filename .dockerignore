@@ -1,0 +1,26 @@
+# Build context: only what `npm ci` and `next build` need.
+
+.git
+.gitignore
+.github
+.claude
+.DS_Store
+.vscode
+.idea
+
+# Re-created in the image; shipping them saves nothing and breaks platforms.
+node_modules
+.next
+out
+*.tsbuildinfo
+
+# Env files must never reach an image.
+.env
+.env.local
+.env.*.local
+
+*.log
+**/.DS_Store
+
+Dockerfile
+.dockerignore
