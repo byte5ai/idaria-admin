@@ -1,0 +1,97 @@
+{
+  "page": {
+    "section": "Flows",
+    "title": "Triggers",
+    "description": "Every hook, wake-up and timer of every agent, routines, schedules from the agent builder and batch jobs, each with purpose, deadline and cost so far. Pause, resume or end each one; the execution kill switch stops all at once."
+  },
+  "situation": {
+    "count": "{count, plural, =0 {No trigger active.} one {# trigger.} other {# triggers.}}",
+    "paused": "{count, plural, one {# trigger is paused} other {# triggers are paused}}"
+  },
+  "never": "never",
+  "spend": {
+    "title": "Spend this month",
+    "description": "Against the caps of the instance.",
+    "instance_spent": "Instance spent",
+    "instance_reserved": "Instance reserved",
+    "instance_cap": "Instance cap",
+    "agent": "{agent}: {spent} of {cap}",
+    "caps": "Caps: {agent} per agent and month, {trigger} per trigger, {firing} per firing."
+  },
+  "table": {
+    "title": "What agents do unasked",
+    "agent": "Agent",
+    "purpose": "Purpose",
+    "when": "When",
+    "until": "Until",
+    "cost": "Cost",
+    "state": "Status",
+    "cost_of": "{spent} of {budget}"
+  },
+  "origin": {
+    "agent": "set by the agent",
+    "routine": "Routine",
+    "system": "System"
+  },
+  "schedule": {
+    "event": "on {event}",
+    "cron": "{cron} ({timezone})",
+    "every": "every {minutes} min",
+    "at": "at {at}"
+  },
+  "state": {
+    "active": "active",
+    "paused": "paused: {reason}"
+  },
+  "pause_reason": {
+    "breaker_failures": "failed several times in a row",
+    "breaker_ineffective": "runs without effect",
+    "budget": "budget reached",
+    "owner": "by the owner",
+    "operator": "by an operator",
+    "other": "another reason"
+  },
+  "step": {
+    "new_activity": "check for news",
+    "context_live": "check whether the meeting runs",
+    "data_check": "check data",
+    "post": "post",
+    "deliver": "send data",
+    "turn": "agent turn",
+    "batch": "batch job",
+    "other": "another step"
+  },
+  "button": {
+    "pause": "Pause",
+    "resume": "Resume",
+    "end": "End"
+  },
+  "end": {
+    "title": "End the trigger of {agent}?",
+    "text": "“{purpose}” no longer runs afterwards. The agent has to create it again if it needs it."
+  },
+  "detail": {
+    "steps": "Steps",
+    "created": "Created",
+    "last_fired": "Last fired",
+    "runs": "Runs",
+    "runs_of": "{runs} of {max, plural, =0 {unlimited} other {#}}",
+    "last_outcome": "Last outcome",
+    "last_error": "Last error"
+  },
+  "jobs": {
+    "title": "Background jobs",
+    "description": "Batch jobs and jobs that plugins registered.",
+    "empty": "No plugin has registered a background job.",
+    "batch": "{purpose}: at most every {minutes} min per agent",
+    "ok": "last ran {at}",
+    "failing": "failing ({failures} in a row), next attempt {next}"
+  },
+  "empty": {
+    "none": "No agent is watching or expecting anything right now."
+  },
+  "error": {
+    "list": "Triggers",
+    "action": "That did not work. The list shows the current state."
+  }
+}

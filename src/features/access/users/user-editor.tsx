@@ -28,7 +28,6 @@ import {
   resetAdminUserPassword,
   updateAdminUser,
 } from "@/lib/core/api";
-
 import { useResource } from "@/lib/use-resource";
 
 import { USERS_PATH } from "../paths";
@@ -262,9 +261,7 @@ export function UserEditor({
   // Only the detail response carries the routine count and the knowledge-graph id.
   const detail = useResource(() => getAdminUser(user.id), [user.id]);
   const idariaUserId = detail.data?.user.idariaUserId;
-  const routineCount = detail.data
-    ? (detail.data.routine_count ?? null)
-    : null;
+  const routineCount = detail.data ? (detail.data.routine_count ?? null) : null;
   return (
     <Stack>
       <FactGrid columns={3}>

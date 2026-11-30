@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
@@ -29,6 +30,8 @@ import { SkillCreateModal } from "./skill-create-modal";
 import { type SkillAck, SkillDetail } from "./skill-detail";
 import { SkillError } from "./skill-error";
 import { SkillImportModal } from "./skill-import-modal";
+import { SkillLifecycle } from "./skill-lifecycle";
+import { SkillViewTabs } from "./skill-view-tabs";
 import { toVerdict } from "./verdict";
 
 type VerdictFilter = ScanVerdictValue | "all";
@@ -77,7 +80,7 @@ function SkillRow({
   );
 }
 
-export function SkillsScreen() {
+function SkillLibrary() {
   const t = useTranslations("skills");
   const tGlobal = useTranslations("global");
   const skills = useResource(() => listSkills().then((r) => r.skills), []);
@@ -159,6 +162,7 @@ export function SkillsScreen() {
           </>
         }
       />
+      <SkillViewTabs view="library" />
 
       {Boolean(skills.error) && (
         <SkillError
@@ -267,4 +271,10 @@ export function SkillsScreen() {
       )}
     </Page>
   );
+}
+
+/** The library and the lifecycle overview share the route; `?view=` picks one. */
+export function SkillsScreen() {
+  const view = useSearchParams().get("view");
+  return view === "lifecycle" ? <SkillLifecycle /> : <SkillLibrary />;
 }
