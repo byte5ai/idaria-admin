@@ -13,7 +13,8 @@
     "lint:fix": "eslint . --fix",
     "tokens": "node scripts/build-tokens.mjs",
     "format": "prettier --write src",
-    "test": "vitest run"
+    "test": "vitest run",
+    "i18n:check": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist-mono": "^5.2.8",

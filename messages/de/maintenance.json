@@ -124,8 +124,7 @@
     "at": "Gelöst am",
     "by": "Gelöst von",
     "read_only_resolved": "Gelöste Paare sind schreibgeschützt.",
-    "read_only_dismissed": "Verworfene Paare sind schreibgeschützt und werden nie wieder geprüft.",
-    "read_only_open": ""
+    "read_only_dismissed": "Verworfene Paare sind schreibgeschützt und werden nie wieder geprüft."
   },
   "detail": {
     "loading": "Lädt …"
