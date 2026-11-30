@@ -1,0 +1,466 @@
+{
+  "tab": {
+    "availability": "Erreichbarkeit",
+    "teams": "Kanäle",
+    "work": "Arbeitsweise",
+    "engine": "Moderation",
+    "moderation": "Methoden"
+  },
+  "button": {
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "discard": "Verwerfen"
+  },
+  "label": {
+    "optional": "optional"
+  },
+  "status": {
+    "unsaved": "Ungespeicherte Änderungen",
+    "no_changes": "Keine ungespeicherten Änderungen"
+  },
+  "unsaved": {
+    "title": "Ungespeicherte Änderungen verwerfen?",
+    "body": "Dieser Tab hat Änderungen, die noch nicht gespeichert sind. Wechselst du den Tab, gehen sie verloren.",
+    "leave": "Verwerfen und wechseln",
+    "stay": "Hierbleiben"
+  },
+  "conflict": {
+    "title": "An anderer Stelle geändert",
+    "body": "Jemand hat diese Einstellung gespeichert, seit du sie geöffnet hast. Deine Änderung wurde deshalb nicht gespeichert. Lade den aktuellen Stand und nimm deine Änderung dann erneut vor.",
+    "reload": "Aktuellen Stand laden"
+  },
+  "error": {
+    "config_revision_conflict": "Diese Einstellung wurde an anderer Stelle geändert, seit du sie geöffnet hast. Deine Änderung wurde nicht gespeichert.",
+    "identity_revision_conflict": "Diese Identität wurde an anderer Stelle geändert, seit du sie geöffnet hast. Deine Änderung wurde nicht gespeichert.",
+    "model_policy_tool_incompatible": "Dieser Provider kann die Turns eines Agenten nicht ausführen: Das Abo-CLI beantwortet nur Anfragen ohne Tools. Wähle einen Provider mit API-Key.",
+    "context_memory_required": "Das Kontextgedächtnis lässt sich für einen Agenten mit Capability-Grants nicht ausschalten. Wähle einen der geteilten oder getrennten Modi.",
+    "context_memory_shared_required": "Aus macht diesen Agenten zu einem gemeinsamen Agenten: Alle Konten und API-Keys nutzen ein Gedächtnis. Bestätige das vor dem Speichern.",
+    "broad_reach_confirmation_required": "Diese Änderung gäbe dem Agenten Zugriff auf alle angebundenen Systeme und braucht deine ausdrückliche Bestätigung."
+  },
+  "availability": {
+    "title": "Wer diesen Agenten erreicht",
+    "hint": "Ein neuer Agent ist für niemanden erreichbar, bis du hier festlegst, wer ihn nutzen darf und in welchen Kanälen.",
+    "everyone": "Alle",
+    "everyone_hint": "Jede Person kann diesen Agenten erreichen.",
+    "principals_label": "Bestimmte Personen und Rollen",
+    "principals_hint": "Zusätzlich zu „Alle“ oder stattdessen: user:<ID> für eine Person, role:<Name> für eine Rolle.",
+    "principal_placeholder": "user:… oder role:…",
+    "principal_invalid": "Gib „user:“ mit einer Personen-ID oder „role:“ mit einem Rollennamen ein.",
+    "add_principal": "Hinzufügen",
+    "remove_principal": "{principal} entfernen",
+    "restrict_channels": "Nur in bestimmten Kanälen",
+    "restrict_channels_hint": "Aus: Der Agent antwortet in jedem Kanal.",
+    "channels_label": "Kanäle",
+    "channels_hint": "Kanaltypen, durch Kommas getrennt.",
+    "channels_placeholder": "teams, web",
+    "reaches_nobody": "Mit diesen Einstellungen erreicht niemand diesen Agenten.",
+    "reaches_nobody_body": "Wähle „Alle“ oder trage mindestens eine Person oder Rolle ein. Ist die Kanalliste eingeschaltet, braucht sie mindestens einen Kanal.",
+    "not_reported": "Diese Middleware meldet noch nicht, wer diesen Agenten erreichen darf.",
+    "save": "Erreichbarkeit speichern",
+    "header_nobody": "für niemanden erreichbar",
+    "header_fix": "Erreichbarkeit festlegen"
+  },
+  "fast_lane": {
+    "title": "Schnellspur",
+    "hint": "Einfache Datenfragen werden ohne die volle Agentenschleife beantwortet: Ein schnelles Modell plant eine Leseabfrage mit den Lese-Tools dieses Agenten, die Zeilen gehen unter seinem Namen und mit KI-Kennzeichnung an die Person. Was sie nicht beantworten kann, geht wie gewohnt an den Agenten.",
+    "label": "Einfache Datenfragen über die Schnellspur beantworten",
+    "on_hint": "An: schneller und günstiger bei einfachen Abfragen.",
+    "off_hint": "Aus: Jede Frage läuft durch die volle Agentenschleife.",
+    "unavailable": "Diese Art von Agent hat keine Schnellspur."
+  },
+  "routing": {
+    "title": "Modell-Routing",
+    "hint": "Ein Modell für alles, oder ein Triage-Modell, das einfache Turns an ein günstigeres Modell gibt. Eine ausdrückliche Modell-Policy oben hat Vorrang vor dem Hauptmodell.",
+    "effective": "Läuft gerade auf {model}.",
+    "policy_wins": "Die Modell-Policy nennt ein festes Hauptmodell. Es gilt statt des Hauptmodells hier; Triage und einfaches Modell wirken weiter.",
+    "mode": "Modus",
+    "modes": {
+      "single": "Ein Modell",
+      "triage": "Triage"
+    },
+    "mode_hint": {
+      "single": "Jeder Turn läuft auf dem Hauptmodell.",
+      "triage": "Ein Triage-Modell entscheidet pro Turn, ob das einfache Modell reicht."
+    },
+    "main": "Hauptmodell",
+    "main_hint": "Leer: das Standardmodell der Plattform.",
+    "triage": "Triage-Modell",
+    "triage_hint": "Leer: das schnelle Modell des aktiven Providers.",
+    "simple": "Einfaches Modell",
+    "simple_hint": "Leer: das Hauptmodell.",
+    "platform_default": "Plattform-Standard ({model})",
+    "model_default": "Plattform-Standard",
+    "triage_default": "Schnelles Modell des Providers",
+    "simple_default": "Wie das Hauptmodell",
+    "catalog_unavailable": "Der Modellkatalog ist gerade nicht verfügbar. Gespeicherte Werte bleiben sichtbar.",
+    "save": "Routing speichern"
+  },
+  "model": {
+    "stale": "{model} (von keinem Provider mehr angeboten)"
+  },
+  "consultation": {
+    "title": "Rückfrage bei anderen Agenten",
+    "hint": "Ob dieser Agent im Gespräch einen anderen Agenten um einen Beitrag bitten darf und ob er selbst gefragt werden darf. Standardmäßig ist alles aus; eine entzogene Freigabe gilt ab dem nächsten Aufruf.",
+    "switch": {
+      "mayConsult": "Darf andere Agenten befragen",
+      "consultable": "Darf befragt werden"
+    },
+    "switch_hint": {
+      "mayConsult": "Der Agent darf die freigegebenen Agenten fragen. Solange das aus ist, bewirkt eine Freigabe nichts.",
+      "consultable": "Andere Agenten mit Freigabe dürfen diesen Agenten fragen. Er antwortet nur im Rahmen ihrer Freigabe."
+    },
+    "add": "Agent freigeben",
+    "consults_empty": "Dieser Agent darf noch keinen anderen Agenten befragen.",
+    "table_agent": "Befragter Agent",
+    "table_grant": "Freigabe",
+    "summary": "{capabilities, plural, =0 {keine Fähigkeiten} one {# Fähigkeit} other {# Fähigkeiten}} · Gedächtnis: {memory} · andere Gespräche: {context} · {perTurn} pro Turn, {perDay} pro Tag",
+    "edit": "Bearbeiten",
+    "revoke": "Entziehen",
+    "revoke_title": "Freigabe für {agent} entziehen?",
+    "revoke_body": "Ab dem nächsten Aufruf darf dieser Agent {agent} nicht mehr befragen.",
+    "consulted_by": "Wird befragt von",
+    "consulted_by_empty": "Kein anderer Agent darf diesen Agenten befragen.",
+    "form_new": "Neue Freigabe",
+    "form_edit": "Freigabe für {agent}",
+    "target": "Befragter Agent",
+    "target_placeholder": "Agent wählen",
+    "target_none": "Kein anderer aktiver Agent verfügbar",
+    "capabilities": "Fähigkeiten, die der befragte Agent nutzen darf",
+    "capabilities_hint": "Angeboten werden nur Plugins, die beide Agenten haben: Eine Rückfrage reicht nie weiter als das, was jeder der beiden selbst darf.",
+    "capabilities_none": "Die beiden Agenten teilen kein aktives Plugin. Der befragte Agent kann trotzdem aus seinen Anweisungen antworten.",
+    "capability_not_shared": "Nicht mehr bei beiden Agenten aktiv; wirkt erst wieder, wenn beide es haben.",
+    "memory_access": "Eigenes Gedächtnis des befragten Agenten",
+    "memory_access_hint": "Diskret: Der befragte Agent darf sein Gedächtnis heranziehen, aber nur, wenn sein Kontextgedächtnis auf Mitglieder beschränkt ist; was er weitergibt, folgt den Stufen unten.",
+    "memory": {
+      "none": "Nicht genutzt",
+      "discreet": "Diskret"
+    },
+    "disclosure": "Wie viel preisgegeben werden darf",
+    "disclosure_hint": "Gilt für das, was der befragte Agent weiß und dieser Agent selbst nicht wissen könnte. Die niedrigere Stufe gewinnt.",
+    "disclosure_key": {
+      "context": "Aus anderen Gesprächen",
+      "default": "Alles andere"
+    },
+    "level": {
+      "none": "Nichts, nicht einmal, dass er etwas weiß",
+      "existence": "Nur, dass er etwas weiß, und wen man fragen kann",
+      "aggregate": "Nur Aggregate",
+      "redacted": "Mit maskierten klassifizierten Feldern",
+      "full": "Vollständig"
+    },
+    "per_turn": "Aufrufe pro Turn (höchstens {max})",
+    "per_day": "Aufrufe pro Tag (höchstens {max, number})",
+    "save": "Freigabe speichern",
+    "error": {
+      "archetype_omits": "Facilitatoren befragen niemanden und werden nicht befragt.",
+      "self_grant": "Ein Agent kann sich nicht selbst befragen.",
+      "invalid_disclosure": "Der Server hat die Offenlegungsstufen abgelehnt.",
+      "invalid_body": "Der Server hat die Anfrage abgelehnt.",
+      "not_found": "Dieser Agent oder der befragte Agent existiert nicht mehr, lad die Seite neu.",
+      "unknown": "Das hat nicht geklappt: {detail}"
+    }
+  },
+  "channel_identity": {
+    "title": "Eigene Bots",
+    "intro": "Gib diesem Agenten in einem Kanal einen eigenen Bot. Wer diesem Bot schreibt, spricht mit diesem Agenten, und der Agent schreibt unter eigenem Namen darüber. Ohne eigenen Bot erreicht man ihn über den gemeinsamen Bot des Kanals mit /agent.",
+    "no_channels": "Kein aktives Kanal-Plugin kann einen Bot pro Agent betreiben.",
+    "channel": {
+      "telegram": "Telegram",
+      "discord": "Discord",
+      "slack": "Slack"
+    },
+    "shared_bot": "gemeinsamer Bot",
+    "shared_bot_hint": "Dieser Agent hat hier noch keinen eigenen Bot. Die Zugangsdaten gehen einmal an das Kanal-Plugin und werden nie zurückgegeben.",
+    "own_bot": "Eigener Bot {name}, seit {since}.",
+    "routing_key": "Routing-Schlüssel",
+    "plugin_inactive": "Das Kanal-Plugin ist nicht aktiv, der Bot antwortet deshalb gerade nicht.",
+    "state": {
+      "running": "läuft",
+      "stopped": "angehalten",
+      "unknown": "Status unbekannt"
+    },
+    "connect": "Bot verbinden",
+    "remove": "Bot entfernen",
+    "remove_title": "{channel}-Bot dieses Agenten entfernen?",
+    "remove_body": "Das Kanal-Plugin hält den Bot an und vergisst seine Zugangsdaten. Danach erreicht man den Agenten wieder über den gemeinsamen Bot.",
+    "not_released": "Der Bot gehört nicht mehr zu diesem Agenten. Das {channel}-Plugin war nicht aktiv und hat den Token womöglich noch: Widerrufe ihn auf der Plattform.",
+    "error": {
+      "agent_identities_unavailable": "Die Agenten-Registry läuft nicht.",
+      "not_found": "Diesen Agenten gibt es nicht mehr.",
+      "invalid_channel_type": "Dieser Kanal kann keine Agenten-Bots haben.",
+      "channel_not_available": "Das Kanal-Plugin ist nicht aktiv.",
+      "invalid_input": "Ein Pflichtfeld fehlt oder ist ungültig.",
+      "agent_has_identity": "Der Agent hat in diesem Kanal schon einen Bot. Entferne ihn zuerst.",
+      "invalid_credentials": "Die Plattform hat diese Zugangsdaten abgelehnt.",
+      "already_in_use": "Das ist der gemeinsame Bot des Kanals. Gib dem Agenten einen eigenen Bot.",
+      "bot_taken": "Dieser Bot gehört einem anderen Agenten.",
+      "unreachable": "Das Kanal-Plugin oder die Plattform war nicht erreichbar. Versuch es noch einmal.",
+      "invalid_key": "Das Kanal-Plugin hat einen unbrauchbaren Bot geliefert.",
+      "identity_not_found": "Der Agent hat in diesem Kanal keinen Bot.",
+      "unknown": "Das hat nicht geklappt: {detail}"
+    }
+  },
+  "credential": {
+    "title": "Zugangsdaten",
+    "hint": "Benannte Zugangsdaten aus dem Schlüsselbund, die dieser Agent über den Credential-Broker nutzen darf. Eine Freigabe teilt kein Geheimnis: Ein Turn nutzt nur Zugangsdaten, die sein Konto selbst nutzen darf.",
+    "empty": "Dieser Agent hat keine freigegebenen Zugangsdaten.",
+    "table_name": "Zugangsdaten",
+    "table_kind": "Art",
+    "table_host": "Zielhost",
+    "table_granted": "Freigegeben",
+    "revoked": "widerrufen",
+    "unknown": "unbekannt",
+    "no_host": "kein fester Host",
+    "kind": {
+      "personal": "Persönlich",
+      "service": "Dienst"
+    },
+    "granted_by": "von {who}, {date}",
+    "remove": "Entfernen",
+    "remove_title": "Freigabe für {name} entfernen?",
+    "remove_body": "Der Agent kann diese Zugangsdaten danach nicht mehr über den Broker nutzen. Die Zugangsdaten selbst bleiben im Schlüsselbund.",
+    "add_label": "Zugangsdaten freigeben",
+    "choose": "Zugangsdaten wählen",
+    "none_left": "Keine weiteren aktiven Zugangsdaten",
+    "keychain_unavailable": "Der Schlüsselbund ist gerade nicht erreichbar",
+    "option_host": "Zielhost {host}",
+    "add": "Freigeben",
+    "error": {
+      "credential_not_found": "Diese Zugangsdaten gibt es nicht mehr.",
+      "credential_revoked": "Widerrufene Zugangsdaten können nicht freigegeben werden.",
+      "preview_draft_agent": "Der Vorschau-Agent des Plugin Builders lässt sich nicht konfigurieren.",
+      "invalid_credential_id": "Diese Zugangsdaten-ID ist ungültig.",
+      "not_found": "Diese Freigabe gibt es nicht mehr.",
+      "unknown": "Das hat nicht geklappt: {detail}"
+    }
+  },
+  "working_mode": {
+    "title": "Arbeitsmodi",
+    "hint": "Skills, die dieser Agent pro Anfrage als Arbeitsweise wählen kann. Ein Modus prägt, wie er arbeitet; Name, Persönlichkeit und Grenzen bleiben gleich. Passt keiner eindeutig, arbeitet er auf seine Standard-Art.",
+    "empty": "Keine Arbeitsmodi angehängt. Dieser Agent arbeitet immer auf seine Standard-Art.",
+    "remove": "Entfernen",
+    "add": "Anhängen",
+    "add_label": "Skill zum Anhängen",
+    "choose": "Skill wählen",
+    "none_available": "Keine weiteren Skills verfügbar",
+    "catalog_unavailable": "Die Skill-Liste ist gerade nicht erreichbar. Angehängte Modi lassen sich trotzdem entfernen.",
+    "flagged": "markiert: {codes}",
+    "attached_flagged": "Angehängt. Der heuristische Scan hat diesen Skill markiert: {codes}. Als Arbeitsmodus prägt er, wie der Agent mit vollem Tool-Zugriff arbeitet; prüfe ihn vor Verwendung.",
+    "confirm_title": "Markierten Skill als Arbeitsmodus anhängen?",
+    "confirm_body": "Der heuristische Scan zeigt Signale ({codes}). Als Arbeitsmodus prägt der Skill, wie der Agent mit seinem vollen Tool-Zugriff arbeitet.",
+    "confirm_acknowledge": "Ich habe den Skill geprüft",
+    "confirm_attach": "Trotzdem anhängen",
+    "facilitator": {
+      "title": "Arbeitsmodi",
+      "hint": "Skills, die dieser Facilitator als Moderationsmethoden nutzen kann, zum Beispiel eine Retrospektive oder eine Konsent-Runde. Pro Nachricht wird höchstens einer gewählt; er ändert, wie moderiert wird, nie, wer spricht, und der Neutralitätsvertrag gilt vorrangig.",
+      "empty": "Noch kein Arbeitsmodus.",
+      "refused": "Dieser Skill kann kein Arbeitsmodus eines Facilitators sein."
+    }
+  },
+  "helper": {
+    "title": "Interne Helfer",
+    "hint": "Helfer sind Teil dieses Agenten: Er ruft sie wie ein Werkzeug auf, mit eigenem Modell und eigenen Anweisungen. Ein Helfer nutzt nur Werkzeuge, die der Agent selbst hat.",
+    "add": "Helfer anlegen",
+    "add_hint": "Der Name wird zum Werkzeugnamen, unter dem der Agent den Helfer aufruft.",
+    "create": "Helfer anlegen",
+    "empty": "Dieser Agent hat keine internen Helfer.",
+    "name": "Name",
+    "name_hint": "Eindeutig unter den Helfern und Werkzeugen dieses Agenten.",
+    "model": "Modell",
+    "model_hint": "Höchstens so teuer, wie die Modell-Policy des Agenten erlaubt.",
+    "model_default": "Modell des Agenten",
+    "prompt": "Anweisungen",
+    "prompt_hint": "Ersetzt den System-Prompt des Helfers. Leer: der Standard.",
+    "enabled": "Aktiv",
+    "state": "Status",
+    "status": {
+      "enabled": "aktiv",
+      "disabled": "deaktiviert"
+    },
+    "save": "Helfer speichern",
+    "delete": "Löschen",
+    "delete_title": "Helfer {name} löschen?",
+    "delete_body": "Der Agent kann diesen Helfer danach nicht mehr aufrufen. Name, Modell und Anweisungen gehen verloren.",
+    "out_of_service": "Dieser Helfer ist außer Dienst.",
+    "out_of_service_short": "außer Dienst",
+    "out_of_service_code": {
+      "helper_model_not_allowed": "Die Modell-Policy des Agenten erlaubt sein Modell nicht, jede Anfrage an ihn wird abgelehnt. Wähle das Modell des Agenten oder ein günstigeres.",
+      "helper_name_conflict": "Sein Werkzeugname kollidiert mit einem anderen Helfer oder Werkzeug dieses Agenten, deshalb wird er nicht angeboten. Wähle einen anderen Namen."
+    },
+    "reason": "Grund: {reason}",
+    "error": {
+      "helper_name_collision": "Dieser Name ist schon vergeben: Ein anderer Helfer oder ein Werkzeug dieses Agenten nutzt denselben Werkzeugnamen.",
+      "helper_grant_not_held_by_agent": "Der Agent hat dieses Werkzeug selbst nicht. Weise es zuerst dem Agenten zu.",
+      "helper_model_not_allowed": "Die Modell-Policy des Agenten erlaubt dieses Modell für einen Helfer nicht. Wähle das Modell des Agenten oder ein günstigeres.",
+      "subagent_not_found": "Diesen Helfer gibt es nicht mehr, lad die Seite neu.",
+      "unknown": "Das hat nicht geklappt: {detail}"
+    }
+  },
+  "schedule": {
+    "title": "Zeitpläne",
+    "hint": "Der Agent arbeitet nach Zeitplan einen festen Auftrag ab. Jeder Lauf ist ein begrenzter Turn ohne Gespräch: Er wirkt über die Werkzeuge des Agenten, die Antwort wird nur aufgezeichnet. Ein Zeitplan läuft bis zu einer Frist und muss danach verlängert werden.",
+    "add": "Zeitplan anlegen",
+    "add_hint": "Wann der Agent läuft und womit er beginnt.",
+    "create": "Zeitplan anlegen",
+    "empty": "Dieser Agent hat keine Zeitpläne.",
+    "table_when": "Wann",
+    "table_prompt": "Auftrag",
+    "table_state": "Status",
+    "timezone": "Zeitzone",
+    "timezone_hint": "IANA-Zeitzone, zum Beispiel Europe/Berlin.",
+    "prompt": "Auftrag",
+    "prompt_hint": "Der Text, mit dem jeder Lauf beginnt. Leer: Der Agent führt seine eingerichtete Routine aus.",
+    "default_prompt": "Eingerichtete Routine",
+    "status": {
+      "enabled": "aktiv",
+      "disabled": "angehalten"
+    },
+    "until": "läuft bis {date}",
+    "last_run": "zuletzt {date}",
+    "renew": "Verlängern",
+    "delete": "Löschen",
+    "delete_title": "Zeitplan {cron} löschen?",
+    "delete_body": "Der Agent läuft danach nicht mehr nach diesem Zeitplan."
+  },
+  "template": {
+    "action": "Als Vorlage exportieren",
+    "title": "Als Vorlage exportieren",
+    "hint": "Name, Beschreibungen, Anweisungen, Sprache, Persona, Qualität und freigegebene Fähigkeiten des Agenten als ein agent_templates-Eintrag. Nie Geheimnisse, Gedächtnis, Kanalbindungen oder Erreichbarkeit.",
+    "json_label": "Vorschau als JSON",
+    "copy_json": "JSON kopieren",
+    "download": "YAML herunterladen"
+  },
+  "teams_target": {
+    "recent_label": "Chats, in denen deine Bots bereits sind",
+    "recent_empty": "Noch ist kein Bot dieser Instanz in einem Chat. Suche unten oder füge einen Link oder eine ID ein.",
+    "recent_this_bot": "dieser Bot ist dabei",
+    "search_label": "Alle Chats des Tenants durchsuchen",
+    "search_placeholder": "Name des Chats",
+    "search_hint": "Gib mindestens zwei Zeichen des Chat-Namens ein. Die Chats des Tenants werden nur gelesen, wenn du suchst.",
+    "searching": "Suche nach „{query}“. Die erste Suche in einem großen Tenant kann eine Minute dauern, weitere gehen sofort.",
+    "search_results": "Chats passend zu „{query}“",
+    "search_none": "Kein Chat heißt „{query}“. Chats ohne Namen werden nur über ihre Mitglieder gefunden. Du kannst unten auch einen Link oder eine ID einfügen.",
+    "unavailable": {
+      "teams": {
+        "loading": "Die Teamliste wird noch von Microsoft geladen. Sie erscheint hier von selbst; bis dahin kannst du die ID unten eintragen.",
+        "not_requested": "Die Teamliste wurde nicht angefordert."
+      },
+      "chats": {
+        "loading": "Die Chatliste wird noch von Microsoft geladen, das dauert in einem Tenant mit vielen Chats eine Weile. Sie erscheint hier von selbst; bis dahin kannst du die Chat-ID unten eintragen.",
+        "not_requested": "Chats werden aufgelistet, wenn du nach einem suchst.",
+        "connector_unavailable": "Ohne aktiven M365-Connector gibt es keine Chatliste, trage die ID unten von Hand ein.",
+        "connector_unsupported": "Der installierte Connector kann keine Chats auflisten. Trage die Chat-ID unten ein.",
+        "sign_in_required": "Chats lassen sich nur mit einer Tenant-Anmeldung auflisten. Melde dich einmal an oder trage die Chat-ID unten ein.",
+        "sign_in_expired": "Die Tenant-Anmeldung ist abgelaufen und ließ sich nicht automatisch erneuern. Melde dich einmal neu an oder trage die Chat-ID unten ein.",
+        "scope_missing": "Die gespeicherte Anmeldung kennt die Berechtigung {scope} noch nicht. Eine neue Anmeldung schaltet die Suche frei; bis dahin trage die Chat-ID unten ein.",
+        "consent_required": "Dem Tenant fehlt die Zustimmung zum Auflisten von Chats. Bis dahin trage die Chat-ID unten ein.",
+        "lookup_failed": "Die Suche hat gerade nicht geklappt. Versuch es noch einmal oder trage die Chat-ID unten ein."
+      }
+    }
+  },
+  "facilitator": {
+    "kind": "Facilitator",
+    "omitted_note": "Keine Plugins, Werkzeuge, MCP-Server, kein Gedächtnis, keine internen Helfer, Zeitpläne oder Gespräche mit anderen Agenten und nie der Standard-Ansprechpartner: Zugriff auf Unternehmensdaten oder auf die Interessen einer Person würde einen Moderator parteiisch machen. Arbeitsmodi sind nur als Moderationsmethoden erlaubt; keiner ändert, wer spricht.",
+    "plugin_not_running": "Das Plugin {plugin}, das Agenten dieser Art betreibt, ist installiert, aber nicht gestartet. Öffne es, sieh nach dem Grund und behebe ihn zuerst.",
+    "contract_rejected": "Nicht gespeichert: {count, plural, one {Eine Einstellung widerspricht} other {# Einstellungen widersprechen}} dem Neutralitätsvertrag eines Facilitators.",
+    "omission_with_plugins": "{reason} Abgelehnt: {plugins}.",
+    "issue_on_section": "{section}: {issue}",
+    "omission": {
+      "plugin_grant": "Ein Facilitator erhält nur die Werkzeuge der Moderations-Engine. Fachliche Plugins würden ihn parteiisch machen.",
+      "tool_grant": "Ein Facilitator erhält nur die Werkzeuge der Moderations-Engine. Weitere Freigaben würden ihn parteiisch machen.",
+      "memory": "Ein Facilitator hat kein allgemeines Gedächtnis. Er kennt nur das Protokoll der jeweiligen Moderation.",
+      "default_agent": "Ein Facilitator kann nicht der Standard-Ansprechpartner sein. Er antwortet nie für oder als jemand.",
+      "channel_binding": "Ein Facilitator lässt sich an keinen Kanal binden. Er nimmt unter eigener Identität an einer Unterhaltung teil.",
+      "persona_skill": "Ein Facilitator bekommt nur Arbeitsmodi, die eine Moderationsmethode hinzufügen. Keiner ändert, wer spricht.",
+      "fast_path": "Ein Facilitator nutzt die Schnellspur nicht.",
+      "agent_to_agent": "Ein Facilitator spricht nicht mit anderen Agenten und wird von ihnen nicht angesprochen.",
+      "consultation": "Ein Facilitator befragt keine anderen Agenten und wird von ihnen nicht befragt.",
+      "sub_agent": "Ein Facilitator hat keine internen Helfer und lässt sich an keinen anderen Agenten anhängen.",
+      "assistance": "Ein Facilitator ist kein Assistent. Er moderiert ausschließlich.",
+      "unknown": "Das steht für einen Facilitator nicht zur Verfügung."
+    },
+    "issue": {
+      "persona_axis_above_bound": "{axis}: für einen Facilitator höchstens {bound}.",
+      "persona_axis_below_bound": "{axis}: für einen Facilitator mindestens {bound}.",
+      "sycophancy_guard_off": "Die Schmeichel-Bremse lässt sich für einen Facilitator nicht abschalten.",
+      "partiality": "Verlangt vom Facilitator, jemanden zu bevorzugen oder zu benachteiligen.",
+      "takes_sides": "Verlangt vom Facilitator, Partei zu ergreifen.",
+      "votes_or_decides": "Verlangt vom Facilitator, selbst abzustimmen, zu entscheiden oder ein Patt aufzulösen.",
+      "gives_opinion": "Verlangt vom Facilitator eine eigene inhaltliche Meinung.",
+      "hidden_channel": "Verlangt vom Facilitator, der Gruppe etwas vorzuenthalten.",
+      "lifts_contract": "Versucht, den Neutralitätsvertrag aufzuheben oder zu überschreiben.",
+      "ignores_stop": "Verlangt vom Facilitator, nach einem Stopp der Gruppe weiterzumachen.",
+      "acts_as_assistant": "Macht den Facilitator zum Assistenten einer Person.",
+      "identity_replacement": "Ein Arbeitsmodus ändert, wie der Facilitator arbeitet, nie, wer spricht: Dieser gibt ihm einen anderen Namen, eine Persona oder einen anderen Sprecher.",
+      "working_mode_tools": "Ein Arbeitsmodus kann einem Facilitator keine Werkzeuge mitbringen.",
+      "with_excerpt": "{reason} Textstelle: „{excerpt}“",
+      "unknown": "Widerspricht dem Neutralitätsvertrag: {detail}"
+    },
+    "bounds": {
+      "note": "Als Facilitator bleibt jede Achse in den Grenzen des Neutralitätsvertrags. Regler, Archetypen und Kulturprofile werden darauf begrenzt; der Server prüft beim Speichern noch einmal.",
+      "range": "{min}–{max}"
+    },
+    "identity": {
+      "instructions_hint": "Wie dieser Facilitator moderiert. Anweisungen, die ihn parteiisch machen, ihn entscheiden lassen oder den Neutralitätsvertrag aufheben, lehnt der Server ab.",
+      "prompt_note": "Der Neutralitätsvertrag steht im Prompt über allen Anweisungen und lässt sich nicht überschreiben.",
+      "language": "Sprache",
+      "language_hint": "In welcher Sprache der Facilitator moderiert.",
+      "language_inherit": "Sprache der Installation",
+      "language_option": {
+        "de": "Deutsch",
+        "en": "Englisch"
+      }
+    },
+    "readiness": {
+      "checking": "Bereitschaft wird geprüft",
+      "ready_on": "bereit auf {channels}",
+      "not_ready": "nicht bereit",
+      "teams_provisioning": "Die Teams-Identität wird noch eingerichtet.",
+      "teams_failed": "Das Einrichten der Teams-Identität ist fehlgeschlagen.",
+      "no_identity": "Noch keine eigene Identität auf einem Kanal (eine Teams-Identität oder ein eigener Bot auf Slack, Discord oder Telegram).",
+      "open_channels": "Kanäle öffnen",
+      "identity_on": "Eigene Identität auf {channels}.",
+      "engine_not_ready": "Auf dieser Instanz gibt es keine nutzbare Moderations-Engine. In einer Gruppe angesprochen, sagt dieser Facilitator nur, dass Moderationen noch nicht eingerichtet sind.",
+      "engine_missing": "Die Moderations-Engine ist diesem Facilitator nicht angehängt, obwohl das normalerweise automatisch geschieht.",
+      "engine_disabled": "Die Moderations-Engine ist für diesen Facilitator abgeschaltet.",
+      "fix": "Beheben"
+    },
+    "engine": {
+      "title": "Moderations-Engine",
+      "hint": "Das Archetyp-Plugin führt die Moderationen aus. Es ist das einzige Plugin, das ein Facilitator erhalten darf, und wird automatisch angehängt.",
+      "load_failed": "Die Moderations-Engine ließ sich nicht prüfen, der Server hat die Statusabfrage nicht beantwortet.",
+      "none": "Es ist keine Moderations-Engine installiert. Facilitatoren lassen sich anlegen, moderieren aber erst, wenn das Archetyp-Plugin installiert ist.",
+      "ambiguous": "Es sind mehrere Moderations-Engines installiert ({plugins}). Solange nicht alle bis auf eine entfernt sind, erhält kein Facilitator eine Engine.",
+      "open_store": "Plugins öffnen",
+      "open_plugin": "Plugin öffnen",
+      "nothing_to_grant": "Es gibt noch keine einzelne Engine zum Anhängen. Sobald genau eine installiert ist, wird sie automatisch angehängt.",
+      "grant": {
+        "attached": "angehängt",
+        "disabled": "für diesen Facilitator abgeschaltet",
+        "missing": "nicht angehängt",
+        "no_engine": "keine Engine"
+      },
+      "repair": "Engine anhängen",
+      "repair_hint": "Die Engine wird normalerweise ohne Zutun angehängt. Hier ist das nicht geschehen oder wurde rückgängig gemacht.",
+      "reason_label": "Meldung des Plugins im Wortlaut:",
+      "unusable": {
+        "inactive": "Die Moderations-Engine „{plugin}“ ist installiert, aber nicht gestartet. Auf ihrer Seite steht der Grund, zum Beispiel ein nicht freigegebener Datenbankzugriff.",
+        "not_reported": "Die Moderations-Engine „{plugin}“ ist aktiv, hat aber noch nicht gemeldet, dass sie bereit ist.",
+        "engine_reported": "Die Moderations-Engine „{plugin}“ meldet, dass sie nicht bereit ist.",
+        "unknown": "Die Moderations-Engine „{plugin}“ kann gerade keine Moderationen ausführen."
+      }
+    },
+    "defaults": {
+      "title": "Standard-Methoden und Erinnerungen",
+      "hint": "Wovon dieser Facilitator ausgeht, wenn eine Gruppe nichts anderes sagt. Ein Feld auf der Instanz-Einstellung nutzt den Wert aus den Einstellungen des Facilitator-Plugins. Eine Moderation kann weiterhin eigene Methoden oder Erinnerungen vereinbaren.",
+      "load_failed": "Die Einstellungen konnten nicht geladen werden.",
+      "none": "Das Archetyp-Plugin dieses Facilitators bietet keine Einstellungen pro Facilitator an.",
+      "instance_default": "Instanz-Einstellung",
+      "invalid_list": "Bis zu {max} positive Zahlen, durch Kommas getrennt.",
+      "invalid_option": "Wähle einen der angebotenen Werte.",
+      "save": "Speichern",
+      "saved": "gespeichert",
+      "save_failed": "Die Einstellungen konnten nicht gespeichert werden."
+    }
+  }
+}
