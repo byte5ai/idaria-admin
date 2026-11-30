@@ -206,6 +206,7 @@ export function ApiKeysScreen() {
   );
   const [creating, setCreating] = useState(false);
   const [revealed, setRevealed] = useState<{
+    id: string;
     label?: string;
     token: string;
   } | null>(null);
@@ -239,6 +240,7 @@ export function ApiKeysScreen() {
   const created = (result: CreateApiKeyResult) => {
     setCreating(false);
     setRevealed({
+      id: result.key.id,
       ...(result.key.label ? { label: result.key.label } : {}),
       token: result.token,
     });
@@ -261,6 +263,8 @@ export function ApiKeysScreen() {
     guarded(
       revokeApiKey(id).then(({ key }) => {
         setRevokedHere((current) => new Set(current).add(id));
+        // A revoked key's token is worthless; showing it on invites a copy.
+        setRevealed((current) => (current?.id === id ? null : current));
         keys.mutate((current) => ({
           now: Date.now(),
           keys: (current?.keys ?? []).map((entry) =>
@@ -275,6 +279,7 @@ export function ApiKeysScreen() {
     guarded(
       deleteApiKey(id).then(() => {
         setSelectedId((current) => (current === id ? null : current));
+        setRevealed((current) => (current?.id === id ? null : current));
         keys.mutate((current) => ({
           now: Date.now(),
           keys: (current?.keys ?? []).filter((entry) => entry.id !== id),
