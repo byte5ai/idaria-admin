@@ -21,6 +21,7 @@ import {
 } from "@/components/ui";
 import { useResource } from "@/lib/use-resource";
 
+import { usePluginKindLabel } from "../plugins/kind-label";
 import { type DomainBucket, getDomains } from "./api";
 
 function Stat({
@@ -45,6 +46,7 @@ function Stat({
 
 function Domain({ bucket }: { bucket: DomainBucket }) {
   const t = useTranslations("system_domains");
+  const kindLabel = usePluginKindLabel();
   return (
     <Pane
       flush
@@ -69,7 +71,7 @@ function Domain({ bucket }: { bucket: DomainBucket }) {
                   <Code>{plugin.id}</Code>
                 </Td>
                 <Td>{plugin.name}</Td>
-                <Td>{t(`kind.${plugin.kind}`)}</Td>
+                <Td>{kindLabel(plugin.kind)}</Td>
                 <Td>
                   <Code color="text">{plugin.version}</Code>
                 </Td>

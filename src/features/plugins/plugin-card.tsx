@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { pickLocalized } from "@/lib/core/localized";
 import type { Plugin } from "@/lib/core/store-types";
 
+import { usePluginKindLabel } from "./kind-label";
 import { usePluginStatus } from "./plugin-text";
 import { pluginHref } from "./plugins-api";
 
@@ -21,6 +22,7 @@ export function PluginCard({
   highlighted: boolean;
 }) {
   const t = useTranslations("plugins");
+  const kindLabel = usePluginKindLabel();
   const locale = useLocale();
   const format = useFormatter();
   const statusOf = usePluginStatus();
@@ -121,9 +123,7 @@ export function PluginCard({
                 {category}
               </span>
             ))}
-            <span className="text-12 text-meta">
-              {t(`kind.${plugin.kind}`)}
-            </span>
+            <span className="text-12 text-meta">{kindLabel(plugin.kind)}</span>
             {targets.slice(0, 2).map((target) => (
               <span key={target} className="text-12 text-meta">
                 {target}

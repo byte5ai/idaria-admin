@@ -38,6 +38,7 @@ import {
   useRefusalConfirmLabel,
   useRefusalTitle,
 } from "./install-confirm-body";
+import { usePluginKindLabel } from "./kind-label";
 import { OkNotice } from "./plugin-text";
 import {
   extractValues,
@@ -100,6 +101,7 @@ function ProviderNote({
   only: boolean;
 }) {
   const t = useTranslations("plugins");
+  const kindLabel = usePluginKindLabel();
   const notes = [
     only ? t("chain.recommended") : null,
     candidate.update_from !== undefined
@@ -114,7 +116,7 @@ function ProviderNote({
           : candidate.source === "registry"
             ? t("chain.from_hub")
             : null,
-    t(`kind.${candidate.kind}`),
+    kindLabel(candidate.kind),
   ].filter(Boolean);
   return (
     <>

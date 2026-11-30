@@ -16,13 +16,6 @@
     "kind": "Kind",
     "version": "Version"
   },
-  "kind": {
-    "agent": "Agent",
-    "tool": "Tool",
-    "integration": "Integration",
-    "channel": "Channel",
-    "extension": "Extension"
-  },
   "fallback": {
     "title": "{count, plural, one {# plugin} other {# plugins}} without a domain",
     "body": "They land in <code>{name}</code> automatically. Add <code>identity.domain</code> to the manifest or re-upload the plugin through the Builder."
