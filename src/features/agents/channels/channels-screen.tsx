@@ -24,6 +24,7 @@ import {
   Th,
   Tr,
 } from "@/components/ui";
+import { isFacilitatorAgent } from "@/lib/core/agents";
 import {
   type ChannelsListDto,
   clearChannelBinding,
@@ -35,6 +36,7 @@ import {
   deviatingChannels,
   type DisclosureHealthDto,
   type DisclosureLevel,
+  frequencyDeviates,
   shouldShowDisclosureNotice,
 } from "@/lib/core/disclosure";
 import { runtimeUnavailableCause } from "@/lib/core/runtime-readiness";
@@ -43,6 +45,8 @@ import { useResource } from "@/lib/use-resource";
 import { useErrorText } from "../shared/use-error-text";
 
 const DEFAULT_TARGET = "__default";
+/** Select value of a binding to an agent that can no longer answer. */
+const UNAVAILABLE_TARGET = "__unavailable";
 const NAMED_MEMBERS = 3;
 
 function humanType(type: string) {
@@ -69,6 +73,15 @@ function DisclosureNotice({ posture }: { posture: DisclosureHealthDto }) {
       }
     >
       <Stack gap={6}>
+        {frequencyDeviates(posture) && posture.frequency && (
+          <span>
+            {t("routing.disclosure.frequency", {
+              frequency: t(
+                `routing.disclosure.frequency_value.${posture.frequency}`,
+              ),
+            })}
+          </span>
+        )}
         <span>
           {lines.join(" ")} {t("routing.disclosure.note")}
         </span>
@@ -112,6 +125,11 @@ function ChannelRow({
 }) {
   const t = useTranslations("channels");
   const fallback = data.instance_default_slug;
+  const unavailable =
+    channel.bound_agent_status === "disabled" ||
+    channel.bound_agent_status === "deleted";
+  const unavailableName =
+    channel.bound_agent_name ?? channel.bound_agent_slug ?? "–";
   return (
     <Tr muted={channel.stale}>
       <Td strong>
@@ -141,28 +159,60 @@ function ChannelRow({
             </div>
           </>
         ) : (
-          <Select
-            className="w-210"
-            aria-label={t("table.orchestrator")}
-            disabled={busy}
-            value={channel.bound_agent_slug ?? DEFAULT_TARGET}
-            options={[
-              {
-                value: DEFAULT_TARGET,
-                label: fallback
-                  ? t("page.default_with", { slug: fallback })
-                  : t("page.default_none"),
-              },
-              ...data.agents.map((agent) => ({
-                value: agent.slug,
-                label: agent.slug,
-                description: agent.name,
-              })),
-            ]}
-            onChange={(value) =>
-              onBind(value === DEFAULT_TARGET ? null : value)
-            }
-          />
+          <Stack gap={4}>
+            <Select
+              className="w-210"
+              aria-label={t("table.orchestrator")}
+              disabled={busy}
+              value={
+                unavailable
+                  ? UNAVAILABLE_TARGET
+                  : (channel.bound_agent_slug ?? DEFAULT_TARGET)
+              }
+              options={[
+                {
+                  value: DEFAULT_TARGET,
+                  label: fallback
+                    ? t("page.default_with", { slug: fallback })
+                    : t("page.default_none"),
+                },
+                // #1880: a binding to a disabled or deleted agent stays that
+                // agent's binding; show it instead of the first option.
+                ...(unavailable
+                  ? [
+                      {
+                        value: UNAVAILABLE_TARGET,
+                        label: unavailableName,
+                        disabled: true,
+                      },
+                    ]
+                  : []),
+                // #2066: a facilitator is never routed to.
+                ...data.agents
+                  .filter((agent) => !isFacilitatorAgent(agent))
+                  .map((agent) => ({
+                    value: agent.slug,
+                    label: agent.slug,
+                    description: agent.name,
+                  })),
+              ]}
+              onChange={(value) => {
+                if (value === UNAVAILABLE_TARGET) return;
+                onBind(value === DEFAULT_TARGET ? null : value);
+              }}
+            />
+            {unavailable && (
+              <Status tone="warn" size={12}>
+                {t("routing.bound_unavailable", {
+                  name: unavailableName,
+                  status:
+                    channel.bound_agent_status === "deleted"
+                      ? "deleted"
+                      : "disabled",
+                })}
+              </Status>
+            )}
+          </Stack>
         )}
       </Td>
     </Tr>

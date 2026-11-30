@@ -31,8 +31,15 @@
         "standard": "uses full labelling",
         "concise": "uses short labelling",
         "off": "uses no labelling"
+      },
+      "frequency": "Visible AI markers appear {frequency}.",
+      "frequency_value": {
+        "channel_default": "as delivered",
+        "per_answer": "on every answer",
+        "per_conversation": "once per conversation"
       }
-    }
+    },
+    "bound_unavailable": "Bound to {name} ({status, select, deleted {deleted} other {disabled}})"
   },
   "page": {
     "title": "Channel routing",
