@@ -20,7 +20,6 @@ import {
 } from "@/lib/core/agent-identity";
 import {
   type AgentConsultation,
-  type DelegatedAnswer,
   type FollowUpOption,
   type PendingMcpInput,
   type PendingUserChoice,
@@ -229,24 +228,6 @@ export function VerbositySteps({
         </Button>
       )}
     </Row>
-  );
-}
-
-/** The specialist's words, byte for byte. Plain text on purpose. */
-export function DelegatedAnswerCard({ answer }: { answer: DelegatedAnswer }) {
-  const t = useTranslations("workbench");
-  return (
-    <Pane
-      pad={16}
-      gap={8}
-      tone={answer.status === "error" ? "down" : undefined}
-      title={t("direct.answer_from", { label: answer.label })}
-      description={t("direct.answer_caption")}
-    >
-      <div className="text-15 leading-[1.6] whitespace-pre-wrap text-ink">
-        {answer.text}
-      </div>
-    </Pane>
   );
 }
 

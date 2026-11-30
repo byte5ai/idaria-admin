@@ -53,15 +53,13 @@
   },
   "composer": {
     "label": "Nachricht",
-    "placeholder": "Frag {agent} … (#agent spricht einen Spezialisten direkt an)",
+    "placeholder": "Frag {agent} …",
     "default_agent": "idaria",
     "steer_placeholder": "Laufenden Turn lenken …",
-    "direct_placeholder": "Nachricht an {label} …",
     "send": "Senden",
     "steer": "Lenken",
     "keys": "Enter sendet · Shift+Enter neue Zeile",
-    "reset": "⌘⇧K Chat zurücksetzen",
-    "placeholder_rich": "Frag {agent} … (<code>#agent</code> spricht einen Spezialisten direkt an)"
+    "reset": "⌘⇧K Chat zurücksetzen"
   },
   "steer": {
     "hint": "Tippen lenkt diesen Turn, die Nachricht greift beim nächsten Schritt. Oder stoppen.",
@@ -103,9 +101,6 @@
     },
     "provider_fallback": "Fallback-Modell {model}, Primär-Provider ausgefallen",
     "provider_fallback_hint": "Das primäre Modell war nicht verfügbar — diese Antwort kam vom Fallback des Agenten ({model} bei {provider}).",
-    "persona_matched": "antwortet als Skill",
-    "persona_none": "Standardidentität",
-    "persona_fallback": "Persona-Klassifikator nicht verfügbar",
     "plan": "Plan {done}/{total}",
     "routine": "geplante Routine · {name}",
     "routine_plain": "geplante Routine",
@@ -144,7 +139,9 @@
         "chart_line": "Liniendiagramm",
         "chart_pie": "Kreisdiagramm"
       }
-    }
+    },
+    "working_mode": "Modus: {name}",
+    "working_mode_title": "Arbeitsmodus für diese Antwort, gewählt von {classifier}. Er ändert, wie der Agent arbeitet, nicht wer antwortet."
   },
   "plan": {
     "title": "Plan",
@@ -222,25 +219,6 @@
   "nudge": {
     "title": "Vorschlag",
     "hide": "In diesem Browser nicht mehr anzeigen"
-  },
-  "direct": {
-    "active": "Du sprichst direkt mit {label}.",
-    "exit": "Zurück zum Orchestrator",
-    "answer_from": "Direkte Antwort von {label}",
-    "answer_caption": "Wörtlich übermittelt. Der Orchestrator kann das nicht ändern.",
-    "transition": {
-      "entered": "Direkte Leitung zu {label} aufgebaut.",
-      "switched": "Direkte Leitung zu {label} gewechselt.",
-      "continued": "Direkte Leitung zu {label} läuft weiter.",
-      "left": "Direkte Leitung beendet.",
-      "unavailable": "Spezialist nicht verfügbar.",
-      "refused": "Direkte Leitung abgelehnt."
-    },
-    "refused": {
-      "no-scope": "Dieses Gespräch hat keinen Scope.",
-      "shared-scope": "Dieses Gespräch teilt sich einen Scope.",
-      "synthetic-scope": "Dieses Gespräch läuft in einem synthetischen Scope."
-    }
   },
   "incomplete": {
     "title": "Nicht fertig geworden",

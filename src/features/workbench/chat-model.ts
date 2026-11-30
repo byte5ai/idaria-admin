@@ -28,8 +28,6 @@ export const STUCK_AFTER_MS = 30_000;
 export const VERY_SLOW_MS = 60_000;
 /** The title core gives a chat nobody named yet. Localized for display. */
 export const DEFAULT_TITLE = "Neuer Chat";
-/** End of a sticky Direct-Line binding, sent through the normal turn path. */
-export const DIRECT_LINE_EXIT = "#end";
 
 /**
  * Prefix of the synthetic user message an MCP form rides back on. Must stay

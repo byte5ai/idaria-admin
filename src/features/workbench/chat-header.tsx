@@ -16,13 +16,14 @@ import type { Resource } from "@/lib/use-resource";
 
 function agentDescription(
   agent: EnabledAgentDto,
+  isDefault: boolean,
   t: ReturnType<typeof useTranslations>,
 ): string {
   return [
     agent.name,
     agent.description,
     t("orchestrator.privacy", { profile: agent.privacy_profile }),
-    agent.is_fallback ? t("orchestrator.default") : null,
+    isDefault ? t("orchestrator.default") : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -54,13 +55,17 @@ function Picker({
     <Select
       aria-label={t("orchestrator.label")}
       className="w-240"
-      value={selected ?? agents.data.fallback_slug ?? undefined}
+      value={selected ?? agents.data.default_slug ?? undefined}
       onChange={onSelect}
       options={agents.data.agents.map((agent) => ({
         value: agent.slug,
         label: agent.slug,
         mono: true,
-        description: agentDescription(agent, t),
+        description: agentDescription(
+          agent,
+          agent.slug === agents.data?.default_slug,
+          t,
+        ),
       }))}
     />
   );

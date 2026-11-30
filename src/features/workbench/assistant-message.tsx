@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { memo } from "react";
 
-import { Hint } from "@/components/ui";
 import type { AnswerVerbosity } from "@/lib/core/agent-identity";
 import { parseTurnIncomplete } from "@/lib/core/turn-incomplete";
 
@@ -17,7 +16,6 @@ import {
 import {
   ChoiceCard,
   Consulted,
-  DelegatedAnswerCard,
   FollowUps,
   McpInputCard,
   VerbositySteps,
@@ -44,11 +42,7 @@ type AssistantMessageProps = {
 
 /** The answer without its machine blocks and without the error tail. */
 function answerParts(message: ChatMessage) {
-  const delegated = message.delegatedAnswer;
-  const raw =
-    delegated && message.content.startsWith(delegated.text)
-      ? message.content.slice(delegated.text.length).replace(/^\s+/, "")
-      : message.content;
+  const raw = message.content;
   const tail = message.turnError?.text;
   const answer =
     tail && raw.endsWith(tail)
@@ -129,9 +123,6 @@ function AssistantMessageRow({
           {t("steer.trace")} {steer}
         </span>
       ))}
-      {message.delegatedAnswer && (
-        <DelegatedAnswerCard answer={message.delegatedAnswer} />
-      )}
       {degraded && (
         <TurnIncomplete
           tools={degraded.committedTools}
@@ -200,16 +191,6 @@ function AssistantMessageRow({
           onResize={onResize}
         />
       )}
-      {message.directLineSession?.transition &&
-        message.directLineSession.transition !== "continued" && (
-          <Hint>
-            {t(`direct.transition.${message.directLineSession.transition}`, {
-              label: message.directLineSession.label ?? "",
-            })}
-            {message.directLineSession.refusedReason &&
-              ` ${t(`direct.refused.${message.directLineSession.refusedReason}`)}`}
-          </Hint>
-        )}
       <MessageFooter
         message={message}
         onDiscardAutoPromoted={onDiscardAutoPromoted}

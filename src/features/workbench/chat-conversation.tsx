@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   Button,
@@ -32,7 +32,6 @@ import { ChatHeader } from "./chat-header";
 import {
   type ChatMessage,
   isMcpInputReply,
-  latestMessageWith,
   resizableQuestionFor,
 } from "./chat-model";
 import { Composer, type ResetResult } from "./composer";
@@ -140,14 +139,10 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
   const record = store.get(activeId);
   const sending = isStreamActive(record);
   const noTurns = hasNoTurns(messages);
-  const fallback = agents.data?.fallback_slug ?? undefined;
-  const selected = selectedSlug ?? fallback;
+  const defaultSlug = agents.data?.default_slug ?? undefined;
+  const selected = selectedSlug ?? defaultSlug;
   const pinned =
     activeSession.snapshot?.agentSlug ?? (noTurns ? undefined : selected);
-  const direct = useMemo(
-    () => latestMessageWith(messages, (entry) => entry.directLineSession),
-    [messages],
-  );
 
   // A routine created from a chat delivers into it on the server.
   useEffect(() => {
@@ -241,7 +236,7 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
 
   const noOrchestrator =
     record?.agentUnavailableReason === "no_agents_active" ||
-    (agents.data?.agents.length === 0 && !fallback);
+    (agents.data?.agents.length === 0 && !defaultSlug);
   const unavailable =
     record?.agentUnavailableReason === "agent_unavailable"
       ? (record.agentUnavailableSlug ?? "")
@@ -310,7 +305,6 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
       <Composer
         sessionId={activeId}
         agentName={pinned ?? selected ?? t("composer.default_agent")}
-        direct={direct}
         sending={sending}
         hydrating={hydrating}
         resetResult={resetResult}
