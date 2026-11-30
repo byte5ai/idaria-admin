@@ -20,6 +20,7 @@ import {
   TextInput,
   Th,
   Tr,
+  useNow,
 } from "@/components/ui";
 import {
   type ConductorWebhookEndpoint,
@@ -33,6 +34,7 @@ import {
 } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
+import { isInGraceWindow } from "./webhook-lib";
 import {
   EnabledStatus,
   type RevealedSecret,
@@ -96,6 +98,8 @@ function Deliveries({ endpointId }: { endpointId: string }) {
 
 export function EndpointsSection() {
   const t = useTranslations("webhooks");
+  const format = useFormatter();
+  const now = useNow(30_000);
   const endpoints = useResource(() => listWebhookEndpoints(), []);
   const [eventId, setEventId] = useState("");
   const [description, setDescription] = useState("");
@@ -218,6 +222,16 @@ export function EndpointsSection() {
                           {endpoint.description && (
                             <Hint>{endpoint.description}</Hint>
                           )}
+                          {isInGraceWindow(endpoint, now) && (
+                            <Hint>
+                              {t("inbound.previous_secret_until", {
+                                when: format.dateTime(
+                                  new Date(endpoint.secretPreviousUntil ?? ""),
+                                  { dateStyle: "medium", timeStyle: "short" },
+                                ),
+                              })}
+                            </Hint>
+                          )}
                         </div>
                       </Td>
                       <Td>
@@ -250,6 +264,23 @@ export function EndpointsSection() {
                               ).then(() => endpoints.reload()),
                             )
                           }
+                          confirms={[
+                            {
+                              label: t("action.rotate_now"),
+                              title: t("inbound.rotate_now_title", {
+                                event: endpoint.eventId,
+                              }),
+                              body: t("inbound.rotate_now_body"),
+                              confirmLabel: t("action.rotate_now"),
+                              disabled: pending === id || secret !== null,
+                              onConfirm: () =>
+                                rotateWebhookEndpointSecret(id, {
+                                  immediate: true,
+                                }).then((result) =>
+                                  setSecret({ id, secret: result.secret }),
+                                ),
+                            },
+                          ]}
                           onRotate={() =>
                             void act(id, () =>
                               rotateWebhookEndpointSecret(id).then((result) =>

@@ -6,7 +6,8 @@
     "hide_history": "Verlauf schließen",
     "history": "Verlauf",
     "menu": "Aktivieren, Secret rotieren, Löschen",
-    "rotate": "Secret rotieren"
+    "rotate": "Secret rotieren",
+    "rotate_now": "Sofort rotieren"
   },
   "breadcrumb": {
     "flows": "Abläufe"
@@ -50,6 +51,9 @@
     "outcome_rate_limited": "Limit erreicht",
     "outcome_received": "empfangen",
     "outcome_started": "gestartet",
+    "previous_secret_until": "Vorheriges Secret noch gültig bis {when}",
+    "rotate_now_body": "Das alte Secret wird sofort entzogen, ohne Überlappungsfenster. Jeder Sender, der es noch verwendet, bekommt ab sofort 401. Dafür gedacht, wenn das Secret abgeflossen ist.",
+    "rotate_now_title": "Secret von {event} sofort rotieren?",
     "title": "Eingehende Endpunkte"
   },
   "outbound": {
@@ -65,7 +69,15 @@
     "description": "Eine öffentliche URL erhält signierte Lauf-Ereignisse. Fehlschläge werden mit Backoff wiederholt.",
     "empty": "Noch keine Abonnements.",
     "event": "Event",
+    "exclude_context": "Schrittergebnisse ausschließen",
+    "include_context": "Schrittergebnisse einbeziehen",
+    "include_context_action": "Schrittergebnisse einbeziehen",
+    "include_context_confirm": "Alle Schrittergebnisse eines Runs, auch Freitext aus Freigaben, gehen an diesen Empfänger.",
+    "include_context_hint": "Standardmäßig aus: eine Zustellung enthält Run-ID, Status und Workflow. Eingeschaltet enthält sie zusätzlich alle Schrittergebnisse, auch Freitext, den Personen in eine Freigabe geschrieben haben, und speichert sie bis zur Bereinigung.",
+    "include_context_title": "Schrittergebnisse an {event}-Empfänger senden?",
     "no_deliveries": "Noch keine Zustellungen.",
+    "scope_basic": "ohne Schrittergebnisse",
+    "scope_with_context": "mit Schrittergebnissen",
     "status_delivered": "zugestellt",
     "status_exhausted": "aufgegeben",
     "status_failed": "fehlgeschlagen",
@@ -83,5 +95,18 @@
     "disabled": "deaktiviert",
     "enabled": "aktiv"
   },
-  "title": "Webhooks"
+  "title": "Webhooks",
+  "posture": {
+    "error": "Der Webhook-Status konnte nicht gelesen werden.",
+    "fact_grace": "Secret-Rotation: das vorherige Secret bleibt {seconds} Sekunden gültig.",
+    "fact_rate_limit": "Ratenlimit: {perMinute} Zustellungen pro Endpunkt und Minute.",
+    "fact_retention": "Aufbewahrung: gespeicherte Payloads werden nach {payloadDays} Tagen bereinigt, Zustellungssätze nach {deliveryDays} Tagen gelöscht.",
+    "fact_timestamp": "Replay-Fenster: {seconds} Sekunden ({mode}).",
+    "inbound_off": "Eingehende Zustellungen sind abgeschaltet. Jede Anfrage wird mit 503 beantwortet.",
+    "inbound_off_detail": "Solange CONDUCTOR_WEBHOOKS_ENABLED=false gilt, nehmen die Endpunkte unten nichts an. Auf true setzen und die Middleware neu starten.",
+    "inbound_on": "Eingehende Zustellungen werden verarbeitet.",
+    "not_configured_detail": "Dieser Server hat keine Conductor-Datenbank angebunden, die Webhook-Oberfläche existiert hier nicht.",
+    "timestamp_optional": "Sender ohne Zeitstempel werden weiterhin akzeptiert",
+    "timestamp_required": "Zeitstempel erforderlich"
+  }
 }

@@ -176,7 +176,42 @@ function OpenStep({ item, seq }: { item: FlowAwait; seq: number }) {
         <Outcome value={null} />
       </Td>
       <Td>–</Td>
+      <Td>–</Td>
     </tr>
+  );
+}
+
+/**
+ * The cause as text. The stored code is a catalog key the kernel may extend, so
+ * an unknown one shows as itself; the message is supporting detail only.
+ */
+function Reason({
+  code,
+  message,
+  empty,
+}: {
+  code: string | null | undefined;
+  message: string | null | undefined;
+  empty: string;
+}) {
+  const t = useTranslations("workflows");
+  if (!code && !message) return <span>{empty}</span>;
+  const key = `run.error_codes.${code}`;
+  return (
+    <span className="flex flex-col gap-2">
+      <span>
+        {!code
+          ? t("run.reason_unknown")
+          : t.has(key)
+            ? t(key)
+            : code.replace(/_/g, " ")}
+      </span>
+      {message && (
+        <span className="text-13 break-words text-meta" title={message}>
+          {message}
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -202,7 +237,11 @@ export function RunTrace({ result, onChanged, action }: RunTraceProps) {
         <RunStatus status={run.status} />
         <Hint>
           {t("run.meta", {
-            trigger: t.has(triggerKey) ? t(triggerKey) : run.triggerKind,
+            trigger:
+              (t.has(triggerKey) ? t(triggerKey) : run.triggerKind) +
+              (run.triggerKind === "cron"
+                ? ` · ${run.triggerSource?.timezone ?? "UTC"}`
+                : ""),
             started: when(run.startedAt, true),
           })}
           {run.endedAt
@@ -219,6 +258,16 @@ export function RunTrace({ result, onChanged, action }: RunTraceProps) {
         </Hint>
         {action}
       </Row>
+      {run.status === "failed" && (
+        <Row gap={8}>
+          <Hint>{t("run.reason")}</Hint>
+          <Reason
+            code={run.errorCode}
+            message={run.errorMessage}
+            empty={t("run.reason_unknown")}
+          />
+        </Row>
+      )}
       {run.cancelRequestedAt && isActiveRun(run.status) && (
         <Hint>{t("run.cancel_pending")}</Hint>
       )}
@@ -240,6 +289,7 @@ export function RunTrace({ result, onChanged, action }: RunTraceProps) {
                 <Th>{t("run.col_actor")}</Th>
                 <Th>{t("run.col_postcondition")}</Th>
                 <Th>{t("run.col_transition")}</Th>
+                <Th>{t("run.col_reason")}</Th>
               </tr>
             </thead>
             <tbody>
@@ -267,6 +317,13 @@ export function RunTrace({ result, onChanged, action }: RunTraceProps) {
                     ) : (
                       "–"
                     )}
+                  </Td>
+                  <Td>
+                    <Reason
+                      code={step.errorCode}
+                      message={step.errorMessage}
+                      empty="–"
+                    />
                   </Td>
                 </tr>
               ))}

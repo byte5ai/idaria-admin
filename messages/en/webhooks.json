@@ -6,7 +6,8 @@
     "hide_history": "Close history",
     "history": "History",
     "menu": "Enable, rotate secret, delete",
-    "rotate": "Rotate secret"
+    "rotate": "Rotate secret",
+    "rotate_now": "Rotate now"
   },
   "breadcrumb": {
     "flows": "Flows"
@@ -50,6 +51,9 @@
     "outcome_rate_limited": "rate limited",
     "outcome_received": "received",
     "outcome_started": "started",
+    "previous_secret_until": "Previous secret still valid until {when}",
+    "rotate_now_body": "The old secret is revoked at once, with no overlap window. Any sender still using it gets 401 right away. Meant for a leaked secret.",
+    "rotate_now_title": "Rotate the secret of {event} now?",
     "title": "Inbound endpoints"
   },
   "outbound": {
@@ -65,7 +69,15 @@
     "description": "A public URL receives signed run events. Failures retry with backoff.",
     "empty": "No subscriptions yet.",
     "event": "Event",
+    "exclude_context": "Exclude step results",
+    "include_context": "Include step results",
+    "include_context_action": "Include step results",
+    "include_context_confirm": "Every step result of a run, including free text people typed into approvals, goes to this receiver.",
+    "include_context_hint": "Off by default: a delivery carries the run id, status and workflow. Switched on, it also carries every step result, including free text a person typed into an approval, to this receiver, and stores it until retention removes it.",
+    "include_context_title": "Send step results to the {event} receiver?",
     "no_deliveries": "No deliveries yet.",
+    "scope_basic": "without step results",
+    "scope_with_context": "with step results",
     "status_delivered": "delivered",
     "status_exhausted": "given up",
     "status_failed": "failed",
@@ -83,5 +95,18 @@
     "disabled": "disabled",
     "enabled": "active"
   },
-  "title": "Webhooks"
+  "title": "Webhooks",
+  "posture": {
+    "error": "The webhook state could not be read.",
+    "fact_grace": "Secret rotation: the previous secret stays valid for {seconds} seconds.",
+    "fact_rate_limit": "Rate limit: {perMinute} deliveries per endpoint per minute.",
+    "fact_retention": "Retention: stored payloads are redacted after {payloadDays} days, delivery records deleted after {deliveryDays} days.",
+    "fact_timestamp": "Replay window: {seconds} seconds ({mode}).",
+    "inbound_off": "Inbound deliveries are switched off. Every request is answered 503.",
+    "inbound_off_detail": "The endpoints below accept nothing while CONDUCTOR_WEBHOOKS_ENABLED=false. Set it to true and restart the middleware.",
+    "inbound_on": "Inbound deliveries are being processed.",
+    "not_configured_detail": "This server has no Conductor database wired, so the webhook surface does not exist here.",
+    "timestamp_optional": "senders without a timestamp are still accepted",
+    "timestamp_required": "a timestamp is required"
+  }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { type ReactNode, useCallback, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 
 import {
   Button,
@@ -20,9 +20,7 @@ import {
   type StatusTone,
   Table,
   TableScroll,
-  TableSkeletonRows,
   Td,
-  TextLink,
   Th,
   Tr,
   UndoToast,
@@ -40,10 +38,13 @@ import { useResource } from "@/lib/use-resource";
 
 import { apiCode } from "./api";
 import { shortCron } from "./cron";
+import { formatInZone } from "./routine-format";
+import { RoutineHistory } from "./routine-history";
 import { RoutineTemplateEditor } from "./routine-template-editor";
 import { useDay, useWhen } from "./when";
 
-const HISTORY_LIMIT = 10;
+/** How often the list is re-read while a routine run is in flight. */
+const RUNNING_POLL_MS = 5_000;
 
 const RUN_TONE: Record<RoutineRunStatus, StatusTone> = {
   ok: "ok",
@@ -75,14 +76,6 @@ function dayText(iso: string, format: ReturnType<typeof useFormatter>) {
   return format.dateTime(new Date(iso), { day: "2-digit", month: "2-digit" });
 }
 
-function startText(iso: string, format: ReturnType<typeof useFormatter>) {
-  const time = format.dateTime(new Date(iso), {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  return `${dayText(iso, format)} ${time}`;
-}
-
 /** The list carries no duration, so the newest run supplies it. */
 function LastRunTime({ routine }: { routine: RoutineDto }) {
   const when = useWhen("routines");
@@ -109,106 +102,6 @@ function RoutineStatus({ routine }: { routine: RoutineDto }) {
     <Status tone="ok">{t("status.active")}</Status>
   ) : (
     <Status tone="rest">{t("status.paused")}</Status>
-  );
-}
-
-function History({ routineId }: { routineId: string }) {
-  const t = useTranslations("routines");
-  const format = useFormatter();
-  const runs = useResource(
-    () => listRoutineRuns(routineId, { limit: HISTORY_LIMIT }),
-    [routineId],
-  );
-  return (
-    <Pane
-      flush
-      title={t("history.title")}
-      description={t("history.subtitle", { count: HISTORY_LIMIT })}
-      actions={
-        <Button
-          size={32}
-          variant="ghost"
-          icon="refresh"
-          onClick={() => void runs.reload()}
-        >
-          {t("button.refresh")}
-        </Button>
-      }
-    >
-      {runs.error !== undefined ? (
-        <div className="p-16">
-          <ErrorBlock
-            what={t("history.error")}
-            error={runs.error}
-            onRetry={() => void runs.reload()}
-          />
-        </div>
-      ) : runs.data?.runs.length === 0 ? (
-        <div className="p-16">
-          <Hint>{t("history.empty")}</Hint>
-        </div>
-      ) : (
-        <TableScroll>
-          <Table rowHeight={44}>
-            <thead>
-              <tr>
-                <Th>{t("history.col_start")}</Th>
-                <Th>{t("history.col_trigger")}</Th>
-                <Th>{t("history.col_status")}</Th>
-                <Th>{t("history.col_duration")}</Th>
-                <Th>{t("history.col_tools")}</Th>
-                <Th />
-              </tr>
-            </thead>
-            <tbody>
-              {runs.data === undefined ? (
-                <TableSkeletonRows rows={3} columns={6} />
-              ) : (
-                runs.data.runs.map((run) => (
-                  <tr key={run.id}>
-                    <Td strong>
-                      <code className="font-mono text-13 whitespace-nowrap text-ink">
-                        {startText(run.startedAt, format)}
-                      </code>
-                    </Td>
-                    <Td>{t(`trigger.${run.trigger}`)}</Td>
-                    <Td>
-                      <Status tone={RUN_TONE[run.status]}>
-                        {t(`run_status.${run.status}`)}
-                      </Status>
-                    </Td>
-                    <Td>
-                      <code className="font-mono text-13 whitespace-nowrap text-text">
-                        {formatSeconds(run.durationMs)}
-                      </code>
-                    </Td>
-                    <Td>
-                      <span className="whitespace-nowrap">
-                        {run.toolCalls ?? "–"}
-                        {run.iterations !== null && (
-                          <Hint>
-                            {" · "}
-                            {t("history.iterations", { count: run.iterations })}
-                          </Hint>
-                        )}
-                      </span>
-                    </Td>
-                    <Td>
-                      <TextLink
-                        icon="arrow-right"
-                        href={`/flows/routines/${routineId}/runs/${run.id}`}
-                      >
-                        {t("history.trace")}
-                      </TextLink>
-                    </Td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </Table>
-        </TableScroll>
-      )}
-    </Pane>
   );
 }
 
@@ -248,6 +141,11 @@ function Details({
                 }),
               ].join(" · ")}
             </Hint>
+            {routine.agentProblem && (
+              <Status tone="down">
+                {t("agent.problem")}: {routine.agentProblem}
+              </Status>
+            )}
             {routine.lastRunError && (
               <div className="rounded-editor border border-line bg-web-card px-12 py-10 font-mono text-12 wrap-anywhere whitespace-pre-wrap text-status-danger">
                 {routine.lastRunError}
@@ -255,7 +153,11 @@ function Details({
             )}
           </Stack>
         </Pane>
-        <History key={routine.id} routineId={routine.id} />
+        <RoutineHistory
+          key={routine.id}
+          routineId={routine.id}
+          lastRunAt={routine.lastRunAt}
+        />
       </Stack>
       <RoutineTemplateEditor
         key={routine.id}
@@ -284,9 +186,19 @@ function RoutineRow({
   onFailure: (error: unknown) => void;
 }) {
   const t = useTranslations("routines");
+  const format = useFormatter();
   const [busy, setBusy] = useState(false);
   const paused = routine.status === "paused";
+  const running = routine.running === true;
   const short = shortCron(routine.cron, t);
+
+  // While a run is in flight the list is re-read, so status, history and the
+  // button follow without a reload.
+  useEffect(() => {
+    if (!running) return undefined;
+    const timer = window.setInterval(onChanged, RUNNING_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [running, onChanged]);
 
   const act = async (action: () => Promise<unknown>) => {
     setBusy(true);
@@ -303,6 +215,14 @@ function RoutineRow({
           <code className="bg-transparent font-mono text-12 text-meta">
             {routine.id.slice(0, 8)} · {routine.userId}
           </code>
+          <Hint>
+            {routine.agentSlug
+              ? t("agent.assigned", { slug: routine.agentSlug })
+              : t("agent.none")}
+          </Hint>
+          {routine.agentProblem && (
+            <Status tone="down">{t("agent.problem")}</Status>
+          )}
         </div>
       </Td>
       <Td>
@@ -313,6 +233,26 @@ function RoutineRow({
           <>
             <br />
             <Hint>{short}</Hint>
+          </>
+        )}
+        <br />
+        <Hint>
+          {routine.nextRunAt
+            ? t("schedule.next", {
+                time: formatInZone(routine.nextRunAt, routine.timeZone, format),
+              })
+            : t("schedule.no_next")}
+        </Hint>
+        <br />
+        <Hint>{t("schedule.zone", { zone: routine.timeZone ?? "UTC" })}</Hint>
+        {routine.until && (
+          <>
+            <br />
+            <Hint>
+              {t("schedule.until", {
+                time: formatInZone(routine.until, routine.timeZone, format),
+              })}
+            </Hint>
           </>
         )}
       </Td>
@@ -347,12 +287,12 @@ function RoutineRow({
           <Button
             size={32}
             icon="play"
-            disabled={paused || busy}
+            disabled={paused || busy || running}
             onClick={() =>
               void act(() => triggerRoutineNow(routine.id).then(onTriggered))
             }
           >
-            {t("action.trigger")}
+            {running ? t("action.running") : t("action.trigger")}
           </Button>
           <Button
             size={32}
@@ -524,7 +464,11 @@ export function RoutinesScreen() {
                   ? t("error.chat_unavailable")
                   : code === "routines.not_active"
                     ? t("error.not_active")
-                    : undefined
+                    : code === "routines.run_in_progress"
+                      ? t("error.run_in_progress")
+                      : code === "routines.agent_unavailable"
+                        ? t("error.agent_unavailable")
+                        : undefined
               }
               action={
                 code === "routines.chat_unavailable"

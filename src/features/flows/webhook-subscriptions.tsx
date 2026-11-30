@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import {
   Button,
+  Checkbox,
   Code,
   Field,
   Hint,
@@ -31,6 +32,7 @@ import {
   listWebhookSubscriptions,
   rotateWebhookSubscriptionSecret,
   setWebhookSubscriptionEnabled,
+  setWebhookSubscriptionIncludeContext,
 } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
@@ -114,6 +116,7 @@ export function SubscriptionsSection() {
   const [url, setUrl] = useState("");
   const [event, setEvent] = useState("run.completed");
   const [description, setDescription] = useState("");
+  const [includeContext, setIncludeContext] = useState(false);
   const [creating, setCreating] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -131,10 +134,12 @@ export function SubscriptionsSection() {
       url: url.trim(),
       event,
       ...(description.trim() ? { description: description.trim() } : {}),
+      includeContext,
     })
       .then((result) => {
         setUrl("");
         setDescription("");
+        setIncludeContext(false);
         setSecret({ id: result.subscription.id, secret: result.secret });
         void subscriptions.reload();
         return result;
@@ -209,6 +214,12 @@ export function SubscriptionsSection() {
               {t("outbound.create")}
             </Button>
           </Row>
+          <Checkbox
+            label={t("outbound.include_context")}
+            description={t("outbound.include_context_hint")}
+            checked={includeContext}
+            onChange={(input) => setIncludeContext(input.target.checked)}
+          />
           {createFailure !== undefined && !urlForbidden && (
             <WebhookFailure error={createFailure} />
           )}
@@ -250,7 +261,18 @@ export function SubscriptionsSection() {
                         <Code size={13}>{subscription.event}</Code>
                       </Td>
                       <Td>
-                        <EnabledStatus enabled={subscription.enabled} />
+                        <div className="flex flex-col gap-2">
+                          <EnabledStatus enabled={subscription.enabled} />
+                          {subscription.includeContext ? (
+                            <Status tone="warn">
+                              {t("outbound.scope_with_context")}
+                            </Status>
+                          ) : (
+                            <Status tone="rest">
+                              {t("outbound.scope_basic")}
+                            </Status>
+                          )}
+                        </div>
                       </Td>
                       <Td>
                         <div className="flex flex-col gap-2">
@@ -282,6 +304,44 @@ export function SubscriptionsSection() {
                                 !subscription.enabled,
                               ).then(() => subscriptions.reload()),
                             )
+                          }
+                          plain={
+                            subscription.includeContext
+                              ? [
+                                  {
+                                    label: t("outbound.exclude_context"),
+                                    onSelect: () =>
+                                      void act(id, () =>
+                                        setWebhookSubscriptionIncludeContext(
+                                          id,
+                                          false,
+                                        ).then(() => subscriptions.reload()),
+                                      ),
+                                  },
+                                ]
+                              : []
+                          }
+                          confirms={
+                            subscription.includeContext
+                              ? []
+                              : [
+                                  {
+                                    label: t("outbound.include_context_action"),
+                                    title: t("outbound.include_context_title", {
+                                      event: subscription.event,
+                                    }),
+                                    body: t("outbound.include_context_confirm"),
+                                    confirmLabel: t(
+                                      "outbound.include_context_action",
+                                    ),
+                                    disabled: pending === id,
+                                    onConfirm: () =>
+                                      setWebhookSubscriptionIncludeContext(
+                                        id,
+                                        true,
+                                      ).then(() => subscriptions.reload()),
+                                  },
+                                ]
                           }
                           onRotate={() =>
                             void act(id, () =>
