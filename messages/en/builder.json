@@ -73,7 +73,8 @@
     "credentials_count": "Credentials ({stored}/{declared})",
     "rebuild": "Rebuild preview",
     "retry": "Try again",
-    "back_to_list": "Back to the draft list"
+    "back_to_list": "Back to the draft list",
+    "purge": "Delete permanently"
   },
   "export": {
     "plugin": "Export plugin ZIP",
@@ -795,5 +796,11 @@
     "answer_label": "Your own answer",
     "send": "Send answer",
     "dismiss": "Close question"
+  },
+  "purge": {
+    "title": "Delete “{name}” permanently?",
+    "body": "The draft’s spec, slot code and test credentials are removed.",
+    "confirm": "Delete permanently",
+    "acknowledge": "I understand: this cannot be undone."
   }
 }

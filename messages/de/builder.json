@@ -73,7 +73,8 @@
     "credentials_count": "Credentials ({stored}/{declared})",
     "rebuild": "Vorschau neu bauen",
     "retry": "Erneut versuchen",
-    "back_to_list": "Zurück zur Entwurfsliste"
+    "back_to_list": "Zurück zur Entwurfsliste",
+    "purge": "Endgültig löschen"
   },
   "export": {
     "plugin": "Plugin-ZIP exportieren",
@@ -795,5 +796,11 @@
     "answer_label": "Eigene Antwort",
     "send": "Antwort senden",
     "dismiss": "Frage schließen"
+  },
+  "purge": {
+    "title": "„{name}“ endgültig löschen?",
+    "body": "Spec, Slot-Code und Test-Zugänge des Entwurfs werden entfernt.",
+    "confirm": "Endgültig löschen",
+    "acknowledge": "Ich verstehe: Das lässt sich nicht rückgängig machen."
   }
 }
