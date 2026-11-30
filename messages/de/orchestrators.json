@@ -423,8 +423,9 @@
       "custom_hint": "Eine Regel pro Zeile, als vollständiger Satz formuliert, sie erreicht den Orchestratoren genau so, wie eingegeben.",
       "custom_placeholder": "Gib keine Anlageberatung; verweise auf eine unabhängige Beratung.",
       "sycophancy_label": "Anti-Schmeichelei",
-      "sycophancy_hint": "Wie deutlich der Orchestrator widersprechen darf, statt dem Nutzer nach dem Mund zu reden.",
+      "sycophancy_hint": "Wie deutlich der Orchestrator widersprechen darf, statt dem Nutzer nach dem Mund zu reden. Nicht gesetzt: Die Vorgabe des Quality Guard gilt.",
       "sycophancy_levels": {
+        "unset": "Nicht gesetzt",
         "off": "Aus",
         "low": "Leicht",
         "medium": "Mittel",

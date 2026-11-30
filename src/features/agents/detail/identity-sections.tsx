@@ -53,6 +53,8 @@ const CATEGORIES: readonly BoundaryCategory[] = [
   "communication",
 ];
 const SYCOPHANCY: readonly SycophancyLevel[] = ["off", "low", "medium", "high"];
+/** The segment for a guard level nobody set. */
+const UNSET = "unset";
 
 export const COLOR = /^#[0-9a-fA-F]{6}$/;
 
@@ -263,13 +265,15 @@ export function BoundariesEditor({
   onCustomText: (next: string) => void;
 }) {
   const t = useTranslations("orchestrators");
-  const levels = facilitator
+  // Unset is its own state (the Quality Guard default applies), not "off";
+  // a facilitator's guard is never off and its unset shows its default.
+  const levels: readonly (SycophancyLevel | typeof UNSET)[] = facilitator
     ? SYCOPHANCY.filter((level) => level !== "off")
-    : SYCOPHANCY;
+    : [UNSET, ...SYCOPHANCY];
   const sycophancy =
     facilitator && (!quality.sycophancy || quality.sycophancy === "off")
       ? FACILITATOR_DEFAULT_SYCOPHANCY
-      : (quality.sycophancy ?? "off");
+      : (quality.sycophancy ?? UNSET);
   const presets = quality.boundaries?.presets ?? [];
   const unknown = findUnknownBoundaryPresets(presets);
 
@@ -350,7 +354,7 @@ export function BoundariesEditor({
               }))}
               onChange={(level) => {
                 const next = { ...quality };
-                if (level === "off") delete next.sycophancy;
+                if (level === UNSET) delete next.sycophancy;
                 else next.sycophancy = level;
                 onQuality(next);
               }}

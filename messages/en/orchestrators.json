@@ -423,8 +423,9 @@
       "custom_hint": "One rule per line, written as a complete sentence, it reaches the orchestrator exactly as typed.",
       "custom_placeholder": "Give no investment advice; refer to independent advisors.",
       "sycophancy_label": "Anti-flattery guard",
-      "sycophancy_hint": "How firmly the orchestrator may disagree instead of telling the user what they want to hear.",
+      "sycophancy_hint": "How firmly the orchestrator may disagree instead of telling the user what they want to hear. Not set: the Quality Guard default applies.",
       "sycophancy_levels": {
+        "unset": "Not set",
         "off": "Off",
         "low": "Light",
         "medium": "Medium",
