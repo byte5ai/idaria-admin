@@ -16,6 +16,7 @@ import {
   TextArea,
   TextLink,
 } from "@/components/ui";
+import type { PersonaBaselineDto } from "@/lib/core/agent-identity";
 import type { QualityConfig } from "@/lib/core/builder-types";
 import {
   applyCulturePreset,
@@ -52,15 +53,19 @@ const NO_TEMPLATE = "__none";
 
 export const INSTRUCTIONS_MAX = 20000;
 
-function axisValue(
+/**
+ * ADR 0217: a slider is a target level; an unset axis sits where the model
+ * family sits by itself (`persona_baseline`), else at the scale middle.
+ */
+export function axisValue(
   persona: PersonaConfig,
   axis: PersonaAxisKey,
   bounded = false,
+  baseline?: PersonaBaselineDto | null,
 ) {
-  const value = persona.axes?.[axis];
-  return bounded
-    ? facilitatorAxisDisplayValue(axis, value)
-    : (value ?? PERSONA_AXIS_NEUTRAL);
+  const value =
+    persona.axes?.[axis] ?? baseline?.axes[axis] ?? PERSONA_AXIS_NEUTRAL;
+  return bounded ? facilitatorAxisDisplayValue(axis, value) : value;
 }
 
 /** Server findings of a refused facilitator save, already localized. */
@@ -93,6 +98,7 @@ export function usePersonaConflicts(
 function Axis({
   axis,
   persona,
+  baseline,
   disabled,
   conflict,
   bounded,
@@ -101,6 +107,7 @@ function Axis({
 }: {
   axis: PersonaAxisKey;
   persona: PersonaConfig;
+  baseline?: PersonaBaselineDto | null;
   disabled: boolean;
   conflict: boolean;
   bounded: boolean;
@@ -129,7 +136,10 @@ function Axis({
         label={t(`axis.${axis}.label`)}
         low={t(`axis.${axis}.low`)}
         high={t(`axis.${axis}.high`)}
-        value={axisValue(persona, axis, bounded)}
+        value={axisValue(persona, axis, bounded, baseline)}
+        // The fill starts at the model's own level: only that distance is
+        // written into the prompt.
+        origin={baseline?.axes[axis] ?? PERSONA_AXIS_NEUTRAL}
         disabled={disabled}
         warn={conflict || error !== undefined}
         flag={flag}
@@ -148,10 +158,13 @@ export function CharacterEditor({
   byAxis,
   facilitator = false,
   issues,
+  baseline,
   onPersona: emitPersona,
   onInstructions,
 }: {
   persona: PersonaConfig;
+  /** ADR 0217 — the natural level of the agent's model family. */
+  baseline?: PersonaBaselineDto | null;
   instructions: string;
   disabled: boolean;
   byAxis: ReadonlyMap<PersonaAxisKey, PersonaConflictWarning>;
@@ -283,12 +296,18 @@ export function CharacterEditor({
             </Field>
           </div>
           <Divider />
+          {baseline && (
+            <Hint>
+              {t("character.baseline_hint", { family: baseline.family })}
+            </Hint>
+          )}
           <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-26">
             {CORE_PERSONA_AXES.map((axis) => (
               <Axis
                 key={axis}
                 axis={axis}
                 persona={persona}
+                baseline={baseline}
                 disabled={disabled}
                 conflict={byAxis.has(axis)}
                 bounded={facilitator}
@@ -316,6 +335,7 @@ export function CharacterEditor({
                   key={axis}
                   axis={axis}
                   persona={persona}
+                  baseline={baseline}
                   disabled={disabled}
                   conflict={byAxis.has(axis)}
                   bounded={facilitator}
@@ -391,8 +411,10 @@ export function PersonaOverview({
   persona,
   byAxis,
   facilitator = false,
+  baseline,
 }: {
   facilitator?: boolean;
+  baseline?: PersonaBaselineDto | null;
   persona: PersonaConfig;
   byAxis: ReadonlyMap<PersonaAxisKey, PersonaConflictWarning>;
 }) {
@@ -423,7 +445,7 @@ export function PersonaOverview({
           >
             <AxisMeter
               label={t(`axis.${axis}.short`)}
-              value={axisValue(persona, axis, facilitator)}
+              value={axisValue(persona, axis, facilitator, baseline)}
               warn={byAxis.has(axis)}
             />
           </button>

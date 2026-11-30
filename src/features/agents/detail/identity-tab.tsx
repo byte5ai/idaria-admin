@@ -350,6 +350,7 @@ function Editor({
           {section === "character" && (
             <CharacterEditor
               persona={draft.persona}
+              baseline={dto.persona_baseline}
               instructions={draft.instructions}
               disabled={disabled}
               byAxis={byAxis}
@@ -395,6 +396,7 @@ function Editor({
           {section === "character" && (
             <PersonaOverview
               persona={draft.persona}
+              baseline={dto.persona_baseline}
               byAxis={byAxis}
               facilitator={facilitator}
             />

@@ -1043,7 +1043,8 @@
     "notes": "Own notes",
     "notes_hint": "Taken over verbatim.",
     "overview": "Overview",
-    "overview_hint": "Selecting jumps to the axis"
+    "overview_hint": "Selecting jumps to the axis",
+    "baseline_hint": "Each slider is the level you want. Its fill starts where the {family} model sits by itself; only the distance from there is written into the prompt, so an axis left at that point, or one you never moved, adds nothing."
   },
   "section": {
     "profile": "Profile",

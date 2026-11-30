@@ -1043,7 +1043,8 @@
     "notes": "Eigene Notizen",
     "notes_hint": "Wörtlich übernommen.",
     "overview": "Gesamtbild",
-    "overview_hint": "Auswahl springt zur Achse"
+    "overview_hint": "Auswahl springt zur Achse",
+    "baseline_hint": "Jeder Regler ist die Stufe, die du willst. Die Füllung beginnt dort, wo das Modell {family} von sich aus steht; in den Prompt kommt nur der Abstand dazu. Eine Achse an diesem Punkt oder eine, die du nie bewegt hast, fügt also nichts hinzu."
   },
   "section": {
     "profile": "Profil",
