@@ -278,31 +278,45 @@ export function OrchestratorDetail({
           onSaved={agents.reload}
         />
       )}
-      {pendingTab !== null && (
+      {(pendingTab !== null || unsaved.pendingHref !== null) && (
         <Modal
           open
           tone="warn"
           title={tDetail("unsaved.title")}
-          onClose={() => setPendingTab(null)}
+          onClose={() => {
+            setPendingTab(null);
+            unsaved.stay();
+          }}
           footer={
             <>
-              <Button variant="ghost" onClick={() => setPendingTab(null)}>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setPendingTab(null);
+                  unsaved.stay();
+                }}
+              >
                 {tDetail("unsaved.stay")}
               </Button>
               <Button
                 variant="danger"
                 onClick={() => {
-                  changeTab(pendingTab);
+                  if (pendingTab !== null) changeTab(pendingTab);
                   setPendingTab(null);
+                  unsaved.leave();
                 }}
               >
-                {tDetail("unsaved.leave")}
+                {tDetail(
+                  pendingTab !== null ? "unsaved.leave" : "unsaved.leave_page",
+                )}
               </Button>
             </>
           }
         >
           <span className="text-14 leading-[1.5] text-text">
-            {tDetail("unsaved.body")}
+            {tDetail(
+              pendingTab !== null ? "unsaved.body" : "unsaved.body_page",
+            )}
           </span>
         </Modal>
       )}

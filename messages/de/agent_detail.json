@@ -22,7 +22,9 @@
     "title": "Ungespeicherte Änderungen verwerfen?",
     "body": "Dieser Tab hat Änderungen, die noch nicht gespeichert sind. Wechselst du den Tab, gehen sie verloren.",
     "leave": "Verwerfen und wechseln",
-    "stay": "Hierbleiben"
+    "stay": "Hierbleiben",
+    "body_page": "Dieser Tab hat Änderungen, die noch nicht gespeichert sind. Verlässt du die Seite, gehen sie verloren.",
+    "leave_page": "Verwerfen und verlassen"
   },
   "conflict": {
     "title": "An anderer Stelle geändert",

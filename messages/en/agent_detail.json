@@ -22,7 +22,9 @@
     "title": "Discard unsaved changes?",
     "body": "This tab has changes that are not saved yet. Switching tabs loses them.",
     "leave": "Discard and switch",
-    "stay": "Stay here"
+    "stay": "Stay here",
+    "body_page": "This tab has changes that are not saved yet. Leaving the page loses them.",
+    "leave_page": "Discard and leave"
   },
   "conflict": {
     "title": "Changed elsewhere",
