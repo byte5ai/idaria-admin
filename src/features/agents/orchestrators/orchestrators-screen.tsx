@@ -6,18 +6,15 @@ import { useMemo, useState } from "react";
 import {
   Button,
   Code,
-  ConfirmAction,
   ErrorBlock,
   Hint,
   InlineNotice,
-  Menu,
   Page,
   PageHeader,
   Pane,
   Skeleton,
   Stack,
   Status,
-  Switch,
   Table,
   TableScroll,
   TableSkeletonRows,
@@ -26,12 +23,11 @@ import {
   Tr,
 } from "@/components/ui";
 import {
+  type AgentChangeResult,
   deleteOperatorAgent,
-  drainAgentSessions,
-  isModelRef,
-  killAgentSessions,
   listAgentPluginCatalog,
   listOperatorAgents,
+  listOperatorArchetypes,
   type OperatorAgentDto,
   patchOperatorAgent,
   triggerAgentReload,
@@ -41,150 +37,66 @@ import { runtimeUnavailableCause } from "@/lib/core/runtime-readiness";
 import { useResource } from "@/lib/use-resource";
 
 import { PluginAssignment } from "../detail/plugin-assignment";
-import {
-  deriveChannelType,
-  fallbackRefOf,
-  isDefaultAgent,
-  refLabel,
-} from "../shared/agent-format";
+import { deriveChannelType, isDefaultAgent } from "../shared/agent-format";
+import { AgentReachSummary } from "../shared/agent-reach";
+import { useBroadReachConfirm } from "../shared/broad-reach";
 import { OrchestratorSetupState } from "../shared/orchestrator-setup-state";
+import { ArchetypePane, type PluginNavLink } from "./archetype-pane";
+import { archetypeSections, standardAgents } from "./archetype-sections";
 import { CreateOrchestratorModal } from "./create-orchestrator-modal";
+import { DefaultAgentsPane } from "./default-agents-pane";
+import {
+  DeletedAgentsPane,
+  EndOfServiceNotice,
+  type EndOfServiceResult,
+} from "./end-of-service";
+import { ExecutionPane } from "./execution-pane";
+import { FirstAgentPane } from "./first-agent-pane";
 import { OrchestratorAdvanced } from "./orchestrator-advanced";
+import { ModelCell, RowActions } from "./orchestrator-row";
 import { RoutingTestPane, StandardPane } from "./platform-panes";
 
-function ModelCell({ agent }: { agent: OperatorAgentDto }) {
-  const t = useTranslations("orchestrators");
-  const policy = agent.model_policy;
-  const fallback = fallbackRefOf(policy);
-  return (
-    <span className="text-13">
-      {policy && isModelRef(policy.primary) ? (
-        <Code size={12} color="text">
-          {refLabel(policy.primary)}
-        </Code>
-      ) : agent.effective_model ? (
-        t("table.model_auto_resolved", { model: agent.effective_model })
-      ) : (
-        t("table.model_auto")
-      )}
-      {fallback && (
-        <>
-          <br />
-          <Hint>
-            {t("table.model_fallback", {
-              model: fallback === "auto" ? t("table.model_auto") : fallback,
-            })}
-          </Hint>
-        </>
-      )}
-    </span>
-  );
-}
+type Creating = { id: string; name: string } | "standard" | null;
 
-function RowActions({
-  agent,
-  locked,
-  run,
-  reload,
+export function OrchestratorsScreen({
+  pluginNav = [],
 }: {
-  agent: OperatorAgentDto;
-  locked: boolean;
-  run: (op: () => Promise<unknown>) => Promise<boolean>;
-  reload: () => Promise<void>;
+  /** Plugin nav entries: the engine's facilitations view links from here. */
+  pluginNav?: readonly PluginNavLink[];
 }) {
-  const t = useTranslations("orchestrators");
-  const enabled = agent.status === "enabled";
-
-  return (
-    <div className="flex min-w-0 items-center justify-start gap-8">
-      <Switch
-        checked={enabled}
-        disabled={locked}
-        aria-label={t("table.toggle", { slug: agent.slug })}
-        onChange={(next) =>
-          void run(() =>
-            patchOperatorAgent(agent.slug, {
-              status: next ? "enabled" : "disabled",
-            }),
-          )
-        }
-      />
-      <ConfirmAction
-        level={2}
-        tone="down"
-        title={t("kill.title", { slug: agent.slug })}
-        confirmLabel={t("button.kill")}
-        acknowledgeLabel={t("kill.acknowledge")}
-        onConfirm={() => killAgentSessions(agent.slug).then(() => reload())}
-        trigger={({ start: startKill }) => (
-          <ConfirmAction
-            level={3}
-            tone="down"
-            title={t("delete.title", { slug: agent.slug })}
-            confirmLabel={t("button.delete")}
-            acknowledgeLabel={t("delete.acknowledge")}
-            typeValue={agent.slug}
-            typeLabel={t("delete.type_label", { slug: agent.slug })}
-            onConfirm={() =>
-              deleteOperatorAgent(agent.slug).then(() => reload())
-            }
-            trigger={({ start: startDelete }) => (
-              <Menu
-                label={t("table.actions", { slug: agent.slug })}
-                items={[
-                  {
-                    label: t("button.open_details"),
-                    href: `/agents/orchestrators/${encodeURIComponent(agent.slug)}`,
-                  },
-                  {
-                    label: t("button.drain"),
-                    disabled: locked,
-                    onSelect: () =>
-                      void run(() => drainAgentSessions(agent.slug)),
-                  },
-                  {
-                    label: t("button.kill"),
-                    danger: true,
-                    disabled: locked,
-                    onSelect: startKill,
-                  },
-                  {
-                    label: t("button.delete"),
-                    danger: true,
-                    disabled: locked,
-                    onSelect: startDelete,
-                  },
-                ]}
-              />
-            )}
-          >
-            {t("delete.body")}
-          </ConfirmAction>
-        )}
-      >
-        {t("kill.body")}
-      </ConfirmAction>
-    </div>
-  );
-}
-
-export function OrchestratorsScreen() {
   const t = useTranslations("orchestrators");
   const agents = useResource(() => listOperatorAgents());
   const catalog = useResource(() => listAgentPluginCatalog());
+  // Never rejects: `null` = a middleware without the endpoint.
+  const archetypes = useResource(() => listOperatorArchetypes());
   // Only colours the situation line, so its failure is not an error here.
   const lastTurn = useResource(() =>
     getLastTurn()
       .then((response) => response.lastTurn)
       .catch(() => null),
   );
-  const [creating, setCreating] = useState(false);
+  const broadReach = useBroadReachConfirm();
+  const [creating, setCreating] = useState<Creating>(null);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [writeError, setWriteError] = useState<unknown>(undefined);
+  const [writeWhat, setWriteWhat] = useState<string | undefined>(undefined);
   const [notice, setNotice] = useState<string | null>(null);
+  const [endOfService, setEndOfService] = useState<EndOfServiceResult | null>(
+    null,
+  );
+  // Bumped after a delete or a create: deleted agents and running processes re-read.
+  const [revision, setRevision] = useState(0);
 
-  const list = useMemo(() => agents.data?.agents ?? [], [agents.data]);
+  const all = useMemo(() => agents.data?.agents ?? [], [agents.data]);
+  const list = useMemo(() => standardAgents(all), [all]);
+  const sections = useMemo(
+    () =>
+      archetypes.data === undefined
+        ? []
+        : archetypeSections(all, archetypes.data),
+    [all, archetypes.data],
+  );
   const defaultId = agents.data?.default_agent_id ?? null;
   const defaultSlug =
     list.find((agent) => agent.id === defaultId)?.slug ?? null;
@@ -202,19 +114,56 @@ export function OrchestratorsScreen() {
   );
 
   /** One write at a time; the list is re-read after each. */
-  async function run(op: () => Promise<unknown>): Promise<boolean> {
+  async function run(
+    op: () => Promise<unknown>,
+    whatOf?: (cause: unknown) => string | undefined,
+  ): Promise<boolean> {
     setBusy(true);
     setWriteError(undefined);
+    setWriteWhat(undefined);
     setNotice(null);
     const ok = await op()
       .then(() => true)
       .catch((cause: unknown) => {
         setWriteError(cause);
+        setWriteWhat(whatOf?.(cause));
         return false;
       });
     await agents.reload();
     setBusy(false);
     return ok;
+  }
+
+  /** #2088: a disable or a delete answers with what ended with the agent. */
+  function recordChange(
+    agent: OperatorAgentDto,
+    change: "disabled" | "deleted",
+    result: AgentChangeResult | undefined,
+  ) {
+    if (result?.end_of_service) {
+      setEndOfService({
+        agentName: agent.name,
+        change,
+        report: result.end_of_service,
+      });
+    }
+    if (change === "deleted") setRevision((value) => value + 1);
+  }
+
+  async function toggleAgent(agent: OperatorAgentDto) {
+    const disabling = agent.status === "enabled";
+    const result = await patchOperatorAgent(agent.slug, {
+      status: disabling ? "disabled" : "enabled",
+    });
+    if (disabling) recordChange(agent, "disabled", result);
+    return result;
+  }
+
+  async function deleteAgent(agent: OperatorAgentDto) {
+    const result = await deleteOperatorAgent(agent.slug);
+    recordChange(agent, "deleted", result);
+    await agents.reload();
+    return result;
   }
 
   const setupCause = agents.error
@@ -269,7 +218,7 @@ export function OrchestratorsScreen() {
               variant="primary"
               icon="plus"
               disabled={busy}
-              onClick={() => setCreating(true)}
+              onClick={() => setCreating("standard")}
             >
               {t("button.create")}
             </Button>
@@ -288,9 +237,23 @@ export function OrchestratorsScreen() {
     );
   }
 
+  const rowCallbacks = {
+    locked: busy,
+    onToggle: (agent: OperatorAgentDto) => run(() => toggleAgent(agent)),
+    onDelete: (agent: OperatorAgentDto) => deleteAgent(agent),
+  };
+
   return (
     <Page>
       {header}
+      {broadReach.dialog}
+      <FirstAgentPane
+        guard={broadReach.guard}
+        onCreated={async () => {
+          await agents.reload();
+          setRevision((value) => value + 1);
+        }}
+      />
       {agents.error !== undefined && agents.data === undefined ? (
         <ErrorBlock
           title={t("page.load_error")}
@@ -299,8 +262,16 @@ export function OrchestratorsScreen() {
         />
       ) : (
         <>
-          {writeError !== undefined && <ErrorBlock error={writeError} />}
+          {writeError !== undefined && (
+            <ErrorBlock error={writeError} what={writeWhat} />
+          )}
           {notice && <InlineNotice tone="info" title={notice} />}
+          {endOfService && (
+            <EndOfServiceNotice
+              result={endOfService}
+              onDismiss={() => setEndOfService(null)}
+            />
+          )}
           {catalog.error !== undefined && (
             <InlineNotice
               tone="warn"
@@ -323,6 +294,7 @@ export function OrchestratorsScreen() {
                 defaultSlug={defaultSlug}
                 locked={busy}
                 run={run}
+                guard={broadReach.guard}
               />
             ) : (
               <Skeleton height={190} />
@@ -379,6 +351,7 @@ export function OrchestratorsScreen() {
                                   <PluginAssignment
                                     key={`${agent.slug}:${JSON.stringify(agent.plugins)}`}
                                     slug={agent.slug}
+                                    agentName={agent.name}
                                     plugins={agent.plugins}
                                     catalog={catalog.data.items}
                                     locked={busy}
@@ -410,6 +383,7 @@ export function OrchestratorsScreen() {
                               <Code size={12} color="meta">
                                 {agent.slug}
                               </Code>
+                              <AgentReachSummary reach={agent.reach} />
                             </div>
                           </Td>
                           <Td>
@@ -445,6 +419,8 @@ export function OrchestratorsScreen() {
                                 locked={busy}
                                 run={run}
                                 reload={agents.reload}
+                                onToggle={toggleAgent}
+                                onDelete={deleteAgent}
                               />
                             </div>
                           </Td>
@@ -456,12 +432,37 @@ export function OrchestratorsScreen() {
               </TableScroll>
             )}
           </Pane>
+          {agents.data && (
+            <DefaultAgentsPane
+              agents={list}
+              channelTypes={channelTypes}
+              locked={busy}
+              guard={broadReach.guard}
+            />
+          )}
+          {sections.map((section) => (
+            <ArchetypePane
+              key={section.id}
+              section={section}
+              pluginNav={pluginNav}
+              onCreate={(id, name) => setCreating({ id, name })}
+              {...rowCallbacks}
+            />
+          ))}
         </>
       )}
-      <CreateOrchestratorModal
-        open={creating}
-        onClose={() => setCreating(false)}
-      />
+      <ExecutionPane refreshKey={revision} />
+      <DeletedAgentsPane refreshKey={revision} />
+      {creating !== null && (
+        <CreateOrchestratorModal
+          archetype={creating === "standard" ? undefined : creating}
+          onClose={() => {
+            setCreating(null);
+            setRevision((value) => value + 1);
+            void agents.reload();
+          }}
+        />
+      )}
     </Page>
   );
 }

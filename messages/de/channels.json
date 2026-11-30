@@ -31,8 +31,15 @@
         "standard": "nutzt die volle Kennzeichnung",
         "concise": "nutzt die kurze Kennzeichnung",
         "off": "nutzt keine Kennzeichnung"
+      },
+      "frequency": "Sichtbare KI-Marker erscheinen {frequency}.",
+      "frequency_value": {
+        "channel_default": "wie ausgeliefert",
+        "per_answer": "bei jeder Antwort",
+        "per_conversation": "einmal pro Unterhaltung"
       }
-    }
+    },
+    "bound_unavailable": "Gebunden an {name} ({status, select, deleted {gelöscht} other {deaktiviert}})"
   },
   "page": {
     "title": "Kanal-Routing",

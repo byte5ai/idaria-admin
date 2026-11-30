@@ -33,8 +33,10 @@ import {
   type McpServerNode,
   revokeMcpGrant,
 } from "@/lib/core/agent-builder";
+import { ApiError } from "@/lib/core/api";
 import { type Resource, useResource } from "@/lib/use-resource";
 
+import { useBroadReachConfirm } from "../agents/shared/broad-reach";
 import { McpError } from "./mcp-error";
 import { toolState } from "./mcp-lib";
 
@@ -78,7 +80,13 @@ type GrantReceipt = {
   applied: number;
   skipped: { count: number; code: string }[];
   failed: number;
+  /** The operator declined the broad-reach confirmation; the run stopped. */
+  declined: boolean;
 };
+
+const HTTP_CONFLICT = 409;
+/** Receipt code of the tools left out after a declined confirmation. */
+const DECLINED = "broad_reach_declined";
 
 function ReleaseForm({
   servers,
@@ -90,6 +98,8 @@ function ReleaseForm({
   initialServer: string | undefined;
 }) {
   const t = useTranslations("mcp");
+  const tr = useTranslations("agent_reach");
+  const broadReach = useBroadReachConfirm();
   const orchestrators = useResource(
     () => listMcpOrchestrators().then((r) => r.orchestrators),
     [],
@@ -101,6 +111,8 @@ function ReleaseForm({
   const [receipt, setReceipt] = useState<GrantReceipt>();
 
   const agent = pickedAgent || orchestrators.data?.[0]?.slug || "";
+  const agentName =
+    orchestrators.data?.find((entry) => entry.slug === agent)?.name ?? agent;
   const server = servers.find((entry) => entry.id === serverId);
   const granted = new Set(
     (grants.data ?? [])
@@ -122,40 +134,75 @@ function ReleaseForm({
     setBusy(toolName);
     setError(undefined);
     setReceipt(undefined);
-    await grantMcpToolToOrchestrator(agent, serverId, toolName)
+    await broadReach
+      .guard(agentName, (confirm) =>
+        grantMcpToolToOrchestrator(agent, serverId, toolName, {
+          confirmBroadReach: confirm,
+        }),
+      )
       .then(grants.reload)
       .catch((cause: unknown) => setError(cause));
     setBusy(null);
   };
 
+  /**
+   * One tool after the other: the first grant that makes the reach broad asks
+   * once; declining stops the run (#2054). A tool the server refuses with 409
+   * (e.g. a verdict that changed since the list loaded) is skipped.
+   */
   const grantAll = async () => {
     setBusy("all");
     setError(undefined);
     setReceipt(undefined);
-    const allowed = open.filter((entry) => !entry.state.blocked);
     const skipped = new Map<string, number>();
-    for (const entry of open.filter((item) => item.state.blocked)) {
-      const code = entry.state.verdict;
+    const skip = (code: string) =>
       skipped.set(code, (skipped.get(code) ?? 0) + 1);
+    for (const entry of open.filter((item) => item.state.blocked)) {
+      skip(entry.state.verdict);
     }
-    const results = await Promise.allSettled(
-      allowed.map((entry) =>
-        grantMcpToolToOrchestrator(agent, serverId, entry.tool.name),
-      ),
-    );
-    const failures = results.filter((result) => result.status === "rejected");
+    const allowed = open.filter((entry) => !entry.state.blocked);
+    let applied = 0;
+    let failed = 0;
+    let declined = false;
+    let firstError: unknown;
+    for (const [index, entry] of allowed.entries()) {
+      const outcome = await broadReach
+        .guard(agentName, (confirm) =>
+          grantMcpToolToOrchestrator(agent, serverId, entry.tool.name, {
+            confirmBroadReach: confirm,
+          }),
+        )
+        .then((done) => (done ? "applied" : "declined"))
+        .catch((cause: unknown) => {
+          if (cause instanceof ApiError && cause.status === HTTP_CONFLICT) {
+            skip(cause.code ?? "conflict");
+            return "skipped";
+          }
+          firstError ??= cause;
+          return "failed";
+        });
+      if (outcome === "applied") applied += 1;
+      if (outcome === "failed") failed += 1;
+      if (outcome === "declined") {
+        declined = true;
+        for (let rest = index; rest < allowed.length; rest += 1) skip(DECLINED);
+        break;
+      }
+    }
     setReceipt({
-      applied: results.length - failures.length,
+      applied,
       skipped: [...skipped].map(([code, count]) => ({ code, count })),
-      failed: failures.length,
+      failed,
+      declined,
     });
-    setError(failures[0]?.reason);
+    setError(firstError);
     await grants.reload();
     setBusy(null);
   };
 
   return (
     <Pane title={t("grant.title")} description={t("grant.description")}>
+      {broadReach.dialog}
       <Stack>
         {Boolean(orchestrators.error) && !orchestrators.data && (
           <DegradedSection
@@ -277,6 +324,7 @@ function ReleaseForm({
                 : undefined
             }
             reasons={receipt.skipped}
+            note={receipt.declined ? tr("declined_rest") : undefined}
           />
         )}
         {Boolean(error) && <McpError error={error} />}

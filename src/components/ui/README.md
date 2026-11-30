@@ -134,6 +134,7 @@ Nie eigene Dialoge. Die Stufe richtet sich danach, was verloren geht.
 |---|---|---|
 | `ConfirmAction` | `level` 0–3, `trigger: ({start, busy}) => …`, `onConfirm` (Promise; Fehler bleibt im Dialog), `title`, `tone`, Kinder, `confirmLabel`, `cancelLabel`, `confirmVariant` danger/primary, `acknowledgeLabel` (ab 2), `typeValue` und `typeLabel` (3), `doneMessage` und `onUndo` (0), `width` | A |
 | `ConfirmPanel` | gleiche Inhalte, `level` 1–3, ohne Modal, im Seitenfluss | A |
+| `ConfirmDialog` | gleiche Inhalte, `level` 1–3, gesteuert über `open`, `onConfirm`, `onCancel`, `busy`, `error`. Für Rückfragen, die der Code stellt (z. B. nach einer Ablehnung des Servers), nicht ein Knopf. Fachliche Anwendung: `useBroadReachConfirm` in `src/features/agents/shared/broad-reach.tsx` | A |
 | Kostenwarnung | `ConfirmAction level={1} confirmVariant="primary"` mit `FactGrid` und `Hint` | A |
 | `Modal` | `open`, `onClose` (Escape; weglassen sperrt), `title`, `tone`, `description`, `footer`, `width` 320/420/440/520/620/640, `top` 56/72, Kinder. Fokusfalle, Fokus zurück | plugin-installation |
 | `ModalPanel` | Fläche ohne Verhalten | A |

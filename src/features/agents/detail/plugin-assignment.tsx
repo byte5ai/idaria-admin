@@ -29,6 +29,7 @@ import {
   replaceAgentPlugins,
 } from "@/lib/core/agents";
 
+import { useBroadReachConfirm } from "../shared/broad-reach";
 import { useErrorText } from "../shared/use-error-text";
 import { countOverrides, PluginConfigModal } from "./plugin-config-modal";
 
@@ -297,12 +298,15 @@ function Column({
 /** Local until saved; saving replaces the whole set. Order is not stored. */
 export function PluginAssignment({
   slug,
+  agentName,
   plugins,
   catalog,
   locked,
   onSaved,
 }: {
   slug: string;
+  /** Names the agent in the broad-reach confirmation; the slug otherwise. */
+  agentName?: string;
   plugins: readonly OperatorAgentPluginDto[];
   catalog: readonly PluginCatalogEntryDto[];
   locked: boolean;
@@ -310,6 +314,7 @@ export function PluginAssignment({
 }) {
   const t = useTranslations("orchestrators");
   const errorText = useErrorText();
+  const broadReach = useBroadReachConfirm();
   const initial = useMemo(
     () =>
       new Map<string, Selected>(
@@ -414,8 +419,12 @@ export function PluginAssignment({
   async function save() {
     setBusy(true);
     setError(undefined);
-    await replaceAgentPlugins(slug, payload)
-      .then(() => onSaved())
+    // #2054: a set that gives the agent every connected system is confirmed.
+    await broadReach
+      .guard(agentName ?? slug, (confirm) =>
+        replaceAgentPlugins(slug, payload, { confirmBroadReach: confirm }),
+      )
+      .then((saved) => (saved === undefined ? undefined : onSaved()))
       .catch((cause: unknown) => setError(cause));
     setBusy(false);
   }
@@ -433,6 +442,7 @@ export function PluginAssignment({
       pad={20}
       gap={16}
     >
+      {broadReach.dialog}
       <Stack gap={16}>
         {catalog.length === 0 && orphans.length === 0 ? (
           <Hint>{t("overview.catalog_empty")}</Hint>
