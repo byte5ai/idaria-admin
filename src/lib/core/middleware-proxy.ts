@@ -20,7 +20,8 @@ import { publicScheme } from "./public-scheme";
  * streams, multi-megabyte plugin-ZIP uploads). WebSockets are NOT proxied
  * here — route handlers cannot upgrade a connection. The canvas socket this
  * front advertises is relayed one level below Next, by the image's entry
- * point (`scripts/runtime/canvasWsProxy.mjs`).
+ * point (`scripts/runtime/canvas-ws-proxy.mjs`, started by
+ * `scripts/runtime/idaria-server.mjs`).
  */
 
 /** Hop-by-hop headers never travel through a proxy (RFC 9110 §7.6.1). */
