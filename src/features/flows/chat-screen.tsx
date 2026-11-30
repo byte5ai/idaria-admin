@@ -40,6 +40,7 @@ import {
 import { useResource } from "@/lib/use-resource";
 
 import { apiCode, codedErrors, type CodedMessage, safeJson } from "./api";
+import { ConnectMcpModal } from "./connect-mcp-modal";
 import {
   describeActionId,
   EMPTY_GRAPH,
@@ -53,7 +54,6 @@ import {
   setStepPrincipal,
   stepChannel,
 } from "./graph-edits";
-import { ConnectMcpModal } from "./connect-mcp-modal";
 import { mcpServerOfAction } from "./mcp-pick";
 import { useCatalogs } from "./use-catalogs";
 import { useClickGuard } from "./use-click-guard";

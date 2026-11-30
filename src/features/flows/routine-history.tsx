@@ -90,7 +90,7 @@ function RunRow({
         </span>
       </Td>
       <Td>
-        <code className="font-mono text-13 whitespace-nowrap tabular-nums text-text">
+        <code className="font-mono text-13 whitespace-nowrap text-text tabular-nums">
           {typeof run.costUsd === "number"
             ? format.number(run.costUsd, COST_FORMAT)
             : "–"}
@@ -149,8 +149,7 @@ export function RoutineHistory({
   const newest = first.data?.runs ?? [];
   const runs = [...newest, ...older];
   const oldest = runs.at(-1)?.startedAt;
-  const more =
-    oldest !== undefined && hasOlderRuns(olderLast ?? newest.length);
+  const more = oldest !== undefined && hasOlderRuns(olderLast ?? newest.length);
 
   const loadMore = async () => {
     if (!oldest) return;
@@ -232,7 +231,9 @@ export function RoutineHistory({
             {moreFailure !== undefined && (
               <ErrorBlock what={t("history.error")} error={moreFailure} />
             )}
-            {more && <LoadMore loading={loadingMore} onClick={() => void loadMore()} />}
+            {more && (
+              <LoadMore loading={loadingMore} onClick={() => void loadMore()} />
+            )}
           </div>
         </>
       )}

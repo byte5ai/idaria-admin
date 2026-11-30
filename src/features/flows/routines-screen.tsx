@@ -20,9 +20,7 @@ import {
   type StatusTone,
   Table,
   TableScroll,
-  TableSkeletonRows,
   Td,
-  TextLink,
   Th,
   Tr,
   UndoToast,
@@ -76,14 +74,6 @@ export function formatSeconds(ms: number | null): string {
 
 function dayText(iso: string, format: ReturnType<typeof useFormatter>) {
   return format.dateTime(new Date(iso), { day: "2-digit", month: "2-digit" });
-}
-
-function startText(iso: string, format: ReturnType<typeof useFormatter>) {
-  const time = format.dateTime(new Date(iso), {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  return `${dayText(iso, format)} ${time}`;
 }
 
 /** The list carries no duration, so the newest run supplies it. */

@@ -71,16 +71,16 @@ function ToolStep({
   const [delegationBusy, setDelegationBusy] = useState(false);
   const [delegationError, setDelegationError] = useState<unknown>();
   const found = useResource(() => connectAndDiscover(server), [attempt]);
-  const notice = found.error
-    ? discoverNotice(found.error, server.id)
-    : null;
+  const notice = found.error ? discoverNotice(found.error, server.id) : null;
   const auth = useResource(
-    () => (notice?.kind === "auth" ? getMcpAuthStatus(server.id) : Promise.resolve(undefined)),
+    () =>
+      notice?.kind === "auth"
+        ? getMcpAuthStatus(server.id)
+        : Promise.resolve(undefined),
     [notice?.kind, server.id],
   );
   const discovered = found.data;
-  const serviceReady =
-    (delegation ?? discovered?.delegation) === "service";
+  const serviceReady = (delegation ?? discovered?.delegation) === "service";
   const tools = sortByWanted(
     discovered?.discoveredTools ?? [],
     wantedTool(missingRef),
@@ -88,7 +88,7 @@ function ToolStep({
 
   // A workflow run has no acting user, so its MCP steps only run on a server
   // under service delegation; the switch is global, so it is an explicit click.
-  const useServiceDelegation = async () => {
+  const switchToServiceDelegation = async () => {
     setDelegationBusy(true);
     setDelegationError(undefined);
     await setMcpServerDelegation(server.id, "service", { confirm: true })
@@ -131,7 +131,10 @@ function ToolStep({
               : t("chat.mcp_placeholder", {
                   placeholders: notice.placeholders.join(", ") || "?",
                 })}
-            <TextLink href={`/capabilities/mcp?server=${encodeURIComponent(server.id)}`} external>
+            <TextLink
+              href={`/capabilities/mcp?server=${encodeURIComponent(server.id)}`}
+              external
+            >
               {t("chat.mcp_configure")}
             </TextLink>
           </InlineNotice>
@@ -163,7 +166,7 @@ function ToolStep({
                 size={32}
                 variant="primary"
                 loading={delegationBusy}
-                onClick={() => void useServiceDelegation()}
+                onClick={() => void switchToServiceDelegation()}
               >
                 {t("chat.mcp_delegation_action")}
               </Button>

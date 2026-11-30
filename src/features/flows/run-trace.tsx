@@ -207,7 +207,7 @@ function Reason({
             : code.replace(/_/g, " ")}
       </span>
       {message && (
-        <span className="break-words text-13 text-meta" title={message}>
+        <span className="text-13 break-words text-meta" title={message}>
           {message}
         </span>
       )}

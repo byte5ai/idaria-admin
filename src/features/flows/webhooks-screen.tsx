@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Page, PageHeader } from "@/components/ui";
 
 import { EndpointsSection } from "./webhook-endpoints";
+import { WebhookPosture } from "./webhook-posture";
 import { SubscriptionsSection } from "./webhook-subscriptions";
 
 /** Inbound endpoints start runs; outbound subscriptions receive run events. */
@@ -20,6 +21,7 @@ export function WebhooksScreen() {
         ]}
         description={t("description")}
       />
+      <WebhookPosture />
       <EndpointsSection />
       <SubscriptionsSection />
     </Page>

@@ -240,7 +240,9 @@ export function LiveRun({
         {error !== undefined && (
           <ErrorBlock
             error={error}
-            what={t(`run.${START_ERROR_KEY[describeConductorRunStartError(error).key]}`)}
+            what={t(
+              `run.${START_ERROR_KEY[describeConductorRunStartError(error).key]}`,
+            )}
           />
         )}
         {result && <RunTrace result={result} onChanged={onChanged} />}

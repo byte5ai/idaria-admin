@@ -66,7 +66,10 @@ function RenameRole({
       }}
     >
       <Field label={t("role.label")} required>
-        <TextInput value={label} onChange={(event) => setLabel(event.target.value)} />
+        <TextInput
+          value={label}
+          onChange={(event) => setLabel(event.target.value)}
+        />
       </Field>
     </ConfirmAction>
   );
