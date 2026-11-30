@@ -18,8 +18,16 @@ function isLocale(value: unknown): value is Locale {
   );
 }
 
+/** `WEB_AUTO_DETECT_LOCALE=false` (or `0`, `no`) turns the Accept-Language
+ *  detection off: reproducible tests, demos, single-language deployments. */
+function autoDetectEnabled(): boolean {
+  const raw = process.env["WEB_AUTO_DETECT_LOCALE"]?.toLowerCase().trim();
+  if (raw === undefined || raw === "") return true;
+  return raw !== "false" && raw !== "0" && raw !== "no";
+}
+
 function fromAcceptLanguage(header: string | null): Locale | undefined {
-  if (!header) return undefined;
+  if (!header || !autoDetectEnabled()) return undefined;
   const tags = header
     .split(",")
     .map((part) => {
