@@ -26,6 +26,12 @@ import {
 import { useResource } from "@/lib/use-resource";
 
 import { useErrorText } from "../shared/use-error-text";
+import { isRevisionConflict } from "./agent-errors";
+import { useReportUnsaved } from "./unsaved-guard";
+import {
+  RevisionConflictNotice,
+  useAgentErrorText,
+} from "./use-agent-error-text";
 
 const CONSEQUENCES = ["team", "agent", "api", "members"] as const;
 
@@ -35,17 +41,22 @@ function modeKey(mode: string) {
 
 export function MemoryTab({ slug }: { slug: string }) {
   const t = useTranslations("orchestrators");
-  const errorText = useErrorText();
+  const loadErrorText = useErrorText();
+  const errorText = useAgentErrorText();
   const memory = useResource(() => getAgentContextMemory(slug), [slug]);
   const [draft, setDraft] = useState<ContextMemoryMode | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [conflict, setConflict] = useState(false);
+  const pendingDirty =
+    draft !== null && memory.data !== undefined && draft !== memory.data.mode;
+  useReportUnsaved("context-memory", pendingDirty);
 
   if (memory.error !== undefined && !memory.data) {
     return (
       <ErrorBlock
         title={t("context_memory.heading")}
-        what={errorText(memory.error)}
+        what={loadErrorText(memory.error)}
         error={memory.error}
         onRetry={() => void memory.reload()}
       />
@@ -54,6 +65,7 @@ export function MemoryTab({ slug }: { slug: string }) {
   if (!memory.data) return <Skeleton height={320} />;
 
   const saved = memory.data.mode;
+  const revision = memory.data.revision;
   const value = draft ?? saved;
   const dirty = value !== saved;
   const modes = (
@@ -63,13 +75,31 @@ export function MemoryTab({ slug }: { slug: string }) {
   async function save() {
     setBusy(true);
     setError(null);
-    await setAgentContextMemory(slug, value)
+    setConflict(false);
+    await setAgentContextMemory(slug, value, revision)
       .then(async () => {
         await memory.reload();
         setDraft(null);
       })
-      .catch((cause: unknown) => setError(errorText(cause)));
+      .catch((cause: unknown) => {
+        setConflict(isRevisionConflict(cause));
+        setError(errorText(cause));
+      });
     setBusy(false);
+  }
+
+  /** The confirm dialog shows its own error; a conflict is also offered here. */
+  async function confirmSave() {
+    setConflict(false);
+    await setAgentContextMemory(slug, value, revision)
+      .then(async () => {
+        await memory.reload();
+        setDraft(null);
+      })
+      .catch((cause: unknown) => {
+        if (isRevisionConflict(cause)) setConflict(true);
+        throw cause;
+      });
   }
 
   return (
@@ -100,7 +130,17 @@ export function MemoryTab({ slug }: { slug: string }) {
             />
           ))}
         </RadioGroup>
-        {error && <ErrorBlock what={error} />}
+        {conflict && (
+          <RevisionConflictNotice
+            onReload={() => {
+              setConflict(false);
+              setError(null);
+              setDraft(null);
+              void memory.reload();
+            }}
+          />
+        )}
+        {error && !conflict && <ErrorBlock what={error} />}
         <Row>
           {saved === "off" && value !== "off" ? (
             <ConfirmAction
@@ -110,12 +150,7 @@ export function MemoryTab({ slug }: { slug: string }) {
               confirmLabel={t("context_memory.save")}
               confirmVariant="primary"
               acknowledgeLabel={t("context_memory.acknowledge")}
-              onConfirm={() =>
-                setAgentContextMemory(slug, value).then(async () => {
-                  await memory.reload();
-                  setDraft(null);
-                })
-              }
+              onConfirm={confirmSave}
               trigger={({ start, busy: confirming }) => (
                 <Button
                   variant="primary"
