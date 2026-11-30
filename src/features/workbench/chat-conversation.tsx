@@ -20,8 +20,8 @@ import {
   type Message,
   newSessionId,
   stripStaleInteractives,
+  type UseChatSessionsResult,
 } from "@/lib/core/chat-sessions";
-import { useChatSessionsCtx } from "@/lib/core/chat-sessions-context";
 import type { UploadedFile } from "@/lib/core/chat-uploads";
 import { isStreamActive, useStreamStore } from "@/lib/core/stream-store";
 import { useComposerUploads } from "@/lib/core/use-composer-uploads";
@@ -37,6 +37,7 @@ import {
   isMcpInputReply,
   resizableQuestionFor,
 } from "./chat-model";
+import { useLiveChatSessions } from "./chat-runtime";
 import {
   attachmentRefsOf,
   firstTurnSlug,
@@ -144,7 +145,7 @@ function ResetControl({
 function usePinnedSnapshot(
   sessionId: string,
   enabled: boolean,
-  mutateById: ReturnType<typeof useChatSessionsCtx>["mutateById"],
+  mutateById: UseChatSessionsResult["mutateById"],
 ) {
   const asked = useRef(new Set<string>());
   useEffect(() => {
@@ -172,7 +173,7 @@ function usePinnedSnapshot(
 export function ChatConversation({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("workbench");
   const sessionTitle = useSessionTitle();
-  const chat = useChatSessionsCtx();
+  const chat = useLiveChatSessions();
   const store = useStreamStore();
   const agents = useResource(
     () => fetchAvailableAgents({ channel: "web" }),
