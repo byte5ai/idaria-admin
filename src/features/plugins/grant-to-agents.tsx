@@ -14,26 +14,24 @@ import {
   SkeletonLines,
   Stack,
   Status,
-  TextLink,
 } from "@/components/ui";
 import {
   archetypeOfAgent,
-  BROAD_REACH_CONFIRMATION_REQUIRED,
   listAgentPluginCatalog,
   listOperatorAgents,
   type OperatorAgentDto,
-  parseOperatorAgentErrorCode,
   STANDARD_ARCHETYPE,
   toggleAgentPlugin,
 } from "@/lib/core/agents";
 import { ApiError } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
+import { useBroadReachConfirm } from "../agents/shared/broad-reach";
 import { grantOrder } from "./grant-order";
 
 type Outcome = {
   granted: OperatorAgentDto[];
-  /** The kernel asks for a confirmation this screen cannot give yet. */
+  /** The operator declined the broad-reach confirmation. */
   refused: OperatorAgentDto[];
   failed: { agent: OperatorAgentDto; error: unknown }[];
 };
@@ -44,8 +42,9 @@ type Outcome = {
  * Standard agents only: other archetypes hold no capabilities.
  *
  * A grant that would give an agent every connected system is refused with
- * `broad_reach_confirmation_required`. The confirmation belongs to the
- * orchestrator's plugin tab, so the refusal is reported with a link there.
+ * `broad_reach_confirmation_required`; `useBroadReachConfirm` asks the
+ * operator and repeats the grant with `confirmBroadReach`. A declined
+ * confirmation leaves that agent ungranted.
  */
 export function GrantToAgents({
   pluginId,
@@ -56,6 +55,7 @@ export function GrantToAgents({
 }) {
   const t = useTranslations("plugins");
   const format = useFormatter();
+  const broadReach = useBroadReachConfirm();
   const sources = useResource(
     () =>
       Promise.all([listAgentPluginCatalog(), listOperatorAgents()]).then(
@@ -121,20 +121,20 @@ export function GrantToAgents({
 
   const grantTo = async (agent: OperatorAgentDto, result: Outcome) => {
     for (const id of order) {
-      const failure = await toggleAgentPlugin(agent.slug, id, true)
-        .then(() => null)
-        .catch((cause: unknown) => cause);
-      if (failure === null) continue;
-      if (
-        failure instanceof ApiError &&
-        parseOperatorAgentErrorCode(failure) ===
-          BROAD_REACH_CONFIRMATION_REQUIRED
-      ) {
-        result.refused.push(agent);
-      } else {
-        result.failed.push({ agent, error: failure });
+      const done = await broadReach
+        .guard(agent.name, (confirmBroadReach) =>
+          toggleAgentPlugin(agent.slug, id, true, { confirmBroadReach }),
+        )
+        .then((value) => ({ ok: true as const, declined: value === undefined }))
+        .catch((cause: unknown) => ({ ok: false as const, cause }));
+      if (!done.ok) {
+        result.failed.push({ agent, error: done.cause });
+        return;
       }
-      return;
+      if (done.declined) {
+        result.refused.push(agent);
+        return;
+      }
     }
     result.granted.push(agent);
   };
@@ -198,21 +198,12 @@ export function GrantToAgents({
           </Status>
         )}
         {outcome?.refused.map((agent) => (
-          <InlineNotice
-            key={agent.slug}
-            tone="warn"
-            title={t("grant_agents.broad_title", { agent: agent.name })}
-            actions={
-              <TextLink
-                href={`/agents/orchestrators/${encodeURIComponent(agent.slug)}?tab=plugins`}
-                icon="arrow-right"
-              >
-                {t("grant_agents.to_plugin_tab")}
-              </TextLink>
-            }
-          >
-            {t("grant_agents.broad_body", { plugin: pluginName })}
-          </InlineNotice>
+          <Hint key={agent.slug}>
+            {t("grant_agents.declined", {
+              agent: agent.name,
+              plugin: pluginName,
+            })}
+          </Hint>
         ))}
         {outcome?.failed.map(({ agent, error }) => (
           <ErrorBlock
@@ -222,6 +213,7 @@ export function GrantToAgents({
           />
         ))}
       </Stack>
+      {broadReach.dialog}
     </Pane>
   );
 }
