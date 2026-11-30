@@ -490,7 +490,7 @@
     "drop_hint": "Dateien hier ablegen, um sie anzuhängen.",
     "wait": "Warte, bis alle Dateien hochgeladen sind.",
     "error": {
-      "too_large": "zu groß",
+      "too_large": "zu groß, höchstens {size} MB pro Datei",
       "unsupported_type": "Dateityp nicht unterstützt",
       "too_many": "zu viele Dateien für eine Nachricht",
       "empty": "leere Datei",

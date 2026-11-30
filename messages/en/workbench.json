@@ -490,7 +490,7 @@
     "drop_hint": "Drop files here to attach them.",
     "wait": "Wait until all files are uploaded.",
     "error": {
-      "too_large": "too large",
+      "too_large": "too large, at most {size} MB per file",
       "unsupported_type": "file type not supported",
       "too_many": "too many files for one message",
       "empty": "empty file",

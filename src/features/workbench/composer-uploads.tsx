@@ -64,7 +64,9 @@ function UploadState({ upload }: { upload: ComposerUpload }) {
   if (upload.status === "error") {
     return (
       <Status tone="down" size={12}>
-        {t(`upload.error.${UPLOAD_ERROR_KEY[upload.error ?? "failed"]}`)}
+        {t(`upload.error.${UPLOAD_ERROR_KEY[upload.error ?? "failed"]}`, {
+          size: Math.floor(CHAT_UPLOAD_MAX_BYTES / (1024 * 1024)),
+        })}
       </Status>
     );
   }
