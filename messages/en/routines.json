@@ -2,6 +2,7 @@
   "action": {
     "pause": "Pause",
     "resume": "Resume",
+    "running": "Running",
     "trigger": "Trigger now"
   },
   "breadcrumb": {
@@ -37,23 +38,29 @@
     "title": "No routines yet"
   },
   "error": {
+    "agent_unavailable": "No agent can run this routine: its agent is disabled, deleted or replaced. Details are on the routine.",
     "chat_unavailable": "No orchestrator can run this routine: the orchestrator, a default or an LLM key is missing.",
     "not_active": "This routine is paused, also automatically when its web chat was deleted. Resume it first, then trigger.",
     "open_llm": "Open LLM access",
+    "run_in_progress": "A run of this routine is active right now. Wait until it has finished.",
     "unreachable": "Routines unreachable."
   },
   "history": {
+    "col_cost": "Cost",
     "col_duration": "Duration",
+    "col_error": "Error",
     "col_start": "Start",
     "col_status": "Status",
     "col_tools": "Tools",
     "col_trigger": "Trigger",
     "empty": "No runs yet. A row appears here after the first run.",
     "error": "The run history could not be loaded.",
+    "iterations": "{count} it.",
+    "loaded": "{count, plural, one {# run loaded} other {# runs loaded}}",
     "subtitle": "last {count}",
     "title": "Run history",
-    "trace": "Trace",
-    "iterations": "{count} it."
+    "total_cost": "Total cost of all recorded runs: {cost}",
+    "trace": "Trace"
   },
   "notice": {
     "channel": "Triggered. The result appears in the channel.",
@@ -88,6 +95,8 @@
     "silent": "nothing to report"
   },
   "schedule": {
+    "next": "Next run {time}",
+    "no_next": "No further run",
     "preview_advanced": "Custom schedule (cron)",
     "preview_daily": "Every day at {time}",
     "preview_hourly": "Every hour",
@@ -97,6 +106,7 @@
     "short_hourly": "hourly",
     "short_monthly": "day {day} {time}",
     "short_weekly": "{day} {time}",
+    "until": "Until {time}",
     "weekday_0": "Sunday",
     "weekday_1": "Monday",
     "weekday_2": "Tuesday",
@@ -110,7 +120,8 @@
     "weekday_short_3": "Wed",
     "weekday_short_4": "Thu",
     "weekday_short_5": "Fri",
-    "weekday_short_6": "Sat"
+    "weekday_short_6": "Sat",
+    "zone": "Time zone {zone}"
   },
   "situation": {
     "auto_paused": "{name} was paused automatically.",
@@ -172,5 +183,10 @@
     "day_yesterday": "yesterday",
     "today": "today {time}",
     "yesterday": "yesterday {time}"
+  },
+  "agent": {
+    "assigned": "Agent {slug}",
+    "none": "No agent assigned",
+    "problem": "Agent problem"
   }
 }
