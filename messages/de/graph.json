@@ -10,7 +10,8 @@
   },
   "stats": {
     "summary": "{nodes} Knoten · {edges} Kanten · {sessions} Sitzungen · {turns} Turns · {memories} Memories",
-    "loading": "Lädt Summen …"
+    "loading": "Lädt Summen …",
+    "unavailable": "Summen nicht verfügbar."
   },
   "view": {
     "label": "Ansicht",

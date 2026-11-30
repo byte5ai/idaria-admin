@@ -263,7 +263,9 @@ export function GraphScreen() {
                   stats.data.byNodeType["MemorableKnowledge"] ?? 0,
                 ),
               })
-            : t("stats.loading")}
+            : stats.error !== undefined
+              ? t("stats.unavailable")
+              : t("stats.loading")}
         </Hint>
       }
       actions={
