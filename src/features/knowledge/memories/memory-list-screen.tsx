@@ -8,7 +8,8 @@ import {
   Button,
   Code,
   EmptyState,
-  Hint,
+  ErrorBlock,
+  LoadMore,
   Pane,
   Row,
   Segmented,
@@ -20,7 +21,11 @@ import {
   Th,
   Tr,
 } from "@/components/ui";
-import { listMemories, type MemorableKind } from "@/lib/core/api";
+import {
+  listMemories,
+  type MemorableKind,
+  type MemorableKnowledgeNode,
+} from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
 import { clip } from "../shared/memory-quote";
@@ -28,8 +33,9 @@ import { KnowledgePage, useKnowledgeCrumbs } from "../shared/page-shell";
 import { SourceFailure } from "../shared/source-failure";
 import { useKnowledgeFormat } from "../shared/use-knowledge-format";
 import { MEMORY_KINDS } from "./memory-kinds";
+import { mergePage } from "./merge-pages";
 
-const PAGE_LIMIT = 500;
+const PAGE_LIMIT = 100;
 
 type KindFilter = MemorableKind | "all";
 
@@ -49,7 +55,40 @@ export function MemoryListScreen() {
       }),
     [filter],
   );
-  const items = memories.data?.items ?? [];
+  // Pages after the first. They belong to one first page: a reload or a new
+  // filter produces a new `memories.data` object and drops them.
+  const [more, setMore] = useState<{
+    base: unknown;
+    items: MemorableKnowledgeNode[];
+    cursor: string | null;
+  } | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState<unknown>(undefined);
+  const extra = more?.base === memories.data ? more : null;
+  const items = mergePage(memories.data?.items ?? [], extra?.items ?? []);
+  const cursor = extra ? extra.cursor : (memories.data?.nextCursor ?? null);
+
+  const loadMore = async () => {
+    if (cursor === null) return;
+    setLoadingMore(true);
+    setMoreError(undefined);
+    await listMemories({
+      limit: PAGE_LIMIT,
+      cursor,
+      ...(filter === "all" ? {} : { kind: filter }),
+    })
+      .then((page) => {
+        setMore({
+          base: memories.data,
+          items: mergePage(extra?.items ?? [], page.items),
+          cursor: page.nextCursor ?? null,
+        });
+        return page;
+      })
+      .catch((cause: unknown) => setMoreError(cause));
+    setLoadingMore(false);
+  };
+
   const options = [
     { value: "all" as const, label: t("filter.all") },
     ...MEMORY_KINDS.map((kind) => ({ value: kind, label: tk(`kind.${kind}`) })),
@@ -153,8 +192,11 @@ export function MemoryListScreen() {
           </TableScroll>
         </Pane>
       )}
-      {items.length >= PAGE_LIMIT && (
-        <Hint>{t("hint.capped", { count: format.count(PAGE_LIMIT) })}</Hint>
+      {moreError !== undefined && (
+        <ErrorBlock error={moreError} onRetry={() => void loadMore()} />
+      )}
+      {cursor !== null && (
+        <LoadMore loading={loadingMore} onClick={() => void loadMore()} />
       )}
     </KnowledgePage>
   );

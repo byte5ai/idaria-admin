@@ -51,11 +51,39 @@
     "failed": "{count} fehlgeschlagen",
     "promoted": "{count, plural, one {# Turn befördert} other {# Turns befördert}}",
     "skipped": "{scanned} gescannt · {already} bereits befördert · {below} unter Schwelle",
-    "rerun": "Ein weiterer Lauf holt Fehlgeschlagenes nach."
+    "rerun": "Ein weiterer Lauf holt Fehlgeschlagenes nach.",
+    "left_out": "{count} bewusst ausgelassen (gelöscht, verworfen, ohne Person als Besitzer oder Agent-Erzählung), nicht fehlgeschlagen."
   },
   "error": {
     "unavailable": "Die Sammel-Beförderung ist in dieser Instanz nicht aktiv.",
     "limit": "Eine ganze Zahl von 1 bis 1.000.",
     "failed": "Job fehlgeschlagen"
+  },
+  "retired": {
+    "title": "Von der Übernahme ausgeschlossene Turns",
+    "intro": "Ein Turn wird ausgeschlossen, sobald ein Eintrag daraus gelöscht, verworfen oder zusammengeführt wurde, oder wenn er kein Wissen werden kann (keine Person besitzt ihn, Agent-Erzählung). Gib einen Turn wieder frei, damit der nächste Bulk-Lauf ihn berücksichtigt. Turns ohne Personen-Besitzer bleiben ausgeschlossen.",
+    "empty": "Keine Turns ausgeschlossen.",
+    "turn": "Turn",
+    "reason_label": "Grund",
+    "agent": "Agent",
+    "at": "Ausgeschlossen am",
+    "actions": "Aktionen",
+    "reason": {
+      "memory_deleted": "Eintrag gelöscht",
+      "no_person_owner": "Keine Person besitzt ihn",
+      "hygiene": "Agent-Erzählung",
+      "discretion": "Wissen aus einem anderen Gespräch"
+    },
+    "allow": "Wieder freigeben",
+    "allow_aria": "Turn {turnId} wieder für die Übernahme freigeben",
+    "confirm_title": "Turn wieder freigeben?",
+    "confirm_body": "Der nächste Bulk-Lauf berücksichtigt diesen Turn wieder. Die Freigabe wird im Audit-Log festgehalten.",
+    "error": {
+      "bulk_unretire_not_found": "Dieser Turn ist nicht mehr ausgeschlossen.",
+      "bulk_unretire_no_person_owner": "Keine Person besitzt diesen Turn, daher kann er kein Wissen werden.",
+      "bulk_unretire_unsupported": "Diese Installation kann ausgeschlossene Turns nicht anzeigen oder freigeben.",
+      "audit_write_failed": "Die Änderung konnte nicht im Audit-Log festgehalten werden, daher wurde nichts geändert.",
+      "failed": "Die ausgeschlossenen Turns konnten nicht geladen oder geändert werden."
+    }
   }
 }
