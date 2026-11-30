@@ -1,0 +1,97 @@
+{
+  "page": {
+    "section": "Abläufe",
+    "title": "Trigger",
+    "description": "Jeder Hook, Weckruf und Timer jedes Agents, Routinen, Zeitpläne aus dem Agent Builder und Batch-Jobs, jeweils mit Zweck, Frist und bisherigen Kosten. Pausiere, setze fort oder beende jeden einzeln; der Ausführungs-Notschalter stoppt alle auf einmal."
+  },
+  "situation": {
+    "count": "{count, plural, =0 {Kein Trigger aktiv.} one {# Trigger.} other {# Trigger.}}",
+    "paused": "{count, plural, one {# Trigger ist pausiert} other {# Trigger sind pausiert}}"
+  },
+  "never": "nie",
+  "spend": {
+    "title": "Ausgaben in diesem Monat",
+    "description": "Gegen die Obergrenzen der Instanz.",
+    "instance_spent": "Instanz ausgegeben",
+    "instance_reserved": "Instanz reserviert",
+    "instance_cap": "Obergrenze der Instanz",
+    "agent": "{agent}: {spent} von {cap}",
+    "caps": "Obergrenzen: {agent} pro Agent und Monat, {trigger} pro Trigger, {firing} pro Auslösung."
+  },
+  "table": {
+    "title": "Was Agents ungefragt tun",
+    "agent": "Agent",
+    "purpose": "Zweck",
+    "when": "Wann",
+    "until": "Bis",
+    "cost": "Kosten",
+    "state": "Status",
+    "cost_of": "{spent} von {budget}"
+  },
+  "origin": {
+    "agent": "vom Agent gesetzt",
+    "routine": "Routine",
+    "system": "System"
+  },
+  "schedule": {
+    "event": "bei {event}",
+    "cron": "{cron} ({timezone})",
+    "every": "alle {minutes} Min.",
+    "at": "am {at}"
+  },
+  "state": {
+    "active": "aktiv",
+    "paused": "pausiert: {reason}"
+  },
+  "pause_reason": {
+    "breaker_failures": "mehrmals hintereinander fehlgeschlagen",
+    "breaker_ineffective": "Läufe ohne Wirkung",
+    "budget": "Budget erreicht",
+    "owner": "vom Besitzer",
+    "operator": "von einem Operator",
+    "other": "anderer Grund"
+  },
+  "step": {
+    "new_activity": "auf Neues prüfen",
+    "context_live": "prüfen, ob das Meeting läuft",
+    "data_check": "Daten prüfen",
+    "post": "posten",
+    "deliver": "Daten senden",
+    "turn": "Agent-Zug",
+    "batch": "Batch-Job",
+    "other": "anderer Schritt"
+  },
+  "button": {
+    "pause": "Pausieren",
+    "resume": "Fortsetzen",
+    "end": "Beenden"
+  },
+  "end": {
+    "title": "Trigger von {agent} beenden?",
+    "text": "„{purpose}“ läuft danach nicht mehr. Der Agent muss ihn neu anlegen, wenn er ihn wieder braucht."
+  },
+  "detail": {
+    "steps": "Schritte",
+    "created": "Angelegt",
+    "last_fired": "Zuletzt ausgelöst",
+    "runs": "Läufe",
+    "runs_of": "{runs} von {max, plural, =0 {unbegrenzt} other {#}}",
+    "last_outcome": "Letztes Ergebnis",
+    "last_error": "Letzter Fehler"
+  },
+  "jobs": {
+    "title": "Hintergrund-Jobs",
+    "description": "Batch-Jobs und Jobs, die Plugins registriert haben.",
+    "empty": "Kein Plugin hat einen Hintergrund-Job registriert.",
+    "batch": "{purpose}: höchstens alle {minutes} Min. pro Agent",
+    "ok": "zuletzt gelaufen {at}",
+    "failing": "schlägt fehl ({failures} in Folge), nächster Versuch {next}"
+  },
+  "empty": {
+    "none": "Gerade beobachtet oder erwartet kein Agent etwas."
+  },
+  "error": {
+    "list": "Trigger",
+    "action": "Das hat nicht geklappt. Die Liste zeigt den aktuellen Stand."
+  }
+}

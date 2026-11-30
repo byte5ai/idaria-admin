@@ -204,5 +204,57 @@
     "slug_hint": "Kleinbuchstaben, Zahlen und Bindestriche. Wird aus dem Namen vorgeschlagen.",
     "slug_taken": "Dieser Slug ist schon vergeben. Wähle einen anderen.",
     "failed": "Der Skill ließ sich nicht anlegen."
+  },
+  "view": {
+    "label": "Ansicht",
+    "library": "Bibliothek",
+    "lifecycle": "Lebenszyklus"
+  },
+  "lifecycle": {
+    "description": "Alle Skills mit ihrem Zuhause und Lebenszyklus. Ein Skill beginnt persönlich; ein Team oder die ganze Organisation erreicht er nur, wenn er nach der Veröffentlichung befördert wird. Die Beförderung signiert sein Manifest neu.",
+    "hint": "Befördert werden kann nur ein veröffentlichter Skill mit Besitzer. Für Prüfung und Veröffentlichung gibt es noch keine Admin-Steuerung.",
+    "load_failed": "Skill-Lebenszyklus",
+    "empty": "Es gibt noch keine Skills.",
+    "skill": "Skill",
+    "owner": "Zuhause",
+    "state": "Lebenszyklus",
+    "capabilities": "Braucht",
+    "signed": "Signiert",
+    "promote": "Befördern",
+    "unowned": "Kein Besitzer (Altbestand)",
+    "status": {
+      "draft": "Entwurf",
+      "reviewed": "Geprüft",
+      "published": "Veröffentlicht",
+      "archived": "Archiviert"
+    },
+    "capabilities_none": "Nichts",
+    "capabilities_invalid": "Ungültige Angabe",
+    "never_signed": "Nie",
+    "not_promotable": {
+      "unowned": "Braucht zuerst einen Besitzer",
+      "status": "Nur veröffentlichte Skills"
+    }
+  },
+  "promote": {
+    "kind_label": "Befördern nach",
+    "kind": {
+      "group": "Team",
+      "org": "Organisation"
+    },
+    "group_ref": "Team-ID",
+    "org_id": "Organisations-ID",
+    "submit": "Befördern",
+    "confirm_title": "{name} befördern?",
+    "confirm_text": {
+      "group": "Der Skill ist danach für das Team {id} verfügbar. Seine Beförderung signiert das Manifest neu.",
+      "org": "Der Skill ist danach für die ganze Organisation {id} verfügbar. Seine Beförderung signiert das Manifest neu."
+    },
+    "acknowledge": "Ich verstehe, dass der ganze Bestand der Organisation den Skill bekommt.",
+    "error_not_eligible": "Dieser Skill ist nicht veröffentlicht oder hat keinen Besitzer und kann daher nicht befördert werden.",
+    "error_not_found": "Diesen Skill gibt es nicht mehr.",
+    "error_rejected": "Die Lebenszyklus-Regeln haben die Beförderung abgelehnt.",
+    "error_invalid": "Gib die ID des Teams oder der Organisation ein.",
+    "error_automation": "Eine Automatisierung darf Skills nicht befördern."
   }
 }

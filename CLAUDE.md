@@ -68,14 +68,16 @@ Dateien und Ordner kebab-case. Komponenten PascalCase, benannte Exporte; nur `pa
 | Kanal-Routing | `/agents/channels` (`/agents/teams` leitet auf `/access/auth#teams`) | kanal-routing |
 | Plugins | `/capabilities/plugins`, `/capabilities/plugins/[id]`, `/capabilities/plugins/[id]/install` | plugins, plugin-detail, plugin-installation |
 | Builder | `/capabilities/builder`, `/capabilities/builder/[id]` | builder, builder-erweitert |
-| Skills, MCP-Server | `/capabilities/skills`, `/capabilities/mcp` | skills, mcp-server |
+| Skills (Ansichten Bibliothek und `?view=lifecycle`), MCP-Server | `/capabilities/skills`, `/capabilities/mcp` | skills, mcp-server |
+| Veröffentlichte Apps (nur lesend) | `/capabilities/published-apps` | – |
 | Workflows | `/flows/workflows`, `/flows/workflows/[id]` | workflows, workflow-designer |
 | Freigaben, Routinen, Webhooks | `/flows/approvals`, `/flows/routines`, `/flows/routines/[id]/runs/[runId]`, `/flows/webhooks` | freigaben, routinen |
+| Trigger (was Agents ungefragt tun) | `/flows/triggers` | – |
 | Feldklassifizierung, Nachweise, Meldungen | `/privacy/fields`, `/privacy/evidence`, `/privacy/reports` | feldklassifizierung, nachweise |
 | Wissen | `/knowledge/memories`, `/knowledge/memories/[id]`, `/knowledge/context`, `/knowledge/datasets`, `/knowledge/maintenance`, `/knowledge/topics`, `/knowledge/topics/[id]`, `/knowledge/bulk-promote` | pflege |
 | Wissen (Graph, Lebenszyklus, Prioritäten) | `/knowledge/graph`, `/knowledge/lifecycle`, `/knowledge/priorities` | – |
-| System | `/system/llm`, `/system/embeddings`, `/system/transcription`, `/system/storage`, `/system/usage`, `/system/platform`, `/system/update`, `/system/registries` (Tabs Plugins und MCP-Server), `/system/domains`; `/system/danger-zone` leitet auf `/system/storage#memory-purge` | llm-zugang, nutzung, plattform, update, gedaechtnis-loeschen |
-| Zugang | `/access/users`, `/access/users/[id]`, `/access/auth` (mit Teams-Anmeldung), `/access/api-keys`, `/access/audit` | benutzer, api-keys, audit-log |
+| System | `/system/llm`, `/system/embeddings`, `/system/transcription`, `/system/storage`, `/system/usage`, `/system/platform`, `/system/update`, `/system/registries` (Tabs Plugins und MCP-Server), `/system/domains`, `/system/sandboxes`; `/system/danger-zone` leitet auf `/system/storage#memory-purge` | llm-zugang, nutzung, plattform, update, gedaechtnis-loeschen |
+| Zugang | `/access/users`, `/access/users/[id]`, `/access/directory`, `/access/credentials` (Schlüsselbund), `/access/credentials/asks` (Anfragen, `?ask=`; `/admin/credentials/asks` leitet dorthin), `/access/auth` (mit Teams-Anmeldung), `/access/api-keys`, `/access/audit` | benutzer, api-keys, audit-log |
 | Debug-Chat | `/workbench/chat`, erreichbar über die Bubble unten rechts (`ChatBubble`, Popover nur mit dem Chat) und ⌘K, kein Menüpunkt | debug-chat |
 | Plugin-Oberflächen | `/plugin-ui/[pluginId]` | – |
 | Hilfe | `/help` | – |

@@ -1,0 +1,55 @@
+{
+  "page": {
+    "section": "System",
+    "title": "Sandboxes",
+    "description": "The containers agents run commands and build apps in, one per conversation scope. Installed tools and files stay until the sandbox is removed. Nothing cleans up idle sandboxes by itself; start a sweep here."
+  },
+  "situation": {
+    "count": "{count, plural, =0 {No sandbox registered.} one {# sandbox.} other {# sandboxes.}}"
+  },
+  "reaper": {
+    "title": "Clean up after idle time",
+    "description": "Removes every sandbox that has not been used for longer than the threshold. A sweep never removes persistent sandboxes.",
+    "hint": "Look at the preview first.",
+    "idle_label": "Unused for more than (hours)",
+    "bounds": "Choose between {min} and {max} hours.",
+    "preview": "Preview",
+    "sweep": "Clean up",
+    "sweep_title": "Remove unused sandboxes?",
+    "sweep_text": "Every non-persistent sandbox unused for more than {hours} hours is removed with its files and installed tools.",
+    "sweep_acknowledge": "I have seen the preview and understand that this cannot be undone.",
+    "sweep_confirm": "Remove unused",
+    "preview_result": "{count, plural, =0 {No sandbox would be removed.} one {# sandbox would be removed:} other {# sandboxes would be removed:}}",
+    "sweep_result": "{reaped} removed, {failed} could not be removed. Failed ones stay listed and are retried at the next sweep.",
+    "error_idle": "The threshold is outside the allowed range."
+  },
+  "table": {
+    "title": "Sandboxes",
+    "scope": "Scope",
+    "container": "Container",
+    "profile": "Profile",
+    "last_used": "Last used",
+    "created": "Created",
+    "persistent": "persistent",
+    "ephemeral": "removable when idle",
+    "egress_on": "network on",
+    "egress_off": "no network"
+  },
+  "button": {
+    "teardown": "Remove"
+  },
+  "teardown": {
+    "title": "Remove sandbox {scope}?",
+    "text": "The container is deleted with all files and installed tools. The next call of an agent creates an empty sandbox.",
+    "acknowledge": "I understand that the files are lost.",
+    "confirm": "Remove with files"
+  },
+  "empty": {
+    "message": "No sandbox is registered.",
+    "hint": "Sandboxes appear here as soon as an agent uses the execute or publish tool."
+  },
+  "error": {
+    "list": "Sandboxes",
+    "unavailable": "Sandboxes need the Postgres database, and this instance runs without."
+  }
+}

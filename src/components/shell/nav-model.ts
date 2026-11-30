@@ -43,6 +43,7 @@ export const CORE_GROUPS: readonly NavGroup[] = [
       { href: "/capabilities/builder", labelKey: "builder" },
       { href: "/capabilities/skills", labelKey: "skills" },
       { href: "/capabilities/mcp", labelKey: "mcp" },
+      { href: "/capabilities/published-apps", labelKey: "published_apps" },
     ],
   },
   {
@@ -53,6 +54,7 @@ export const CORE_GROUPS: readonly NavGroup[] = [
       { href: "/flows/approvals", labelKey: "approvals", count: "approvals" },
       { href: "/flows/routines", labelKey: "routines" },
       { href: "/flows/webhooks", labelKey: "webhooks" },
+      { href: "/flows/triggers", labelKey: "triggers" },
     ],
   },
   {
@@ -87,6 +89,7 @@ export const CORE_GROUPS: readonly NavGroup[] = [
       { href: "/system/embeddings", labelKey: "embeddings" },
       { href: "/system/transcription", labelKey: "transcription" },
       { href: "/system/storage", labelKey: "storage" },
+      { href: "/system/sandboxes", labelKey: "sandboxes" },
       { href: "/system/usage", labelKey: "usage" },
       { href: "/system/platform", labelKey: "platform" },
       { href: "/system/update", labelKey: "update" },
@@ -99,6 +102,8 @@ export const CORE_GROUPS: readonly NavGroup[] = [
     icon: "lock",
     items: [
       { href: "/access/users", labelKey: "users" },
+      { href: "/access/directory", labelKey: "directory" },
+      { href: "/access/credentials", labelKey: "credentials" },
       { href: "/access/auth", labelKey: "auth" },
       { href: "/access/api-keys", labelKey: "api_keys" },
       { href: "/access/audit", labelKey: "audit" },

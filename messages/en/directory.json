@@ -1,0 +1,65 @@
+{
+  "page": {
+    "section": "Access",
+    "title": "Directory",
+    "description": "Colleagues of your Microsoft Entra tenant, read through the Teams plugin. They are not accounts and cannot sign in here. Their channel accounts and personal MCP connections hang on them and leave with them when they leave the tenant."
+  },
+  "situation": {
+    "count": "{count, plural, one {# person} other {# people}} in the directory."
+  },
+  "sources": {
+    "title": "Tenants",
+    "loading": "Loading",
+    "none": "No directory yet. An active Teams plugin with the User.Read.All permission provides it.",
+    "tenant": "Entra tenant",
+    "running": "Syncing",
+    "last_sync": "Last synced {at}",
+    "never_synced": "Not synced yet",
+    "last_error": "Last sync failed: {error}",
+    "not_registered": "No active plugin reads this tenant.",
+    "sync_now": "Sync now"
+  },
+  "filter": {
+    "search": "Search",
+    "search_placeholder": "Name, UPN or email",
+    "status": "Status",
+    "all": "All"
+  },
+  "status": {
+    "active": "Active",
+    "deprovisioned": "Left"
+  },
+  "table": {
+    "person": "Person",
+    "status": "Status",
+    "toggle": "Person details"
+  },
+  "detail": {
+    "synced": "Synced",
+    "deprovisioned": "Left",
+    "web_login": "Web login",
+    "no_web_login": "No web login",
+    "linked": "Linked channel accounts",
+    "no_links": "None",
+    "connections": "Connected MCP servers",
+    "no_connections": "None",
+    "unlink": "Unlink",
+    "revoke": "Revoke",
+    "purge_hint": "Memories and chats stay until you remove the person with the person purge (System, Storage)."
+  },
+  "confirm": {
+    "unlink_title": "Unlink the channel account of {name}?",
+    "unlink_text": "The account is no longer assigned to a person afterwards. It can be linked again at the next match.",
+    "revoke_title": "Revoke the connection to {server} for {name}?",
+    "revoke_text": "Agents can no longer use the MCP server on behalf of this person. They have to connect it again."
+  },
+  "empty": {
+    "none": "The directory is empty.",
+    "filtered": "Nobody found."
+  },
+  "error": {
+    "list": "Directory",
+    "detail": "This person could not be loaded or changed.",
+    "sync": "The sync could not be started."
+  }
+}
