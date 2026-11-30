@@ -256,20 +256,6 @@ export function SpecSection() {
       </Pane>
       <Pane title={t("spec.title_behavior")} pad={16}>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-start gap-16">
-          <BlurField
-            label={t("spec.skill_role")}
-            path="/skill/role"
-            server={spec.skill?.role ?? ""}
-            send={send}
-            disabled={readOnly}
-          />
-          <BlurField
-            label={t("spec.skill_tonality")}
-            path="/skill/tonality"
-            server={spec.skill?.tonality ?? ""}
-            send={send}
-            disabled={readOnly}
-          />
           {list(
             t("spec.not_for"),
             "/playbook/not_for",

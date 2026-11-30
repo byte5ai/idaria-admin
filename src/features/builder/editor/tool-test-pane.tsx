@@ -19,7 +19,11 @@ import {
   TextLink,
 } from "@/components/ui";
 import { runBuilderPreviewToolCall } from "@/lib/core/api";
-import type { ToolSpec } from "@/lib/core/builder-types";
+import {
+  isSmokeToolFailure,
+  type RuntimeSmokeToolStatus,
+  type ToolSpec,
+} from "@/lib/core/builder-types";
 import { composeFixPrompt } from "@/lib/core/compose-fix-prompt";
 import {
   detectType,
@@ -178,7 +182,7 @@ export function ToolTestPane({ tool }: { tool: ToolSpec }) {
     setBusy(false);
   };
 
-  const fix = (status: "threw" | "timeout" | "validation_failed", text = "") =>
+  const fix = (status: RuntimeSmokeToolStatus, text = "") =>
     sendToBuilder(
       composeFixPrompt({
         kind: "smoke_failed",
@@ -211,7 +215,7 @@ export function ToolTestPane({ tool }: { tool: ToolSpec }) {
     );
   };
 
-  const smokeFailed = smokeResult && smokeResult.status !== "ok";
+  const smokeFailed = smokeResult && isSmokeToolFailure(smokeResult.status);
 
   return (
     <Pane title={t("test.title")} pad={16} gap={12}>
@@ -310,12 +314,7 @@ export function ToolTestPane({ tool }: { tool: ToolSpec }) {
               size={32}
               variant="primary"
               disabled={readOnly}
-              onClick={() =>
-                fix(
-                  smokeResult.status === "ok" ? "threw" : smokeResult.status,
-                  smokeResult.errorMessage,
-                )
-              }
+              onClick={() => fix(smokeResult.status, smokeResult.errorMessage)}
             >
               {t("test.fix")}
             </Button>

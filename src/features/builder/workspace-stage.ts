@@ -1,5 +1,5 @@
 import type { StepItem } from "@/components/ui";
-import type { Draft } from "@/lib/core/builder-types";
+import { type Draft, isSmokeToolFailure } from "@/lib/core/builder-types";
 
 import type { BuildState, SmokeState } from "./workspace-context";
 
@@ -52,7 +52,9 @@ function isDescribed(draft: Draft): boolean {
 }
 
 function failedTools(smoke: SmokeState | null) {
-  return (smoke?.results ?? []).filter((result) => result.status !== "ok");
+  return (smoke?.results ?? []).filter((result) =>
+    isSmokeToolFailure(result.status),
+  );
 }
 
 export function nextStep(input: StageInput): NextStep {

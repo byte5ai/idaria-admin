@@ -132,7 +132,6 @@ export function PublishModal({
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [acknowledged, setAcknowledged] = useState(false);
   const busy = phase.kind === "publishing";
-  const skillPrompt = draft.slots["skill-prompt"];
 
   const close = () => {
     setPhase({ kind: "idle" });
@@ -293,27 +292,10 @@ export function PublishModal({
             <Mono size={13}>{spec.domain}</Mono>
           </Fact>
           <Fact label={t("publish.template")}>
-            <Mono size={13}>{spec.template ?? "agent-integration"}</Mono>
+            <Mono size={13}>{spec.template ?? "integration"}</Mono>
           </Fact>
         </FactGrid>
         {spec.description && <Hint>{spec.description}</Hint>}
-        <SummaryBlock title={t("publish.skill")}>
-          <span className="text-14 text-text">
-            {[spec.skill.role, spec.skill.tonality].filter(Boolean).join(" · ")}
-          </span>
-          {skillPrompt ? (
-            <details>
-              <summary className="cursor-pointer text-13 text-meta">
-                {t("publish.skill_prompt", { count: skillPrompt.length })}
-              </summary>
-              <div className="mt-8">
-                <Pre>{skillPrompt}</Pre>
-              </div>
-            </details>
-          ) : (
-            <Hint>{t("publish.no_skill_prompt")}</Hint>
-          )}
-        </SummaryBlock>
         <SummaryBlock
           title={t("publish.tools", { count: spec.tools.length })}
           empty={t("publish.no_tools")}

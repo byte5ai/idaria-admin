@@ -18,6 +18,7 @@ import {
   Status,
   useNow,
 } from "@/components/ui";
+import { isSmokeToolFailure } from "@/lib/core/builder-types";
 import { useStickToBottom } from "@/lib/core/use-stick-to-bottom";
 
 import {
@@ -96,7 +97,7 @@ function SmokeNotice() {
       </Status>
     );
   }
-  const failed = results.filter((result) => result.status !== "ok");
+  const failed = results.filter((result) => isSmokeToolFailure(result.status));
   return (
     <InlineNotice
       tone="down"

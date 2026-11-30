@@ -7,6 +7,8 @@ import type {
   CodegenIssueRow,
   Draft,
   JsonPatch,
+  RuntimeSmokeReason,
+  RuntimeSmokeToolStatus,
   TemplateSlotDef,
 } from "@/lib/core/builder-types";
 
@@ -25,7 +27,7 @@ export type BuildState =
 
 export type SmokeToolResult = {
   toolId: string;
-  status: "ok" | "timeout" | "threw" | "validation_failed";
+  status: RuntimeSmokeToolStatus;
   durationMs: number;
   errorMessage?: string;
 };
@@ -33,7 +35,7 @@ export type SmokeToolResult = {
 export type SmokeState = {
   phase: "running" | "ok" | "failed";
   buildN: number;
-  reason?: "ok" | "activate_failed" | "tool_failures" | "no_tools";
+  reason?: RuntimeSmokeReason;
   activateError?: string;
   results?: readonly SmokeToolResult[];
 };

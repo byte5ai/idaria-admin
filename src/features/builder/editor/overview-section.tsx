@@ -34,9 +34,6 @@ export function OverviewSection() {
           <Fact label={t("overview.domain")}>
             {spec.domain ? <Code>{spec.domain}</Code> : EMPTY}
           </Fact>
-          <Fact label={t("overview.skill_role")}>
-            {spec.skill?.role || EMPTY}
-          </Fact>
         </FactGrid>
       </Pane>
       <Pane title={t("overview.title_scope")} pad={16}>
