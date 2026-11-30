@@ -442,37 +442,6 @@ export interface AgentConsultation {
   toolCalls?: number;
 }
 
-/**
- * #332 Layer 2 (gap-closure) — the harness-owned verbatim sub-agent segment
- * for a Direct-Line turn (`#<agent> <question>`). Delivered independently of
- * the orchestrator's own `content`; the orchestrator can neither remove nor
- * reword it. Mirrors `DelegatedAnswer` in `harness-channel-sdk/src/outgoing.ts`.
- */
-export interface DelegatedAnswer {
-  agentId: string;
-  label: string;
-  /** The sub-agent's verbatim answer (PII-masked when a privacy guard is
-   *  active), or a faithful failure line when `status === 'error'`. */
-  text: string;
-  status: "success" | "error";
-}
-
-/**
- * #445 — which specialist, if any, this conversation is bound to at the end of
- * a turn. Mirrors `DirectLineSessionState` in
- * `harness-channel-sdk/src/outgoing.ts`. The server sends it on EVERY turn
- * while sticky mode is on — including `{ active: false }` — so the banner is
- * self-correcting and can never outlive the binding it describes.
- */
-export interface DirectLineSessionState {
-  active: boolean;
-  agentId?: string;
-  label?: string;
-  transition?:
-    "entered" | "switched" | "continued" | "left" | "unavailable" | "refused";
-  refusedReason?: "no-scope" | "shared-scope" | "synthetic-scope";
-}
-
 /** #1556 — one entry in `PrivacyReceipt.operatorClearedFields`. */
 export interface OperatorClearedFieldEntry {
   toolName: string;
@@ -605,10 +574,43 @@ export interface KgWalkPayload {
   edges: KgWalkEdge[];
 }
 
+/**
+ * #2045 — who a message is from: the agent the management layer routed the
+ * turn to, or `system` for a notice. Stamped by the harness, never by a model.
+ */
+export type MessageSpeaker =
+  | {
+      kind: "agent";
+      agentId: string;
+      slug: string;
+      displayName: string;
+      avatarUrl?: string;
+    }
+  | { kind: "system" };
+
+/** #2045 — a management-layer notice (agent disabled, not available, …). */
+export interface MessageSystemNotice {
+  code: string;
+  text: string;
+}
+
+/** #2336 — a file a user message carried (display only; no storage key). */
+export interface MessageUpload {
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+}
+
 export interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
+  /** #2336 (ADR-0310) — files the user attached to this message. */
+  uploads?: MessageUpload[];
+  /** #2045 — the speaker of an assistant message. */
+  speaker?: MessageSpeaker;
+  /** #2045 — set when the message is (or ends with) a `system` notice. */
+  systemNotice?: MessageSystemNotice;
   /** #133 (E9) — live plan DAG for this turn, streamed in as a `plan`
    *  annotation: present from the first event and re-emitted on every step
    *  change + replan. Persisted, so a reloaded session keeps the plan. */
@@ -736,21 +738,10 @@ export interface Message {
    * middleware that predates the field, which simply hides them.
    */
   answerVerbosity?: AnswerVerbosityInfo;
-  /**
-   * #332 Layer 2 (gap-closure) — the harness-owned, attributed verbatim
-   * answer for a Direct-Line turn. Rendered as a visually distinct block,
-   * separate from `content`. Absent on ordinary turns.
-   */
-  delegatedAnswer?: DelegatedAnswer;
-  /**
-   * #445 — sticky Direct Line state as of this turn. Message-level, not
-   * session-level: `coerceMessage` spreads unknown fields through, whereas
-   * `coerceSession` is an explicit field whitelist that would silently drop a
-   * session-level field on the next reload. The banner reads the most recent
-   * message that carries one.
-   */
-  directLineSession?: DirectLineSessionState;
   error?: boolean;
+  /** #1896 — the agent answered `NO_REPLY`: the turn ran, nothing to show.
+   *  The chat renders no bubble for it. */
+  silent?: true;
   /**
    * #1094 — set when the turn ended DEGRADED: a tool call had already
    * committed a real side effect when a later step of the same turn threw, so
@@ -853,16 +844,17 @@ export interface Message {
     provider?: string;
   };
   /**
-   * Wave 8 — per-turn direct-answer persona verdict, from the `turn_persona`
-   * event emitted at turn start. Present only when the Agent has one or more
-   * persona skills attached. `skillId: null` means the classifier kept the
-   * Agent's default identity. Rendered inline next to `routing`.
+   * #2051 — per-turn working-mode verdict, from the `turn_working_mode` event
+   * emitted at turn start. Present only when the Agent has one or more working
+   * modes attached. `skillId: null` means the turn ran without a mode (the
+   * agent's default behaviour). Shown in the answer's details row, never above
+   * the message (§5.14), and never as a different name for the agent.
    */
-  persona?: {
+  workingMode?: {
     bucket: "matched" | "none" | "fallback";
     classifierModel: string;
     skillId: string | null;
-    skillName: string | null;
+    modeName: string | null;
   };
 }
 
@@ -1063,6 +1055,7 @@ function coerceMessage(v: unknown): Message | null {
     "fileAttachments",
     "followUpOptions",
     "maskedValues",
+    "uploads",
   ] as const;
   const arrayDefaults: Record<string, unknown[]> = {};
   for (const key of arrayFields) {
@@ -1217,6 +1210,34 @@ async function resetRemoteSessionWithRetry(
  *   nothing was sent.
  */
 export type ClearOutcome = "cleared" | "partial" | "not_loaded";
+
+/**
+ * #1757 — the active routines that deliver into a chat, named before the chat
+ * is deleted. Empty when the server cannot tell (no routines feature, error):
+ * the close still asks, only without names.
+ */
+/**
+ * #1757 — the routines that deliver into a chat. `null` means the lookup
+ * failed: the caller must not read that as "no routines".
+ */
+export async function fetchChatRoutines(
+  id: string,
+): Promise<ReadonlyArray<{ id: string; name: string }> | null> {
+  try {
+    const res = await fetch(
+      `/bot-api/chat/sessions/${encodeURIComponent(id)}/routines`,
+    );
+    // A chat the server never saw has no routines.
+    if (res.status === 404) return [];
+    if (!res.ok) return null;
+    const body = (await res.json()) as {
+      routines?: Array<{ id: string; name: string }>;
+    };
+    return Array.isArray(body.routines) ? body.routines : null;
+  } catch {
+    return null;
+  }
+}
 
 async function deleteRemoteSession(id: string): Promise<void> {
   const res = await fetch(`/bot-api/chat/sessions/${encodeURIComponent(id)}`, {

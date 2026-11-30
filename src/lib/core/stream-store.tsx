@@ -75,7 +75,8 @@ export interface StreamRecord {
   /** OM-76 — which 503 cause it was. `agent_unavailable` = this session's
    *  pinned agent is gone (offer re-bind); `no_agents_active` = there is no
    *  orchestrator at all (offer a link to LLM access, no re-bind). */
-  agentUnavailableReason?: "agent_unavailable" | "no_agents_active";
+  agentUnavailableReason?:
+    "agent_unavailable" | "agent_deleted" | "no_agents_active";
 }
 
 /** Payload the UI hands the store to ask <StreamRunner /> to do the work. */
@@ -89,6 +90,8 @@ export interface StreamRequest {
   agentSlug?: string;
   /** Phase 3 — answer-size pick for THIS turn only ("Kürzer" / "Mehr Details"). */
   answerVerbosity?: AnswerVerbosity;
+  /** #2336 (ADR-0310) — uploads of this chat the message carries. */
+  attachments?: { storageKey: string }[];
 }
 
 /** What the runner pulls off the queue. */

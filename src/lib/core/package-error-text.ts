@@ -41,6 +41,15 @@ export const UPLOAD_ERRORS: Readonly<
     "downgradeBlocked",
     ["pluginId", "fromVersion", "toVersion"],
   ],
+  // #2088 — an update that makes the installed plugin an archetype plugin,
+  // changes its descriptor or moves its tables, refused unless confirmed.
+  "package.archetype_confirmation_required": [
+    "archetypeConfirmationRequired",
+    ["pluginId", "fromVersion", "toVersion"],
+  ],
+  // Spec 2042 §5.10 — the agent/plugin boundary: no kind `agent`, no persona.
+  "package.retired_kind": ["retiredKind", ["pluginId"]],
+  "package.persona_declared": ["personaDeclared", ["pluginId", "field"]],
   "upload.no_file": ["noFile", []],
   // #1489 — a multipart body the server could not read (truncated, malformed).
   "upload.multipart": ["multipart", []],
@@ -77,6 +86,9 @@ export function packageErrorText(
 export interface StoreErrorBody {
   code?: string;
   message?: string;
+  /** #1973 — `details.missing` of `install.missing_dependencies`: the
+   *  plugin ids that have to be installed first. */
+  missing?: readonly string[];
   params?: Readonly<Record<string, string>>;
 }
 
@@ -105,5 +117,15 @@ export function storeErrorText(
   if (UPLOAD_ERRORS[code]) {
     return packageErrorText(code, body.params, serverText, tUpload);
   }
-  return errorHelpLine(code, tRoot) ?? serverText;
+  const help = errorHelpLine(code, tRoot);
+  if (help === null) return serverText;
+  // #1973 — the help line says "the plugins named below": name them.
+  if (
+    code === "install.missing_dependencies" &&
+    body.missing &&
+    body.missing.length > 0
+  ) {
+    return `${help} ${tRoot("store.install.missingPlugins")} ${body.missing.join(", ")}`;
+  }
+  return help;
 }
