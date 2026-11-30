@@ -33,6 +33,7 @@ import {
   findUnknownBoundaryPresets,
 } from "@/lib/core/boundary-presets";
 import type { QualityConfig, SycophancyLevel } from "@/lib/core/builder-types";
+import { FACILITATOR_DEFAULT_SYCOPHANCY } from "@/lib/core/facilitators";
 
 import { snakeKey } from "../shared/use-error-text";
 
@@ -247,16 +248,28 @@ export function BoundariesEditor({
   quality,
   customText,
   disabled,
+  facilitator = false,
+  sycophancyError,
   onQuality,
   onCustomText,
 }: {
   quality: QualityConfig;
   customText: string;
   disabled: boolean;
+  /** #2066 — the sycophancy guard of a facilitator is never off. */
+  facilitator?: boolean;
+  sycophancyError?: string;
   onQuality: (next: QualityConfig) => void;
   onCustomText: (next: string) => void;
 }) {
   const t = useTranslations("orchestrators");
+  const levels = facilitator
+    ? SYCOPHANCY.filter((level) => level !== "off")
+    : SYCOPHANCY;
+  const sycophancy =
+    facilitator && (!quality.sycophancy || quality.sycophancy === "off")
+      ? FACILITATOR_DEFAULT_SYCOPHANCY
+      : (quality.sycophancy ?? "off");
   const presets = quality.boundaries?.presets ?? [];
   const unknown = findUnknownBoundaryPresets(presets);
 
@@ -324,12 +337,13 @@ export function BoundariesEditor({
         <Field
           label={t("boundary.sycophancy")}
           hint={t("identity.boundaries.sycophancy_hint")}
+          error={sycophancyError}
         >
           <div>
             <Segmented
               aria-label={t("boundary.sycophancy")}
-              value={quality.sycophancy ?? "off"}
-              options={SYCOPHANCY.map((level) => ({
+              value={sycophancy}
+              options={levels.map((level) => ({
                 value: level,
                 label: t(`identity.boundaries.sycophancy_levels.${level}`),
                 disabled,
@@ -351,14 +365,20 @@ export function BoundariesEditor({
 export function PromptPreview({
   dto,
   dirty,
+  facilitator = false,
 }: {
   dto: AgentIdentityDto;
   dirty: boolean;
+  facilitator?: boolean;
 }) {
   const t = useTranslations("orchestrators");
+  const tDetail = useTranslations("agent_detail");
   return (
     <Pane title={t("identity.tabs.prompt")} pad={20} gap={16}>
       <Stack>
+        {facilitator && (
+          <Hint>{tDetail("facilitator.identity.prompt_note")}</Hint>
+        )}
         <Hint>
           {dto.composed_family
             ? t("identity.prompt.hint_with_family", {

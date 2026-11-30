@@ -1,16 +1,13 @@
 "use client";
 
-import { notFound, useRouter } from "next/navigation";
+import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
   Button,
   Code,
-  ConfirmAction,
   ErrorBlock,
-  Field,
-  Menu,
   Modal,
   Page,
   PageHeader,
@@ -18,204 +15,82 @@ import {
   Stack,
   Status,
   Tabs,
-  TextArea,
-  TextInput,
+  TextLink,
 } from "@/components/ui";
+import { reachesAnybody } from "@/lib/core/agent-availability";
 import {
-  deleteOperatorAgent,
-  drainAgentSessions,
   getAgentGrants,
-  killAgentSessions,
+  isFacilitatorAgent,
   listOperatorAgents,
   type OperatorAgentDto,
-  patchOperatorAgent,
 } from "@/lib/core/agents";
 import { runtimeUnavailableCause } from "@/lib/core/runtime-readiness";
 import { useResource } from "@/lib/use-resource";
 
 import { OrchestratorSetupState } from "../shared/orchestrator-setup-state";
-import { DETAIL_TABS, type DetailTab } from "./detail-tabs";
+import { AvailabilityTab } from "./availability-tab";
+import { ChannelsTab } from "./channels-tab";
+import { CredentialGrantsPane } from "./credential-grants-pane";
+import { HeaderActions, RenameModal } from "./detail-header-actions";
+import { type DetailTab, resolveTab, tabsFor } from "./detail-tabs";
+import { FacilitatorBody } from "./facilitator-body";
 import { IdentityTab } from "./identity-tab";
 import { MemoryTab } from "./memory-tab";
 import { ModelTab } from "./model-tab";
 import { PeersTab } from "./peers-tab";
 import { PluginsTab } from "./plugins-tab";
-import { TeamsTab } from "./teams-tab";
+import { TemplateExportModal } from "./template-export-modal";
 import { ToolsTab } from "./tools-tab";
+import { UnsavedChangesContext, useUnsavedTracker } from "./unsaved-guard";
+import { WorkTab } from "./work-tab";
 
-function RenameModal({
+/** Tabs whose label lives in the `agent_detail` catalogue. */
+const DETAIL_LABELS: ReadonlySet<DetailTab> = new Set([
+  "availability",
+  "teams",
+  "work",
+  "engine",
+  "moderation",
+]);
+
+function StandardPanel({
   agent,
-  onClose,
-  onSaved,
+  tab,
+  reloadAgent,
 }: {
   agent: OperatorAgentDto;
-  onClose: () => void;
-  onSaved: () => Promise<void>;
+  tab: DetailTab;
+  reloadAgent: () => Promise<void>;
 }) {
-  const t = useTranslations("orchestrators");
-  const [name, setName] = useState(agent.name);
-  const [description, setDescription] = useState(agent.description ?? "");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(undefined);
-
-  async function save() {
-    setBusy(true);
-    setError(undefined);
-    await patchOperatorAgent(agent.slug, {
-      name: name.trim(),
-      description: description.trim() || null,
-    })
-      .then(async () => {
-        await onSaved();
-        onClose();
-      })
-      .catch((cause: unknown) => setError(cause));
-    setBusy(false);
+  const slug = agent.slug;
+  if (tab === "identity") return <IdentityTab slug={slug} />;
+  if (tab === "availability") {
+    return (
+      <AvailabilityTab
+        slug={slug}
+        availability={agent.availability}
+        reloadAgent={reloadAgent}
+      />
+    );
   }
-
-  return (
-    <Modal
-      open
-      onClose={busy ? undefined : onClose}
-      title={t("rename.title")}
-      width={520}
-      footer={
-        <>
-          <Button variant="ghost" disabled={busy} onClick={onClose}>
-            {t("button.cancel")}
-          </Button>
-          <Button
-            variant="primary"
-            disabled={!name.trim()}
-            loading={busy}
-            onClick={() => void save()}
-          >
-            {t("button.save")}
-          </Button>
-        </>
-      }
-    >
-      <Stack>
-        <Field label={t("create.name")} required>
-          <TextInput
-            maxLength={120}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </Field>
-        <Field label={t("create.description")} qualifier={t("label.optional")}>
-          <TextArea
-            rows={3}
-            maxLength={2000}
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-          />
-        </Field>
-        {error !== undefined && <ErrorBlock error={error} />}
+  if (tab === "model") return <ModelTab slug={slug} />;
+  if (tab === "peers") return <PeersTab slug={slug} />;
+  if (tab === "teams") return <ChannelsTab slug={slug} />;
+  if (tab === "plugins") return <PluginsTab slug={slug} />;
+  if (tab === "tools") {
+    return (
+      <Stack gap={24}>
+        <ToolsTab slug={slug} />
+        <CredentialGrantsPane
+          slug={slug}
+          onChanged={() => void reloadAgent()}
+        />
       </Stack>
-    </Modal>
-  );
-}
-
-function HeaderActions({
-  agent,
-  reload,
-  onError,
-  onRename,
-}: {
-  agent: OperatorAgentDto;
-  reload: () => Promise<void>;
-  onError: (cause: unknown) => void;
-  onRename: () => void;
-}) {
-  const t = useTranslations("orchestrators");
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const enabled = agent.status === "enabled";
-
-  async function run(op: () => Promise<unknown>) {
-    setBusy(true);
-    onError(undefined);
-    await op()
-      .then(() => reload())
-      .catch(onError);
-    setBusy(false);
+    );
   }
-
-  return (
-    <>
-      <Button
-        icon="chat"
-        href={`/workbench/chat?agent=${encodeURIComponent(agent.slug)}`}
-      >
-        {t("button.debug_chat")}
-      </Button>
-      <ConfirmAction
-        level={2}
-        tone="down"
-        title={t("kill.title", { slug: agent.slug })}
-        confirmLabel={t("button.kill")}
-        acknowledgeLabel={t("kill.acknowledge")}
-        onConfirm={() => killAgentSessions(agent.slug).then(() => reload())}
-        trigger={({ start: startKill }) => (
-          <ConfirmAction
-            level={3}
-            tone="down"
-            title={t("delete.title", { slug: agent.slug })}
-            confirmLabel={t("button.delete")}
-            acknowledgeLabel={t("delete.acknowledge")}
-            typeValue={agent.slug}
-            typeLabel={t("delete.type_label", { slug: agent.slug })}
-            onConfirm={() =>
-              deleteOperatorAgent(agent.slug).then(() =>
-                router.push("/agents/orchestrators"),
-              )
-            }
-            trigger={({ start: startDelete }) => (
-              <Menu
-                label={t("button.more")}
-                items={[
-                  { label: t("rename.action"), onSelect: onRename },
-                  {
-                    label: t(enabled ? "button.disable" : "button.enable"),
-                    disabled: busy,
-                    onSelect: () =>
-                      void run(() =>
-                        patchOperatorAgent(agent.slug, {
-                          status: enabled ? "disabled" : "enabled",
-                        }),
-                      ),
-                  },
-                  {
-                    label: t("button.drain"),
-                    disabled: busy,
-                    onSelect: () =>
-                      void run(() => drainAgentSessions(agent.slug)),
-                  },
-                  {
-                    label: t("button.kill"),
-                    danger: true,
-                    disabled: busy,
-                    onSelect: startKill,
-                  },
-                  {
-                    label: t("button.delete"),
-                    danger: true,
-                    disabled: busy,
-                    onSelect: startDelete,
-                  },
-                ]}
-              />
-            )}
-          >
-            {t("delete.body")}
-          </ConfirmAction>
-        )}
-      >
-        {t("kill.body")}
-      </ConfirmAction>
-    </>
-  );
+  if (tab === "work") return <WorkTab slug={slug} />;
+  if (tab === "memory") return <MemoryTab slug={slug} />;
+  return null;
 }
 
 export function OrchestratorDetail({
@@ -226,11 +101,15 @@ export function OrchestratorDetail({
   initialTab: DetailTab;
 }) {
   const t = useTranslations("orchestrators");
+  const tDetail = useTranslations("agent_detail");
   const agents = useResource(() => listOperatorAgents(), []);
   const grants = useResource(() => getAgentGrants(slug), [slug]);
   const [tab, setTab] = useState(initialTab);
   const [renaming, setRenaming] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [actionError, setActionError] = useState<unknown>(undefined);
+  const unsaved = useUnsavedTracker();
+  const [pendingTab, setPendingTab] = useState<DetailTab | null>(null);
 
   const crumbs = [
     { label: t("page.agents") },
@@ -274,8 +153,16 @@ export function OrchestratorDetail({
   if (!agent) notFound();
 
   const enabled = agent.status === "enabled";
+  const facilitator = isFacilitatorAgent(agent);
+  const tabs = tabsFor(facilitator);
+  const current = resolveTab(tab, tabs);
+  const reachesNobody =
+    !facilitator &&
+    agent.availability !== undefined &&
+    !reachesAnybody(agent.availability);
 
   function changeTab(next: DetailTab) {
+    unsaved.clear();
     setTab(next);
     // A tab is no navigation: only the URL follows, the page is not re-fetched.
     const url = new URL(window.location.href);
@@ -283,6 +170,31 @@ export function OrchestratorDetail({
     else url.searchParams.set("tab", next);
     window.history.replaceState(null, "", url);
   }
+
+  /** Leaving a tab with unsaved input asks first: its edits go with it. */
+  function requestTab(next: DetailTab) {
+    if (next === current) return;
+    if (unsaved.hasUnsaved()) {
+      setPendingTab(next);
+      return;
+    }
+    changeTab(next);
+  }
+
+  const tabBar = (
+    <Tabs
+      aria-label={t("detail_tab.aria")}
+      value={current}
+      onChange={requestTab}
+      items={tabs.map((value) => ({
+        value,
+        label: DETAIL_LABELS.has(value)
+          ? tDetail(`tab.${value}`)
+          : t(`detail_tab.${value}`),
+        count: value === "tools" ? grants.data?.tool_grants.length : undefined,
+      }))}
+    />
+  );
 
   return (
     <Page>
@@ -296,6 +208,7 @@ export function OrchestratorDetail({
               reload={agents.reload}
               onError={setActionError}
               onRename={() => setRenaming(true)}
+              onExport={() => setExporting(true)}
             />
           }
         />
@@ -311,6 +224,21 @@ export function OrchestratorDetail({
                 : "status.runtime_inactive",
             )}
           </Status>
+          {facilitator && (
+            <span className="text-13 text-meta">
+              {tDetail("facilitator.kind")}
+            </span>
+          )}
+          {reachesNobody && (
+            <span className="flex items-center gap-8">
+              <Status tone="warn">
+                {tDetail("availability.header_nobody")}
+              </Status>
+              <TextLink onClick={() => requestTab("availability")}>
+                {tDetail("availability.header_fix")}
+              </TextLink>
+            </span>
+          )}
           <span className="text-13 text-meta">
             {t("header.privacy_full", { profile: agent.privacy_profile })}
           </span>
@@ -323,30 +251,63 @@ export function OrchestratorDetail({
         </div>
       </div>
       {actionError !== undefined && <ErrorBlock error={actionError} />}
-      <Tabs
-        aria-label={t("detail_tab.aria")}
-        value={tab}
-        onChange={changeTab}
-        items={DETAIL_TABS.map((value) => ({
-          value,
-          label: t(`detail_tab.${value}`),
-          count:
-            value === "tools" ? grants.data?.tool_grants.length : undefined,
-        }))}
-      />
-      {tab === "identity" && <IdentityTab slug={slug} />}
-      {tab === "model" && <ModelTab slug={slug} />}
-      {tab === "peers" && <PeersTab slug={slug} />}
-      {tab === "teams" && <TeamsTab slug={slug} />}
-      {tab === "plugins" && <PluginsTab slug={slug} />}
-      {tab === "tools" && <ToolsTab slug={slug} />}
-      {tab === "memory" && <MemoryTab slug={slug} />}
+      <UnsavedChangesContext.Provider value={unsaved.report}>
+        {facilitator ? (
+          <FacilitatorBody
+            agent={agent}
+            tab={current}
+            tabBar={tabBar}
+            onOpenTab={requestTab}
+            reloadAgent={agents.reload}
+          />
+        ) : (
+          <>
+            {tabBar}
+            <StandardPanel
+              agent={agent}
+              tab={current}
+              reloadAgent={agents.reload}
+            />
+          </>
+        )}
+      </UnsavedChangesContext.Provider>
       {renaming && (
         <RenameModal
           agent={agent}
           onClose={() => setRenaming(false)}
           onSaved={agents.reload}
         />
+      )}
+      {pendingTab !== null && (
+        <Modal
+          open
+          tone="warn"
+          title={tDetail("unsaved.title")}
+          onClose={() => setPendingTab(null)}
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => setPendingTab(null)}>
+                {tDetail("unsaved.stay")}
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  changeTab(pendingTab);
+                  setPendingTab(null);
+                }}
+              >
+                {tDetail("unsaved.leave")}
+              </Button>
+            </>
+          }
+        >
+          <span className="text-14 leading-[1.5] text-text">
+            {tDetail("unsaved.body")}
+          </span>
+        </Modal>
+      )}
+      {exporting && (
+        <TemplateExportModal slug={slug} onClose={() => setExporting(false)} />
       )}
     </Page>
   );

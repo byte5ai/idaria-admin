@@ -8,6 +8,7 @@ import {
   AxisSlider,
   Divider,
   Field,
+  Hint,
   Pane,
   Select,
   Stack,
@@ -21,6 +22,12 @@ import {
   CULTURE_PRESETS,
   diffCulturePreset,
 } from "@/lib/core/culture-presets";
+import {
+  clampFacilitatorAxes,
+  clampFacilitatorAxis,
+  facilitatorAxisBound,
+  facilitatorAxisDisplayValue,
+} from "@/lib/core/facilitators";
 import {
   detectPersonaConflicts,
   type PersonaConflictWarning,
@@ -45,9 +52,23 @@ const NO_TEMPLATE = "__none";
 
 export const INSTRUCTIONS_MAX = 20000;
 
-function axisValue(persona: PersonaConfig, axis: PersonaAxisKey) {
-  return persona.axes?.[axis] ?? PERSONA_AXIS_NEUTRAL;
+function axisValue(
+  persona: PersonaConfig,
+  axis: PersonaAxisKey,
+  bounded = false,
+) {
+  const value = persona.axes?.[axis];
+  return bounded
+    ? facilitatorAxisDisplayValue(axis, value)
+    : (value ?? PERSONA_AXIS_NEUTRAL);
 }
+
+/** Server findings of a refused facilitator save, already localized. */
+export type CharacterIssues = {
+  axes: Partial<Record<PersonaAxisKey, string>>;
+  instructions?: string;
+  notes?: string;
+};
 
 /** Axes a rule touches; the hard rule wins for the flag. */
 export function usePersonaConflicts(
@@ -74,32 +95,47 @@ function Axis({
   persona,
   disabled,
   conflict,
+  bounded,
+  error,
   onChange,
 }: {
   axis: PersonaAxisKey;
   persona: PersonaConfig;
   disabled: boolean;
   conflict: boolean;
+  bounded: boolean;
+  error?: string;
   onChange: (axis: PersonaAxisKey, value: number) => void;
 }) {
   const t = useTranslations("orchestrators");
+  const tDetail = useTranslations("agent_detail");
+  const bound = bounded ? facilitatorAxisBound(axis) : null;
+  const flag = error ? (
+    <Status tone="down" size={12}>
+      {error}
+    </Status>
+  ) : conflict ? (
+    <Status tone="warn" size={12}>
+      {t("character.conflict")}
+    </Status>
+  ) : bound ? (
+    <span className="text-12 text-meta tabular-nums">
+      {tDetail("facilitator.bounds.range", { min: bound.min, max: bound.max })}
+    </span>
+  ) : undefined;
   return (
     <div id={`axis-${axis}`} title={t(`persona.axes.${axis}.description`)}>
       <AxisSlider
         label={t(`axis.${axis}.label`)}
         low={t(`axis.${axis}.low`)}
         high={t(`axis.${axis}.high`)}
-        value={axisValue(persona, axis)}
+        value={axisValue(persona, axis, bounded)}
         disabled={disabled}
-        warn={conflict}
-        flag={
-          conflict ? (
-            <Status tone="warn" size={12}>
-              {t("character.conflict")}
-            </Status>
-          ) : undefined
+        warn={conflict || error !== undefined}
+        flag={flag}
+        onChange={(value) =>
+          onChange(axis, bounded ? clampFacilitatorAxis(axis, value) : value)
         }
-        onChange={(value) => onChange(axis, value)}
       />
     </div>
   );
@@ -110,19 +146,33 @@ export function CharacterEditor({
   instructions,
   disabled,
   byAxis,
-  onPersona,
+  facilitator = false,
+  issues,
+  onPersona: emitPersona,
   onInstructions,
 }: {
   persona: PersonaConfig;
   instructions: string;
   disabled: boolean;
   byAxis: ReadonlyMap<PersonaAxisKey, PersonaConflictWarning>;
+  /** #2066 — keep every axis inside the neutrality contract's bounds. */
+  facilitator?: boolean;
+  issues?: CharacterIssues;
   onPersona: (next: PersonaConfig) => void;
   onInstructions: (next: string) => void;
 }) {
   const t = useTranslations("orchestrators");
+  const tDetail = useTranslations("agent_detail");
   const [culture, setCulture] = useState("");
   const [fineOpen, setFineOpen] = useState(false);
+
+  // Archetypes and culture presets move many axes at once; a facilitator gets
+  // the result pulled into its bounds rather than a save that is refused.
+  function onPersona(next: PersonaConfig) {
+    emitPersona(
+      facilitator ? { ...next, axes: clampFacilitatorAxes(next.axes) } : next,
+    );
+  }
 
   const templateLabel = (id: string) =>
     t(`persona.gallery.templates.${snakeKey(id.replaceAll("-", "_"))}.label`);
@@ -159,6 +209,7 @@ export function CharacterEditor({
         gap={16}
       >
         <Stack>
+          {facilitator && <Hint>{tDetail("facilitator.bounds.note")}</Hint>}
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-16">
             <Field
               label={t("character.template")}
@@ -240,6 +291,8 @@ export function CharacterEditor({
                 persona={persona}
                 disabled={disabled}
                 conflict={byAxis.has(axis)}
+                bounded={facilitator}
+                error={issues?.axes[axis]}
                 onChange={setAxis}
               />
             ))}
@@ -265,6 +318,8 @@ export function CharacterEditor({
                   persona={persona}
                   disabled={disabled}
                   conflict={byAxis.has(axis)}
+                  bounded={facilitator}
+                  error={issues?.axes[axis]}
                   onChange={setAxis}
                 />
               ))}
@@ -276,7 +331,12 @@ export function CharacterEditor({
         <Stack>
           <Field
             label={t("character.instructions")}
-            hint={t("character.instructions_hint")}
+            hint={
+              facilitator
+                ? tDetail("facilitator.identity.instructions_hint")
+                : t("character.instructions_hint")
+            }
+            error={issues?.instructions}
             aside={
               <span className="text-12 text-meta tabular-nums">
                 {t("label.counter", {
@@ -297,6 +357,7 @@ export function CharacterEditor({
           <Field
             label={t("character.notes")}
             hint={t("character.notes_hint")}
+            error={issues?.notes}
             aside={
               <span className="text-12 text-meta tabular-nums">
                 {t("label.counter", {
@@ -329,7 +390,9 @@ export function CharacterEditor({
 export function PersonaOverview({
   persona,
   byAxis,
+  facilitator = false,
 }: {
+  facilitator?: boolean;
   persona: PersonaConfig;
   byAxis: ReadonlyMap<PersonaAxisKey, PersonaConflictWarning>;
 }) {
@@ -360,7 +423,7 @@ export function PersonaOverview({
           >
             <AxisMeter
               label={t(`axis.${axis}.short`)}
-              value={axisValue(persona, axis)}
+              value={axisValue(persona, axis, facilitator)}
               warn={byAxis.has(axis)}
             />
           </button>

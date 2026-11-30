@@ -12,18 +12,15 @@ import {
   Stack,
   TextInput,
 } from "@/components/ui";
-import {
-  getAgentTeamsTargets,
-  provisionAgentTeamsIdentity,
-} from "@/lib/core/agents";
+import { provisionAgentTeamsIdentity } from "@/lib/core/agents";
 import {
   classifyKnownTeamsTarget,
   isSubmittableTarget,
 } from "@/lib/core/teams-install-target";
-import { useResource } from "@/lib/use-resource";
 
 import { useErrorText } from "../shared/use-error-text";
 import { type TeamsTarget, TeamsTargetField } from "./teams-target-field";
+import { useTeamsTargets } from "./use-teams-targets";
 
 const BOT_SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/;
 
@@ -41,7 +38,7 @@ export function TeamsCreatePane({
 }) {
   const t = useTranslations("orchestrators");
   const errorText = useErrorText("teams_identity.route_errors");
-  const targets = useResource(() => getAgentTeamsTargets(slug), [slug]);
+  const targets = useTeamsTargets(slug);
   const [botSlug, setBotSlug] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [target, setTarget] = useState<TeamsTarget>({ id: "" });
@@ -116,15 +113,13 @@ export function TeamsCreatePane({
           </div>
         )}
         <TeamsTargetField
+          slug={slug}
           targets={targets.data}
           loading={targets.loading}
           value={target}
           disabled={busy || running}
           onChange={setTarget}
         />
-        {targets.error !== undefined && !targets.data && (
-          <Hint>{t("teams.targets_unavailable")}</Hint>
-        )}
         {error && <ErrorBlock what={error} />}
         <div>
           <Button
