@@ -47,6 +47,42 @@
     "open": "Admin-Seite öffnen",
     "title": "Admin-Seite von {plugin}"
   },
+  "archetype_confirm": {
+    "addition": {
+      "agent_turn": "Sein Plugin lässt einen solchen Agenten von sich aus antworten; jede Antwort läuft über idaria, mit der Modellrichtlinie des Agenten und dem Privacy Shield.",
+      "conversation_messages": "Sein Plugin erhält jede Nachricht, die Menschen in einem von einem solchen Agenten moderierten Gespräch schreiben, nicht nur Nachrichten mit Erwähnung.",
+      "own_identity_send": "Sein Plugin postet und schreibt Direktnachrichten unter der eigenen Kanalidentität des Agenten, in den von ihm moderierten Gesprächen und an deren Teilnehmer.",
+      "session_capabilities": "Sein Plugin erfährt, was der Kanal einer Live-Sitzung kann (Umfragen, Karten, Transkript)."
+    },
+    "adds_empty": "Nichts über das hinaus, was jeder Agent hat.",
+    "adds_heading": "Was der Archetyp hinzufügt",
+    "cancel": "Abbrechen",
+    "confirm": "„{name}“ hinzufügen und installieren",
+    "confirming": "Installation wird gestartet …",
+    "lead": "„{plugin}“ ist ein Archetyp-Plugin. Es fügt dieser Instanz eine neue Art von Agent hinzu: „{name}“. Agenten dieses Archetyps legst du im Agenten-Verzeichnis an; das Plugin selbst wird keinem Agenten angehängt.",
+    "note": "idaria setzt diese Listen für jeden Agenten des Archetyps durch. Sie stammen aus dem Plugin und lassen sich nicht je Agent ändern.",
+    "omission": {
+      "agent_to_agent": "Gespräche mit anderen Agenten.",
+      "assistance": "Die Arbeit als Assistent einer einzelnen Person.",
+      "channel_binding": "Eine Zuordnung zu einem Kanal über einen fremden Bot.",
+      "consultation": "Rückfragen an andere Agenten und Rückfragen von ihnen.",
+      "default_agent": "Die Rolle des Standard-Ansprechpartners.",
+      "fast_path": "Die Schnellspur.",
+      "memory": "Allgemeines Gedächtnis über Gespräche hinweg.",
+      "persona_skill": "Arbeitsmodi.",
+      "plugin_grant": "Fähigkeits-Plugins (Zugriff auf Unternehmenssysteme).",
+      "sub_agent": "Interne Helfer und das Anhängen an einen anderen Agenten.",
+      "tool_grant": "Werkzeuge außer denen seines eigenen Archetyp-Plugins."
+    },
+    "omits_empty": "Nichts: Seine Agenten können alles erhalten, was ein Standard-Agent erhalten kann.",
+    "omits_heading": "Was seine Agenten nie erhalten",
+    "requirement": {
+      "own_channel_identity": "Eine eigene Identität im Kanal, in dem er arbeitet (in Teams ein eigener Bot). Er spricht nie über die Identität eines anderen Agenten."
+    },
+    "requires_heading": "Was ein solcher Agent braucht",
+    "title": "Archetyp „{name}“ hinzufügen?",
+    "unknown_entry": "{code} (in dieser Version ohne Beschreibung)"
+  },
   "audit": {
     "allowlist": "Allowlist",
     "allowlist_help": "Manifest-Hosts und die vom Operator gepflegte Hostliste.",
@@ -72,7 +108,8 @@
   "button": {
     "cancel": "Abbrechen",
     "close": "Schließen",
-    "more_actions": "Weitere Aktionen"
+    "more_actions": "Weitere Aktionen",
+    "retry": "Erneut versuchen"
   },
   "card": {
     "audience_end_user": "Endnutzer",
@@ -126,6 +163,7 @@
     "step_activation_failed": "{label}: installiert, aber nicht gestartet: {error}",
     "step_ended": "{label} endete im Zustand {state}.",
     "step_needs_parents": "{label}: braucht zuerst weitere Plugins. Installiere es auf seiner Seite und wiederhole die Installation.",
+    "step_not_confirmed": "{label} wurde nicht bestätigt, daher wurde nichts weiter installiert.",
     "step_of": "Schritt {current} von {total}",
     "step_updated_not_started": "{label}: aktualisiert, aber nicht gestartet. Aktiviere es auf seiner Seite und wiederhole die Installation.",
     "step_validation_failed": "{label}: Eingaben enthalten Fehler.",
@@ -185,6 +223,12 @@
     "to_hub": "Zum Hub",
     "to_local": "Zu den lokalen Paketen"
   },
+  "entity_overlap": {
+    "body": "Nichts bindet ein Entity-System an ein einzelnes Plugin: Nach der Installation können beide Plugins dieselben Entity-Knoten im Wissensgraphen anlegen und ändern. Installiere es nur, wenn du diesem Plugin diese Daten anvertraust.",
+    "line": "{system} wird bereits von {plugins} geschrieben.",
+    "title": "Entity-System bereits belegt",
+    "unavailable": "Ob ein anderes Plugin dieselben Entity-Systeme schon schreibt, ließ sich nicht prüfen."
+  },
   "grant": {
     "apply": "Anwenden",
     "apply_hint": "Schreibt die vollständige Zustimmungsmenge. Drift wird dabei entfernt.",
@@ -220,11 +264,27 @@
     "title": "Grants",
     "yes": "ja"
   },
+  "grant_agents": {
+    "already": "bereits freigegeben",
+    "broad_body": "Mit {plugin} bekäme dieser Agent Zugriff auf alle angebundenen Systeme. Bestätige das im Reiter „Plugins“ des Orchestrators.",
+    "broad_title": "{agent}: Zugriff auf alle angebundenen Systeme braucht eine Bestätigung",
+    "done": "Freigegeben für {agents}.",
+    "failed": "Die Freigabe für {agent} ist fehlgeschlagen.",
+    "hint": "Die Installation hat {plugin} keinem Agenten gegeben. Wähle die Agenten, die es nutzen dürfen. Vorausgewählt ist keiner.",
+    "load_failed": "Die Agenten konnten nicht geladen werden, deshalb lässt sich dieses Plugin hier keinem Agenten anbieten.",
+    "load_failed_hint": "Es ist keinem Agenten freigegeben, bis du es auf der Seite eines Orchestrators freigibst.",
+    "no_agents": "Es gibt noch keinen Agenten. Lege einen auf der Seite „Agenten“ an und gib es dort frei.",
+    "submit": "Für ausgewählte Agenten freigeben",
+    "title": "Agenten freigeben",
+    "to_plugin_tab": "Reiter Plugins öffnen"
+  },
   "install": {
     "activation_failed_lead": "Installiert, aber das Plugin ist nicht gestartet.",
     "already_provided": "Diese Capability wird bereits von {owner} bereitgestellt. Ein zweiter Provider lässt sich nicht installieren – konfiguriere stattdessen den vorhandenen.",
     "blocked": "Installation blockiert",
+    "configure_embedding": "Embedding-Anbieter öffnen",
     "configure_provider": "Provider konfigurieren",
+    "configure_transcription": "Transkriptions-Anbieter öffnen",
     "creating_job": "Installationsjob wird angelegt",
     "fetching": "Paket wird geholt und geprüft",
     "from_registry": "{version} aus {registry} · sha256 geprüft",
@@ -255,11 +315,23 @@
   },
   "kind": {
     "agent": "Agent",
+    "agent-template": "Agenten-Vorlage",
     "all": "Alle",
+    "archetype": "Archetyp",
     "channel": "Kanal",
     "extension": "Erweiterung",
     "integration": "Integration",
+    "model": "Modell",
+    "skill": "Skill",
+    "system-module": "Systemmodul",
     "tool": "Tool"
+  },
+  "legacy_kind": {
+    "agent_next": "Bau es im Plugin Builder als Fähigkeit (Tool oder Integration) neu, leg dann im Agent Builder den Agenten an und gib ihm diese Fähigkeit.",
+    "agent_what": "Dieses Plugin hat die ausgemusterte Art 'agent': ein Plugin mit eigenem Agenten. idaria führt solche Plugins nicht mehr aus und nimmt keine neue Version davon an.",
+    "extension_next": "Installiere eine Version mit 'system-module' (Infrastruktur von idaria) oder 'model' (ein Modell-Anbieter), sobald der Herausgeber sie anbietet.",
+    "extension_what": "Dieses Plugin hat die ausgemusterte Art 'extension'. Es läuft als Systemmodul weiter, aber idaria nimmt keine neue Version mit dieser Art an.",
+    "title": "Altbestand"
   },
   "meta": {
     "app_version": "App-Version",
@@ -299,10 +371,24 @@
     "failed": "Verbindung fehlgeschlagen. Versuch es erneut.",
     "failed_reason": "Grund: {reason}"
   },
+  "packageless": {
+    "badge": "Paket fehlt",
+    "body": "Sie sind als installiert vermerkt, ihr Paket liegt aber nicht mehr auf dieser Instanz. Sie laufen nicht, gleich welcher Status zuletzt für sie vermerkt wurde.",
+    "hint": "Installiere das Paket erneut, um einen Eintrag zurückzuholen, oder deinstalliere den Eintrag hier. Nichts wird automatisch entfernt.",
+    "remove": "Eintrag deinstallieren",
+    "remove_body": "Der Eintrag, seine Konfiguration, seine gespeicherten Secrets und seine Freigaben werden entfernt. Es gibt kein Paket, das laufen könnte, also fällt nichts aus. Um das Plugin wieder zu nutzen, installiere sein Paket neu.",
+    "remove_title": "Den Eintrag {id} deinstallieren?",
+    "title": "{count, plural, one {Ein installierter Eintrag hat kein Paket.} other {# installierte Einträge haben kein Paket.}}",
+    "unavailable": "Einträge ohne Paket konnten nicht geprüft werden.",
+    "unavailable_hint": "Die Liste der installierten Einträge hat nicht geladen. Der Katalog darunter ist davon nicht betroffen.",
+    "version": "Version {version}"
+  },
   "permission": {
+    "entity_systems": "Entity-Systeme, die es schreiben darf: {systems}",
     "flows": "Führt Credential-Flows aus",
     "graph": "Graph {access}",
     "memory": "Gedächtnis {access}",
+    "memory_trees": "Eigene Memory-Ordner: {trees}",
     "none": "Keine.",
     "oauth": "Holt Zugang über den OAuth-Broker",
     "outbound": "Ausgehend: {hosts}",
@@ -516,6 +602,13 @@
     "missing": "fehlt: {fields}",
     "update_available": "Update verfügbar"
   },
+  "system_module_confirm": {
+    "cancel": "Abbrechen",
+    "confirm": "Systemmodul installieren",
+    "confirming": "Wird installiert…",
+    "lead": "{plugin} ist ein Systemmodul: Infrastruktur von idaria selbst, die allen Agenten und Administratoren dient. Es wird keinem Agenten zugeordnet. Installiere es nur, wenn du diese Infrastruktur auf dieser Instanz haben willst.",
+    "title": "Systemmodul {plugin} installieren?"
+  },
   "title": {
     "install": "Plugin installieren",
     "list": "Plugins"
@@ -540,9 +633,19 @@
     "running": "Wird aktualisiert",
     "to": "Auf {version} aktualisieren"
   },
+  "update_confirm": {
+    "acknowledge": "Ich verstehe, dass sich das Verschieben der Tabellen nicht rückgängig machen lässt.",
+    "intro": "Dieses Update ändert mehr als die Version. Bestätige, dass du das willst:",
+    "reason_becomes_archetype": "Das Plugin wird zum Archetyp-Plugin: Es fügt dieser Instanz eine Art von Agenten hinzu, und was diese Agenten dürfen und nie bekommen, legt das Plugin fest, nicht einzelne Freigaben pro Agent.",
+    "reason_descriptor_changed": "Das Plugin ändert, was Agenten seines Archetyps dürfen und was sie nie bekommen.",
+    "reason_moves_database": "Das Plugin verschiebt seine Tabellen in ein eigenes Datenbankschema. Das passiert einmal und lässt sich nicht rückgängig machen: Die jetzt installierte Version kann sie danach nicht mehr lesen.",
+    "title": "{name} auf {version} aktualisieren?",
+    "yes": "Jetzt aktualisieren"
+  },
   "upload": {
     "activation_failed": "Hochgeladen, aber das laufende Plugin ist nicht neu gestartet.",
     "another": "Weiteres Paket hochladen",
+    "confirm_archetype": "Trotzdem aktualisieren",
     "confirm_downgrade": "Ältere Version trotzdem hochladen",
     "drop": "ZIP ablegen",
     "drop_hint": "oder Datei wählen · nur .zip",

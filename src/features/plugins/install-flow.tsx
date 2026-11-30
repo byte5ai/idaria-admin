@@ -33,7 +33,17 @@ import type {
 } from "@/lib/core/store-types";
 
 import { DependencyChain } from "./dependency-chain";
+import {
+  EntitySystemOverlapNotice,
+  useEntitySystemOverlaps,
+} from "./entity-system-overlap-notice";
 import { GrantStep, hasGrantsToAsk } from "./grant-step";
+import { type InstallRefusal, installRefusal } from "./install-confirm";
+import {
+  InstallRefusalBody,
+  useRefusalConfirmLabel,
+  useRefusalTitle,
+} from "./install-confirm-body";
 import {
   ActivationNotice,
   OkNotice,
@@ -55,6 +65,7 @@ import {
 
 type Phase =
   | { kind: "creating" }
+  | { kind: "confirm"; refusal: InstallRefusal; busy: boolean }
   | { kind: "form"; job: InstallJob }
   | { kind: "submitting"; job: InstallJob }
   | {
@@ -117,6 +128,9 @@ export function InstallFlow({
 }) {
   const t = useTranslations("plugins");
   const storeError = useStoreErrorText();
+  const { overlaps, unavailable } = useEntitySystemOverlaps(plugin);
+  const refusalTitle = useRefusalTitle();
+  const refusalConfirmLabel = useRefusalConfirmLabel();
   const remote = Boolean(plugin.source);
   const locale = useLocale();
   const guide = pickLocalized(plugin.setup_guide, locale);
@@ -157,15 +171,18 @@ export function InstallFlow({
       .then(() => undefined)
       .catch((cause: unknown) => {
         const resolution = missingChain(cause);
+        const refusal = installRefusal(cause);
         setPhase(
-          resolution
-            ? { kind: "wizard", resolution }
-            : {
-                kind: "error",
-                job: null,
-                error: cause,
-                what: storeError(cause),
-              },
+          refusal
+            ? { kind: "confirm", refusal, busy: false }
+            : resolution
+              ? { kind: "wizard", resolution }
+              : {
+                  kind: "error",
+                  job: null,
+                  error: cause,
+                  what: storeError(cause),
+                },
         );
       });
     // The flow runs once per mount.
@@ -182,6 +199,29 @@ export function InstallFlow({
       );
     }
     onDone();
+  };
+
+  /** The operator confirmed an archetype or system module: create the job for real. */
+  const confirmRefusal = async () => {
+    if (phase.kind !== "confirm" || phase.busy) return;
+    setPhase({ ...phase, busy: true });
+    await createInstallJob(plugin.id, { confirmArchetype: true })
+      .then(async ({ job }) => {
+        if (closed.current) {
+          await cancelInstallJob(job.id).catch(() => undefined);
+          return job;
+        }
+        openForm(job);
+        return job;
+      })
+      .catch((cause: unknown) =>
+        setPhase({
+          kind: "error",
+          job: null,
+          error: cause,
+          what: storeError(cause),
+        }),
+      );
   };
 
   const settle = async (job: InstallJob) => {
@@ -279,7 +319,7 @@ export function InstallFlow({
   const fields = installableFields(job?.setup_schema?.fields);
   const failed = phase.kind === "error";
   const position =
-    phase.kind === "creating"
+    phase.kind === "creating" || phase.kind === "confirm"
       ? 0
       : phase.kind === "form"
         ? 1
@@ -315,7 +355,11 @@ export function InstallFlow({
     <Modal
       open
       width={640}
-      title={t("install.title", { name: plugin.name })}
+      title={
+        phase.kind === "confirm"
+          ? refusalTitle(phase.refusal, plugin.name)
+          : t("install.title", { name: plugin.name })
+      }
       description={
         plugin.source
           ? t("install.from_registry", {
@@ -324,21 +368,38 @@ export function InstallFlow({
             })
           : plugin.version
       }
-      onClose={phase.kind === "submitting" ? undefined : close}
+      onClose={
+        phase.kind === "submitting" || (phase.kind === "confirm" && phase.busy)
+          ? undefined
+          : close
+      }
       footer={
         phase.kind === "permissions" ? undefined : (
           <>
             <Button
               variant="ghost"
-              disabled={phase.kind === "submitting"}
+              disabled={
+                phase.kind === "submitting" ||
+                (phase.kind === "confirm" && phase.busy)
+              }
               onClick={close}
             >
               {phase.kind === "form" ||
+              phase.kind === "confirm" ||
               phase.kind === "submitting" ||
               phase.kind === "creating"
                 ? t("button.cancel")
                 : t("button.close")}
             </Button>
+            {phase.kind === "confirm" && (
+              <Button
+                variant="primary"
+                loading={phase.busy}
+                onClick={() => void confirmRefusal()}
+              >
+                {refusalConfirmLabel(phase.refusal)}
+              </Button>
+            )}
             {job &&
               (phase.kind === "form" ||
                 phase.kind === "submitting" ||
@@ -357,6 +418,12 @@ export function InstallFlow({
     >
       <Stack gap={16}>
         <WizardSteps steps={steps} />
+        {phase.kind === "confirm" && (
+          <InstallRefusalBody
+            refusal={phase.refusal}
+            pluginName={plugin.name}
+          />
+        )}
         {phase.kind === "creating" && (
           <ProgressBeam
             label={t(remote ? "install.fetching" : "install.creating_job")}
@@ -367,6 +434,10 @@ export function InstallFlow({
         )}
         {job && (
           <>
+            <EntitySystemOverlapNotice
+              overlaps={overlaps}
+              unavailable={unavailable}
+            />
             {guide && (
               <Callout title={t("install.guide")}>
                 <PluginMarkdown source={guide} />

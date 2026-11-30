@@ -47,6 +47,42 @@
     "open": "Open admin page",
     "title": "{plugin} admin page"
   },
+  "archetype_confirm": {
+    "addition": {
+      "agent_turn": "Its plugin lets such an agent answer by itself; every answer runs through idaria with the agent's model policy and the Privacy Shield.",
+      "conversation_messages": "Its plugin receives every message people write in a conversation such an agent moderates, not only messages that mention it.",
+      "own_identity_send": "Its plugin posts and sends direct messages as the agent's own channel identity, in conversations the agent moderates and to their participants.",
+      "session_capabilities": "Its plugin learns what a live session's channel can do (polls, cards, a transcript)."
+    },
+    "adds_empty": "Nothing beyond what every agent has.",
+    "adds_heading": "What the archetype adds",
+    "cancel": "Cancel",
+    "confirm": "Add “{name}” and install",
+    "confirming": "Starting the install …",
+    "lead": "“{plugin}” is an archetype plugin. It adds a new kind of agent, “{name}”, to this instance. You create agents of it in the agent directory; the plugin itself is attached to no agent.",
+    "note": "idaria enforces these lists for every agent of the archetype. They come from the plugin and cannot be changed per agent.",
+    "omission": {
+      "agent_to_agent": "Conversations with other agents.",
+      "assistance": "Working as an assistant for one person.",
+      "channel_binding": "A binding to a channel through another bot.",
+      "consultation": "Consulting other agents, or being consulted by them.",
+      "default_agent": "The role of default agent.",
+      "fast_path": "The fast lane.",
+      "memory": "General memory across conversations.",
+      "persona_skill": "Working modes.",
+      "plugin_grant": "Capability plugins (access to company systems).",
+      "sub_agent": "Internal helpers, and being attached to another agent.",
+      "tool_grant": "Tools other than those of its own archetype plugin."
+    },
+    "omits_empty": "Nothing: its agents can be given everything a standard agent can.",
+    "omits_heading": "What its agents never get",
+    "requirement": {
+      "own_channel_identity": "Its own identity in the channel it works in (for Teams its own bot). It never speaks through another agent's identity."
+    },
+    "requires_heading": "What such an agent needs",
+    "title": "Add the archetype “{name}”?",
+    "unknown_entry": "{code} (no description in this version)"
+  },
   "audit": {
     "allowlist": "Allowlist",
     "allowlist_help": "Manifest hosts and the operator-maintained host list.",
@@ -72,7 +108,8 @@
   "button": {
     "cancel": "Cancel",
     "close": "Close",
-    "more_actions": "More actions"
+    "more_actions": "More actions",
+    "retry": "Retry"
   },
   "card": {
     "audience_end_user": "End user",
@@ -126,6 +163,7 @@
     "step_activation_failed": "{label}: installed, but it did not start: {error}",
     "step_ended": "{label} ended in state {state}.",
     "step_needs_parents": "{label}: needs further plugins first. Install it on its page and repeat the installation.",
+    "step_not_confirmed": "{label} was not confirmed, so nothing further was installed.",
     "step_of": "Step {current} of {total}",
     "step_updated_not_started": "{label}: updated, but not started. Activate it on its page and repeat the installation.",
     "step_validation_failed": "{label}: the input contains errors.",
@@ -185,6 +223,12 @@
     "to_hub": "To the hub",
     "to_local": "To local packages"
   },
+  "entity_overlap": {
+    "body": "Nothing ties an entity system to one plugin: once installed, both plugins can create and change the same entity nodes in the knowledge graph. Install only if you trust this plugin with that data.",
+    "line": "{system} is already written by {plugins}.",
+    "title": "Entity system already in use",
+    "unavailable": "Whether another plugin already writes the same entity systems could not be checked."
+  },
   "grant": {
     "apply": "Apply",
     "apply_hint": "Writes the complete consent set. Drift is removed.",
@@ -220,11 +264,27 @@
     "title": "Grants",
     "yes": "yes"
   },
+  "grant_agents": {
+    "already": "already granted",
+    "broad_body": "Granting {plugin} would give this agent access to every connected system. Confirm that on the orchestrator's plugin tab.",
+    "broad_title": "{agent}: access to every connected system needs a confirmation",
+    "done": "Granted to {agents}.",
+    "failed": "The grant to {agent} failed.",
+    "hint": "Installing gave {plugin} to no agent. Pick the agents that may use it. None are preselected.",
+    "load_failed": "The agents could not be loaded, so this plugin cannot be offered to an agent here.",
+    "load_failed_hint": "It is granted to no agent until you grant it on an orchestrator's page.",
+    "no_agents": "There is no agent yet. Create one on the Agents page, then grant it from there.",
+    "submit": "Grant to selected agents",
+    "title": "Grant to agents",
+    "to_plugin_tab": "Open plugin tab"
+  },
   "install": {
     "activation_failed_lead": "Installed, but the plugin did not start.",
     "already_provided": "This capability is already provided by {owner}. Installing a second provider is not possible – configure the existing one instead.",
     "blocked": "Installation blocked",
+    "configure_embedding": "Open embedding provider",
     "configure_provider": "Configure provider",
+    "configure_transcription": "Open transcription provider",
     "creating_job": "Creating the install job",
     "fetching": "Fetching and verifying the package",
     "from_registry": "{version} from {registry} · sha256 verified",
@@ -255,11 +315,23 @@
   },
   "kind": {
     "agent": "Agent",
+    "agent-template": "Agent template",
     "all": "All",
+    "archetype": "Archetype",
     "channel": "Channel",
     "extension": "Extension",
     "integration": "Integration",
+    "model": "Model",
+    "skill": "Skill",
+    "system-module": "System module",
     "tool": "Tool"
+  },
+  "legacy_kind": {
+    "agent_next": "Rebuild it in the Plugin Builder as a capability (tool or integration), then create the agent in the Agent Builder and grant it that capability.",
+    "agent_what": "This plugin is of the retired kind 'agent': a plugin with an agent of its own. idaria no longer runs such plugins, and accepts no new version of one.",
+    "extension_next": "Install a version that declares 'system-module' (infrastructure of idaria) or 'model' (a model provider) once its publisher provides one.",
+    "extension_what": "This plugin is of the retired kind 'extension'. It keeps running as a system module, but idaria accepts no new version of it under that kind.",
+    "title": "Legacy plugin"
   },
   "meta": {
     "app_version": "App version",
@@ -299,10 +371,24 @@
     "failed": "Connection failed. Try again.",
     "failed_reason": "Reason: {reason}"
   },
+  "packageless": {
+    "badge": "Package missing",
+    "body": "These are recorded as installed, but their package is no longer on this instance. They are not running, whatever status was last recorded for them.",
+    "hint": "Install the package again to bring an entry back, or uninstall the entry here. Nothing is removed automatically.",
+    "remove": "Uninstall entry",
+    "remove_body": "The entry, its configuration, its stored secrets and its grants are removed. There is no package to run, so nothing stops working. To use the plugin again, install its package anew.",
+    "remove_title": "Uninstall the entry {id}?",
+    "title": "{count, plural, one {One installed entry has no package.} other {# installed entries have no package.}}",
+    "unavailable": "Entries without a package could not be checked.",
+    "unavailable_hint": "The list of installed entries did not load. The catalog below is not affected.",
+    "version": "version {version}"
+  },
   "permission": {
+    "entity_systems": "Entity systems it may write: {systems}",
     "flows": "Runs credential flows",
     "graph": "Graph {access}",
     "memory": "Memory {access}",
+    "memory_trees": "Own memory trees: {trees}",
     "none": "None.",
     "oauth": "Acquires access through the OAuth broker",
     "outbound": "Outbound: {hosts}",
@@ -516,6 +602,13 @@
     "missing": "missing: {fields}",
     "update_available": "Update available"
   },
+  "system_module_confirm": {
+    "cancel": "Cancel",
+    "confirm": "Install system module",
+    "confirming": "Installing…",
+    "lead": "{plugin} is a system module: infrastructure of idaria itself that serves every agent and operator. It is attached to no agent. Install it only if you want this infrastructure on this instance.",
+    "title": "Install the system module {plugin}?"
+  },
   "title": {
     "install": "Install plugin",
     "list": "Plugins"
@@ -540,9 +633,19 @@
     "running": "Updating",
     "to": "Update to {version}"
   },
+  "update_confirm": {
+    "acknowledge": "I understand this cannot be undone for the moved tables.",
+    "intro": "This update changes more than the version. Confirm that you want it:",
+    "reason_becomes_archetype": "The plugin becomes an archetype plugin: it adds a kind of agent to this instance, and what those agents may do and never get is decided by the plugin, not by per-agent grants.",
+    "reason_descriptor_changed": "The plugin changes what agents of its archetype may do and what they never get.",
+    "reason_moves_database": "The plugin moves its tables into its own database schema. This happens once and cannot be undone: the version installed now cannot read them afterwards.",
+    "title": "Update {name} to {version}?",
+    "yes": "Update now"
+  },
   "upload": {
     "activation_failed": "Uploaded, but the running plugin did not restart.",
     "another": "Upload another package",
+    "confirm_archetype": "Update anyway",
     "confirm_downgrade": "Upload the older version anyway",
     "drop": "Drop ZIP",
     "drop_hint": "or choose a file · .zip only",

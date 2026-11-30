@@ -39,8 +39,9 @@ import {
 } from "@/lib/core/agent-builder";
 import { useResource } from "@/lib/use-resource";
 
+import { ArmOn } from "./arm-on";
 import { McpError } from "./mcp-error";
-import { parseToolList } from "./mcp-lib";
+import { existingBinding, parseToolList } from "./mcp-lib";
 
 const MAX_WRITE_RATE = 600;
 
@@ -199,6 +200,9 @@ export function BindingsPane() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
   const [saved, setSaved] = useState<PublicMcpKeyBinding>();
+  const [replaced, setReplaced] = useState(false);
+  const [conflict, setConflict] = useState<PublicMcpKeyBinding>();
+  const [armReplace, setArmReplace] = useState(false);
 
   const rate = Number(writeRate);
   const rateValid =
@@ -223,27 +227,43 @@ export function BindingsPane() {
     setError(undefined);
   };
 
-  const save = async () => {
-    setBusy(true);
-    setError(undefined);
-    setSaved(undefined);
-    // `enabled` stays out: saving must never re-arm a revoked key.
-    await upsertPublicMcpKeyBinding({
+  // `enabled` stays out: saving must never re-arm a revoked key.
+  const submit = (replace: boolean) =>
+    upsertPublicMcpKeyBinding({
       keyId: keyId.trim(),
       agentId: agentId.trim(),
       readTools: parseToolList(readTools),
       writeTools: parseToolList(writeTools),
       writeRateLimitPerMinute: rate,
-    })
-      .then(async ({ binding }) => {
-        setSaved(binding);
-        setKeyId("");
-        setReadTools("");
-        setWriteTools("");
-        await bindings.reload();
-        return binding;
-      })
-      .catch((cause: unknown) => setError(cause));
+      ...(replace ? { replace: true } : {}),
+    }).then(({ binding }) => binding);
+
+  const afterSave = async (binding: PublicMcpKeyBinding, replace: boolean) => {
+    setSaved(binding);
+    setReplaced(replace);
+    setKeyId("");
+    setReadTools("");
+    setWriteTools("");
+    await bindings.reload();
+  };
+
+  const save = async () => {
+    setBusy(true);
+    setError(undefined);
+    setSaved(undefined);
+    setReplaced(false);
+    await submit(false)
+      .then((binding) => afterSave(binding, false))
+      .catch((cause: unknown) => {
+        // The form stays as typed: the operator decides in the dialog.
+        const stored = existingBinding(cause);
+        if (stored) {
+          setConflict(stored);
+          setArmReplace(true);
+          return;
+        }
+        setError(cause);
+      });
     setBusy(false);
   };
 
@@ -333,6 +353,9 @@ export function BindingsPane() {
               {t("binding.parked_save_text")}
             </InlineNotice>
           )}
+          {saved && replaced && (
+            <Status tone="ok">{t("binding.replaced")}</Status>
+          )}
           {saved && (
             <Warnings keyId={saved.keyId} warnings={saved.warnings ?? []} />
           )}
@@ -348,6 +371,39 @@ export function BindingsPane() {
             </Button>
           </Row>
           {Boolean(error) && <McpError error={error} />}
+          {/* A key has one binding; saving over it replaces agent, tools and
+              budget, so that is confirmed with what would be lost. */}
+          <ConfirmAction
+            level={1}
+            tone="warn"
+            title={t("confirm.binding_replace_title")}
+            confirmLabel={t("button.replace_binding")}
+            trigger={({ start }) => (
+              <ArmOn
+                armed={armReplace}
+                start={start}
+                onArmed={() => setArmReplace(false)}
+              />
+            )}
+            onConfirm={() =>
+              submit(true).then((binding) => afterSave(binding, true))
+            }
+          >
+            <Stack gap={8}>
+              <Hint>
+                {t("confirm.binding_replace_text", {
+                  key: conflict?.keyId ?? "",
+                  agent: conflict?.agentId ?? "",
+                })}
+              </Hint>
+              <Code size={12} color="text">
+                {[
+                  ...(conflict?.readTools ?? []),
+                  ...(conflict?.writeTools ?? []),
+                ].join(", ") || t("binding.none")}
+              </Code>
+            </Stack>
+          </ConfirmAction>
         </Stack>
       </Pane>
 

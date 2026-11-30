@@ -33,6 +33,8 @@ import {
 import { deriveInitials } from "@/lib/core/plugin-initials";
 import type { Plugin, StoreGetResponse } from "@/lib/core/store-types";
 
+import { type UpdateReason, updateRefusalReasons } from "./install-confirm";
+import { UpdateReasonList } from "./install-confirm-body";
 import type { PluginSituation } from "./plugin-situation";
 import {
   ActivationNotice,
@@ -140,6 +142,10 @@ export function PluginHeader({
     todo?: string;
   } | null>(null);
   const [armed, setArmed] = useState<"uninstall" | "remove" | null>(null);
+  const [updateReasons, setUpdateReasons] = useState<UpdateReason[] | null>(
+    null,
+  );
+  const [armUpdate, setArmUpdate] = useState(false);
   const [alsoDelete, setAlsoDelete] = useState(false);
 
   const test = async () => {
@@ -149,11 +155,15 @@ export function PluginHeader({
     setTesting(false);
   };
 
-  const update = async () => {
+  const update = async (confirmArchetype = false) => {
     if (!plugin.available_version) return;
     setUpdating(true);
     setUpdateFailure(null);
-    await installFromRegistry(plugin.id, plugin.available_version)
+    await installFromRegistry(
+      plugin.id,
+      plugin.available_version,
+      confirmArchetype ? { confirmArchetype: true } : {},
+    )
       .then((result) => {
         const activation = parseActivationResult(result.activation);
         if (activation?.state === "errored") {
@@ -171,13 +181,21 @@ export function PluginHeader({
         }
         return result;
       })
-      .catch((cause: unknown) =>
+      .catch((cause: unknown) => {
+        // #2088: an update that changes what the plugin is to the instance
+        // is refused until the operator confirms it.
+        const reasons = confirmArchetype ? null : updateRefusalReasons(cause);
+        if (reasons) {
+          setUpdateReasons(reasons);
+          setArmUpdate(true);
+          return;
+        }
         setUpdateFailure({
           kind: "error",
           error: cause,
           ...(storeError(cause) ? { what: storeError(cause) } : {}),
-        }),
-      );
+        });
+      });
     await onReload();
     setUpdating(false);
   };
@@ -402,6 +420,26 @@ export function PluginHeader({
             />
           )}
         </Stack>
+      </ConfirmAction>
+      <ConfirmAction
+        level={updateReasons?.includes("moves_database") ? 2 : 1}
+        tone="warn"
+        title={t("update_confirm.title", {
+          name: plugin.name,
+          version: plugin.available_version ?? "",
+        })}
+        confirmLabel={t("update_confirm.yes")}
+        acknowledgeLabel={t("update_confirm.acknowledge")}
+        trigger={({ start }) => (
+          <ArmOn
+            armed={armUpdate}
+            start={start}
+            onArmed={() => setArmUpdate(false)}
+          />
+        )}
+        onConfirm={() => update(true)}
+      >
+        <UpdateReasonList reasons={updateReasons ?? []} />
       </ConfirmAction>
       <ConfirmAction
         level={2}

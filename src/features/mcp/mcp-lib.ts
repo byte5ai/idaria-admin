@@ -10,6 +10,7 @@ import {
   type McpDiscoveredTool,
   type McpGrantMatrixRow,
   type McpServerNode,
+  type PublicMcpKeyBinding,
 } from "@/lib/core/agent-builder";
 import { ApiError } from "@/lib/core/api";
 
@@ -180,4 +181,25 @@ export function flowSteps(
     if (done) return { label, state: "done" };
     return { label, state: index === current ? "current" : "pending" };
   });
+}
+
+/**
+ * #1949: a key has one binding, so saving for a key that already has one is a
+ * 409 `binding_exists` that carries what is stored. `null` for any other
+ * error, or when the body names no binding.
+ */
+export function existingBinding(error: unknown): PublicMcpKeyBinding | null {
+  if (
+    !(error instanceof ApiError) ||
+    error.status !== 409 ||
+    error.code !== "binding_exists"
+  ) {
+    return null;
+  }
+  try {
+    const body = JSON.parse(error.body) as { binding?: PublicMcpKeyBinding };
+    return body.binding ?? null;
+  } catch {
+    return null;
+  }
 }

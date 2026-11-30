@@ -64,13 +64,17 @@ function access(
 
 export function ManifestSection({
   perms,
+  overlaps,
 }: {
   perms: PluginPermissionsSummary;
+  overlaps?: ReactNode;
 }) {
   const t = useTranslations("plugins");
   const memory = access(t, perms.memory_reads, perms.memory_writes);
   const graph = access(t, perms.graph_reads, perms.graph_writes);
   const paths = perms.public_paths ?? [];
+  const memoryTrees = perms.memory_trees ?? [];
+  const entitySystems = perms.graph_entity_systems ?? [];
   const empty =
     !memory &&
     !graph &&
@@ -79,6 +83,8 @@ export function ManifestSection({
     !perms.flows &&
     !perms.acquires_oauth &&
     !perms.sql &&
+    memoryTrees.length === 0 &&
+    entitySystems.length === 0 &&
     paths.length === 0;
   return (
     <SideSection title={t("permission.title")}>
@@ -86,6 +92,7 @@ export function ManifestSection({
         <Hint>{t("permission.none")}</Hint>
       ) : (
         <Stack gap={10}>
+          {overlaps}
           {memory && (
             <PermissionRow icon="brain">
               {t("permission.memory", { access: memory })}
@@ -94,6 +101,18 @@ export function ManifestSection({
           {graph && (
             <PermissionRow icon="graph">
               {t("permission.graph", { access: graph })}
+            </PermissionRow>
+          )}
+          {memoryTrees.length > 0 && (
+            <PermissionRow icon="brain">
+              {t("permission.memory_trees", { trees: memoryTrees.join(", ") })}
+            </PermissionRow>
+          )}
+          {entitySystems.length > 0 && (
+            <PermissionRow icon="graph">
+              {t("permission.entity_systems", {
+                systems: entitySystems.join(", "),
+              })}
             </PermissionRow>
           )}
           {perms.network_outbound.length > 0 && (

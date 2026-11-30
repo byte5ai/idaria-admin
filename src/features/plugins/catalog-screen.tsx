@@ -40,6 +40,7 @@ import {
   parseQuery,
   SOURCES,
 } from "./catalog-params";
+import { PackagelessEntries } from "./packageless-entries";
 import { PluginCard } from "./plugin-card";
 import { usePluginSituation } from "./plugin-situation";
 import { TechnicalDetail } from "./plugin-text";
@@ -413,7 +414,10 @@ export function CatalogScreen({
           aria-label={t("catalog.kind_label")}
           value={kind}
           onChange={goKind}
-          options={KINDS.map((value) => ({
+          options={KINDS.filter(
+            (value) =>
+              value === "all" || value === kind || (counts[value] ?? 0) > 0,
+          ).map((value) => ({
             value,
             label: t(`kind.${value}`),
             count: catalog.data
@@ -424,6 +428,7 @@ export function CatalogScreen({
           }))}
         />
       </Row>
+      {source === "installed" && <PackagelessEntries />}
       {source === "hub" && !catalog.error && failed.length > 0 && (
         <RegistryNotices failed={failed} healthy={healthy} />
       )}

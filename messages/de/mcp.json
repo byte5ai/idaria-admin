@@ -48,7 +48,8 @@
     "revoke": "Widerrufen",
     "restore": "Zugriff wiederherstellen",
     "edit": "Bearbeiten",
-    "save_binding": "Bindung speichern"
+    "save_binding": "Bindung speichern",
+    "replace_binding": "Bindung ersetzen"
   },
   "column": {
     "server": "Server",
@@ -273,7 +274,8 @@
     "warning_key_id_unknown": "Einen API-Key mit dieser ID gibt es nicht. Die Bindung ist gespeichert, erreicht aber nichts. Prüfe die ID auf Tippfehler.",
     "warning_agent_id_unknown": "Diese Bindung nennt einen Agent, den es nicht mehr gibt. Sie erreicht nichts.",
     "parked_save_title": "Dieser Key ist widerrufen.",
-    "parked_save_text": "Speichern ändert die Bindung, reaktiviert den Key aber nicht. Das geht nur über „Zugriff wiederherstellen“."
+    "parked_save_text": "Speichern ändert die Bindung, reaktiviert den Key aber nicht. Das geht nur über „Zugriff wiederherstellen“.",
+    "replaced": "Die bisherige Bindung dieses Keys wurde ersetzt."
   },
   "audit": {
     "filter": "Nach Server filtern",
@@ -302,7 +304,9 @@
     "binding_revoke_title": "Bindung widerrufen?",
     "binding_revoke_text": "Der Key {key} erreicht ab sofort nichts mehr. Die Bindung bleibt sichtbar und geparkt.",
     "binding_restore_title": "Zugriff wiederherstellen?",
-    "binding_restore_text": "Der Key {key} erhält diese Tools sofort zurück:"
+    "binding_restore_text": "Der Key {key} erhält diese Tools sofort zurück:",
+    "binding_replace_title": "Bestehende Bindung ersetzen?",
+    "binding_replace_text": "Der Key {key} ist bereits an {agent} gebunden. Speichern ersetzt Agent, Tools und Schreib-Budget dieser Bindung. Bisherige Tools:"
   },
   "error": {
     "servers_failed": "MCP-Server konnten nicht geladen werden.",
@@ -371,5 +375,34 @@
     "count": "{servers, plural, other {# Server}}, {tools, plural, one {# Tool} other {# Tools}}.",
     "needs_ack": "{count, plural, one {Ein Tool wartet auf Quittung.} other {# Tools warten auf Quittung.}}",
     "needs_auth": "{count, plural, one {{name} braucht eine Autorisierung.} other {# Server brauchen eine Autorisierung.}}"
+  },
+  "headers": {
+    "title": "Request-Header",
+    "description": "Statische Header, die mit jeder Anfrage gesendet werden, zum Beispiel ein API-Key in x-api-key oder Authorization: Bearer …. Ein als geheim markierter Header wird verschlüsselt im Vault gespeichert und nie wieder angezeigt; lass das Feld leer, um den gespeicherten Wert zu behalten. Nimm für einen Key lieber einen Header als die Endpunkt-URL: Eine Fehlermeldung des Servers kann die URL zitieren.",
+    "name": "Header-Name",
+    "name_placeholder": "x-api-key",
+    "value": "Header-Wert",
+    "value_placeholder": "Wert",
+    "secret": "Geheim",
+    "secret_stored": "gespeichert – leer lassen zum Behalten",
+    "secret_placeholder": "geheimen Wert eingeben",
+    "add": "Header hinzufügen",
+    "remove": "Header entfernen",
+    "save": "Header speichern",
+    "saved": "Gespeichert",
+    "empty": "Keine Header gesetzt.",
+    "load_failed": "Die Header ließen sich nicht laden.",
+    "error": {
+      "header_name_invalid": "Ein Header-Name darf nur Buchstaben, Ziffern und - _ . ! # $ % & ' * + ^ ` | ~ enthalten.",
+      "header_name_reserved": "Diesen Header setzt der MCP-Transport selbst (zum Beispiel Content-Type, Accept, Host).",
+      "header_name_duplicate": "Ein Header steht doppelt in der Liste.",
+      "header_value_invalid": "Ein Header-Wert darf keinen Zeilenumbruch enthalten und höchstens 8192 Zeichen lang sein.",
+      "header_value_required": "Ein nicht geheimer Header braucht einen Wert.",
+      "header_secret_required": "Ein neuer geheimer Header braucht einen Wert.",
+      "headers_too_many": "Ein Server hat höchstens 20 Header.",
+      "headers_invalid": "Die Header-Liste ließ sich nicht lesen. Lade die Seite neu und versuche es noch einmal.",
+      "headers_not_supported": "Ein stdio-Server bekommt seine Zugangsdaten als Config-Felder, nicht als Header.",
+      "secrets_unavailable": "Es ist kein Vault konfiguriert, daher lassen sich keine geheimen Header speichern."
+    }
   }
 }
