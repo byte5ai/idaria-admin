@@ -15,7 +15,19 @@ const extraDevOrigins = (process.env["ADMIN_DEV_ORIGINS"] ?? "")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+/**
+ * `*.dev.tsx` route files (the design-preview and design-kit pages) exist only
+ * outside production. `next build` leaves the extension out, so those routes
+ * and everything only they import (the boards with their sample data) never
+ * reach `.next`; `next dev` keeps them.
+ */
+const IS_PRODUCTION = process.env["NODE_ENV"] === "production";
+const PAGE_EXTENSIONS = IS_PRODUCTION
+  ? ["tsx", "ts"]
+  : ["tsx", "ts", "dev.tsx", "dev.ts"];
+
 const config: NextConfig = {
+  pageExtensions: PAGE_EXTENSIONS,
   reactStrictMode: true,
   poweredByHeader: false,
   output: "standalone",

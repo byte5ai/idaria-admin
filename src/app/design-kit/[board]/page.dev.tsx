@@ -21,7 +21,6 @@ export default async function DesignKitPage({
 }: {
   params: Promise<{ board: string }>;
 }) {
-  if (process.env.NODE_ENV === "production") notFound();
   const { board } = await params;
   if (!Object.hasOwn(BOARDS, board)) notFound();
   const Board = BOARDS[board] as ComponentType;
