@@ -38,7 +38,8 @@
     "fly": "Fly.io",
     "fly_order": "In dieser Reihenfolge: Die Middleware fährt beim Start die Migrationen, erst ihre neue Version abwarten, dann die Admin-UI nachziehen.",
     "fly_pin": "Danach die image-Zeile in der fly.toml anpassen: --image gilt nur für diesen Deploy.",
-    "docs": "Kubernetes und andere Plattformen: siehe <code>docs/upgrading.md</code>."
+    "docs": "Kubernetes und andere Plattformen: siehe <code>docs/upgrading.md</code>.",
+    "no_target": "Es gibt kein neueres Release als die laufende Version, deshalb steht in den Befehlen vX.Y.Z. Setze die Version ein, die laufen soll."
   },
   "confirm": {
     "title": "Auf {version} aktualisieren?",

@@ -40,6 +40,7 @@ import {
   deriveOutcome,
   type InflightUpdate,
 } from "./update-failure";
+import { manualUpdateTarget } from "./update-manual";
 import { type PollingInfo, UpdateProgressModal } from "./update-progress-modal";
 
 const IDLE_POLL_MS = 30_000;
@@ -139,15 +140,14 @@ function StatusLine({ status }: { status: UpdateStatus }) {
 
 function ManualInstructions({
   status,
-  target,
   webUiApp,
 }: {
   status: UpdateStatus;
-  target: string;
   webUiApp?: string;
 }) {
   const t = useTranslations("system_update");
-  const version = target.length > 0 ? target : "vX.Y.Z";
+  const target = manualUpdateTarget(status);
+  const version = target ?? "vX.Y.Z";
   const onFly = status.platform?.kind === "fly";
   const middlewareApp = status.platform?.appName ?? "<middleware-app>";
   const uiApp = webUiApp ?? "<web-ui-app>";
@@ -161,6 +161,7 @@ function ManualInstructions({
   return (
     <Pane title={t("manual.pane")} description={t("manual.hint")}>
       <Stack>
+        {target === null && <Hint>{t("manual.no_target")}</Hint>}
         <Stack gap={6}>
           <span className="text-13 font-medium text-meta">
             {t("manual.compose")}
@@ -556,11 +557,7 @@ export function UpdateScreen({ webUiApp }: { webUiApp?: string }) {
       {status !== null &&
         !status.executor.configured &&
         status.platform?.kind !== "desktop" && (
-          <ManualInstructions
-            status={status}
-            target={target}
-            webUiApp={webUiApp}
-          />
+          <ManualInstructions status={status} webUiApp={webUiApp} />
         )}
 
       {status?.auditAvailable === true && history.length > 0 && (
