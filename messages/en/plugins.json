@@ -223,6 +223,12 @@
     "to_hub": "To the hub",
     "to_local": "To local packages"
   },
+  "entity_overlap": {
+    "body": "Nothing ties an entity system to one plugin: once installed, both plugins can create and change the same entity nodes in the knowledge graph. Install only if you trust this plugin with that data.",
+    "line": "{system} is already written by {plugins}.",
+    "title": "Entity system already in use",
+    "unavailable": "Whether another plugin already writes the same entity systems could not be checked."
+  },
   "grant": {
     "apply": "Apply",
     "apply_hint": "Writes the complete consent set. Drift is removed.",
@@ -262,7 +268,9 @@
     "activation_failed_lead": "Installed, but the plugin did not start.",
     "already_provided": "This capability is already provided by {owner}. Installing a second provider is not possible – configure the existing one instead.",
     "blocked": "Installation blocked",
+    "configure_embedding": "Open embedding provider",
     "configure_provider": "Configure provider",
+    "configure_transcription": "Open transcription provider",
     "creating_job": "Creating the install job",
     "fetching": "Fetching and verifying the package",
     "from_registry": "{version} from {registry} · sha256 verified",
@@ -303,6 +311,13 @@
     "skill": "Skill",
     "system-module": "System module",
     "tool": "Tool"
+  },
+  "legacy_kind": {
+    "agent_next": "Rebuild it in the Plugin Builder as a capability (tool or integration), then create the agent in the Agent Builder and grant it that capability.",
+    "agent_what": "This plugin is of the retired kind 'agent': a plugin with an agent of its own. idaria no longer runs such plugins, and accepts no new version of one.",
+    "extension_next": "Install a version that declares 'system-module' (infrastructure of idaria) or 'model' (a model provider) once its publisher provides one.",
+    "extension_what": "This plugin is of the retired kind 'extension'. It keeps running as a system module, but idaria accepts no new version of it under that kind.",
+    "title": "Legacy plugin"
   },
   "meta": {
     "app_version": "App version",
@@ -355,9 +370,11 @@
     "version": "version {version}"
   },
   "permission": {
+    "entity_systems": "Entity systems it may write: {systems}",
     "flows": "Runs credential flows",
     "graph": "Graph {access}",
     "memory": "Memory {access}",
+    "memory_trees": "Own memory trees: {trees}",
     "none": "None.",
     "oauth": "Acquires access through the OAuth broker",
     "outbound": "Outbound: {hosts}",

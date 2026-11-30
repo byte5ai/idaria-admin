@@ -34,6 +34,10 @@ import type {
 
 import { DependencyChain } from "./dependency-chain";
 import { GrantStep, hasGrantsToAsk } from "./grant-step";
+import {
+  EntitySystemOverlapNotice,
+  useEntitySystemOverlaps,
+} from "./entity-system-overlap-notice";
 import { type InstallRefusal, installRefusal } from "./install-confirm";
 import {
   InstallRefusalBody,
@@ -124,6 +128,7 @@ export function InstallFlow({
 }) {
   const t = useTranslations("plugins");
   const storeError = useStoreErrorText();
+  const { overlaps, unavailable } = useEntitySystemOverlaps(plugin);
   const refusalTitle = useRefusalTitle();
   const refusalConfirmLabel = useRefusalConfirmLabel();
   const remote = Boolean(plugin.source);
@@ -429,6 +434,10 @@ export function InstallFlow({
         )}
         {job && (
           <>
+            <EntitySystemOverlapNotice
+              overlaps={overlaps}
+              unavailable={unavailable}
+            />
             {guide && (
               <Callout title={t("install.guide")}>
                 <PluginMarkdown source={guide} />

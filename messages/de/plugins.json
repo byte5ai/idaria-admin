@@ -223,6 +223,12 @@
     "to_hub": "Zum Hub",
     "to_local": "Zu den lokalen Paketen"
   },
+  "entity_overlap": {
+    "body": "Nichts bindet ein Entity-System an ein einzelnes Plugin: Nach der Installation können beide Plugins dieselben Entity-Knoten im Wissensgraphen anlegen und ändern. Installiere es nur, wenn du diesem Plugin diese Daten anvertraust.",
+    "line": "{system} wird bereits von {plugins} geschrieben.",
+    "title": "Entity-System bereits belegt",
+    "unavailable": "Ob ein anderes Plugin dieselben Entity-Systeme schon schreibt, ließ sich nicht prüfen."
+  },
   "grant": {
     "apply": "Anwenden",
     "apply_hint": "Schreibt die vollständige Zustimmungsmenge. Drift wird dabei entfernt.",
@@ -262,7 +268,9 @@
     "activation_failed_lead": "Installiert, aber das Plugin ist nicht gestartet.",
     "already_provided": "Diese Capability wird bereits von {owner} bereitgestellt. Ein zweiter Provider lässt sich nicht installieren – konfiguriere stattdessen den vorhandenen.",
     "blocked": "Installation blockiert",
+    "configure_embedding": "Embedding-Anbieter öffnen",
     "configure_provider": "Provider konfigurieren",
+    "configure_transcription": "Transkriptions-Anbieter öffnen",
     "creating_job": "Installationsjob wird angelegt",
     "fetching": "Paket wird geholt und geprüft",
     "from_registry": "{version} aus {registry} · sha256 geprüft",
@@ -303,6 +311,13 @@
     "skill": "Skill",
     "system-module": "Systemmodul",
     "tool": "Tool"
+  },
+  "legacy_kind": {
+    "agent_next": "Bau es im Plugin Builder als Fähigkeit (Tool oder Integration) neu, leg dann im Agent Builder den Agenten an und gib ihm diese Fähigkeit.",
+    "agent_what": "Dieses Plugin hat die ausgemusterte Art 'agent': ein Plugin mit eigenem Agenten. idaria führt solche Plugins nicht mehr aus und nimmt keine neue Version davon an.",
+    "extension_next": "Installiere eine Version mit 'system-module' (Infrastruktur von idaria) oder 'model' (ein Modell-Anbieter), sobald der Herausgeber sie anbietet.",
+    "extension_what": "Dieses Plugin hat die ausgemusterte Art 'extension'. Es läuft als Systemmodul weiter, aber idaria nimmt keine neue Version mit dieser Art an.",
+    "title": "Altbestand"
   },
   "meta": {
     "app_version": "App-Version",
@@ -355,9 +370,11 @@
     "version": "Version {version}"
   },
   "permission": {
+    "entity_systems": "Entity-Systeme, die es schreiben darf: {systems}",
     "flows": "Führt Credential-Flows aus",
     "graph": "Graph {access}",
     "memory": "Gedächtnis {access}",
+    "memory_trees": "Eigene Memory-Ordner: {trees}",
     "none": "Keine.",
     "oauth": "Holt Zugang über den OAuth-Broker",
     "outbound": "Ausgehend: {hosts}",
