@@ -28,7 +28,9 @@
     "open_fix": "Go there",
     "support_details": "Details for support",
     "support_id": "Support ID {id}",
-    "unknown_failure": "That request failed, and the server sent no code this page can explain."
+    "unknown_failure": "That request failed, and the server sent no code this page can explain.",
+    "too_large": "The file is too large: this admin UI passes on at most {size} MB per request.",
+    "too_large_next": "Pick a smaller file. Nothing was uploaded."
   },
   "error_help": {
     "admin_users": {
