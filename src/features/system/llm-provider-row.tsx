@@ -27,7 +27,7 @@ import {
   verifyProvider,
 } from "@/lib/core/api";
 import { serverFieldErrors } from "@/lib/core/api-error-message";
-import { isErrorHelpCode } from "@/lib/core/error-help";
+import { isErrorHelpCode, resolveErrorHelp } from "@/lib/core/error-help";
 import { deriveInitials } from "@/lib/core/plugin-initials";
 
 import { useRelativeTime } from "./format";
@@ -144,6 +144,7 @@ function useMetaLine(
   now: number | null,
 ): ReactNode[] {
   const t = useTranslations("system_llm");
+  const tGlobal = useTranslations("global");
   const ago = useRelativeTime();
   const format = useFormatter();
   const parts: ReactNode[] = [];
@@ -162,8 +163,15 @@ function useMetaLine(
   }
 
   if (provider.status === "invalid") {
+    // The code resolves to a sentence (old UI: `ErrorHelp`); an unknown code,
+    // or a pre-code middleware's English sentence, stays raw.
+    const help = resolveErrorHelp(provider.verifyErrorCode, (key) =>
+      tGlobal(key.replace(/^errorHelp\./, "error_help.")),
+    );
     const reason = provider.verifyErrorCode ?? provider.verifyError;
-    if (reason) {
+    if (help) {
+      parts.push(`${help.what} ${help.next}`);
+    } else if (reason) {
       parts.push(
         t.rich("provider.reason", {
           reason,
