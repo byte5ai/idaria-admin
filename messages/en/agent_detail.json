@@ -95,7 +95,10 @@
     "triage_default": "Provider's fast model",
     "simple_default": "Same as the main model",
     "catalog_unavailable": "The model catalog is not available right now. Stored values stay visible.",
-    "save": "Save routing"
+    "save": "Save routing",
+    "blocked": {
+      "main_required": "Triage needs a main model: the triage model sends the harder turns there. Pick one, or switch to One model."
+    }
   },
   "model": {
     "stale": "{model} (no longer offered by any provider)"

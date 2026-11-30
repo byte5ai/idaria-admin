@@ -29,7 +29,9 @@ import { useResource } from "@/lib/use-resource";
 import {
   platformDefaultModelOf,
   policyOverridesRouting,
+  routingBlocker,
   routingConfigOf,
+  routingDirty,
   type RoutingDraft,
   routingDraftOf,
 } from "./model-routing-logic";
@@ -57,9 +59,8 @@ function Form({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const dirty =
-    JSON.stringify(routingConfigOf(draft)) !==
-    JSON.stringify(routingConfigOf(saved));
+  const dirty = routingDirty(draft, saved);
+  const blocker = routingBlocker(draft);
   useReportUnsaved("model-routing", dirty);
 
   const platformDefault = platformDefaultModelOf(agent);
@@ -77,7 +78,15 @@ function Form({
   }
 
   const field = (key: "main" | "triage" | "simple", fallback: string) => (
-    <Field label={t(`routing.${key}`)} hint={t(`routing.${key}_hint`)}>
+    <Field
+      label={t(`routing.${key}`)}
+      hint={t(`routing.${key}_hint`)}
+      error={
+        key === "main" && blocker !== null
+          ? t(`routing.blocked.${blocker}`)
+          : undefined
+      }
+    >
       <ModelSelect
         label={t(`routing.${key}`)}
         value={draft[key]}
@@ -122,7 +131,7 @@ function Form({
       <Row>
         <Button
           variant="primary"
-          disabled={!dirty}
+          disabled={!dirty || blocker !== null}
           loading={busy}
           onClick={() => void save()}
         >

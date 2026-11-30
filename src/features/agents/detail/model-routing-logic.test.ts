@@ -7,7 +7,9 @@ import {
   isStaleModel,
   platformDefaultModelOf,
   policyOverridesRouting,
+  routingBlocker,
   routingConfigOf,
+  routingDirty,
   routingDraftOf,
 } from "./model-routing-logic";
 
@@ -63,5 +65,21 @@ describe("model routing logic", () => {
     expect(isStaleModel("m1", models)).toBe(false);
     expect(isStaleModel("latest", models)).toBe(false);
     expect(isStaleModel("gone", models)).toBe(true);
+  });
+});
+
+describe("routing save rules", () => {
+  const empty = routingDraftOf(null);
+  it("blocks triage without a main model", () => {
+    expect(routingBlocker({ ...empty, mode: "triage" })).toBe("main_required");
+    expect(routingBlocker({ ...empty, mode: "triage", main: "m" })).toBeNull();
+    expect(routingBlocker(empty)).toBeNull();
+  });
+  it("counts a triage draft without main as unsaved", () => {
+    expect(routingDirty({ ...empty, mode: "triage" }, empty)).toBe(false);
+    expect(routingDirty({ ...empty, mode: "triage", triage: "t" }, empty)).toBe(
+      true,
+    );
+    expect(routingDirty({ ...empty, main: "m" }, empty)).toBe(true);
   });
 });

@@ -95,7 +95,10 @@
     "triage_default": "Schnelles Modell des Providers",
     "simple_default": "Wie das Hauptmodell",
     "catalog_unavailable": "Der Modellkatalog ist gerade nicht verfügbar. Gespeicherte Werte bleiben sichtbar.",
-    "save": "Routing speichern"
+    "save": "Routing speichern",
+    "blocked": {
+      "main_required": "Triage braucht ein Hauptmodell: Dorthin schickt das Triage-Modell die schwierigeren Turns. Wähle eines oder stelle auf Ein Modell um."
+    }
   },
   "model": {
     "stale": "{model} (von keinem Provider mehr angeboten)"

@@ -44,6 +44,37 @@ export function routingConfigOf(
 }
 
 /**
+ * Whether the draft is a change against what is stored. Compared on the
+ * draft, not the body: a triage draft without a main model has no body yet,
+ * but it is still unsaved input the person must be told about.
+ */
+export function routingDirty(
+  draft: RoutingDraft,
+  saved: RoutingDraft,
+): boolean {
+  const norm = (value: RoutingDraft) => {
+    const main = value.main.trim();
+    const triage = value.mode === "triage" ? value.triage.trim() : "";
+    const simple = value.mode === "triage" ? value.simple.trim() : "";
+    // Without main and triage settings nothing is stored, whatever the mode.
+    const empty = main === "" && triage === "" && simple === "";
+    return empty ? "" : JSON.stringify([value.mode, main, triage, simple]);
+  };
+  return norm(draft) !== norm(saved);
+}
+
+/**
+ * Why the draft cannot be saved. The kernel refuses a routing without a main
+ * model (`validateModelRoutingShape`: "modelRouting.main is required"), and
+ * dropping the routing instead would silently lose triage mode.
+ */
+export function routingBlocker(draft: RoutingDraft): "main_required" | null {
+  return draft.mode === "triage" && draft.main.trim() === ""
+    ? "main_required"
+    : null;
+}
+
+/**
  * #1901 — the model an empty main means: the one the registry runs the agent
  * on, as long as nothing of the agent's own decides it.
  */
