@@ -33,6 +33,10 @@ export type ShellApi = {
   models: readonly BuilderModelInfo[];
   choice: PendingChoice | null;
   answerChoice: (value: string) => Promise<void>;
+  /** Answers the pending question in the operator's own words. */
+  answerChoiceText: (answer: string) => Promise<void>;
+  /** Closes the pending question without an answer. */
+  dismissChoice: () => Promise<void>;
   choiceBusy: boolean;
   autoFix: AutoFixState | null;
   dismissAutoFix: () => void;
@@ -47,6 +51,7 @@ export type ShellApi = {
   showPreview: () => void;
   mode: ViewMode;
   openSection: (section: string, params?: Record<string, string>) => void;
+  openSettings: () => void;
 };
 
 const ShellContext = createContext<ShellApi | null>(null);

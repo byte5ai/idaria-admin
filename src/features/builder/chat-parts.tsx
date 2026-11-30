@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { RefObject } from "react";
+import { type RefObject, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -11,6 +11,7 @@ import {
   ErrorBlock,
   IconButton,
   InlineNotice,
+  TextInput,
   TextLink,
 } from "@/components/ui";
 import { stripCitationMarkers } from "@/lib/core/citations";
@@ -78,19 +79,31 @@ export function AgentVoice({ text }: { text: string }) {
   );
 }
 
+/** Most characters the server takes as a free-text answer. */
+const ANSWER_MAX = 2000;
+
 export function ChoiceCard({
   question,
   rationale,
   options,
   disabled,
   onChoose,
+  onAnswer,
+  onDismiss,
 }: {
   question: string;
   rationale?: string;
-  options: readonly { value: string; label: string }[];
+  options: readonly { value: string; label: string; description?: string }[];
   disabled: boolean;
   onChoose: (value: string) => void;
+  /** Answers in the operator's own words instead of an option. */
+  onAnswer?: (answer: string) => void;
+  /** Closes the question without an answer. */
+  onDismiss?: () => void;
 }) {
+  const t = useTranslations("builder");
+  const [answer, setAnswer] = useState("");
+  const trimmed = answer.trim();
   return (
     <div className="flex flex-col gap-10 rounded-12 border border-line-strong bg-lit px-16 py-14">
       <span className="text-15 text-ink">{question}</span>
@@ -109,6 +122,37 @@ export function ChoiceCard({
           </Button>
         ))}
       </div>
+      {(onAnswer || onDismiss) && (
+        <form
+          className="flex flex-wrap items-center gap-6"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (trimmed && onAnswer) onAnswer(trimmed);
+          }}
+        >
+          {onAnswer && (
+            <>
+              <TextInput
+                aria-label={t("choice.answer_label")}
+                placeholder={t("choice.answer_label")}
+                maxLength={ANSWER_MAX}
+                value={answer}
+                disabled={disabled}
+                onChange={(event) => setAnswer(event.target.value)}
+                className="min-w-200 flex-1"
+              />
+              <Button type="submit" disabled={disabled || trimmed.length === 0}>
+                {t("choice.send")}
+              </Button>
+            </>
+          )}
+          {onDismiss && (
+            <Button variant="ghost" disabled={disabled} onClick={onDismiss}>
+              {t("choice.dismiss")}
+            </Button>
+          )}
+        </form>
+      )}
     </div>
   );
 }
@@ -117,9 +161,12 @@ export function ChoiceCard({
 export function WorkingLine({
   text,
   onStop,
+  stopping = false,
 }: {
   text: string;
   onStop: () => void;
+  /** Stop was pressed and the server is ending the turn. */
+  stopping?: boolean;
 }) {
   const t = useTranslations("builder");
   return (
@@ -127,8 +174,14 @@ export function WorkingLine({
       <AgentDot label={text} />
       <span className="text-15 text-ink">{text}</span>
       <span className="flex-1" />
-      <Button variant="ghost" size={32} icon="pause" onClick={onStop}>
-        {t("button.stop")}
+      <Button
+        variant="ghost"
+        size={32}
+        icon="pause"
+        disabled={stopping}
+        onClick={onStop}
+      >
+        {stopping ? t("chat.stopping") : t("button.stop")}
       </Button>
     </div>
   );
@@ -218,6 +271,22 @@ export function FailureNotice({ failure }: { failure: ChatFailure }) {
         <InlineNotice tone="down" title={t("failure.resume")}>
           {failure.message}
         </InlineNotice>
+      );
+    case "timeout":
+      return (
+        <InlineNotice tone="down" title={t("failure.timeout")}>
+          {t("failure.timeout_detail")}
+        </InlineNotice>
+      );
+    case "busy":
+      return (
+        <InlineNotice tone="info" title={t("failure.busy")}>
+          {t("failure.busy_detail")}
+        </InlineNotice>
+      );
+    case "stop_failed":
+      return (
+        <ErrorBlock error={failure.error} what={t("failure.stop_failed")} />
       );
     case "connection":
       return (

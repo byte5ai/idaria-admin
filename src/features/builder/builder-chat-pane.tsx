@@ -56,7 +56,7 @@ function Telemetry() {
   const t = useTranslations("builder");
   const format = useFormatter();
   const { draft } = useWorkspace();
-  const { turn } = useShell();
+  const { turn, choice } = useShell();
   const now = useNow(1000, turn.inflight);
   if (!turn.inflight) return null;
   const { liveness, usage } = turn;
@@ -64,7 +64,10 @@ function Telemetry() {
     turn.startedAt !== null && now !== null
       ? formatClock((now - turn.startedAt) / 1000)
       : "0:00";
-  const stuck = (liveness?.sinceLastActivityMs ?? 0) >= STUCK_AFTER_MS;
+  // A turn that waits for the operator's choice is quiet on purpose.
+  const awaitingChoice = choice !== null;
+  const stuck =
+    !awaitingChoice && (liveness?.sinceLastActivityMs ?? 0) >= STUCK_AFTER_MS;
   return (
     <div className="relative flex flex-col gap-4">
       <div className="flex items-center gap-10">
@@ -77,8 +80,14 @@ function Telemetry() {
           {draft.codegenModel}
         </Mono>
         <span className="flex-1" />
-        <Button variant="ghost" size={32} icon="pause" onClick={turn.stop}>
-          {t("button.stop")}
+        <Button
+          variant="ghost"
+          size={32}
+          icon="pause"
+          disabled={turn.stopping}
+          onClick={() => void turn.stop()}
+        >
+          {turn.stopping ? t("chat.stopping") : t("button.stop")}
         </Button>
       </div>
       {liveness && (
@@ -110,6 +119,7 @@ function Telemetry() {
           <Hint>
             {t("telemetry.tool_calls", { count: liveness.toolCallsThisIter })}
           </Hint>
+          {awaitingChoice && <Hint>{t("telemetry.awaiting_choice")}</Hint>}
           {stuck && <Status tone="warn">{t("telemetry.stuck")}</Status>}
         </Row>
       )}
@@ -176,7 +186,14 @@ function EventLine({
 export function BuilderChatPane() {
   const t = useTranslations("builder");
   const { readOnly } = useWorkspace();
-  const { turn, choice, answerChoice, choiceBusy } = useShell();
+  const {
+    turn,
+    choice,
+    answerChoice,
+    answerChoiceText,
+    dismissChoice,
+    choiceBusy,
+  } = useShell();
   const scrollRef = useRef<HTMLDivElement>(null);
   useStickToBottom(scrollRef, [turn.items, turn.inflight, choice]);
   const groups = group(turn.items);
@@ -249,6 +266,8 @@ export function BuilderChatPane() {
             options={choice.options}
             disabled={choiceBusy}
             onChoose={(value) => void answerChoice(value)}
+            onAnswer={(answer) => void answerChoiceText(answer)}
+            onDismiss={() => void dismissChoice()}
           />
         )}
       </div>

@@ -222,7 +222,8 @@
     "cause_agent": "Agent",
     "cause_user": "You",
     "operations": "{count, plural, one {# operation} other {# operations}}",
-    "issues": "{count, plural, one {# issue} other {# issues}}"
+    "issues": "{count, plural, one {# issue} other {# issues}}",
+    "stopping": "Stopping …"
   },
   "failure": {
     "llm_missing": "No LLM access",
@@ -236,7 +237,12 @@
     "resume": "Answer not resumed",
     "connection": "Connection lost",
     "choice": "Choice not saved",
-    "unknown": "Unknown error. Please try again."
+    "unknown": "Unknown error. Please try again.",
+    "timeout": "Turn cancelled",
+    "timeout_detail": "The builder reached the time limit for one turn. Split the task or try again.",
+    "busy": "A turn is already running on this draft",
+    "busy_detail": "Your message was not sent and is back in the input. The running turn is shown here.",
+    "stop_failed": "The turn could not be stopped on the server. The connection was dropped; the turn may keep running."
   },
   "preview": {
     "label": "Preview chat",
@@ -278,7 +284,8 @@
     "cache": "{count} tokens from cache",
     "iteration": "Iteration {iteration} · last activity {seconds} s ago",
     "tool_calls": "{count, plural, one {# tool call} other {# tool calls}} this iteration",
-    "stuck": "probably stuck"
+    "stuck": "probably stuck",
+    "awaiting_choice": "waiting for your choice"
   },
   "turn_stats": {
     "live": "Current turn",
@@ -345,7 +352,6 @@
   "publish": {
     "title": "Publish plugin",
     "description": "{id} v{version} is written to the store of your instance. This cannot be undone.",
-    "input_schema": "Input schema",
     "success": "{id} v{version} published",
     "bump": "Bump to {next} and publish",
     "bump_invalid": "Version {version} is not semver. Adjust it in the spec by hand.",
@@ -357,6 +363,8 @@
     "category": "Category",
     "domain": "Domain",
     "template": "Template",
+    "acknowledge": "I understand: this cannot be taken back.",
+    "input_schema": "Input schema",
     "tools": "Tools · {count}",
     "no_tools": "No tools.",
     "dependencies": "Dependencies",
@@ -365,8 +373,7 @@
     "no_network": "No outbound hosts.",
     "setup_fields": "Setup fields",
     "no_setup_fields": "No setup fields.",
-    "required": "required",
-    "acknowledge": "I understand: this cannot be taken back."
+    "required": "required"
   },
   "publish_failure": {
     "draft_not_found_title": "Draft not found",
@@ -777,5 +784,10 @@
       "operations": "{count, plural, one {# operation} other {# operations}}",
       "slot": "{slot} · {bytes} bytes"
     }
+  },
+  "choice": {
+    "answer_label": "Your own answer",
+    "send": "Send answer",
+    "dismiss": "Close question"
   }
 }

@@ -74,7 +74,14 @@ export function ChatSurface({
 export function SimpleConversation() {
   const t = useTranslations("builder");
   const { readOnly } = useWorkspace();
-  const { turn, choice, answerChoice, choiceBusy } = useShell();
+  const {
+    turn,
+    choice,
+    answerChoice,
+    answerChoiceText,
+    dismissChoice,
+    choiceBusy,
+  } = useShell();
   const scrollRef = useRef<HTMLDivElement>(null);
   const lines = toLines(turn.items);
   useStickToBottom(scrollRef, [lines.length, turn.inflight, choice]);
@@ -133,12 +140,15 @@ export function SimpleConversation() {
             options={choice.options}
             disabled={choiceBusy}
             onChoose={(value) => void answerChoice(value)}
+            onAnswer={(answer) => void answerChoiceText(answer)}
+            onDismiss={() => void dismissChoice()}
           />
         )}
         {turn.inflight && (
           <WorkingLine
             text={t(`turn_status.${turn.status}`)}
-            onStop={turn.stop}
+            onStop={() => void turn.stop()}
+            stopping={turn.stopping}
           />
         )}
       </div>

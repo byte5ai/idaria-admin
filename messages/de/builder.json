@@ -222,7 +222,8 @@
     "cause_agent": "Agent",
     "cause_user": "Du",
     "operations": "{count, plural, one {# Operation} other {# Operationen}}",
-    "issues": "{count, plural, one {# Problem} other {# Probleme}}"
+    "issues": "{count, plural, one {# Problem} other {# Probleme}}",
+    "stopping": "Wird gestoppt …"
   },
   "failure": {
     "llm_missing": "Kein LLM-Zugang",
@@ -236,7 +237,12 @@
     "resume": "Antwort nicht fortgesetzt",
     "connection": "Verbindung verloren",
     "choice": "Auswahl nicht gespeichert",
-    "unknown": "Unbekannter Fehler. Bitte versuch es erneut."
+    "unknown": "Unbekannter Fehler. Bitte versuch es erneut.",
+    "timeout": "Turn abgebrochen",
+    "timeout_detail": "Der Builder hat das Zeitlimit für einen Turn erreicht. Teile die Aufgabe auf oder versuch es erneut.",
+    "busy": "Auf diesem Entwurf läuft schon ein Turn",
+    "busy_detail": "Deine Nachricht wurde nicht gesendet und steht wieder im Eingabefeld. Der laufende Turn wird hier angezeigt.",
+    "stop_failed": "Der Turn ließ sich auf dem Server nicht stoppen. Die Verbindung wurde getrennt, der Turn kann noch weiterlaufen."
   },
   "preview": {
     "label": "Vorschau-Chat",
@@ -278,7 +284,8 @@
     "cache": "{count} Tokens aus dem Cache",
     "iteration": "Iteration {iteration} · letzte Aktivität vor {seconds} s",
     "tool_calls": "{count, plural, one {# Tool-Aufruf} other {# Tool-Aufrufe}} in dieser Iteration",
-    "stuck": "hängt vermutlich"
+    "stuck": "hängt vermutlich",
+    "awaiting_choice": "wartet auf deine Auswahl"
   },
   "turn_stats": {
     "live": "Laufender Turn",
@@ -345,7 +352,6 @@
   "publish": {
     "title": "Plugin veröffentlichen",
     "description": "{id} v{version} wird in den Store deiner Instanz geschrieben. Das lässt sich nicht rückgängig machen.",
-    "input_schema": "Input-Schema",
     "success": "{id} v{version} veröffentlicht",
     "bump": "Auf {next} erhöhen und veröffentlichen",
     "bump_invalid": "Version {version} ist kein Semver. Passe sie in der Spec von Hand an.",
@@ -357,6 +363,8 @@
     "category": "Kategorie",
     "domain": "Domäne",
     "template": "Template",
+    "acknowledge": "Ich verstehe: Das lässt sich nicht zurückholen.",
+    "input_schema": "Input-Schema",
     "tools": "Tools · {count}",
     "no_tools": "Keine Tools.",
     "dependencies": "Abhängigkeiten",
@@ -365,8 +373,7 @@
     "no_network": "Keine ausgehenden Hosts.",
     "setup_fields": "Setup-Felder",
     "no_setup_fields": "Keine Setup-Felder.",
-    "required": "Pflicht",
-    "acknowledge": "Ich verstehe: Das lässt sich nicht zurückholen."
+    "required": "Pflicht"
   },
   "publish_failure": {
     "draft_not_found_title": "Entwurf nicht gefunden",
@@ -777,5 +784,10 @@
       "operations": "{count, plural, one {# Operation} other {# Operationen}}",
       "slot": "{slot} · {bytes} Bytes"
     }
+  },
+  "choice": {
+    "answer_label": "Eigene Antwort",
+    "send": "Antwort senden",
+    "dismiss": "Frage schließen"
   }
 }
