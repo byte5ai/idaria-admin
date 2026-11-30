@@ -4,18 +4,17 @@ import {
   type ModelRef,
   type OperatorAgentDto,
 } from "@/lib/core/agents";
-import { FALLBACK_AGENT_SLUG } from "@/lib/core/agents";
 
 export function refLabel(ref: ModelRef): string {
   return `${ref.provider}:${ref.model}`;
 }
 
-/** The protected fallback: the seeded row or the active platform pointer. */
-export function isFallbackAgent(
-  agent: Pick<OperatorAgentDto, "id" | "slug">,
-  fallbackId: string | null,
+/** The agent of the instance entry of the default-agent table (#2055). */
+export function isDefaultAgent(
+  agent: Pick<OperatorAgentDto, "id">,
+  defaultId: string | null,
 ): boolean {
-  return agent.slug === FALLBACK_AGENT_SLUG || agent.id === fallbackId;
+  return defaultId !== null && agent.id === defaultId;
 }
 
 export function fallbackRefOf(policy: ModelPolicy | undefined): string | null {

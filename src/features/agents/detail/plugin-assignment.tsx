@@ -15,7 +15,6 @@ import {
   ErrorBlock,
   Hint,
   Icon,
-  InlineNotice,
   Mono,
   Pane,
   Row,
@@ -125,7 +124,6 @@ function PluginRow({
   entry,
   assigned,
   selected,
-  storeOnly,
   disabled,
   dragging,
   onDragChange,
@@ -137,7 +135,6 @@ function PluginRow({
   entry: PluginCatalogEntryDto;
   assigned: boolean;
   selected?: Selected;
-  storeOnly: boolean;
   disabled: boolean;
   dragging: boolean;
   onDragChange: (dragging: boolean) => void;
@@ -228,7 +225,7 @@ function PluginRow({
             {t("overview.dependency_missing_badge")}
           </span>
         )}
-        {assigned && !storeOnly && entry.setup_fields.length > 0 && (
+        {assigned && entry.setup_fields.length > 0 && (
           <TextLink onClick={onConfigure} disabled={disabled}>
             {overrides > 0
               ? t("plugin.config_overrides", { count: overrides })
@@ -302,14 +299,12 @@ export function PluginAssignment({
   slug,
   plugins,
   catalog,
-  isFallback,
   locked,
   onSaved,
 }: {
   slug: string;
   plugins: readonly OperatorAgentPluginDto[];
   catalog: readonly PluginCatalogEntryDto[];
-  isFallback: boolean;
   locked: boolean;
   onSaved: () => Promise<void>;
 }) {
@@ -363,21 +358,21 @@ export function PluginAssignment({
       out.push({
         id,
         enabled: entry.enabled,
-        config: isFallback ? {} : entry.config,
+        config: entry.config,
       });
     }
     return out;
-  }, [selected, byId, kept, isFallback]);
+  }, [selected, byId, kept]);
 
   const dirty = useMemo(() => {
     const key = (rows: readonly OperatorAgentPluginDto[]) =>
       JSON.stringify(
         [...rows]
           .sort((x, y) => x.id.localeCompare(y.id))
-          .map((row) => [row.id, row.enabled, isFallback ? {} : row.config]),
+          .map((row) => [row.id, row.enabled, row.config]),
       );
     return key(payload) !== key(plugins);
-  }, [payload, plugins, isFallback]);
+  }, [payload, plugins]);
 
   function attach(id: string) {
     capture();
@@ -439,9 +434,6 @@ export function PluginAssignment({
       gap={16}
     >
       <Stack gap={16}>
-        {isFallback && (
-          <InlineNotice tone="info" title={t("plugin.fallback_store_only")} />
-        )}
         {catalog.length === 0 && orphans.length === 0 ? (
           <Hint>{t("overview.catalog_empty")}</Hint>
         ) : (
@@ -467,7 +459,6 @@ export function PluginAssignment({
                     row={row}
                     entry={entry}
                     assigned={false}
-                    storeOnly={isFallback}
                     disabled={disabled}
                     dragging={drag?.id === row.id}
                     onDragChange={(active) =>
@@ -500,7 +491,6 @@ export function PluginAssignment({
                     entry={entry}
                     assigned
                     selected={current}
-                    storeOnly={isFallback}
                     disabled={disabled}
                     dragging={drag?.id === row.id}
                     onDragChange={(active) =>

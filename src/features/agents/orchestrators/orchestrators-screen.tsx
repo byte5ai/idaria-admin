@@ -44,7 +44,7 @@ import { PluginAssignment } from "../detail/plugin-assignment";
 import {
   deriveChannelType,
   fallbackRefOf,
-  isFallbackAgent,
+  isDefaultAgent,
   refLabel,
 } from "../shared/agent-format";
 import { OrchestratorSetupState } from "../shared/orchestrator-setup-state";
@@ -83,13 +83,11 @@ function ModelCell({ agent }: { agent: OperatorAgentDto }) {
 
 function RowActions({
   agent,
-  isFallback,
   locked,
   run,
   reload,
 }: {
   agent: OperatorAgentDto;
-  isFallback: boolean;
   locked: boolean;
   run: (op: () => Promise<unknown>) => Promise<boolean>;
   reload: () => Promise<void>;
@@ -99,22 +97,18 @@ function RowActions({
 
   return (
     <div className="flex min-w-0 items-center justify-start gap-8">
-      {isFallback ? (
-        <Hint>{t("table.fixed")}</Hint>
-      ) : (
-        <Switch
-          checked={enabled}
-          disabled={locked}
-          aria-label={t("table.toggle", { slug: agent.slug })}
-          onChange={(next) =>
-            void run(() =>
-              patchOperatorAgent(agent.slug, {
-                status: next ? "enabled" : "disabled",
-              }),
-            )
-          }
-        />
-      )}
+      <Switch
+        checked={enabled}
+        disabled={locked}
+        aria-label={t("table.toggle", { slug: agent.slug })}
+        onChange={(next) =>
+          void run(() =>
+            patchOperatorAgent(agent.slug, {
+              status: next ? "enabled" : "disabled",
+            }),
+          )
+        }
+      />
       <ConfirmAction
         level={2}
         tone="down"
@@ -154,16 +148,12 @@ function RowActions({
                     disabled: locked,
                     onSelect: startKill,
                   },
-                  ...(isFallback
-                    ? []
-                    : [
-                        {
-                          label: t("button.delete"),
-                          danger: true,
-                          disabled: locked,
-                          onSelect: startDelete,
-                        },
-                      ]),
+                  {
+                    label: t("button.delete"),
+                    danger: true,
+                    disabled: locked,
+                    onSelect: startDelete,
+                  },
                 ]}
               />
             )}
@@ -195,9 +185,9 @@ export function OrchestratorsScreen() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const list = useMemo(() => agents.data?.agents ?? [], [agents.data]);
-  const fallbackId = agents.data?.fallback_agent_id ?? null;
-  const fallbackSlug =
-    list.find((agent) => agent.id === fallbackId)?.slug ?? null;
+  const defaultId = agents.data?.default_agent_id ?? null;
+  const defaultSlug =
+    list.find((agent) => agent.id === defaultId)?.slug ?? null;
 
   const channelTypes = useMemo(
     () =>
@@ -330,7 +320,7 @@ export function OrchestratorsScreen() {
             {agents.data ? (
               <StandardPane
                 agents={list}
-                fallbackSlug={fallbackSlug}
+                defaultSlug={defaultSlug}
                 locked={busy}
                 run={run}
               />
@@ -368,7 +358,7 @@ export function OrchestratorsScreen() {
                   <tbody>
                     {!agents.data && <TableSkeletonRows rows={4} columns={7} />}
                     {list.map((agent) => {
-                      const fallback = isFallbackAgent(agent, fallbackId);
+                      const isDefault = isDefaultAgent(agent, defaultId);
                       const enabled = agent.status === "enabled";
                       return (
                         <Tr
@@ -380,7 +370,6 @@ export function OrchestratorsScreen() {
                                 <OrchestratorAdvanced
                                   key={agent.slug}
                                   agent={agent}
-                                  isFallback={fallback}
                                   channelTypes={channelTypes}
                                   locked={busy}
                                   run={run}
@@ -392,7 +381,6 @@ export function OrchestratorsScreen() {
                                     slug={agent.slug}
                                     plugins={agent.plugins}
                                     catalog={catalog.data.items}
-                                    isFallback={fallback}
                                     locked={busy}
                                     onSaved={agents.reload}
                                   />
@@ -413,7 +401,7 @@ export function OrchestratorsScreen() {
                                 <span className="text-14 font-medium text-ink">
                                   {agent.name}
                                 </span>
-                                {fallback && (
+                                {isDefault && (
                                   <span className="rounded-keycap border border-line-strong px-6 py-0 text-12 leading-18 text-meta">
                                     {t("table.standard")}
                                   </span>
@@ -448,17 +436,12 @@ export function OrchestratorsScreen() {
                           <Td>
                             {agent.plugins.filter((p) => p.enabled).length}
                           </Td>
-                          <Td>
-                            {fallback && agent.bindings.length === 0
-                              ? "–"
-                              : agent.bindings.length}
-                          </Td>
+                          <Td>{agent.bindings.length}</Td>
                           <Td>
                             {/* The row selects; its controls must not. */}
                             <div onClick={(event) => event.stopPropagation()}>
                               <RowActions
                                 agent={agent}
-                                isFallback={fallback}
                                 locked={busy}
                                 run={run}
                                 reload={agents.reload}

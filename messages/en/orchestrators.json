@@ -922,13 +922,7 @@
     "title": "Default",
     "none": "None, reject unbound traffic",
     "label": "Default orchestrator",
-    "hint": "Takes effect at once. “None” rejects unbound traffic.",
-    "rehydrate": "Attach all plugins to the default",
-    "rehydrate_title": "Attach all plugins to the default?",
-    "rehydrate_body": "Every installed plugin is attached to the default. Existing configurations stay, new ones start empty.",
-    "rehydrate_confirm": "Attach",
-    "rehydrate_done": "{attached} of {requested} plugins attached.",
-    "rehydrate_hint": "asks first"
+    "hint": "Takes effect at once. “None” rejects unbound traffic."
   },
   "routing": {
     "title": "Test routing",
@@ -940,8 +934,10 @@
     "via": {
       "identity": "through its own bot · beats every binding",
       "binding": "through a binding",
-      "fallback": "through the default",
-      "none": "no route"
+      "none": "no route",
+      "explicit": "addressed directly",
+      "selection": "through the sender's choice",
+      "default": "through the default"
     }
   },
   "binding": {
@@ -968,7 +964,6 @@
   },
   "advanced": {
     "title": "{slug} · Advanced",
-    "fallback_store_only": "The default orchestrator always uses the global store configuration, there are no overrides.",
     "sessions": "Sessions",
     "drain_hint": "The next turn picks up the current configuration. Without asking.",
     "kill_hint": "History is lost. Asks first.",
@@ -990,7 +985,6 @@
     "model_auto_resolved": "Auto · {model}",
     "model_auto": "Auto",
     "model_fallback": "falls back to {model}",
-    "fixed": "fixed",
     "toggle": "Enable or disable {slug}",
     "actions": "Actions for {slug}",
     "count": "{count, plural, one {# orchestrator} other {# orchestrators}}",
@@ -1017,7 +1011,6 @@
     "config_overrides": "Configuration · {count} overridden",
     "assignment_title": "Plugin assignment",
     "counts": "{assigned} assigned · {available} available",
-    "fallback_store_only": "The default orchestrator uses the global store configuration. Saving deletes any orchestrator configuration.",
     "available": "Available",
     "available_empty": "All installed plugins are assigned.",
     "assigned": "Assigned",

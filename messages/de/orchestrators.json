@@ -922,13 +922,7 @@
     "title": "Standard",
     "none": "Keiner, ungebundenen Verkehr ablehnen",
     "label": "Standard-Orchestrator",
-    "hint": "Wirkt sofort. „Keiner“ lehnt ungebundenen Verkehr ab.",
-    "rehydrate": "Standard an alle Plugins hängen",
-    "rehydrate_title": "Alle Plugins an den Standard hängen?",
-    "rehydrate_body": "Jedes installierte Plugin wird an den Standard gehängt. Bestehende Konfigurationen bleiben, neue starten leer.",
-    "rehydrate_confirm": "Anhängen",
-    "rehydrate_done": "{attached} von {requested} Plugins angehängt.",
-    "rehydrate_hint": "mit Rückfrage"
+    "hint": "Wirkt sofort. „Keiner“ lehnt ungebundenen Verkehr ab."
   },
   "routing": {
     "title": "Routing testen",
@@ -940,8 +934,10 @@
     "via": {
       "identity": "über den eigenen Teams-Bot · schlägt jede Bindung",
       "binding": "über eine Bindung",
-      "fallback": "über den Standard",
-      "none": "kein Weg"
+      "none": "kein Weg",
+      "explicit": "direkt angesprochen",
+      "selection": "über die Auswahl des Absenders",
+      "default": "über den Standard"
     }
   },
   "binding": {
@@ -968,7 +964,6 @@
   },
   "advanced": {
     "title": "{slug} · Erweitert",
-    "fallback_store_only": "Der Standard-Orchestrator nutzt immer die globale Store-Konfiguration, Overrides gibt es hier nicht.",
     "sessions": "Sitzungen",
     "drain_hint": "Nächster Turn übernimmt die aktuelle Konfiguration. Ohne Rückfrage.",
     "kill_hint": "Verlauf geht verloren. Mit Rückfrage.",
@@ -990,7 +985,6 @@
     "model_auto_resolved": "Auto · {model}",
     "model_auto": "Auto",
     "model_fallback": "fällt zurück auf {model}",
-    "fixed": "fest",
     "toggle": "{slug} aktivieren oder deaktivieren",
     "actions": "Aktionen für {slug}",
     "count": "{count, plural, one {# Orchestrator} other {# Orchestratoren}}",
@@ -1017,7 +1011,6 @@
     "config_overrides": "Konfiguration · {count} überschrieben",
     "assignment_title": "Plugin-Zuordnung",
     "counts": "{assigned} zugeordnet · {available} verfügbar",
-    "fallback_store_only": "Der Standard-Orchestrator nutzt die globale Store-Konfiguration. Beim Speichern wird eine Orchestrator-Konfiguration gelöscht.",
     "available": "Verfügbar",
     "available_empty": "Alle installierten Plugins sind zugeordnet.",
     "assigned": "Zugeordnet",

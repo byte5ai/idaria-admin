@@ -5,41 +5,35 @@ import { useMemo, useState } from "react";
 
 import {
   Button,
-  ConfirmAction,
   ErrorBlock,
   Field,
-  Hint,
   InlineNotice,
   Pane,
-  Row,
   Select,
   Stack,
   TextInput,
-  TextLink,
 } from "@/components/ui";
 import {
   type OperatorAgentDto,
-  rehydrateFallback,
   resolveAgentForChannel,
   type ResolveChannelResponse,
-  setFallbackAgent,
+  setInstanceDefaultAgent,
 } from "@/lib/core/agents";
 
 const NONE = "__none";
 
 export function StandardPane({
   agents,
-  fallbackSlug,
+  defaultSlug,
   locked,
   run,
 }: {
   agents: readonly OperatorAgentDto[];
-  fallbackSlug: string | null;
+  defaultSlug: string | null;
   locked: boolean;
   run: (op: () => Promise<unknown>) => Promise<boolean>;
 }) {
   const t = useTranslations("orchestrators");
-  const [receipt, setReceipt] = useState<string | null>(null);
 
   const options = useMemo(
     () => [
@@ -56,48 +50,18 @@ export function StandardPane({
 
   return (
     <Pane title={t("standard.title")} pad={18} gap={12}>
-      <Stack>
-        <Field label={t("standard.label")} hint={t("standard.hint")}>
-          <Select
-            value={fallbackSlug ?? NONE}
-            options={options}
-            disabled={locked}
-            onChange={(value) =>
-              void run(() => setFallbackAgent(value === NONE ? null : value))
-            }
-          />
-        </Field>
-        {fallbackSlug && (
-          <Row>
-            <ConfirmAction
-              level={1}
-              title={t("standard.rehydrate_title")}
-              confirmLabel={t("standard.rehydrate_confirm")}
-              confirmVariant="primary"
-              onConfirm={() =>
-                rehydrateFallback().then((result) => {
-                  setReceipt(
-                    t("standard.rehydrate_done", {
-                      attached: result.attached,
-                      requested: result.requested,
-                    }),
-                  );
-                  return run(() => Promise.resolve());
-                })
-              }
-              trigger={({ start }) => (
-                <TextLink onClick={locked ? undefined : start}>
-                  {t("standard.rehydrate")}
-                </TextLink>
-              )}
-            >
-              {t("standard.rehydrate_body")}
-            </ConfirmAction>
-            <Hint>{t("standard.rehydrate_hint")}</Hint>
-          </Row>
-        )}
-        {receipt && <Hint>{receipt}</Hint>}
-      </Stack>
+      <Field label={t("standard.label")} hint={t("standard.hint")}>
+        <Select
+          value={defaultSlug ?? NONE}
+          options={options}
+          disabled={locked}
+          onChange={(value) =>
+            void run(() =>
+              setInstanceDefaultAgent(value === NONE ? null : value),
+            )
+          }
+        />
+      </Field>
     </Pane>
   );
 }

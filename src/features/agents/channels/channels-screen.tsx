@@ -111,7 +111,7 @@ function ChannelRow({
   onClear: () => void;
 }) {
   const t = useTranslations("channels");
-  const fallback = data.fallback_slug;
+  const fallback = data.instance_default_slug;
   return (
     <Tr muted={channel.stale}>
       <Td strong>
@@ -182,7 +182,7 @@ export function ChannelsScreen({
   const [writeError, setWriteError] = useState<string | null>(null);
 
   const data = channels.data;
-  const fallback = data?.fallback_slug ?? null;
+  const fallback = data?.instance_default_slug ?? null;
 
   const groups = useMemo(() => {
     const needle = query.trim().toLowerCase();

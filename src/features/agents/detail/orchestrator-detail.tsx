@@ -33,7 +33,6 @@ import {
 import { runtimeUnavailableCause } from "@/lib/core/runtime-readiness";
 import { useResource } from "@/lib/use-resource";
 
-import { isFallbackAgent } from "../shared/agent-format";
 import { OrchestratorSetupState } from "../shared/orchestrator-setup-state";
 import { DETAIL_TABS, type DetailTab } from "./detail-tabs";
 import { IdentityTab } from "./identity-tab";
@@ -120,13 +119,11 @@ function RenameModal({
 
 function HeaderActions({
   agent,
-  isFallback,
   reload,
   onError,
   onRename,
 }: {
   agent: OperatorAgentDto;
-  isFallback: boolean;
   reload: () => Promise<void>;
   onError: (cause: unknown) => void;
   onRename: () => void;
@@ -179,22 +176,16 @@ function HeaderActions({
                 label={t("button.more")}
                 items={[
                   { label: t("rename.action"), onSelect: onRename },
-                  ...(isFallback
-                    ? []
-                    : [
-                        {
-                          label: t(
-                            enabled ? "button.disable" : "button.enable",
-                          ),
-                          disabled: busy,
-                          onSelect: () =>
-                            void run(() =>
-                              patchOperatorAgent(agent.slug, {
-                                status: enabled ? "disabled" : "enabled",
-                              }),
-                            ),
-                        },
-                      ]),
+                  {
+                    label: t(enabled ? "button.disable" : "button.enable"),
+                    disabled: busy,
+                    onSelect: () =>
+                      void run(() =>
+                        patchOperatorAgent(agent.slug, {
+                          status: enabled ? "disabled" : "enabled",
+                        }),
+                      ),
+                  },
                   {
                     label: t("button.drain"),
                     disabled: busy,
@@ -207,16 +198,12 @@ function HeaderActions({
                     disabled: busy,
                     onSelect: startKill,
                   },
-                  ...(isFallback
-                    ? []
-                    : [
-                        {
-                          label: t("button.delete"),
-                          danger: true,
-                          disabled: busy,
-                          onSelect: startDelete,
-                        },
-                      ]),
+                  {
+                    label: t("button.delete"),
+                    danger: true,
+                    disabled: busy,
+                    onSelect: startDelete,
+                  },
                 ]}
               />
             )}
@@ -286,7 +273,6 @@ export function OrchestratorDetail({
   const agent = agents.data.agents.find((item) => item.slug === slug);
   if (!agent) notFound();
 
-  const fallback = isFallbackAgent(agent, agents.data.fallback_agent_id);
   const enabled = agent.status === "enabled";
 
   function changeTab(next: DetailTab) {
@@ -307,7 +293,6 @@ export function OrchestratorDetail({
           actions={
             <HeaderActions
               agent={agent}
-              isFallback={fallback}
               reload={agents.reload}
               onError={setActionError}
               onRename={() => setRenaming(true)}
