@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { InlineNotice } from "@/components/ui";
 import {
+  ApiError,
+  cancelBuilderUserChoice,
   getBuilderDraft,
   getPreviewStatus,
   getTemplateSlots,
@@ -37,6 +39,8 @@ import {
 } from "./shell-context";
 import { SimpleWorkspace } from "./simple-workspace";
 import { useBuilderTurn } from "./use-builder-turn";
+
+type ChoiceSelection = { value: string } | { answer: string };
 import { usePreviewSecrets } from "./use-preview-secrets";
 import { type PreviewBuildEvent, usePreviewTurn } from "./use-preview-turn";
 import { type BusStatus, useSpecEvents } from "./use-spec-events";
@@ -264,21 +268,58 @@ export function WorkspaceShell({ initialDraft }: { initialDraft: Draft }) {
   );
   useSpecEvents(draftId, onBusEvent, setBusStatus);
 
-  const answerChoice = useCallback(
-    async (value: string) => {
+  const settleChoice = useCallback(
+    async (
+      selection: ChoiceSelection | null,
+      echo: string | null,
+    ): Promise<void> => {
       if (!choice) return;
-      const picked = choice.options.find((option) => option.value === value);
-      turn.addUserLine(picked?.label ?? value);
+      const { choiceId } = choice;
       setChoiceBusy(true);
       turn.setFailure(null);
-      const { choiceId } = choice;
-      setChoice(null);
-      await resolveBuilderUserChoice({ draftId, choiceId, value })
-        .then((result) => result)
-        .catch((error: unknown) => turn.setFailure({ kind: "choice", error }))
+      const ids = { draftId, choiceId };
+      await (
+        selection === null
+          ? cancelBuilderUserChoice(ids)
+          : resolveBuilderUserChoice({ ...ids, ...selection })
+      )
+        .then((result) => {
+          if (echo !== null) turn.addUserLine(echo);
+          setChoice((current) =>
+            current?.choiceId === choiceId ? null : current,
+          );
+          return result;
+        })
+        .catch((error: unknown) => {
+          // The question already ended on the server (answered elsewhere or
+          // timed out): nothing left to answer.
+          if (error instanceof ApiError && error.status === 404) {
+            setChoice((current) =>
+              current?.choiceId === choiceId ? null : current,
+            );
+            return;
+          }
+          turn.setFailure({ kind: "choice", error });
+        })
         .finally(() => setChoiceBusy(false));
     },
     [choice, draftId, turn],
+  );
+
+  const answerChoice = useCallback(
+    (value: string) => {
+      const picked = choice?.options.find((option) => option.value === value);
+      return settleChoice({ value }, picked?.label ?? value);
+    },
+    [choice, settleChoice],
+  );
+  const answerChoiceText = useCallback(
+    (answer: string) => settleChoice({ answer }, answer),
+    [settleChoice],
+  );
+  const dismissChoice = useCallback(
+    () => settleChoice(null, null),
+    [settleChoice],
   );
 
   const querySection = searchParams.get("section");
@@ -436,6 +477,8 @@ export function WorkspaceShell({ initialDraft }: { initialDraft: Draft }) {
     models: models.data?.models ?? [],
     choice,
     answerChoice,
+    answerChoiceText,
+    dismissChoice,
     choiceBusy,
     autoFix,
     dismissAutoFix: () => setAutoFix(null),
@@ -448,6 +491,7 @@ export function WorkspaceShell({ initialDraft }: { initialDraft: Draft }) {
     showPreview,
     mode,
     openSection,
+    openSettings: () => setSettingsOpen(true),
   };
 
   return (

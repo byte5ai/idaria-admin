@@ -73,7 +73,9 @@
     "credentials_count": "Credentials ({stored}/{declared})",
     "rebuild": "Rebuild preview",
     "retry": "Try again",
-    "back_to_list": "Back to the draft list"
+    "back_to_list": "Back to the draft list",
+    "purge": "Delete permanently",
+    "review_again": "Review again"
   },
   "export": {
     "plugin": "Export plugin ZIP",
@@ -222,7 +224,8 @@
     "cause_agent": "Agent",
     "cause_user": "You",
     "operations": "{count, plural, one {# operation} other {# operations}}",
-    "issues": "{count, plural, one {# issue} other {# issues}}"
+    "issues": "{count, plural, one {# issue} other {# issues}}",
+    "stopping": "Stopping …"
   },
   "failure": {
     "llm_missing": "No LLM access",
@@ -236,7 +239,12 @@
     "resume": "Answer not resumed",
     "connection": "Connection lost",
     "choice": "Choice not saved",
-    "unknown": "Unknown error. Please try again."
+    "unknown": "Unknown error. Please try again.",
+    "timeout": "Turn cancelled",
+    "timeout_detail": "The builder reached the time limit for one turn. Split the task or try again.",
+    "busy": "A turn is already running on this draft",
+    "busy_detail": "Your message was not sent and is back in the input. The running turn is shown here.",
+    "stop_failed": "The turn could not be stopped on the server. The connection was dropped; the turn may keep running."
   },
   "preview": {
     "label": "Preview chat",
@@ -250,14 +258,20 @@
     "empty_text": "Spec and slots are rebuilt before every turn if something changed.",
     "answering": "Agent is answering …",
     "placeholder": "Ask the agent a question …",
-    "build_failed_plain": "Build failed"
+    "build_failed_plain": "Build failed",
+    "declined": "The model declined this request",
+    "declined_detail": "The preview model did not answer for safety reasons. Rephrase the question or pick another preview model.",
+    "declined_settings": "Change preview model"
   },
   "smoke": {
     "running": "Smoke test running",
     "ok": "Smoke test ok with {count, plural, one {# tool} other {# tools}}",
     "ok_no_tools": "Smoke test ok · no tools",
     "activate_failed": "Activation failed: {detail}",
-    "tools_failed": "{failed} of {count} tools failed"
+    "tools_failed": "{failed} of {count} tools failed",
+    "ok_writes_skipped": "Smoke test ok · {count, plural, one {the only tool writes, so the smoke test did not call it} other {all # tools write, so the smoke test called none}}",
+    "writes_skipped": "{count, plural, one {# writing tool not called} other {# writing tools not called}}",
+    "auth_rejected": "{count, plural, one {# tool reached, but the service rejected the test credentials} other {# tools reached, but the service rejected the test credentials}}"
   },
   "stuck": {
     "title": "Agent is stuck on {slot} ({count, plural, one {# attempt} other {# attempts}})",
@@ -278,7 +292,8 @@
     "cache": "{count} tokens from cache",
     "iteration": "Iteration {iteration} · last activity {seconds} s ago",
     "tool_calls": "{count, plural, one {# tool call} other {# tool calls}} this iteration",
-    "stuck": "probably stuck"
+    "stuck": "probably stuck",
+    "awaiting_choice": "waiting for your choice"
   },
   "turn_stats": {
     "live": "Current turn",
@@ -345,9 +360,8 @@
   "publish": {
     "title": "Publish plugin",
     "description": "{id} v{version} is written to the store of your instance. This cannot be undone.",
-    "input_schema": "Input schema",
     "success": "{id} v{version} published",
-    "bump": "Bump to {next} and publish",
+    "bump": "Bump to {next} and review again",
     "bump_invalid": "Version {version} is not semver. Adjust it in the spec by hand.",
     "details_typescript": "{count, plural, one {# TypeScript error} other {# TypeScript errors}}",
     "details_codegen": "{count, plural, one {# codegen issue} other {# codegen issues}}",
@@ -357,16 +371,25 @@
     "category": "Category",
     "domain": "Domain",
     "template": "Template",
-    "tools": "Tools · {count}",
-    "no_tools": "No tools.",
-    "dependencies": "Dependencies",
-    "no_dependencies": "No dependencies.",
-    "network": "Outbound hosts",
-    "no_network": "No outbound hosts.",
-    "setup_fields": "Setup fields",
-    "no_setup_fields": "No setup fields.",
-    "required": "required",
-    "acknowledge": "I understand: this cannot be taken back."
+    "acknowledge": "I understand: this cannot be taken back.",
+    "activation_failed": "The package is in the store, but the new version did not start.",
+    "open_plugin": "Open plugin",
+    "success_activated": "The new version is running. Grant the plugin to the agents you want on its page.",
+    "success_needs_install": "The plugin is in the store. Install or activate it on its page, then grant it to the agents you want.",
+    "confirm_downgrade": "Downgrade to {version}",
+    "review_stale": "The draft or the installed version changed after the review. Review the manifest again before you publish.",
+    "manifest_unavailable": "The draft’s manifest could not be loaded.",
+    "manifest_loading": "Loading manifest",
+    "manifest_review": "Review manifest",
+    "manifest_comparison": "Manifest comparison",
+    "compare_version": "Compared with the installed version {version}.",
+    "baseline_unavailable": "The manifest of the installed version {version} is not available. Below is only the draft’s manifest.",
+    "manifest_path": "Path",
+    "manifest_value": "Value",
+    "change_added": "added",
+    "change_removed": "removed",
+    "change_changed": "changed",
+    "generated_features": "Generated external reads and UI routes"
   },
   "publish_failure": {
     "draft_not_found_title": "Draft not found",
@@ -388,7 +411,11 @@
     "ingest_failed_title": "Ingest failed",
     "ingest_failed_hint": "Try again.",
     "incompatible_core_title": "Core incompatible",
-    "incompatible_core_hint": "Adjust the core compatibility or update idaria."
+    "incompatible_core_hint": "Adjust the core compatibility or update idaria.",
+    "downgrade_title": "Older than the installed version",
+    "downgrade_hint": "A downgrade swaps out the running plugin. Confirm it only if you mean to bring back the older version.",
+    "review_stale_title": "Review out of date",
+    "review_stale_hint": "The manifest reloads when you review again."
   },
   "workspace": {
     "deleted": "This draft is deleted",
@@ -777,5 +804,16 @@
       "operations": "{count, plural, one {# operation} other {# operations}}",
       "slot": "{slot} · {bytes} bytes"
     }
+  },
+  "choice": {
+    "answer_label": "Your own answer",
+    "send": "Send answer",
+    "dismiss": "Close question"
+  },
+  "purge": {
+    "title": "Delete “{name}” permanently?",
+    "body": "The draft’s spec, slot code and test credentials are removed.",
+    "confirm": "Delete permanently",
+    "acknowledge": "I understand: this cannot be undone."
   }
 }

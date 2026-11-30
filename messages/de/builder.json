@@ -73,7 +73,9 @@
     "credentials_count": "Credentials ({stored}/{declared})",
     "rebuild": "Vorschau neu bauen",
     "retry": "Erneut versuchen",
-    "back_to_list": "Zurück zur Entwurfsliste"
+    "back_to_list": "Zurück zur Entwurfsliste",
+    "purge": "Endgültig löschen",
+    "review_again": "Erneut prüfen"
   },
   "export": {
     "plugin": "Plugin-ZIP exportieren",
@@ -222,7 +224,8 @@
     "cause_agent": "Agent",
     "cause_user": "Du",
     "operations": "{count, plural, one {# Operation} other {# Operationen}}",
-    "issues": "{count, plural, one {# Problem} other {# Probleme}}"
+    "issues": "{count, plural, one {# Problem} other {# Probleme}}",
+    "stopping": "Wird gestoppt …"
   },
   "failure": {
     "llm_missing": "Kein LLM-Zugang",
@@ -236,7 +239,12 @@
     "resume": "Antwort nicht fortgesetzt",
     "connection": "Verbindung verloren",
     "choice": "Auswahl nicht gespeichert",
-    "unknown": "Unbekannter Fehler. Bitte versuch es erneut."
+    "unknown": "Unbekannter Fehler. Bitte versuch es erneut.",
+    "timeout": "Turn abgebrochen",
+    "timeout_detail": "Der Builder hat das Zeitlimit für einen Turn erreicht. Teile die Aufgabe auf oder versuch es erneut.",
+    "busy": "Auf diesem Entwurf läuft schon ein Turn",
+    "busy_detail": "Deine Nachricht wurde nicht gesendet und steht wieder im Eingabefeld. Der laufende Turn wird hier angezeigt.",
+    "stop_failed": "Der Turn ließ sich auf dem Server nicht stoppen. Die Verbindung wurde getrennt, der Turn kann noch weiterlaufen."
   },
   "preview": {
     "label": "Vorschau-Chat",
@@ -250,14 +258,20 @@
     "empty_text": "Spec und Slots werden vor jedem Turn neu gebaut, falls sich etwas geändert hat.",
     "answering": "Agent antwortet …",
     "placeholder": "Stell dem Agent eine Frage …",
-    "build_failed_plain": "Build fehlgeschlagen"
+    "build_failed_plain": "Build fehlgeschlagen",
+    "declined": "Das Modell hat diese Anfrage abgelehnt",
+    "declined_detail": "Das Vorschau-Modell hat aus Sicherheitsgründen nicht geantwortet. Formuliere die Frage anders oder wähle ein anderes Vorschau-Modell.",
+    "declined_settings": "Vorschau-Modell ändern"
   },
   "smoke": {
     "running": "Smoke-Test läuft",
     "ok": "Smoke-Test ok mit {count, plural, one {# Tool} other {# Tools}}",
     "ok_no_tools": "Smoke-Test ok · keine Tools",
     "activate_failed": "Aktivierung fehlgeschlagen: {detail}",
-    "tools_failed": "{failed} von {count} Tools fehlgeschlagen"
+    "tools_failed": "{failed} von {count} Tools fehlgeschlagen",
+    "ok_writes_skipped": "Smoke-Test ok · {count, plural, one {das einzige Tool schreibt, darum hat der Smoke-Test es nicht aufgerufen} other {alle # Tools schreiben, darum hat der Smoke-Test keines aufgerufen}}",
+    "writes_skipped": "{count, plural, one {# schreibendes Tool nicht aufgerufen} other {# schreibende Tools nicht aufgerufen}}",
+    "auth_rejected": "{count, plural, one {# Tool erreicht, aber der Dienst hat die Test-Zugänge abgelehnt} other {# Tools erreicht, aber der Dienst hat die Test-Zugänge abgelehnt}}"
   },
   "stuck": {
     "title": "Agent hängt fest bei {slot} ({count, plural, one {# Versuch} other {# Versuche}})",
@@ -278,7 +292,8 @@
     "cache": "{count} Tokens aus dem Cache",
     "iteration": "Iteration {iteration} · letzte Aktivität vor {seconds} s",
     "tool_calls": "{count, plural, one {# Tool-Aufruf} other {# Tool-Aufrufe}} in dieser Iteration",
-    "stuck": "hängt vermutlich"
+    "stuck": "hängt vermutlich",
+    "awaiting_choice": "wartet auf deine Auswahl"
   },
   "turn_stats": {
     "live": "Laufender Turn",
@@ -345,9 +360,8 @@
   "publish": {
     "title": "Plugin veröffentlichen",
     "description": "{id} v{version} wird in den Store deiner Instanz geschrieben. Das lässt sich nicht rückgängig machen.",
-    "input_schema": "Input-Schema",
     "success": "{id} v{version} veröffentlicht",
-    "bump": "Auf {next} erhöhen und veröffentlichen",
+    "bump": "Auf {next} erhöhen und erneut prüfen",
     "bump_invalid": "Version {version} ist kein Semver. Passe sie in der Spec von Hand an.",
     "details_typescript": "{count, plural, one {# TypeScript-Fehler} other {# TypeScript-Fehler}}",
     "details_codegen": "{count, plural, one {# Codegen-Problem} other {# Codegen-Probleme}}",
@@ -357,16 +371,25 @@
     "category": "Kategorie",
     "domain": "Domäne",
     "template": "Template",
-    "tools": "Tools · {count}",
-    "no_tools": "Keine Tools.",
-    "dependencies": "Abhängigkeiten",
-    "no_dependencies": "Keine Abhängigkeiten.",
-    "network": "Ausgehende Hosts",
-    "no_network": "Keine ausgehenden Hosts.",
-    "setup_fields": "Setup-Felder",
-    "no_setup_fields": "Keine Setup-Felder.",
-    "required": "Pflicht",
-    "acknowledge": "Ich verstehe: Das lässt sich nicht zurückholen."
+    "acknowledge": "Ich verstehe: Das lässt sich nicht zurückholen.",
+    "activation_failed": "Das Paket ist im Store, aber die neue Version ist nicht gestartet.",
+    "open_plugin": "Plugin öffnen",
+    "success_activated": "Die neue Version läuft. Gib das Plugin auf seiner Seite für die gewünschten Agenten frei.",
+    "success_needs_install": "Das Plugin liegt im Store. Installiere oder aktiviere es auf seiner Seite und gib es dann für die gewünschten Agenten frei.",
+    "confirm_downgrade": "Downgrade auf {version}",
+    "review_stale": "Der Entwurf oder die installierte Version hat sich nach der Prüfung geändert. Prüfe das Manifest erneut, bevor du veröffentlichst.",
+    "manifest_unavailable": "Das Manifest des Entwurfs ließ sich nicht laden.",
+    "manifest_loading": "Manifest wird geladen",
+    "manifest_review": "Manifest prüfen",
+    "manifest_comparison": "Manifest-Vergleich",
+    "compare_version": "Vergleich mit der installierten Version {version}.",
+    "baseline_unavailable": "Das Manifest der installierten Version {version} ist nicht verfügbar. Unten steht nur das Manifest des Entwurfs.",
+    "manifest_path": "Pfad",
+    "manifest_value": "Wert",
+    "change_added": "hinzugefügt",
+    "change_removed": "entfernt",
+    "change_changed": "geändert",
+    "generated_features": "Generierte externe Lesezugriffe und UI-Routen"
   },
   "publish_failure": {
     "draft_not_found_title": "Entwurf nicht gefunden",
@@ -388,7 +411,11 @@
     "ingest_failed_title": "Ingest fehlgeschlagen",
     "ingest_failed_hint": "Versuch es erneut.",
     "incompatible_core_title": "Core inkompatibel",
-    "incompatible_core_hint": "Passe die Core-Kompatibilität an oder aktualisiere idaria."
+    "incompatible_core_hint": "Passe die Core-Kompatibilität an oder aktualisiere idaria.",
+    "downgrade_title": "Älter als die installierte Version",
+    "downgrade_hint": "Ein Downgrade tauscht das laufende Plugin aus. Bestätige es nur, wenn du die ältere Version bewusst zurückholst.",
+    "review_stale_title": "Prüfung veraltet",
+    "review_stale_hint": "Das Manifest wird neu geladen, sobald du erneut prüfst."
   },
   "workspace": {
     "deleted": "Dieser Entwurf ist gelöscht",
@@ -777,5 +804,16 @@
       "operations": "{count, plural, one {# Operation} other {# Operationen}}",
       "slot": "{slot} · {bytes} Bytes"
     }
+  },
+  "choice": {
+    "answer_label": "Eigene Antwort",
+    "send": "Antwort senden",
+    "dismiss": "Frage schließen"
+  },
+  "purge": {
+    "title": "„{name}“ endgültig löschen?",
+    "body": "Spec, Slot-Code und Test-Zugänge des Entwurfs werden entfernt.",
+    "confirm": "Endgültig löschen",
+    "acknowledge": "Ich verstehe: Das lässt sich nicht rückgängig machen."
   }
 }
