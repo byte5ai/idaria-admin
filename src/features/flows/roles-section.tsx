@@ -104,7 +104,7 @@ function DeleteRole({
         onChanged();
       }}
     >
-      <Hint>{t("role.delete_body", { count: role.holders.length })}</Hint>
+      <Hint>{t("role.delete_body")}</Hint>
     </ConfirmAction>
   );
 }

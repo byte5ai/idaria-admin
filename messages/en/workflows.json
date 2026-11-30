@@ -228,7 +228,7 @@
     "col_scope": "Scope",
     "create": "Create role",
     "create_title": "Create role",
-    "delete_body": "The role is removed, {count, plural, =0 {it has no holder} one {one holder loses it} other {# holders lose it}}. If a workflow step still uses the role, the server refuses the deletion.",
+    "delete_body": "The server refuses the deletion while the role has holders or a published workflow names it.",
     "delete_confirm": "Delete role",
     "delete_short": "Delete",
     "delete_title": "Delete role {key}?",

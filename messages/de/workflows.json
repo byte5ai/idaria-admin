@@ -228,7 +228,7 @@
     "col_scope": "Scope",
     "create": "Rolle anlegen",
     "create_title": "Rolle anlegen",
-    "delete_body": "Die Rolle wird entfernt, {count, plural, =0 {sie hat keinen Inhaber} one {ein Inhaber verliert sie} other {# Inhaber verlieren sie}}. Nutzt noch ein Workflow-Schritt die Rolle, lehnt der Server das Löschen ab.",
+    "delete_body": "Der Server lehnt das Löschen ab, solange die Rolle Inhaber hat oder ein veröffentlichter Workflow sie nennt.",
     "delete_confirm": "Rolle löschen",
     "delete_short": "Löschen",
     "delete_title": "Rolle {key} löschen?",
