@@ -266,8 +266,7 @@
   },
   "grant_agents": {
     "already": "already granted",
-    "broad_body": "Granting {plugin} would give this agent access to every connected system. Confirm that on the orchestrator's plugin tab.",
-    "broad_title": "{agent}: access to every connected system needs a confirmation",
+    "declined": "{agent}: {plugin} was not granted because the confirmation for access to every connected system was declined.",
     "done": "Granted to {agents}.",
     "failed": "The grant to {agent} failed.",
     "hint": "Installing gave {plugin} to no agent. Pick the agents that may use it. None are preselected.",
@@ -275,8 +274,7 @@
     "load_failed_hint": "It is granted to no agent until you grant it on an orchestrator's page.",
     "no_agents": "There is no agent yet. Create one on the Agents page, then grant it from there.",
     "submit": "Grant to selected agents",
-    "title": "Grant to agents",
-    "to_plugin_tab": "Open plugin tab"
+    "title": "Grant to agents"
   },
   "install": {
     "activation_failed_lead": "Installed, but the plugin did not start.",
@@ -661,6 +659,7 @@
     "title": "Upload plugin ZIP"
   },
   "upload_error": {
+    "archetype_confirmation_required": "Version {toVersion} of {pluginId} changes more than the version of the installed {fromVersion}: it makes the plugin an archetype plugin or a system module (infrastructure of idaria itself), changes what agents of its archetype may do, or moves its tables into its own database schema for good. Confirm the update explicitly.",
     "downgrade_blocked": "Version {toVersion} of {pluginId} is older than the installed version {fromVersion}. A downgrade swaps out the running plugin – confirm it explicitly.",
     "duplicate_version": "Version {version} of {pluginId} is already uploaded. Bump the version, or remove the uploaded package on its Plugin page first.",
     "entry_missing": "The lifecycle entry {entry} is not in the zip.",
@@ -671,6 +670,8 @@
     "manifest_missing": "No manifest.yaml found at the root of the zip.",
     "multipart": "The upload could not be read. Try again.",
     "no_file": "The request contains no file.",
+    "persona_declared": "{pluginId} declares a persona or speaker of its own ({field}). Identity and personality belong to an agent, or to an agent template as inactive presets.",
+    "retired_kind": "{pluginId} is of a retired kind ('agent' or 'extension'). A plugin delivers capabilities and may ship agent templates, never an agent of its own; infrastructure is a 'system-module', a model provider a 'model'.",
     "too_large": "The upload exceeds the limit of {maxBytes} bytes.",
     "version_mismatch": "package.json version ({packageVersion}) does not match manifest identity.version ({pluginVersion}).",
     "zip_file_too_large": "A file in the archive is too large once unpacked.",
