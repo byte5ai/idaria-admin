@@ -215,7 +215,8 @@
     "capabilities_hint": "Die Vorlage schlägt diese vor. Freigegeben wird nur, was du ankreuzt.",
     "capabilities_none": "Die Vorlage schlägt keine Fähigkeiten vor.",
     "not_installed": "nicht installiert",
-    "not_grantable": "kein Fähigkeits-Plugin"
+    "not_grantable": "kein Fähigkeits-Plugin",
+    "in_language": "{plugin} · auf {language}"
   },
   "create": {
     "enable": "Nach dem Anlegen aktivieren",

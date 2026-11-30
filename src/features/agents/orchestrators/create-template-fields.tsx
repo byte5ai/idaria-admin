@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Checkbox, Field, Hint, Select, Stack, Status } from "@/components/ui";
 import {
@@ -8,6 +8,8 @@ import {
   type AgentTemplateSummaryDto,
   isOfferedCapability,
 } from "@/lib/core/agent-templates";
+
+import { isForeignTemplate, templatesForLocale } from "./create-flow";
 
 export const BLANK = "__blank";
 
@@ -34,6 +36,7 @@ export function TemplateSourceField({
   onChoose: (key: string) => void;
 }) {
   const t = useTranslations("agents_index");
+  const locale = useLocale();
   const hint =
     templatesError !== undefined
       ? t("template.load_error")
@@ -63,10 +66,15 @@ export function TemplateSourceField({
         disabled={disabled || !templates || templates.length === 0}
         options={[
           { value: BLANK, label: t("template.blank") },
-          ...(templates ?? []).map((template) => ({
+          ...templatesForLocale(templates ?? [], locale).map((template) => ({
             value: templateKey(template),
             label: template.name,
-            description: template.plugin_name,
+            description: isForeignTemplate(template, locale)
+              ? t("template.in_language", {
+                  plugin: template.plugin_name,
+                  language: (template.language ?? "").toUpperCase(),
+                })
+              : template.plugin_name,
           })),
         ]}
         onChange={onChoose}

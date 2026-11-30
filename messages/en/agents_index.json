@@ -215,7 +215,8 @@
     "capabilities_hint": "The template suggests these. Only what you tick is granted.",
     "capabilities_none": "The template suggests no capabilities.",
     "not_installed": "not installed",
-    "not_grantable": "not a capability plugin"
+    "not_grantable": "not a capability plugin",
+    "in_language": "{plugin} · in {language}"
   },
   "create": {
     "enable": "Enable after creating",

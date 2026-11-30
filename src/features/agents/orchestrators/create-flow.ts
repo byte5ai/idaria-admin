@@ -55,3 +55,39 @@ export function archetypePluginNotRunning(error: unknown): string | null {
     return null;
   }
 }
+
+/** The primary subtag of a language tag (`de-CH` → `de`), lower case. */
+function primaryLanguage(tag: string | null | undefined): string | null {
+  const primary = tag?.trim().toLowerCase().split(/[-_]/)[0];
+  return primary ? primary : null;
+}
+
+/** Whether a template is written in another language than the UI. */
+export function isForeignTemplate(
+  template: { language: string | null },
+  locale: string,
+): boolean {
+  const language = primaryLanguage(template.language);
+  return language !== null && language !== primaryLanguage(locale);
+}
+
+/**
+ * Plugins ship a template once per language (`knowledge-companion`,
+ * `knowledge-companion-de`). Show the UI's language; a plugin without a
+ * template in it keeps its others (marked by the caller), and a template
+ * without a language is always shown.
+ */
+export function templatesForLocale<
+  T extends { plugin_id: string; language: string | null },
+>(templates: readonly T[], locale: string): T[] {
+  const covered = new Set(
+    templates
+      .filter((template) => !isForeignTemplate(template, locale))
+      .filter((template) => primaryLanguage(template.language) !== null)
+      .map((template) => template.plugin_id),
+  );
+  return templates.filter(
+    (template) =>
+      !isForeignTemplate(template, locale) || !covered.has(template.plugin_id),
+  );
+}

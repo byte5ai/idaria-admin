@@ -4,8 +4,10 @@ import { ApiError } from "@/lib/core/api";
 
 import {
   archetypePluginNotRunning,
+  isForeignTemplate,
   isSlugTaken,
   outcomeSteps,
+  templatesForLocale,
 } from "./create-flow";
 
 describe("outcomeSteps", () => {
@@ -60,5 +62,32 @@ describe("archetypePluginNotRunning", () => {
       ),
     ).toBe("@idaria/facilitator");
     expect(archetypePluginNotRunning(new Error("x"))).toBeNull();
+  });
+});
+
+describe("templatesForLocale", () => {
+  const tpl = (plugin_id: string, id: string, language: string | null) => ({
+    plugin_id,
+    template_id: id,
+    language,
+  });
+  const items = [
+    tpl("ref", "companion", "en"),
+    tpl("ref", "companion-de", "de"),
+    tpl("seo", "seo", "en"),
+    tpl("misc", "plain", null),
+  ];
+  it("keeps the UI language and falls back per plugin", () => {
+    expect(
+      templatesForLocale(items, "de").map((item) => item.template_id),
+    ).toEqual(["companion-de", "seo", "plain"]);
+    expect(
+      templatesForLocale(items, "en-GB").map((item) => item.template_id),
+    ).toEqual(["companion", "seo", "plain"]);
+  });
+  it("marks only templates in another language", () => {
+    expect(isForeignTemplate(tpl("seo", "seo", "en"), "de")).toBe(true);
+    expect(isForeignTemplate(tpl("seo", "seo", "DE"), "de")).toBe(false);
+    expect(isForeignTemplate(tpl("misc", "plain", null), "de")).toBe(false);
   });
 });
