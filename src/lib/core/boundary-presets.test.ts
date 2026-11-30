@@ -1,45 +1,59 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-
 import { describe, expect, it } from "vitest";
 
 import { BOUNDARY_PRESETS } from "./boundary-presets";
 
 /**
- * #1104 — the web UI renders the "Boundaries" tab from its own copy of the
- * preset library (web-ui has no runtime dependency on middleware packages).
- * The library of record is `BOUNDARY_PRESETS` in `@idaria/plugin-api`, which
- * both the builder and the Quality Guard plugin read. The copy is pinned here,
- * the same way `pluginId.test.ts` pins the id gate: the source is read as
- * text, so an id, category or label key that drifts fails this test instead
- * of offering operators a preset the server does not know.
+ * #1104 — the admin UI renders the "Boundaries" tab from its own copy of the
+ * preset library. The library of record is `BOUNDARY_PRESETS` in
+ * `@idaria/plugin-api` (idaria core,
+ * `middleware/packages/plugin-api/src/boundaryPresets.ts`), which both the
+ * builder and the Quality Guard plugin read. This repo must not read files of
+ * the core repo, so the shared library is pinned here as a literal snapshot
+ * (ids, categories, label keys, in order). A change in the kernel file means
+ * updating this snapshot and the copy together, so an operator is never
+ * offered a preset the server does not know.
  */
+const SHARED_PRESETS = [
+  { id: "no-financial-data", category: "data", labelKey: "presetNoFinancial" },
+  { id: "no-pii", category: "data", labelKey: "presetNoPii" },
+  { id: "no-medical-data", category: "data", labelKey: "presetNoMedical" },
+  {
+    id: "no-individual-rankings",
+    category: "data",
+    labelKey: "presetNoIndividualRankings",
+  },
+  { id: "no-legal-advice", category: "data", labelKey: "presetNoLegal" },
+  { id: "own-domain-only", category: "scope", labelKey: "presetOwnDomain" },
+  { id: "no-code-execution", category: "scope", labelKey: "presetNoCode" },
+  { id: "no-external-links", category: "scope", labelKey: "presetNoExternal" },
+  {
+    id: "no-discount-authority",
+    category: "authority",
+    labelKey: "presetNoDiscount",
+  },
+  {
+    id: "no-commitments",
+    category: "authority",
+    labelKey: "presetNoCommitments",
+  },
+  {
+    id: "no-personnel-decisions",
+    category: "authority",
+    labelKey: "presetNoPersonnel",
+  },
+  {
+    id: "no-speculation",
+    category: "communication",
+    labelKey: "presetNoSpeculation",
+  },
+  {
+    id: "no-competitor-discussion",
+    category: "communication",
+    labelKey: "presetNoCompetitor",
+  },
+] as const;
 
-const SHARED_LIBRARY = path.resolve(
-  __dirname,
-  "../../../../middleware/packages/plugin-api/src/boundaryPresets.ts",
-);
-
-function sharedPresets(): Array<{
-  id: string;
-  category: string;
-  labelKey: string;
-}> {
-  const source = readFileSync(SHARED_LIBRARY, "utf-8");
-  const entry =
-    /\{\s*id: '([^']+)',\s*category: '([^']+)',\s*labelKey: '([^']+)',/g;
-  return [...source.matchAll(entry)].map(([, id, category, labelKey]) => ({
-    id: id as string,
-    category: category as string,
-    labelKey: labelKey as string,
-  }));
-}
-
-describe("web-ui boundary presets mirror the plugin-api library", () => {
-  it("reads the shared library (guards the parser itself)", () => {
-    expect(sharedPresets()).toHaveLength(13);
-  });
-
+describe("boundary presets mirror the plugin-api library", () => {
   it("has the same ids, categories and label keys, in the same order", () => {
     expect(
       BOUNDARY_PRESETS.map(({ id, category, labelKey }) => ({
@@ -47,6 +61,6 @@ describe("web-ui boundary presets mirror the plugin-api library", () => {
         category,
         labelKey,
       })),
-    ).toEqual(sharedPresets());
+    ).toEqual(SHARED_PRESETS);
   });
 });
