@@ -29,6 +29,8 @@ export type PreviewBuildItem = {
 
 export type PreviewChatItem =
   | { kind: "message"; key: string; role: "user" | "assistant"; text: string }
+  /** The preview model refused the turn; it ends without an answer. */
+  | { kind: "declined"; key: string }
   | ToolItem
   | PreviewBuildItem;
 
@@ -37,13 +39,21 @@ export type PreviewBuildEvent = Extract<
   { type: "build_status" }
 >;
 
-function seedItems(transcript: readonly TranscriptEntry[]): PreviewChatItem[] {
-  return transcript.map((entry, index) => ({
-    kind: "message",
-    key: `init-${index}`,
-    role: entry.role,
-    text: entry.content,
-  }));
+export function seedItems(
+  transcript: readonly TranscriptEntry[],
+): PreviewChatItem[] {
+  return transcript.flatMap((entry, index): PreviewChatItem[] => {
+    const key = `init-${index}`;
+    const message: PreviewChatItem = {
+      kind: "message",
+      key,
+      role: entry.role,
+      text: entry.content,
+    };
+    return entry.status === "declined"
+      ? [message, { kind: "declined", key: `${key}-declined` }]
+      : [message];
+  });
 }
 
 /** A question from the generated agent, answered with a new turn. */
@@ -119,6 +129,12 @@ export function usePreviewTurn({
               role: event.role,
               text: event.text,
             },
+          ]);
+          return;
+        case "turn_declined":
+          setItems((current) => [
+            ...current,
+            { kind: "declined", key: `declined-${event.turnId}` },
           ]);
           return;
         case "tool_use":

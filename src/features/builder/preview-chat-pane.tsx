@@ -18,7 +18,6 @@ import {
   Status,
   useNow,
 } from "@/components/ui";
-import { isSmokeToolFailure } from "@/lib/core/builder-types";
 import { useStickToBottom } from "@/lib/core/use-stick-to-bottom";
 
 import {
@@ -30,6 +29,7 @@ import {
 } from "./chat-parts";
 import { useShell } from "./shell-context";
 import { ChatSurface } from "./simple-conversation";
+import { failedSmokeTools, smokeOkSummary } from "./smoke-summary";
 import { TestCredentialsModal } from "./test-credentials-modal";
 import { ToolCallRow } from "./tool-call-row";
 import { parseChoiceInput, type PreviewBuildItem } from "./use-preview-turn";
@@ -89,15 +89,24 @@ function SmokeNotice() {
   }
   const results = smoke.results ?? [];
   if (smoke.phase === "ok") {
+    const summary = smokeOkSummary(smoke);
     return (
-      <Status tone="ok">
-        {smoke.reason === "no_tools"
-          ? t("smoke.ok_no_tools")
-          : t("smoke.ok", { count: results.length })}
-      </Status>
+      <Stack gap={4}>
+        <Status tone="ok">
+          {t(`smoke.${summary.key}`, { count: summary.count })}
+        </Status>
+        {summary.key === "ok" && summary.skipped > 0 && (
+          <Hint>{t("smoke.writes_skipped", { count: summary.skipped })}</Hint>
+        )}
+        {summary.authRejected > 0 && (
+          <Hint>
+            {t("smoke.auth_rejected", { count: summary.authRejected })}
+          </Hint>
+        )}
+      </Stack>
     );
   }
-  const failed = results.filter((result) => isSmokeToolFailure(result.status));
+  const failed = failedSmokeTools(smoke);
   return (
     <InlineNotice
       tone="down"
@@ -166,7 +175,7 @@ function StuckNotice() {
 export function PreviewChatPane({ compact }: { compact?: boolean }) {
   const t = useTranslations("builder");
   const { draft, readOnly } = useWorkspace();
-  const { preview, secrets, showChat } = useShell();
+  const { preview, secrets, showChat, openSettings } = useShell();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [credentialsOpen, setCredentialsOpen] = useState(false);
   const now = useNow(1000, preview.inflight);
@@ -253,6 +262,26 @@ export function PreviewChatPane({ compact }: { compact?: boolean }) {
             }
             if (item.kind === "build") {
               return <BuildLine key={item.key} item={item} />;
+            }
+            if (item.kind === "declined") {
+              return (
+                <InlineNotice
+                  key={item.key}
+                  tone="warn"
+                  title={t("preview.declined")}
+                  actions={
+                    <Button
+                      size={32}
+                      disabled={preview.inflight || readOnly}
+                      onClick={openSettings}
+                    >
+                      {t("preview.declined_settings")}
+                    </Button>
+                  }
+                >
+                  {t("preview.declined_detail")}
+                </InlineNotice>
+              );
             }
             if (item.toolId === "ask_user_choice") {
               const parsed = parseChoiceInput(item.input);

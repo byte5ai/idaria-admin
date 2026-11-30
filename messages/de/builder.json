@@ -256,14 +256,20 @@
     "empty_text": "Spec und Slots werden vor jedem Turn neu gebaut, falls sich etwas geändert hat.",
     "answering": "Agent antwortet …",
     "placeholder": "Stell dem Agent eine Frage …",
-    "build_failed_plain": "Build fehlgeschlagen"
+    "build_failed_plain": "Build fehlgeschlagen",
+    "declined": "Das Modell hat diese Anfrage abgelehnt",
+    "declined_detail": "Das Vorschau-Modell hat aus Sicherheitsgründen nicht geantwortet. Formuliere die Frage anders oder wähle ein anderes Vorschau-Modell.",
+    "declined_settings": "Vorschau-Modell ändern"
   },
   "smoke": {
     "running": "Smoke-Test läuft",
     "ok": "Smoke-Test ok mit {count, plural, one {# Tool} other {# Tools}}",
     "ok_no_tools": "Smoke-Test ok · keine Tools",
     "activate_failed": "Aktivierung fehlgeschlagen: {detail}",
-    "tools_failed": "{failed} von {count} Tools fehlgeschlagen"
+    "tools_failed": "{failed} von {count} Tools fehlgeschlagen",
+    "ok_writes_skipped": "Smoke-Test ok · {count, plural, one {das einzige Tool schreibt, darum hat der Smoke-Test es nicht aufgerufen} other {alle # Tools schreiben, darum hat der Smoke-Test keines aufgerufen}}",
+    "writes_skipped": "{count, plural, one {# schreibendes Tool nicht aufgerufen} other {# schreibende Tools nicht aufgerufen}}",
+    "auth_rejected": "{count, plural, one {# Tool erreicht, aber der Dienst hat die Test-Zugänge abgelehnt} other {# Tools erreicht, aber der Dienst hat die Test-Zugänge abgelehnt}}"
   },
   "stuck": {
     "title": "Agent hängt fest bei {slot} ({count, plural, one {# Versuch} other {# Versuche}})",

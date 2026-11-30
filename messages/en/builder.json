@@ -256,14 +256,20 @@
     "empty_text": "Spec and slots are rebuilt before every turn if something changed.",
     "answering": "Agent is answering …",
     "placeholder": "Ask the agent a question …",
-    "build_failed_plain": "Build failed"
+    "build_failed_plain": "Build failed",
+    "declined": "The model declined this request",
+    "declined_detail": "The preview model did not answer for safety reasons. Rephrase the question or pick another preview model.",
+    "declined_settings": "Change preview model"
   },
   "smoke": {
     "running": "Smoke test running",
     "ok": "Smoke test ok with {count, plural, one {# tool} other {# tools}}",
     "ok_no_tools": "Smoke test ok · no tools",
     "activate_failed": "Activation failed: {detail}",
-    "tools_failed": "{failed} of {count} tools failed"
+    "tools_failed": "{failed} of {count} tools failed",
+    "ok_writes_skipped": "Smoke test ok · {count, plural, one {the only tool writes, so the smoke test did not call it} other {all # tools write, so the smoke test called none}}",
+    "writes_skipped": "{count, plural, one {# writing tool not called} other {# writing tools not called}}",
+    "auth_rejected": "{count, plural, one {# tool reached, but the service rejected the test credentials} other {# tools reached, but the service rejected the test credentials}}"
   },
   "stuck": {
     "title": "Agent is stuck on {slot} ({count, plural, one {# attempt} other {# attempts}})",
