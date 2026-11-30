@@ -3,7 +3,7 @@ import type { ConductorTemplateSlotMapping } from "@/lib/core/api";
 import { safeJson } from "./api";
 
 export type StepKind = "agent" | "action" | "human" | "timer";
-export type TriggerKind = "manual" | "event" | "cron";
+export type TriggerKind = "manual" | "event" | "cron" | "webhook";
 
 export type HumanDraft = {
   principalKind: "user" | "role";
@@ -185,7 +185,11 @@ function hydrateTrigger(triggers: unknown): TriggerDraft {
     : [];
   if (!first) return EMPTY_TRIGGER;
   const kind = first["kind"];
-  const known = kind === "manual" || kind === "event" || kind === "cron";
+  const known =
+    kind === "manual" ||
+    kind === "event" ||
+    kind === "cron" ||
+    kind === "webhook";
   return {
     kind: known ? kind : "manual",
     eventId: text(first["eventId"]),
@@ -303,8 +307,13 @@ function serializeTrigger(trigger: TriggerDraft): Record<string, unknown> {
   };
   delete base["eventId"];
   delete base["cron"];
-  if (trigger.kind !== "event") delete base["filter"];
-  if (trigger.kind === "event" && trigger.eventId.trim()) {
+  if (trigger.kind !== "event" && trigger.kind !== "webhook") {
+    delete base["filter"];
+  }
+  if (
+    (trigger.kind === "event" || trigger.kind === "webhook") &&
+    trigger.eventId.trim()
+  ) {
     base["eventId"] = trigger.eventId.trim();
   }
   if (trigger.kind === "cron" && trigger.cron.trim()) {

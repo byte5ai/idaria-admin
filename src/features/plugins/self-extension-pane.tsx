@@ -339,9 +339,12 @@ function ProposalRow({
 /** Proposals of an installed plugin. Escalations can never be approved. */
 export function SelfExtensionPane({
   pluginId,
+  canEditSpec = true,
   onChanged,
 }: {
   pluginId: string;
+  /** Only a plugin with a builder draft has a spec to patch. */
+  canEditSpec?: boolean;
   onChanged: () => void;
 }) {
   const t = useTranslations("plugins");
@@ -401,9 +404,11 @@ export function SelfExtensionPane({
           ))
         )}
         <Row gap={14}>
-          <TextLink icon="plus" onClick={() => setCompose("spec")}>
-            {t("self.propose_spec")}
-          </TextLink>
+          {canEditSpec && (
+            <TextLink icon="plus" onClick={() => setCompose("spec")}>
+              {t("self.propose_spec")}
+            </TextLink>
+          )}
           {offered.length > 0 && (
             <TextLink icon="plus" onClick={() => setCompose("template")}>
               {t("self.propose_template")}

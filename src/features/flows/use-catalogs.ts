@@ -1,6 +1,11 @@
 "use client";
 
 import {
+  type ArchetypeBearer,
+  isFacilitatorAgent,
+  listOperatorAgents,
+} from "@/lib/core/agents";
+import {
   getConductorActions,
   getConductorAgents,
   getConductorEventCatalog,
@@ -15,16 +20,52 @@ export type Catalogs = {
   roles: { key: string; label?: string; holders?: string[] }[];
 };
 
-/** Catalogs load one by one. A failed one only means free text there. */
-export function useCatalogs(): Catalogs {
+/**
+ * The agents a workflow step may run. A facilitator only moderates and runs
+ * through its own engine; the kernel refuses it as a step
+ * (`assertArchetypeAllows(agent, 'consultation')` in `realStepEffects.ts`),
+ * although `/conductors/agents` lists it. Without the operator list nothing is
+ * filtered: the kernel's refusal still stands.
+ */
+export function stepAgents<T extends { slug: string }>(
+  catalog: readonly T[],
+  operatorAgents: readonly (ArchetypeBearer & { slug: string })[] | undefined,
+): T[] {
+  const facilitators = new Set(
+    (operatorAgents ?? [])
+      .filter((agent) => isFacilitatorAgent(agent))
+      .map((agent) => agent.slug),
+  );
+  return catalog.filter((agent) => agent.slug && !facilitators.has(agent.slug));
+}
+
+/**
+ * Catalogs load one by one. A failed one only means free text there.
+ * `reload` re-reads them: a role or agent made elsewhere on the page since
+ * (the Roles tab) must show up in a dialog opened afterwards.
+ */
+export function useCatalogs(): Catalogs & { reload: () => void } {
   const agents = useResource(() => getConductorAgents(), []);
   const actions = useResource(() => getConductorActions(), []);
   const events = useResource(() => getConductorEventCatalog(), []);
   const roles = useResource(() => getConductorRoles(), []);
+  const operator = useResource(() => listOperatorAgents(), []);
   return {
-    agents: (agents.data?.agents ?? []).filter((agent) => agent.slug),
+    agents: stepAgents(agents.data?.agents ?? [], operator.data?.agents),
     actions: (actions.data?.actions ?? []).filter(Boolean),
-    events: [...new Set(events.data?.events ?? [])],
+    events: [
+      ...new Set([
+        ...(events.data?.events ?? []),
+        ...(events.data?.endpointEvents ?? []),
+      ]),
+    ],
     roles: (roles.data?.roles ?? []).filter((role) => role.key),
+    reload: () => {
+      void agents.reload();
+      void actions.reload();
+      void events.reload();
+      void roles.reload();
+      void operator.reload();
+    },
   };
 }

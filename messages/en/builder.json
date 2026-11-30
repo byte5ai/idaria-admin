@@ -63,7 +63,6 @@
     "close": "Close",
     "back": "Back",
     "edit": "Edit",
-    "customize": "Customize",
     "try_preview": "Try in preview chat",
     "back_to_chat": "Back to the conversation",
     "save_test_access": "Save test access",
@@ -74,7 +73,9 @@
     "credentials_count": "Credentials ({stored}/{declared})",
     "rebuild": "Rebuild preview",
     "retry": "Try again",
-    "back_to_list": "Back to the draft list"
+    "back_to_list": "Back to the draft list",
+    "purge": "Delete permanently",
+    "review_again": "Review again"
   },
   "export": {
     "plugin": "Export plugin ZIP",
@@ -209,41 +210,7 @@
     "test_access": "Test access",
     "access_missing": "Test access missing",
     "access_ok": "set",
-    "access_hint": "Only for tests here in the builder. In operation the configuration from the store applies.",
-    "personality": "Personality",
-    "personality_default": "No personality chosen"
-  },
-  "persona": {
-    "leaning": "rather {words}"
-  },
-  "persona_axis": {
-    "formality": "formal",
-    "conciseness": "concise",
-    "proactivity": "proactive",
-    "warmth": "warm"
-  },
-  "persona_template": {
-    "customer_service": "Customer service",
-    "sales_dev": "Sales development",
-    "content_marketing": "Content marketing",
-    "research_analyst": "Research analysis",
-    "software_engineer": "Software engineering",
-    "team_lead": "Team lead",
-    "custom": "Custom template"
-  },
-  "boundary": {
-    "no_financial_data": "No financial data",
-    "no_pii": "No PII",
-    "no_medical_data": "No medical data",
-    "no_legal_advice": "No legal advice",
-    "own_domain_only": "Own domain only",
-    "no_code_execution": "No code execution",
-    "no_external_links": "No external links",
-    "no_discount_authority": "No discounts",
-    "no_commitments": "No binding commitments",
-    "no_personnel_decisions": "No personnel decisions",
-    "no_speculation": "No speculation",
-    "no_competitor_discussion": "No competitors"
+    "access_hint": "Only for tests here in the builder. In operation the configuration from the store applies."
   },
   "chat": {
     "label": "Conversation with the builder",
@@ -257,7 +224,8 @@
     "cause_agent": "Agent",
     "cause_user": "You",
     "operations": "{count, plural, one {# operation} other {# operations}}",
-    "issues": "{count, plural, one {# issue} other {# issues}}"
+    "issues": "{count, plural, one {# issue} other {# issues}}",
+    "stopping": "Stopping …"
   },
   "failure": {
     "llm_missing": "No LLM access",
@@ -271,7 +239,12 @@
     "resume": "Answer not resumed",
     "connection": "Connection lost",
     "choice": "Choice not saved",
-    "unknown": "Unknown error. Please try again."
+    "unknown": "Unknown error. Please try again.",
+    "timeout": "Turn cancelled",
+    "timeout_detail": "The builder reached the time limit for one turn. Split the task or try again.",
+    "busy": "A turn is already running on this draft",
+    "busy_detail": "Your message was not sent and is back in the input. The running turn is shown here.",
+    "stop_failed": "The turn could not be stopped on the server. The connection was dropped; the turn may keep running."
   },
   "preview": {
     "label": "Preview chat",
@@ -285,14 +258,20 @@
     "empty_text": "Spec and slots are rebuilt before every turn if something changed.",
     "answering": "Agent is answering …",
     "placeholder": "Ask the agent a question …",
-    "build_failed_plain": "Build failed"
+    "build_failed_plain": "Build failed",
+    "declined": "The model declined this request",
+    "declined_detail": "The preview model did not answer for safety reasons. Rephrase the question or pick another preview model.",
+    "declined_settings": "Change preview model"
   },
   "smoke": {
     "running": "Smoke test running",
     "ok": "Smoke test ok with {count, plural, one {# tool} other {# tools}}",
     "ok_no_tools": "Smoke test ok · no tools",
     "activate_failed": "Activation failed: {detail}",
-    "tools_failed": "{failed} of {count} tools failed"
+    "tools_failed": "{failed} of {count} tools failed",
+    "ok_writes_skipped": "Smoke test ok · {count, plural, one {the only tool writes, so the smoke test did not call it} other {all # tools write, so the smoke test called none}}",
+    "writes_skipped": "{count, plural, one {# writing tool not called} other {# writing tools not called}}",
+    "auth_rejected": "{count, plural, one {# tool reached, but the service rejected the test credentials} other {# tools reached, but the service rejected the test credentials}}"
   },
   "stuck": {
     "title": "Agent is stuck on {slot} ({count, plural, one {# attempt} other {# attempts}})",
@@ -313,7 +292,8 @@
     "cache": "{count} tokens from cache",
     "iteration": "Iteration {iteration} · last activity {seconds} s ago",
     "tool_calls": "{count, plural, one {# tool call} other {# tool calls}} this iteration",
-    "stuck": "probably stuck"
+    "stuck": "probably stuck",
+    "awaiting_choice": "waiting for your choice"
   },
   "turn_stats": {
     "live": "Current turn",
@@ -350,7 +330,6 @@
     "spec": "Blueprint (spec)",
     "tools": "Capabilities",
     "slots": "Code slots",
-    "persona": "Personality",
     "skills": "Skills",
     "ui": "UI surfaces",
     "versions": "Versions",
@@ -381,9 +360,8 @@
   "publish": {
     "title": "Publish plugin",
     "description": "{id} v{version} is written to the store of your instance. This cannot be undone.",
-    "input_schema": "Input schema",
     "success": "{id} v{version} published",
-    "bump": "Bump to {next} and publish",
+    "bump": "Bump to {next} and review again",
     "bump_invalid": "Version {version} is not semver. Adjust it in the spec by hand.",
     "details_typescript": "{count, plural, one {# TypeScript error} other {# TypeScript errors}}",
     "details_codegen": "{count, plural, one {# codegen issue} other {# codegen issues}}",
@@ -393,19 +371,25 @@
     "category": "Category",
     "domain": "Domain",
     "template": "Template",
-    "skill": "Skill",
-    "skill_prompt": "Skill prompt ({count} characters)",
-    "no_skill_prompt": "No dedicated skill prompt.",
-    "tools": "Tools · {count}",
-    "no_tools": "No tools.",
-    "dependencies": "Dependencies",
-    "no_dependencies": "No dependencies.",
-    "network": "Outbound hosts",
-    "no_network": "No outbound hosts.",
-    "setup_fields": "Setup fields",
-    "no_setup_fields": "No setup fields.",
-    "required": "required",
-    "acknowledge": "I understand: this cannot be taken back."
+    "acknowledge": "I understand: this cannot be taken back.",
+    "activation_failed": "The package is in the store, but the new version did not start.",
+    "open_plugin": "Open plugin",
+    "success_activated": "The new version is running. Grant the plugin to the agents you want on its page.",
+    "success_needs_install": "The plugin is in the store. Install or activate it on its page, then grant it to the agents you want.",
+    "confirm_downgrade": "Downgrade to {version}",
+    "review_stale": "The draft or the installed version changed after the review. Review the manifest again before you publish.",
+    "manifest_unavailable": "The draft’s manifest could not be loaded.",
+    "manifest_loading": "Loading manifest",
+    "manifest_review": "Review manifest",
+    "manifest_comparison": "Manifest comparison",
+    "compare_version": "Compared with the installed version {version}.",
+    "baseline_unavailable": "The manifest of the installed version {version} is not available. Below is only the draft’s manifest.",
+    "manifest_path": "Path",
+    "manifest_value": "Value",
+    "change_added": "added",
+    "change_removed": "removed",
+    "change_changed": "changed",
+    "generated_features": "Generated external reads and UI routes"
   },
   "publish_failure": {
     "draft_not_found_title": "Draft not found",
@@ -427,7 +411,11 @@
     "ingest_failed_title": "Ingest failed",
     "ingest_failed_hint": "Try again.",
     "incompatible_core_title": "Core incompatible",
-    "incompatible_core_hint": "Adjust the core compatibility or update idaria."
+    "incompatible_core_hint": "Adjust the core compatibility or update idaria.",
+    "downgrade_title": "Older than the installed version",
+    "downgrade_hint": "A downgrade swaps out the running plugin. Confirm it only if you mean to bring back the older version.",
+    "review_stale_title": "Review out of date",
+    "review_stale_hint": "The manifest reloads when you review again."
   },
   "workspace": {
     "deleted": "This draft is deleted",
@@ -464,7 +452,6 @@
       "template": "Template",
       "category": "Category",
       "domain": "Domain",
-      "skill_role": "Skill role",
       "tools": "Tools",
       "slots": "Code slots",
       "depends_on": "Dependencies",
@@ -496,8 +483,6 @@
       "category_other": "Other",
       "description": "Description",
       "when_to_use": "When to use",
-      "skill_role": "Skill role",
-      "skill_tonality": "Tonality",
       "not_for": "Not for",
       "not_for_placeholder": "Entry, Enter adds it",
       "example_prompts": "Example prompts",
@@ -669,232 +654,6 @@
       "error_line": "Line {line} · {message}",
       "error_more": "and {count} more"
     },
-    "persona": {
-      "title": "Personality",
-      "template_none": "No template",
-      "template_plain": "Template {template}",
-      "template_adjusted": "Template {template} (adjusted)",
-      "apply_template": "Apply template",
-      "template_name": "Template name",
-      "radar": "Overview of all axes",
-      "radar_hint": "Overview · choosing an axis jumps to it",
-      "extended": "Fine tuning · {count} axes",
-      "notes": "Custom notes",
-      "save": "Save personality",
-      "reset": "Reset",
-      "unsaved": "unsaved changes",
-      "conflict": "Conflict",
-      "conflict_hard": "Conflict with response quality",
-      "conflict_soft": "Axes do not fit together well",
-      "conflict_dismiss": "Dismiss"
-    },
-    "persona_axis": {
-      "formality": {
-        "label": "Formality",
-        "low": "casual",
-        "high": "formal",
-        "description": "Casual address and colloquial language or formal address and technical language"
-      },
-      "directness": {
-        "label": "Directness",
-        "low": "diplomatic",
-        "high": "direct",
-        "description": "Politeness buffer or key point first"
-      },
-      "warmth": {
-        "label": "Warmth",
-        "low": "cool",
-        "high": "warm",
-        "description": "Matter-of-fact and distanced or empathetic and appreciative"
-      },
-      "humor": {
-        "label": "Humor",
-        "low": "serious",
-        "high": "playful",
-        "description": "No jokes or playful, use sparingly"
-      },
-      "sarcasm": {
-        "label": "Sarcasm",
-        "low": "sincere",
-        "high": "sarcastic",
-        "description": "Honest and direct or ironic, rarely appropriate"
-      },
-      "conciseness": {
-        "label": "Conciseness",
-        "low": "expansive",
-        "high": "terse",
-        "description": "Detailed or minimal word output"
-      },
-      "proactivity": {
-        "label": "Proactivity",
-        "low": "reactive",
-        "high": "proactive",
-        "description": "Responds to requests or makes suggestions on its own"
-      },
-      "autonomy": {
-        "label": "Autonomy",
-        "low": "consulting",
-        "high": "autonomous",
-        "description": "Asks back or acts independently"
-      },
-      "risk_tolerance": {
-        "label": "Risk tolerance",
-        "low": "cautious",
-        "high": "bold",
-        "description": "Safety first or risk-tolerant"
-      },
-      "creativity": {
-        "label": "Creativity",
-        "low": "conventional",
-        "high": "inventive",
-        "description": "Proven solutions or unconventional ideas"
-      },
-      "drama": {
-        "label": "Drama",
-        "low": "understated",
-        "high": "dramatic",
-        "description": "Matter-of-fact or emotionally charged"
-      },
-      "philosophy": {
-        "label": "Philosophy",
-        "low": "pragmatic",
-        "high": "philosophical",
-        "description": "Solution-oriented or abstract and fundamental"
-      }
-    },
-    "persona_conflict": {
-      "sycophancy_high_directness_low": "High anti-sycophancy demands pushback, directness up to 30 demands diplomacy. The model will ignore one of them. Raise directness to at least 50.",
-      "sycophancy_high_directness_high": "Critical evaluation without a politeness buffer can come across as combative.",
-      "sycophancy_off_directness_very_high": "Directness of 90 or more does not cancel the model's flattery on its own.",
-      "formality_high_humor_high": "Very formal and very humorous comes across as inconsistent.",
-      "sarcasm_high_warmth_high": "High sarcasm and high warmth come across as contradictory."
-    },
-    "persona_template": {
-      "customer_service": {
-        "label": "Customer service agent",
-        "description": "Professional support with empathy and clear escalation."
-      },
-      "sales_dev": {
-        "label": "Sales development rep",
-        "description": "Proactive sales with a personal touch and clear follow-up."
-      },
-      "content_marketing": {
-        "label": "Content and marketing agent",
-        "description": "Creative brand voice with strategic thinking."
-      },
-      "research_analyst": {
-        "label": "Research analyst",
-        "description": "Thorough research with structured presentation."
-      },
-      "software_engineer": {
-        "label": "Software engineer",
-        "description": "Team-oriented developer with a clear communication style."
-      },
-      "team_lead": {
-        "label": "Team lead and coordination",
-        "description": "Manages delegation, escalation and team structure."
-      }
-    },
-    "template_persona": {
-      "title": "Personality template",
-      "apply": "Apply template",
-      "custom": "Custom",
-      "custom_description": "Apply no template, set the axes yourself.",
-      "take_skill": "Take over skill role and tonality ({role})",
-      "fill_hint": "The template only fills axes that are still empty. It is saved at once."
-    },
-    "culture": {
-      "label": "Culture and industry preset",
-      "pick": "Choose preset",
-      "preview": "Review changes",
-      "no_change": "No change: the axes are already set this way.",
-      "confirm_title": "Apply preset?",
-      "apply": "Apply preset",
-      "overwrite": "These axes are overwritten and saved at once.",
-      "unset": "unset"
-    },
-    "culture_preset": {
-      "saas_startup": {
-        "label": "SaaS startup",
-        "description": "Casual, direct, fast"
-      },
-      "enterprise_corporate": {
-        "label": "Enterprise or large corporation",
-        "description": "Formal, process-driven, cautious"
-      },
-      "healthcare": {
-        "label": "Healthcare",
-        "description": "Formal, warm, low-risk"
-      },
-      "legal": {
-        "label": "Legal and compliance",
-        "description": "Very formal, precise, deliberate"
-      },
-      "ecommerce": {
-        "label": "E-commerce",
-        "description": "Warm, solution-oriented, proactive"
-      },
-      "creative_agency": {
-        "label": "Creative agency",
-        "description": "Casual, original, bold"
-      }
-    },
-    "boundary": {
-      "title": "Boundaries",
-      "selected": "{count} selected",
-      "stack_note": "If the Quality Guard plugin is installed, its platform-wide defaults apply on top. Boundaries and anti-sycophancy add up in the prompt.",
-      "unknown_title": "Unknown boundaries stored",
-      "unknown": "This interface does not know these ids: {ids}",
-      "category_data": "Data",
-      "category_scope": "Scope",
-      "category_authority": "Authority",
-      "category_communication": "Communication",
-      "custom": "Custom boundaries",
-      "custom_hint": "One per line",
-      "save": "Save boundaries"
-    },
-    "boundary_preset": {
-      "no_financial_data": "No financial data",
-      "no_pii": "No personal data (PII)",
-      "no_medical_data": "No medical data",
-      "no_legal_advice": "No legal advice",
-      "own_domain_only": "Own domain only",
-      "no_code_execution": "No code execution",
-      "no_external_links": "No external links",
-      "no_discount_authority": "No discount authority",
-      "no_commitments": "No binding commitments",
-      "no_personnel_decisions": "No personnel decisions",
-      "no_speculation": "No speculation",
-      "no_competitor_discussion": "No competitor discussion"
-    },
-    "quality": {
-      "title": "Quality score",
-      "title_score": "Quality score · {score}/100",
-      "sweetspot_under": "too little guidance",
-      "sweetspot_sweet": "well balanced",
-      "sweetspot_over": "too much guidance",
-      "token_ok": "Tokens ok",
-      "token_warning": "Tokens high",
-      "token_critical": "Tokens critical",
-      "dimension_completeness": "Completeness",
-      "dimension_token_efficiency": "Token efficiency",
-      "dimension_rule_quality": "Rule quality",
-      "dimension_specificity": "Specificity"
-    },
-    "prompt": {
-      "title": "Compiled system prompt",
-      "tokens": "{count} tokens · {level}",
-      "level_good": "good",
-      "level_medium": "medium",
-      "level_high": "high",
-      "level_critical": "critical",
-      "section_header": "Header",
-      "section_persona": "Persona",
-      "section_custom_notes": "Custom notes",
-      "section_boundaries": "Boundaries",
-      "section_sycophancy": "Anti-sycophancy",
-      "section_skill": "Skill"
-    },
     "skill": {
       "title": "Skills",
       "description": "Shared registry. Search, import and editing live there.",
@@ -1045,5 +804,16 @@
       "operations": "{count, plural, one {# operation} other {# operations}}",
       "slot": "{slot} · {bytes} bytes"
     }
+  },
+  "choice": {
+    "answer_label": "Your own answer",
+    "send": "Send answer",
+    "dismiss": "Close question"
+  },
+  "purge": {
+    "title": "Delete “{name}” permanently?",
+    "body": "The draft’s spec, slot code and test credentials are removed.",
+    "confirm": "Delete permanently",
+    "acknowledge": "I understand: this cannot be undone."
   }
 }

@@ -116,7 +116,8 @@
     "no_graph_pool": "kein Graph-Speicher",
     "disabled_by_config": "per Konfiguration aus",
     "plugin_inactive": "Plugin nicht aktiv",
-    "unknown": "Grund unbekannt"
+    "unknown": "Grund unbekannt",
+    "no_batch_job_registry": "kein Batch-Planer im Kernel"
   },
   "notice": {
     "platform_action": "Plattform öffnen",

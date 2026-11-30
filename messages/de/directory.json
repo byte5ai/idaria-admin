@@ -1,0 +1,65 @@
+{
+  "page": {
+    "section": "Zugang",
+    "title": "Verzeichnis",
+    "description": "Kolleginnen und Kollegen deines Microsoft-Entra-Mandanten, gelesen über das Teams-Plugin. Sie sind keine Konten und können sich hier nicht anmelden. Ihre Kanal-Konten und persönlichen MCP-Verbindungen hängen an ihnen und gehen mit ihnen, wenn sie den Mandanten verlassen."
+  },
+  "situation": {
+    "count": "{count, plural, one {# Person} other {# Personen}} im Verzeichnis."
+  },
+  "sources": {
+    "title": "Mandanten",
+    "loading": "Wird geladen",
+    "none": "Noch kein Verzeichnis. Ein aktives Teams-Plugin mit der Berechtigung User.Read.All stellt es bereit.",
+    "tenant": "Entra-Mandant",
+    "running": "Synchronisiert",
+    "last_sync": "Zuletzt synchronisiert {at}",
+    "never_synced": "Noch nicht synchronisiert",
+    "last_error": "Letzte Synchronisierung fehlgeschlagen: {error}",
+    "not_registered": "Kein aktives Plugin liest diesen Mandanten.",
+    "sync_now": "Jetzt synchronisieren"
+  },
+  "filter": {
+    "search": "Suche",
+    "search_placeholder": "Name, UPN oder E-Mail",
+    "status": "Status",
+    "all": "Alle"
+  },
+  "status": {
+    "active": "Aktiv",
+    "deprovisioned": "Ausgeschieden"
+  },
+  "table": {
+    "person": "Person",
+    "status": "Status",
+    "toggle": "Details der Person"
+  },
+  "detail": {
+    "synced": "Synchronisiert",
+    "deprovisioned": "Ausgeschieden",
+    "web_login": "Web-Login",
+    "no_web_login": "Kein Web-Login",
+    "linked": "Verknüpfte Kanal-Konten",
+    "no_links": "Keine",
+    "connections": "Verbundene MCP-Server",
+    "no_connections": "Keine",
+    "unlink": "Verknüpfung lösen",
+    "revoke": "Widerrufen",
+    "purge_hint": "Erinnerungen und Chats bleiben, bis du die Person mit dem Personen-Löschen entfernst (System, Speicher)."
+  },
+  "confirm": {
+    "unlink_title": "Kanal-Konto von {name} lösen?",
+    "unlink_text": "Das Konto ist danach keiner Person mehr zugeordnet. Es lässt sich beim nächsten Abgleich wieder verknüpfen.",
+    "revoke_title": "Verbindung zu {server} für {name} widerrufen?",
+    "revoke_text": "Agents können den MCP-Server dann nicht mehr im Namen dieser Person nutzen. Sie muss ihn neu verbinden."
+  },
+  "empty": {
+    "none": "Das Verzeichnis ist leer.",
+    "filtered": "Niemand gefunden."
+  },
+  "error": {
+    "list": "Verzeichnis",
+    "detail": "Diese Person konnte nicht geladen oder geändert werden.",
+    "sync": "Die Synchronisierung konnte nicht gestartet werden."
+  }
+}

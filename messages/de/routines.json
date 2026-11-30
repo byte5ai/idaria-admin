@@ -2,6 +2,7 @@
   "action": {
     "pause": "Pausieren",
     "resume": "Fortsetzen",
+    "running": "Läuft",
     "trigger": "Jetzt auslösen"
   },
   "breadcrumb": {
@@ -37,23 +38,29 @@
     "title": "Noch keine Routinen"
   },
   "error": {
+    "agent_unavailable": "Kein Agent kann diese Routine ausführen: ihr Agent ist deaktiviert, gelöscht oder ersetzt. Details stehen bei der Routine.",
     "chat_unavailable": "Kein Orchestrator kann diese Routine ausführen: Es fehlt der Orchestrator, ein Standard oder ein LLM-Key.",
     "not_active": "Diese Routine ist pausiert, auch automatisch, wenn ihr Web-Chat gelöscht wurde. Erst fortsetzen, dann auslösen.",
     "open_llm": "LLM-Zugang öffnen",
+    "run_in_progress": "Ein Lauf dieser Routine ist gerade aktiv. Warte, bis er fertig ist.",
     "unreachable": "Routinen nicht erreichbar."
   },
   "history": {
+    "col_cost": "Kosten",
     "col_duration": "Dauer",
+    "col_error": "Fehler",
     "col_start": "Start",
     "col_status": "Status",
     "col_tools": "Tools",
     "col_trigger": "Auslöser",
     "empty": "Noch keine Läufe. Sobald die Routine zum ersten Mal läuft, steht hier eine Zeile.",
     "error": "Die Laufhistorie konnte nicht geladen werden.",
+    "iterations": "{count} It.",
+    "loaded": "{count, plural, one {# Lauf geladen} other {# Läufe geladen}}",
     "subtitle": "letzte {count}",
     "title": "Laufhistorie",
-    "trace": "Trace",
-    "iterations": "{count} It."
+    "total_cost": "Gesamtkosten aller aufgezeichneten Läufe: {cost}",
+    "trace": "Trace"
   },
   "notice": {
     "channel": "Ausgelöst. Das Ergebnis erscheint im Kanal.",
@@ -83,9 +90,13 @@
   "run_status": {
     "error": "Fehler",
     "ok": "ok",
-    "timeout": "timeout"
+    "timeout": "timeout",
+    "cancelled": "abgebrochen",
+    "silent": "nichts zu melden"
   },
   "schedule": {
+    "next": "Nächster Lauf {time}",
+    "no_next": "Kein weiterer Lauf",
     "preview_advanced": "Eigener Zeitplan (Cron)",
     "preview_daily": "Täglich um {time}",
     "preview_hourly": "Stündlich",
@@ -95,6 +106,7 @@
     "short_hourly": "stündlich",
     "short_monthly": "am {day}. {time}",
     "short_weekly": "{day} {time}",
+    "until": "Bis {time}",
     "weekday_0": "Sonntag",
     "weekday_1": "Montag",
     "weekday_2": "Dienstag",
@@ -108,7 +120,8 @@
     "weekday_short_3": "Mi",
     "weekday_short_4": "Do",
     "weekday_short_5": "Fr",
-    "weekday_short_6": "Sa"
+    "weekday_short_6": "Sa",
+    "zone": "Zeitzone {zone}"
   },
   "situation": {
     "auto_paused": "{name} wurde automatisch pausiert.",
@@ -170,5 +183,10 @@
     "day_yesterday": "gestern",
     "today": "heute {time}",
     "yesterday": "gestern {time}"
+  },
+  "agent": {
+    "assigned": "Agent {slug}",
+    "none": "Kein Agent zugeordnet",
+    "problem": "Agent-Problem"
   }
 }

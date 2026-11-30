@@ -71,7 +71,12 @@
     "audit": "Audit-Log",
     "chat": "Debug-Chat",
     "help": "Hilfe",
-    "report": "Problem melden"
+    "report": "Problem melden",
+    "directory": "Verzeichnis",
+    "credentials": "Zugangsdaten",
+    "triggers": "Trigger",
+    "sandboxes": "Sandboxes",
+    "published_apps": "Veröffentlichte Apps"
   },
   "plugin_ui": {
     "meta_title": "{name} · Plugin-Oberfläche",

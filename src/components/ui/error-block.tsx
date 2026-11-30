@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { ApiError } from "@/lib/core/api";
 import { serverErrorMessage } from "@/lib/core/api-error-message";
 import { resolveErrorHelp } from "@/lib/core/error-help";
+import { PROXY_MAX_BODY_BYTES } from "@/lib/core/proxy-body-limit";
 import { supportDetail } from "@/lib/core/scan-failure";
 
 import { Button } from "./button";
@@ -84,13 +85,22 @@ export function ErrorBlock({
   const help = resolveErrorHelp(code, (key) =>
     t(key.replace(/^errorHelp\./, "error_help.")),
   );
-  const fallback =
-    error instanceof ApiError
+  // A body over the proxy's limit never reaches the middleware: the admin UI
+  // answers 413 `upload.too_large` itself (`middleware-proxy.ts`).
+  const tooLarge =
+    error instanceof ApiError &&
+    (error.code === "upload.too_large" || error.status === 413);
+  const fallback = tooLarge
+    ? t("error.too_large", {
+        size: Math.floor(PROXY_MAX_BODY_BYTES / (1024 * 1024)),
+      })
+    : error instanceof ApiError
       ? t("error.http_status", { status: error.status })
       : t("error.unknown_failure");
 
   const headline = what ?? help?.what ?? fallback;
-  const nextStep = todo ?? help?.next;
+  const nextStep =
+    todo ?? help?.next ?? (tooLarge ? t("error.too_large_next") : undefined);
   const jump =
     action ??
     (help?.actionHref

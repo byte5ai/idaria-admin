@@ -16,13 +16,6 @@
     "kind": "Art",
     "version": "Version"
   },
-  "kind": {
-    "agent": "Agent",
-    "tool": "Tool",
-    "integration": "Integration",
-    "channel": "Kanal",
-    "extension": "Erweiterung"
-  },
   "fallback": {
     "title": "{count, plural, one {# Plugin} other {# Plugins}} ohne Domäne",
     "body": "Sie landen automatisch in <code>{name}</code>. Ergänze <code>identity.domain</code> im Manifest oder lade das Plugin über den Builder neu hoch."

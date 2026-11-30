@@ -1,4 +1,6 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+
+import { legacyStoreTarget } from "@/features/plugins/legacy-store-target";
 
 /** The OAuth broker of the core returns to `/store/<id>?connected=…`. */
 export default async function LegacyStoreRedirect({
@@ -10,9 +12,7 @@ export default async function LegacyStoreRedirect({
 }) {
   const { id } = await params;
   const { connected, reason } = await searchParams;
-  const query = new URLSearchParams({
-    ...(connected ? { connected } : {}),
-    ...(reason ? { reason } : {}),
-  }).toString();
-  redirect(`/capabilities/plugins/${id}${query ? `?${query}` : ""}`);
+  const target = legacyStoreTarget(id, { connected, reason });
+  if (!target) notFound();
+  redirect(target);
 }

@@ -10,7 +10,8 @@
   },
   "stats": {
     "summary": "{nodes} nodes · {edges} edges · {sessions} sessions · {turns} turns · {memories} memories",
-    "loading": "Loading totals …"
+    "loading": "Loading totals …",
+    "unavailable": "Totals not available."
   },
   "view": {
     "label": "View",

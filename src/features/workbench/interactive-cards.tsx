@@ -20,7 +20,6 @@ import {
 } from "@/lib/core/agent-identity";
 import {
   type AgentConsultation,
-  type DelegatedAnswer,
   type FollowUpOption,
   type PendingMcpInput,
   type PendingUserChoice,
@@ -76,7 +75,11 @@ export function McpInputCard({
 }: {
   request: PendingMcpInput;
   disabled: boolean;
-  onSubmit: (message: string) => void;
+  /**
+   * The envelope goes to the server; `displayText` is what the chat shows and
+   * stores (#1953): field names only, never the values, which may be secret.
+   */
+  onSubmit: (message: string, displayText: string) => void;
 }) {
   const t = useTranslations("workbench");
   const [values, setValues] = useState<Record<string, string>>({});
@@ -95,7 +98,16 @@ export function McpInputCard({
       }),
     );
     setSubmitted(true);
-    onSubmit(formatMcpInputReply(request.correlationId, filled));
+    const names = Object.keys(filled);
+    onSubmit(
+      formatMcpInputReply(request.correlationId, filled),
+      names.length > 0
+        ? t("mcp_input.sent_fields", {
+            server: request.serverName,
+            fields: names.join(", "),
+          })
+        : t("mcp_input.sent_empty", { server: request.serverName }),
+    );
   };
 
   return (
@@ -229,24 +241,6 @@ export function VerbositySteps({
         </Button>
       )}
     </Row>
-  );
-}
-
-/** The specialist's words, byte for byte. Plain text on purpose. */
-export function DelegatedAnswerCard({ answer }: { answer: DelegatedAnswer }) {
-  const t = useTranslations("workbench");
-  return (
-    <Pane
-      pad={16}
-      gap={8}
-      tone={answer.status === "error" ? "down" : undefined}
-      title={t("direct.answer_from", { label: answer.label })}
-      description={t("direct.answer_caption")}
-    >
-      <div className="text-15 leading-[1.6] whitespace-pre-wrap text-ink">
-        {answer.text}
-      </div>
-    </Pane>
   );
 }
 

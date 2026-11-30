@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { memo } from "react";
 
-import { Hint } from "@/components/ui";
 import type { AnswerVerbosity } from "@/lib/core/agent-identity";
 import { parseTurnIncomplete } from "@/lib/core/turn-incomplete";
 
@@ -17,7 +16,6 @@ import {
 import {
   ChoiceCard,
   Consulted,
-  DelegatedAnswerCard,
   FollowUps,
   McpInputCard,
   VerbositySteps,
@@ -27,6 +25,7 @@ import { McpAuthCard } from "./mcp-auth-card";
 import { MessageFooter } from "./message-footer";
 import { NudgeList } from "./nudge-list";
 import { RecalledContext } from "./recalled-context";
+import { SpeakerLine } from "./speaker-line";
 import { ToolTrace } from "./tool-trace";
 import { TurnMeta } from "./turn-meta";
 import { TurnFailed, TurnIncomplete, VerifierBlocked } from "./turn-notices";
@@ -35,7 +34,8 @@ type AssistantMessageProps = {
   message: ChatMessage;
   /** A turn runs in this chat, or sessions are still loading. */
   disabled: boolean;
-  onChoose: (value: string) => void;
+  /** `displayText` is what the transcript keeps instead of `value` (#1953). */
+  onChoose: (value: string, displayText?: string) => void;
   /** Only the last regular answer to a typed question can be resized. */
   onResize?: (level: AnswerVerbosity) => void;
   onStop: () => void;
@@ -44,11 +44,7 @@ type AssistantMessageProps = {
 
 /** The answer without its machine blocks and without the error tail. */
 function answerParts(message: ChatMessage) {
-  const delegated = message.delegatedAnswer;
-  const raw =
-    delegated && message.content.startsWith(delegated.text)
-      ? message.content.slice(delegated.text.length).replace(/^\s+/, "")
-      : message.content;
+  const raw = message.content;
   const tail = message.turnError?.text;
   const answer =
     tail && raw.endsWith(tail)
@@ -103,6 +99,7 @@ function AssistantMessageRow({
 
   return (
     <div className="flex min-w-0 flex-col gap-18">
+      {message.speaker && <SpeakerLine speaker={message.speaker} />}
       <TurnMeta message={message} />
       {message.recalledContext && (
         <RecalledContext recalled={message.recalledContext} />
@@ -129,9 +126,6 @@ function AssistantMessageRow({
           {t("steer.trace")} {steer}
         </span>
       ))}
-      {message.delegatedAnswer && (
-        <DelegatedAnswerCard answer={message.delegatedAnswer} />
-      )}
       {degraded && (
         <TurnIncomplete
           tools={degraded.committedTools}
@@ -183,7 +177,6 @@ function AssistantMessageRow({
         <Attachments
           images={message.attachments}
           files={message.fileAttachments}
-          finishedAt={message.finishedAt}
         />
       )}
       {(message.followUpOptions?.length ?? 0) > 0 && (
@@ -200,16 +193,6 @@ function AssistantMessageRow({
           onResize={onResize}
         />
       )}
-      {message.directLineSession?.transition &&
-        message.directLineSession.transition !== "continued" && (
-          <Hint>
-            {t(`direct.transition.${message.directLineSession.transition}`, {
-              label: message.directLineSession.label ?? "",
-            })}
-            {message.directLineSession.refusedReason &&
-              ` ${t(`direct.refused.${message.directLineSession.refusedReason}`)}`}
-          </Hint>
-        )}
       <MessageFooter
         message={message}
         onDiscardAutoPromoted={onDiscardAutoPromoted}

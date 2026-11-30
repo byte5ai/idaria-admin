@@ -28,7 +28,9 @@
     "open_fix": "Dorthin wechseln",
     "support_details": "Details für den Support",
     "support_id": "Support-ID {id}",
-    "unknown_failure": "Die Anfrage ist fehlgeschlagen, und der Server hat keinen Code geschickt, den diese Seite erklären kann."
+    "unknown_failure": "Die Anfrage ist fehlgeschlagen, und der Server hat keinen Code geschickt, den diese Seite erklären kann.",
+    "too_large": "Die Datei ist zu groß: Diese Admin-Oberfläche leitet höchstens {size} MB pro Anfrage weiter.",
+    "too_large_next": "Wähle eine kleinere Datei. Hochgeladen wurde nichts."
   },
   "error_help": {
     "admin_users": {

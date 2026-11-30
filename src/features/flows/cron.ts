@@ -124,3 +124,21 @@ export function shortCron(cron: string, t: Translate): string | null {
   }
   return null;
 }
+
+/** Time zone per cron string, as the server stores it with the schedule. */
+export type ScheduleZones = Readonly<Record<string, string>>;
+
+/** The kernel runs a schedule without a stored zone in UTC. */
+export const DEFAULT_SCHEDULE_ZONE = "UTC";
+
+export function scheduleZoneMap(
+  schedules: ReadonlyArray<{ cron: string; timezone: string }> | undefined,
+): ScheduleZones {
+  return Object.fromEntries(
+    (schedules ?? []).map((item) => [item.cron.trim(), item.timezone]),
+  );
+}
+
+export function zoneForCron(zones: ScheduleZones, cron: string): string {
+  return zones[cron.trim()] ?? DEFAULT_SCHEDULE_ZONE;
+}

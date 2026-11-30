@@ -27,15 +27,30 @@ import {
   uploadAgentAvatar,
 } from "@/lib/core/agent-identity";
 import type { QualityConfig } from "@/lib/core/builder-types";
-import type { PersonaConfig } from "@/lib/core/persona-types";
+import {
+  type FacilitatorContractIssue,
+  issueAxis,
+  parseFacilitatorRefusal,
+} from "@/lib/core/facilitators";
+import type { PersonaAxisKey, PersonaConfig } from "@/lib/core/persona-types";
 import { useResource } from "@/lib/use-resource";
 
 import { snakeKey, useErrorText } from "../shared/use-error-text";
+import { isRevisionConflict } from "./agent-errors";
+import { useFacilitatorIssueText } from "./facilitator-readiness";
 import {
   CharacterEditor,
+  type CharacterIssues,
   PersonaOverview,
   usePersonaConflicts,
 } from "./identity-character";
+import {
+  ContractIssuesNotice,
+  FacilitatorLanguagePane,
+  ISSUE_INSTRUCTIONS,
+  ISSUE_NOTES,
+  ISSUE_SYCOPHANCY,
+} from "./identity-facilitator";
 import {
   BoundariesEditor,
   COLOR,
@@ -43,12 +58,19 @@ import {
   type ProfileForm,
   PromptPreview,
 } from "./identity-sections";
+import { useReportUnsaved } from "./unsaved-guard";
+import {
+  RevisionConflictNotice,
+  useAgentErrorText,
+} from "./use-agent-error-text";
 
 const SECTIONS = ["profile", "character", "boundaries", "prompt"] as const;
 type Section = (typeof SECTIONS)[number];
 
 type Draft = {
   form: ProfileForm;
+  /** BCP 47 tag, `""` = the installation language (facilitators only). */
+  language: string;
   instructions: string;
   persona: PersonaConfig;
   quality: QualityConfig;
@@ -65,6 +87,7 @@ function toDraft(dto: AgentIdentityDto): Draft {
       accent_color: identity.accent_color ?? "",
       verbosity: identity.verbosity ?? "",
     },
+    language: identity.language ?? "",
     instructions: identity.instructions ?? "",
     persona: identity.persona ?? {},
     quality: identity.quality ?? {},
@@ -99,9 +122,14 @@ function normalizeQuality(draft: Draft): QualityConfig {
   };
 }
 
-function toInput(draft: Draft): AgentIdentityInput {
+function toInput(draft: Draft, saved?: Draft): AgentIdentityInput {
   const verbosity = draft.form.verbosity;
   return {
+    // The kernel keeps the stored language when the field is absent; it is
+    // sent only when the operator changed it (`null` = installation language).
+    ...(saved && draft.language !== saved.language
+      ? { language: orNull(draft.language) }
+      : {}),
     display_name: orNull(draft.form.display_name),
     short_description: orNull(draft.form.short_description),
     long_description: orNull(draft.form.long_description),
@@ -117,7 +145,9 @@ function toInput(draft: Draft): AgentIdentityInput {
 
 /** Number of top-level fields that differ, for the unsaved count. */
 function countChanges(a: AgentIdentityInput, b: AgentIdentityInput): number {
-  const keys = Object.keys(a) as (keyof AgentIdentityInput)[];
+  const keys = [
+    ...new Set([...Object.keys(a), ...Object.keys(b)]),
+  ] as (keyof AgentIdentityInput)[];
   return keys.filter((key) => JSON.stringify(a[key]) !== JSON.stringify(b[key]))
     .length;
 }
@@ -125,12 +155,22 @@ function countChanges(a: AgentIdentityInput, b: AgentIdentityInput): number {
 function Editor({
   slug,
   dto: loaded,
+  facilitator,
+  onReload,
 }: {
   slug: string;
   dto: AgentIdentityDto;
+  facilitator: boolean;
+  onReload: () => Promise<void>;
 }) {
   const t = useTranslations("orchestrators");
-  const errorText = useErrorText();
+  const errorText = useAgentErrorText();
+  const avatarErrorText = useErrorText();
+  const issueText = useFacilitatorIssueText();
+  /** ADR 0216 — the revision the form was read at; sent with the save. */
+  const [baseRevision, setBaseRevision] = useState(loaded.identity.revision);
+  const [conflict, setConflict] = useState(false);
+  const [issues, setIssues] = useState<readonly FacilitatorContractIssue[]>([]);
   const [dto, setDto] = useState(loaded);
   const [saved, setSaved] = useState(() => toDraft(loaded));
   const [draft, setDraft] = useState(saved);
@@ -144,17 +184,40 @@ function Editor({
   const quality = useMemo(() => normalizeQuality(draft), [draft]);
   const { warnings, byAxis } = usePersonaConflicts(quality, draft.persona);
   const changes = useMemo(
-    () => countChanges(toInput(saved), toInput(draft)),
+    () => countChanges(toInput(saved, saved), toInput(draft, saved)),
     [saved, draft],
   );
   const colorInvalid =
     draft.form.accent_color.trim() !== "" &&
     !COLOR.test(draft.form.accent_color.trim());
   const dirty = changes > 0;
+  useReportUnsaved("identity", dirty);
+
+  const characterIssues = useMemo<CharacterIssues>(() => {
+    const axes: Partial<Record<PersonaAxisKey, string>> = {};
+    for (const issue of issues) {
+      const axis = issueAxis(issue.path);
+      if (axis && axes[axis] === undefined) axes[axis] = issueText(issue);
+    }
+    const textFor = (path: string) => {
+      const found = issues.filter((i) => i.path === path).map(issueText);
+      return found.length > 0 ? found.join(" ") : undefined;
+    };
+    return {
+      axes,
+      instructions: textFor(ISSUE_INSTRUCTIONS),
+      notes: textFor(ISSUE_NOTES),
+    };
+  }, [issues, issueText]);
+  const sycophancyIssue = issues
+    .filter((issue) => issue.path === ISSUE_SYCOPHANCY)
+    .map(issueText)
+    .join(" ");
 
   const apply = useCallback((next: AgentIdentityDto) => {
     const fresh = toDraft(next);
     setDto(next);
+    setBaseRevision(next.identity.revision);
     setSaved(fresh);
     setDraft(fresh);
   }, []);
@@ -162,12 +225,23 @@ function Editor({
   async function save() {
     setBusy("save");
     setError(null);
-    await saveAgentIdentity(slug, toInput(draft))
+    setConflict(false);
+    await saveAgentIdentity(slug, {
+      ...toInput(draft, saved),
+      expected_revision: baseRevision,
+    })
       .then((result) => {
         apply(result);
         setOutcome(result);
+        setIssues([]);
       })
-      .catch((cause: unknown) => setError(errorText(cause)));
+      .catch((cause: unknown) => {
+        // The edits stay in the form: re-reading would erase them.
+        const refusal = parseFacilitatorRefusal(cause);
+        setIssues(refusal?.kind === "contract" ? refusal.issues : []);
+        setConflict(isRevisionConflict(cause));
+        setError(errorText(cause));
+      });
     setBusy(null);
   }
 
@@ -176,11 +250,22 @@ function Editor({
     setAvatarError(null);
     await op()
       .then((result) => {
-        // The avatar has its own save path: keep unsaved text as typed.
-        setDto(result);
         setOutcome(result);
+        if (!dirty) {
+          apply(result);
+          return;
+        }
+        // The avatar has its own save path: keep unsaved text as typed. The
+        // baseline follows only when this write was the only change since it
+        // was read, so an edit from elsewhere still surfaces as a conflict.
+        setDto(result);
+        setBaseRevision((prev) =>
+          result.identity.revision === prev + 1
+            ? result.identity.revision
+            : prev,
+        );
       })
-      .catch((cause: unknown) => setAvatarError(errorText(cause)));
+      .catch((cause: unknown) => setAvatarError(avatarErrorText(cause)));
     setBusy(null);
   }
 
@@ -253,18 +338,36 @@ function Editor({
               onRemoveAvatar={() => void avatar(() => deleteAgentAvatar(slug))}
             />
           )}
+          {section === "profile" && facilitator && (
+            <FacilitatorLanguagePane
+              value={draft.language}
+              disabled={disabled}
+              onChange={(language) =>
+                setDraft((current) => ({ ...current, language }))
+              }
+            />
+          )}
           {section === "character" && (
             <CharacterEditor
               persona={draft.persona}
+              baseline={dto.persona_baseline}
               instructions={draft.instructions}
               disabled={disabled}
               byAxis={byAxis}
-              onPersona={(persona) =>
-                setDraft((current) => ({ ...current, persona }))
-              }
-              onInstructions={(instructions) =>
-                setDraft((current) => ({ ...current, instructions }))
-              }
+              facilitator={facilitator}
+              issues={characterIssues}
+              onPersona={(persona) => {
+                setIssues((current) =>
+                  current.filter((i) => !i.path.startsWith("persona.")),
+                );
+                setDraft((current) => ({ ...current, persona }));
+              }}
+              onInstructions={(instructions) => {
+                setIssues((current) =>
+                  current.filter((i) => i.path !== ISSUE_INSTRUCTIONS),
+                );
+                setDraft((current) => ({ ...current, instructions }));
+              }}
             />
           )}
           {section === "boundaries" && (
@@ -272,19 +375,31 @@ function Editor({
               quality={draft.quality}
               customText={draft.customText}
               disabled={disabled}
-              onQuality={(next) =>
-                setDraft((current) => ({ ...current, quality: next }))
-              }
+              facilitator={facilitator}
+              sycophancyError={sycophancyIssue || undefined}
+              onQuality={(next) => {
+                setIssues((current) =>
+                  current.filter((i) => i.path !== ISSUE_SYCOPHANCY),
+                );
+                setDraft((current) => ({ ...current, quality: next }));
+              }}
               onCustomText={(customText) =>
                 setDraft((current) => ({ ...current, customText }))
               }
             />
           )}
-          {section === "prompt" && <PromptPreview dto={dto} dirty={dirty} />}
+          {section === "prompt" && (
+            <PromptPreview dto={dto} dirty={dirty} facilitator={facilitator} />
+          )}
         </div>
         <div className="flex min-w-0 flex-col gap-16">
           {section === "character" && (
-            <PersonaOverview persona={draft.persona} byAxis={byAxis} />
+            <PersonaOverview
+              persona={draft.persona}
+              baseline={dto.persona_baseline}
+              byAxis={byAxis}
+              facilitator={facilitator}
+            />
           )}
           <Pane title={t("identity.teams_title")} pad={16} gap={8}>
             <Stack>
@@ -309,7 +424,11 @@ function Editor({
           )}
         </div>
       </div>
-      {error && <ErrorBlock what={error} />}
+      {conflict && <RevisionConflictNotice onReload={() => void onReload()} />}
+      {error && !conflict && issues.length === 0 && <ErrorBlock what={error} />}
+      {issues.length > 0 && (
+        <ContractIssuesNotice title={error ?? ""} issues={issues} />
+      )}
       <div className="glass-lit flex flex-wrap items-center gap-12 rounded-12 border border-line-strong px-16 py-12 shadow-lit">
         {dirty ? (
           <Status tone="warn">{t("status.unsaved", { count: changes })}</Status>
@@ -337,7 +456,14 @@ function Editor({
   );
 }
 
-export function IdentityTab({ slug }: { slug: string }) {
+export function IdentityTab({
+  slug,
+  facilitator = false,
+}: {
+  slug: string;
+  /** #2066 — constrain the editor to the neutrality contract. */
+  facilitator?: boolean;
+}) {
   const t = useTranslations("orchestrators");
   const errorText = useErrorText();
   const identity = useResource(() => getAgentIdentity(slug), [slug]);
@@ -353,5 +479,13 @@ export function IdentityTab({ slug }: { slug: string }) {
     );
   }
   if (!identity.data) return <Skeleton height={420} />;
-  return <Editor key={slug} slug={slug} dto={identity.data} />;
+  return (
+    <Editor
+      key={`${slug}:${String(identity.data.identity.revision)}`}
+      slug={slug}
+      dto={identity.data}
+      facilitator={facilitator}
+      onReload={identity.reload}
+    />
+  );
 }

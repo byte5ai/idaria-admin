@@ -1,4 +1,6 @@
 import type {
+  BuilderInstallManifest,
+  BuilderInstallOptions,
   BuilderModelId,
   BuilderTurnEvent,
   CloneFromInstalledResponse,
@@ -11,9 +13,10 @@ import type {
   ListBuilderTemplatesResponse,
   ListDraftsResponse,
   PreviewStreamEvent,
+  SetupField,
   TemplateSlotsResponse,
 } from "./builder-types";
-import type { PersonaConfig } from "./persona-types";
+import type { RuntimeInstalledRow } from "./packageless-entries";
 import type {
   ImportBundleSuccess,
   ProfileApplyOutcome,
@@ -682,6 +685,14 @@ export async function getCliBackends(
   );
 }
 
+/**
+ * The operator's "re-check": a fresh probe, and a CLI already signed in on the
+ * host gets the orchestrator when no provider is configured.
+ */
+export async function recheckCliBackends(): Promise<CliBackendsResponse> {
+  return postJson<CliBackendsResponse>("/v1/admin/cli-backends/recheck", {});
+}
+
 export interface CliLoginStart {
   sessionId: string;
   verificationUrl: string;
@@ -871,10 +882,14 @@ export async function getStorePlugin(id: string): Promise<StoreGetResponse> {
 
 export async function createInstallJob(
   pluginId: string,
+  /** #2088 — `confirmArchetype`: the operator's explicit confirmation that a
+   *  plugin of kind `archetype` adds a new kind of agent. Without it the
+   *  middleware answers 409 `install.archetype_confirmation_required`. */
+  opts: { confirmArchetype?: boolean } = {},
 ): Promise<InstallCreateResponse> {
   return postJson<InstallCreateResponse>(
     `/v1/install/plugins/${encodeURIComponent(pluginId)}`,
-    undefined,
+    opts.confirmArchetype === true ? { confirm_archetype: true } : undefined,
   );
 }
 
@@ -921,6 +936,15 @@ export interface InstalledPluginDetail {
   activation_failure_count: number;
   last_activation_error: string | null;
   last_activation_error_at: string | null;
+}
+
+/** Every entry of the installed registry as the runtime sees it. */
+export async function listRuntimeInstalled(): Promise<{
+  items: RuntimeInstalledRow[];
+}> {
+  return getJson<{ items: RuntimeInstalledRow[] }>(
+    "/v1/admin/runtime/installed",
+  );
 }
 
 export async function getInstalledPlugin(
@@ -1492,12 +1516,17 @@ export async function uploadPackage(
     /** #1455 — confirm replacing the installed version with an older one.
      *  Without it the route answers 409 `package.downgrade_blocked`. */
     allowDowngrade?: boolean;
+    /** #2088 — confirm an update that makes the installed plugin an archetype
+     *  plugin, changes its descriptor or moves its tables. Without it the
+     *  route answers 409 `package.archetype_confirmation_required`. */
+    confirmArchetype?: boolean;
   } = {},
 ): Promise<UploadPackageResponse> {
   const forwarded = await forwardCookieHeader();
   const form = new FormData();
   form.append("file", file, file.name);
   if (opts.allowDowngrade === true) form.append("allow_downgrade", "1");
+  if (opts.confirmArchetype === true) form.append("confirm_archetype", "1");
 
   // fetch() has no upload-progress in the browser; XHR is the only path that
   // exposes xhr.upload.onprogress. We fall back to fetch() in non-DOM
@@ -1805,8 +1834,16 @@ export interface RegistryInstallResponse {
 export async function installFromRegistry(
   id: string,
   version?: string,
+  /** #2088 — `confirmArchetype`: the operator confirmed an update that makes
+   *  the installed plugin an archetype plugin, changes its descriptor or
+   *  moves its tables. Without it the middleware answers 409
+   *  `package.archetype_confirmation_required`. */
+  opts: { confirmArchetype?: boolean } = {},
 ): Promise<RegistryInstallResponse> {
-  const suffix = version ? `?version=${encodeURIComponent(version)}` : "";
+  const query = new URLSearchParams();
+  if (version) query.set("version", version);
+  if (opts.confirmArchetype === true) query.set("confirm_archetype", "1");
+  const suffix = query.size > 0 ? `?${query.toString()}` : "";
   return postJson<RegistryInstallResponse>(
     `/v1/install/registry/${encodeURIComponent(id)}${suffix}`,
     undefined,
@@ -2192,6 +2229,9 @@ export interface AdminUser {
   created_at: string;
   updated_at: string;
   last_login_at: string | null;
+  /** #1840 — the knowledge-graph id the memory purge and owner lists use.
+   *  Only on the detail response; null when the account has none yet. */
+  idariaUserId?: string | null;
 }
 
 export interface AdminUsersListResponse {
@@ -2200,10 +2240,106 @@ export interface AdminUsersListResponse {
 
 export interface AdminUserResponse {
   user: AdminUser;
+  /** #1765 — routines the user owns; deleted with the account. Only on GET /:id; null when counting failed. */
+  routine_count?: number | null;
 }
 
 export async function listAdminUsers(): Promise<AdminUsersListResponse> {
   return getJson<AdminUsersListResponse>("/v1/admin/users");
+}
+
+// ── ADR-0300 — directory of people (Entra) ──────────────────────────────────
+
+export interface DirectorySourceState {
+  source: "entra";
+  tenantId: string;
+  channelId: string | null;
+  registered: boolean;
+  running: boolean;
+  lastStartedAt: string | null;
+  lastCompletedAt: string | null;
+  lastFullAt: string | null;
+  lastError: string | null;
+}
+
+export interface DirectoryPerson {
+  id: string;
+  source: "entra";
+  tenantId: string;
+  objectId: string;
+  displayName: string;
+  upn: string | null;
+  mail: string | null;
+  accountEnabled: boolean;
+  status: "active" | "deprovisioned";
+  firstSeenAt: string;
+  syncedAt: string;
+  deprovisionedAt: string | null;
+}
+
+export interface DirectoryListResponse {
+  sources: DirectorySourceState[];
+  people: DirectoryPerson[];
+  total: number;
+}
+
+export interface DirectoryPersonDetail {
+  person: DirectoryPerson;
+  webLogin: { userId: string; email: string; status: string } | null;
+  linkedIdentities: { channelType: string; channelUserId: string }[];
+  connections: { serverId: string; serverName: string }[];
+}
+
+export async function listDirectory(query: {
+  search?: string;
+  status?: "active" | "deprovisioned";
+  offset?: number;
+}): Promise<DirectoryListResponse> {
+  const params = new URLSearchParams();
+  if (query.search) params.set("search", query.search);
+  if (query.status) params.set("status", query.status);
+  if (query.offset) params.set("offset", String(query.offset));
+  const qs = params.toString();
+  return getJson<DirectoryListResponse>(
+    `/v1/admin/directory${qs ? `?${qs}` : ""}`,
+  );
+}
+
+export async function syncDirectory(
+  tenantId: string,
+): Promise<{ started: boolean }> {
+  return postJson<{ started: boolean }>("/v1/admin/directory/sync", {
+    source: "entra",
+    tenantId,
+  });
+}
+
+export async function getDirectoryPerson(
+  id: string,
+): Promise<DirectoryPersonDetail> {
+  return getJson<DirectoryPersonDetail>(
+    `/v1/admin/directory/people/${encodeURIComponent(id)}`,
+  );
+}
+
+export async function unlinkDirectoryIdentity(
+  id: string,
+  identity: { channelType: string; channelUserId: string },
+): Promise<{ ok: boolean }> {
+  return postJson<{ ok: boolean }>(
+    `/v1/admin/directory/people/${encodeURIComponent(id)}/unlink`,
+    identity,
+  );
+}
+
+export async function revokeDirectoryConnection(
+  id: string,
+  serverId: string,
+): Promise<{ ok: boolean }> {
+  return postJson<{ ok: boolean }>(
+    `/v1/admin/directory/people/${encodeURIComponent(id)}/connections/${encodeURIComponent(serverId)}/revoke`,
+    undefined,
+  );
 }
 
 export async function getAdminUser(id: string): Promise<AdminUserResponse> {
@@ -2435,6 +2571,27 @@ export async function getDraftLibs(
   );
 }
 
+/** #1790 — remove a draft from the deleted list for good. */
+export async function purgeBuilderDraft(id: string): Promise<void> {
+  const forwarded = await forwardCookieHeader();
+  const res = await fetch(
+    botApi(`/v1/builder/drafts/${encodeURIComponent(id)}/permanent`),
+    {
+      method: "DELETE",
+      headers: { accept: "application/json", ...forwarded },
+      credentials: "include",
+      cache: "no-store",
+    },
+  );
+  if (res.status === 204) return;
+  const text = await res.text().catch(() => "");
+  throw new ApiError(
+    res.status,
+    `DELETE builder/drafts/${id}/permanent failed: ${res.status}`,
+    text,
+  );
+}
+
 export async function restoreBuilderDraft(id: string): Promise<DraftEnvelope> {
   return postJson<DraftEnvelope>(
     `/v1/builder/drafts/${encodeURIComponent(id)}/restore`,
@@ -2452,6 +2609,7 @@ export async function restoreBuilderDraft(id: string): Promise<DraftEnvelope> {
 export async function patchBuilderSpec(
   id: string,
   patches: JsonPatch[],
+  expectedSetupFields?: readonly SetupField[],
 ): Promise<DraftEnvelope> {
   const forwarded = await forwardCookieHeader();
   const res = await fetch(
@@ -2463,7 +2621,7 @@ export async function patchBuilderSpec(
         "content-type": "application/json",
         ...forwarded,
       },
-      body: JSON.stringify({ patches }),
+      body: JSON.stringify({ patches, expectedSetupFields }),
       credentials: "include",
       cache: "no-store",
     },
@@ -2477,85 +2635,6 @@ export async function patchBuilderSpec(
     );
   }
   return JSON.parse(text) as DraftEnvelope;
-}
-
-/**
- * Phase 3 / OB-67 — set the per-profile persona block on a draft.
- *
- * Issue #53 follow-up — calls the dedicated `PATCH /drafts/:id/persona`
- * route which routes through `setPersonaConfigTool` server-side. That
- * gives us tool-side validation, `SpecEventBus.cause='agent'`, and a
- * `builder_audit` row — parity with BuilderAgent-initiated edits.
- *
- * Replaces any existing `spec.persona` block in full; pass `{}` to clear.
- */
-export async function setPersonaConfig(
-  draftId: string,
-  config: PersonaConfig,
-): Promise<DraftEnvelope> {
-  const forwarded = await forwardCookieHeader();
-  const res = await fetch(
-    botApi(`/v1/builder/drafts/${encodeURIComponent(draftId)}/persona`),
-    {
-      method: "PATCH",
-      headers: {
-        accept: "application/json",
-        "content-type": "application/json",
-        ...forwarded,
-      },
-      body: JSON.stringify(config),
-      credentials: "include",
-      cache: "no-store",
-    },
-  );
-  const text = await res.text();
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      `PATCH builder/drafts/${draftId}/persona failed: ${res.status}`,
-      text,
-    );
-  }
-  return JSON.parse(text) as DraftEnvelope;
-}
-
-/**
- * Issue #54 — set the per-profile quality block (sycophancy level +
- * boundary presets + custom lines) on a draft.
- *
- * Issue #54 follow-up — calls the dedicated `PATCH /drafts/:id/quality`
- * route which routes through `setQualityConfigTool` server-side. The
- * tool's `warnings` for unknown preset IDs are surfaced as an optional
- * sibling field on the response.
- */
-export async function setQualityConfig(
-  draftId: string,
-  config: import("./builder-types").QualityConfig,
-): Promise<DraftEnvelope & { warnings?: string[] }> {
-  const forwarded = await forwardCookieHeader();
-  const res = await fetch(
-    botApi(`/v1/builder/drafts/${encodeURIComponent(draftId)}/quality`),
-    {
-      method: "PATCH",
-      headers: {
-        accept: "application/json",
-        "content-type": "application/json",
-        ...forwarded,
-      },
-      body: JSON.stringify(config),
-      credentials: "include",
-      cache: "no-store",
-    },
-  );
-  const text = await res.text();
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      `PATCH builder/drafts/${draftId}/quality failed: ${res.status}`,
-      text,
-    );
-  }
-  return JSON.parse(text) as DraftEnvelope & { warnings?: string[] };
 }
 
 /**
@@ -2725,16 +2804,29 @@ export async function refreshPreview(draftId: string): Promise<{
 
 /** Read-only probe of the current preview-cache state. Used on Workspace
  *  mount to re-hydrate buildStatus after a page reload — never triggers
- *  a build. */
+ *  a build. `failed` is reported from BuildPipeline's last-outcome record
+ *  even when the preview cache itself is cold (Issue #1737). */
 export async function getPreviewStatus(draftId: string): Promise<{
   phase: "idle" | "ok" | "failed";
   buildN?: number;
+  templateId?: string;
   agentId?: string;
+  errorCount?: number;
+  reason?: string;
+  /** #1792 — `false` when the last build is green but the preview is cold. */
+  warm?: boolean;
+  /** #1809 — the green build waits for a test credential for this key. */
+  missingSetupKey?: string;
 }> {
   return getJson<{
     phase: "idle" | "ok" | "failed";
     buildN?: number;
+    templateId?: string;
     agentId?: string;
+    errorCount?: number;
+    reason?: string;
+    warm?: boolean;
+    missingSetupKey?: string;
   }>(`/v1/builder/drafts/${encodeURIComponent(draftId)}/preview/status`);
 }
 
@@ -2848,8 +2940,17 @@ export async function patchBuilderModel(
  * orchestrator outcome (404 / 409 / 413 / 422 / 500) returns a typed
  * InstallResponse.
  */
+export async function getBuilderInstallManifest(
+  draftId: string,
+): Promise<BuilderInstallManifest> {
+  return getJson(
+    `/v1/builder/drafts/${encodeURIComponent(draftId)}/install/manifest`,
+  );
+}
+
 export async function installBuilderDraft(
   draftId: string,
+  options?: BuilderInstallOptions,
 ): Promise<InstallResponse> {
   const forwarded = await forwardCookieHeader();
   const res = await fetch(
@@ -2863,6 +2964,7 @@ export async function installBuilderDraft(
       },
       credentials: "include",
       cache: "no-store",
+      ...(options ? { body: JSON.stringify(options) } : {}),
     },
   );
   const text = await res.text();
@@ -2965,7 +3067,17 @@ function isAbortError(err: unknown): boolean {
 export async function* streamBuilderTurn(
   draftId: string,
   message: string,
-  opts: { model?: BuilderModelId; signal?: AbortSignal } = {},
+  opts: {
+    model?: BuilderModelId;
+    signal?: AbortSignal;
+    /**
+     * #2214 — another turn is already running on the draft (409
+     * `builder.turn_in_progress`). The message was NOT sent; the stream
+     * re-attaches to the running turn from its first frame instead. Without
+     * this callback a 409 throws like any other HTTP error.
+     */
+    onBusy?: (runningTurnId: string) => void;
+  } = {},
 ): AsyncGenerator<BuilderTurnEvent> {
   const body: { message: string; model?: BuilderModelId } = { message };
   if (opts.model) body.model = opts.model;
@@ -3007,19 +3119,26 @@ export async function* streamBuilderTurn(
     );
     if (!res.ok || !res.body) {
       const text = await res.text().catch(() => "");
-      throw new ApiError(
-        res.status,
-        `POST builder/drafts/${draftId}/turn failed: ${res.status}`,
-        text,
-      );
-    }
-    for await (const raw of parseNdjsonLines(res.body, opts.signal)) {
-      const ev = raw as BuilderTurnEvent;
-      if (typeof ev.id === "number") lastId = ev.id;
-      if (ev.type === "turn_started") turnId = ev.turnId;
-      if (ev.type === "turn_done" || ev.type === "error") done = true;
-      yield ev;
-      if (done) return;
+      const runningTurnId =
+        res.status === 409 ? runningTurnIdFromBusyBody(text) : null;
+      if (runningTurnId === null || !opts.onBusy) {
+        throw new ApiError(
+          res.status,
+          `POST builder/drafts/${draftId}/turn failed: ${res.status}`,
+          text,
+        );
+      }
+      opts.onBusy(runningTurnId);
+      turnId = runningTurnId;
+    } else {
+      for await (const raw of parseNdjsonLines(res.body, opts.signal)) {
+        const ev = raw as BuilderTurnEvent;
+        if (typeof ev.id === "number") lastId = ev.id;
+        if (ev.type === "turn_started") turnId = ev.turnId;
+        if (ev.type === "turn_done" || ev.type === "error") done = true;
+        yield ev;
+        if (done) return;
+      }
     }
   } catch (err) {
     if (isAbortError(err)) throw err;
@@ -3484,9 +3603,21 @@ export interface RoutineDto {
   createdAt: string;
   updatedAt: string;
   lastRunAt: string | null;
-  lastRunStatus: "ok" | "error" | "timeout" | null;
+  lastRunStatus: RoutineRunStatus | null;
   lastRunError: string | null;
   outputTemplate: RoutineOutputTemplateDto | null;
+  /** #1748 — a run is in flight; "run now" is refused meanwhile. */
+  running?: boolean;
+  /** #1744 — the agent that runs the routine (null = bound to none). */
+  agentSlug?: string | null;
+  /** #1744 / #1745 — why no agent may run it (server text), else null. */
+  agentProblem?: string | null;
+  /** #1743 — the zone the cron pattern runs in. */
+  timeZone?: string;
+  /** #1749 — next run (ISO), null when it does not run again. */
+  nextRunAt?: string | null;
+  /** #2082 — deadline (ISO), null until first scheduled. */
+  until?: string | null;
 }
 
 export interface ListRoutinesResponse {
@@ -3600,8 +3731,13 @@ export async function setRoutineTemplate(
 }
 
 export type PreviewRoutineTemplateResponse =
-  | { ok: true; format: "markdown"; text: string }
-  | { ok: true; format: "adaptive-card"; items: readonly unknown[] }
+  | { ok: true; format: "markdown"; text: string; warnings?: readonly string[] }
+  | {
+      ok: true;
+      format: "adaptive-card";
+      items: readonly unknown[];
+      warnings?: readonly string[];
+    }
   | { ok: false; reason: string };
 
 /**
@@ -3660,7 +3796,8 @@ export async function deleteRoutine(id: string): Promise<void> {
 }
 
 export type RoutineRunTrigger = "cron" | "catchup" | "manual";
-export type RoutineRunStatus = "ok" | "error" | "timeout";
+export type RoutineRunStatus =
+  "ok" | "error" | "timeout" | "cancelled" | "silent";
 
 /**
  * Lightweight summary used for the per-routine run-history list. The full
@@ -3678,6 +3815,8 @@ export interface RoutineRunSummaryDto {
   errorMessage: string | null;
   iterations: number | null;
   toolCalls: number | null;
+  /** #1776 — metered model cost (USD); null = not metered. */
+  costUsd?: number | null;
 }
 
 export interface RoutineRunDetailDto extends RoutineRunSummaryDto {
@@ -3691,6 +3830,8 @@ export interface RoutineRunDetailDto extends RoutineRunSummaryDto {
 export interface ListRoutineRunsResponse {
   runs: RoutineRunSummaryDto[];
   count: number;
+  /** #1776 — cost of all recorded runs (USD). */
+  totalCostUsd?: number;
 }
 
 export interface RoutineRunResponse {
@@ -3699,12 +3840,14 @@ export interface RoutineRunResponse {
 
 export async function listRoutineRuns(
   id: string,
-  opts: { limit?: number } = {},
+  opts: { limit?: number; before?: string } = {},
 ): Promise<ListRoutineRunsResponse> {
   const params = new URLSearchParams();
   if (typeof opts.limit === "number" && Number.isFinite(opts.limit)) {
     params.set("limit", String(Math.trunc(opts.limit)));
   }
+  // #1749 — load more: runs that started before this ISO instant.
+  if (opts.before) params.set("before", opts.before);
   const suffix = params.toString() ? `?${params.toString()}` : "";
   return getJson<ListRoutineRunsResponse>(
     `/v1/routines/${encodeURIComponent(id)}/runs${suffix}`,
@@ -3793,14 +3936,52 @@ export async function createBuilderIssue(input: {
   );
 }
 
-export async function resolveBuilderUserChoice(input: {
-  draftId: string;
-  choiceId: string;
-  value: string;
-}): Promise<{ ok: boolean }> {
+/** #2214 — the running turn's id from a 409 `builder.turn_in_progress`. */
+function runningTurnIdFromBusyBody(text: string): string | null {
+  try {
+    const body = JSON.parse(text) as { code?: unknown; turnId?: unknown };
+    return body.code === "builder.turn_in_progress" &&
+      typeof body.turnId === "string" &&
+      body.turnId.length > 0
+      ? body.turnId
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * #2214 — `stopped`: the turn has ended on the server. `stopping`: it was
+ * aborted but had not ended within the server's wait. `not_running`: no such
+ * turn runs (it already ended).
+ */
+export interface BuilderTurnStopResult {
+  status: "stopped" | "stopping" | "not_running";
+  turnId: string;
+}
+
+/** #2214 — stop a running builder turn on the server (not just the stream). */
+export async function stopBuilderTurn(
+  draftId: string,
+  turnId: string,
+): Promise<BuilderTurnStopResult> {
+  return postJson<BuilderTurnStopResult>(
+    `/v1/builder/drafts/${encodeURIComponent(draftId)}/turn/${encodeURIComponent(turnId)}/stop`,
+    {},
+  );
+}
+
+export async function resolveBuilderUserChoice(
+  input: {
+    draftId: string;
+    choiceId: string;
+  } & ({ value: string } | { answer: string }),
+): Promise<{ ok: boolean }> {
+  const selection =
+    "value" in input ? { value: input.value } : { answer: input.answer };
   return postJson<{ ok: boolean }>(
     `/v1/builder/drafts/${encodeURIComponent(input.draftId)}/user-choice/${encodeURIComponent(input.choiceId)}`,
-    { value: input.value },
+    selection,
   );
 }
 
@@ -3827,85 +4008,6 @@ export async function resumeBuilderFromIssue(input: {
     `/v1/builder/drafts/${encodeURIComponent(input.draftId)}/resume-from-issue`,
     { force: input.force === true },
   );
-}
-
-// ── Builder quality score (issue #52) ───────────────────────────────────────
-
-export interface QualitySuggestion {
-  code: string;
-  message: string;
-  dimension: "completeness" | "tokenEfficiency" | "ruleQuality" | "specificity";
-}
-
-export interface BuilderQualityResult {
-  draftId: string;
-  score: number;
-  dimensions: {
-    completeness: number;
-    tokenEfficiency: number;
-    ruleQuality: number;
-    specificity: number;
-  };
-  sweetspot: "under" | "sweet" | "over";
-  tokenHealth: "ok" | "warning" | "critical";
-  suggestions: QualitySuggestion[];
-}
-
-export async function fetchBuilderQuality(
-  draftId: string,
-): Promise<BuilderQualityResult> {
-  return getJson<BuilderQualityResult>(
-    `/v1/builder/drafts/${encodeURIComponent(draftId)}/quality`,
-  );
-}
-
-// ── Builder preview prompt (issue #55) ──────────────────────────────────────
-
-export interface PreviewPromptSection {
-  label: string;
-  content: string;
-  kind:
-    | "header"
-    | "persona"
-    | "boundaries"
-    | "sycophancy"
-    | "skill"
-    | "custom_notes";
-}
-
-export interface BuilderPreviewPrompt {
-  systemPrompt: string;
-  tokens: number;
-  sections: PreviewPromptSection[];
-}
-
-/**
- * Issue #55 — render the live compiled system prompt for a draft.
- * POST so the route can carry future options (token-count mode, etc.)
- * without breaking the GET surface.
- */
-export async function fetchBuilderPreviewPrompt(
-  draftId: string,
-): Promise<BuilderPreviewPrompt> {
-  const forwarded = await forwardCookieHeader();
-  const res = await fetch(
-    botApi(`/v1/builder/drafts/${encodeURIComponent(draftId)}/preview-prompt`),
-    {
-      method: "POST",
-      headers: { accept: "application/json", ...forwarded },
-      credentials: "include",
-      cache: "no-store",
-    },
-  );
-  const text = await res.text();
-  if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      `POST /v1/builder/drafts/${draftId}/preview-prompt failed: ${res.status}`,
-      text,
-    );
-  }
-  return JSON.parse(text) as BuilderPreviewPrompt;
 }
 
 // ── Builder audit log (issue #57) ───────────────────────────────────────────
@@ -3973,11 +4075,15 @@ export interface MemorableKnowledgeNode {
 
 export interface ListMemoriesResponse {
   items: MemorableKnowledgeNode[];
+  /** Pass as `cursor` to read the next page; `null` on the last page
+   *  (#1853). Absent on older middleware builds. */
+  nextCursor?: string | null;
 }
 
 export interface ListMemoriesOptions {
   kind?: MemorableKind;
   limit?: number;
+  cursor?: string;
 }
 
 export async function listMemories(
@@ -3986,6 +4092,7 @@ export async function listMemories(
   const params = new URLSearchParams();
   if (opts.kind) params.set("kind", opts.kind);
   if (opts.limit !== undefined) params.set("limit", String(opts.limit));
+  if (opts.cursor !== undefined) params.set("cursor", opts.cursor);
   const qs = params.toString();
   return getJson<ListMemoriesResponse>(`/v1/memory${qs ? `?${qs}` : ""}`);
 }
@@ -4088,7 +4195,13 @@ export async function deleteMemory(id: string, reason?: string): Promise<void> {
 }
 
 export type MemorableAclAction =
-  "create" | "expand" | "shrink" | "delete" | "edit" | "edit_excerpt";
+  | "create"
+  | "expand"
+  | "shrink"
+  | "delete"
+  | "edit"
+  | "edit_excerpt"
+  | "delete_excerpt";
 
 export interface MemorableAclAuditEntry {
   id: string;
@@ -4187,6 +4300,8 @@ export interface BulkPromoteRunResult {
     promoted: number;
     alreadyPromoted: number;
     belowThreshold: number;
+    /** ADR-0190 — left alone on purpose (retired, no person owner, no excerpt). */
+    skipped?: number;
     failed: number;
   };
   durationMs: number;
@@ -4204,6 +4319,28 @@ export async function runBulkPromote(
   options: BulkPromoteRunOptions,
 ): Promise<BulkPromoteRunResult> {
   return postJson<BulkPromoteRunResult>("/v1/admin/bulk-promote", options);
+}
+
+/** #2295 — a turn retired from promotion (ids and reason only). */
+export interface RetiredTurn {
+  turnId: string;
+  reason: string;
+  retiredAt: string;
+  agentSlug?: string;
+}
+
+export async function listRetiredTurns(limit = 100): Promise<RetiredTurn[]> {
+  const res = await getJson<{ turns: RetiredTurn[] }>(
+    `/v1/admin/bulk-promote/retired?limit=${String(limit)}`,
+  );
+  return res.turns;
+}
+
+/** #2295 — let a retired turn be promoted again (audited operator act). */
+export async function unretireTurn(turnId: string): Promise<void> {
+  await postJson<{ ok: boolean }>("/v1/admin/bulk-promote/unretire", {
+    turnId,
+  });
 }
 
 // ── Slice 9 — Contradiction detection workflow ───────────────────────────────
@@ -4610,8 +4747,28 @@ export interface DatasetRowsPage {
  */
 export interface DatasetUploadResponse {
   dataset: { datasetId: string; rowCount: number; graphNodeId: string };
-  privacyScan: { scannedCells: number; maskedCells: number };
+  privacyScan: DatasetPrivacyScan;
   truncation: { truncatedCellCount: number; truncatedColumns: string[] };
+  /**
+   * #1844 — one entry per imported table: one for a CSV, one per sheet for a
+   * workbook. The top-level fields above describe only the first.
+   */
+  datasets?: DatasetImportedTable[];
+}
+
+/** Text cells the scan read, cells it flagged, and how flagged cells were
+ *  stored: encrypted with the real value, or as a pseudonym. */
+export interface DatasetPrivacyScan {
+  scannedCells: number;
+  maskedCells: number;
+  encryptedAtRest?: boolean;
+}
+
+export interface DatasetImportedTable {
+  dataset: { datasetId: string; rowCount: number; graphNodeId: string };
+  privacyScan: DatasetPrivacyScan;
+  truncation: { truncatedCellCount: number; truncatedColumns: string[] };
+  sheetName?: string;
 }
 
 /**
@@ -4765,6 +4922,20 @@ export interface MemoryPurgePreviewResult {
   /** Knowledge-Graph conversation history: turns, sessions, runs, tool
    *  calls, plans and derived facts (#1334). */
   conversationCount: number;
+  /** #1842 — remembered facts shared with others: they only lose the user. */
+  kgDeownedCount?: number;
+  /** #1842 — excerpts deleted with the remembered facts. */
+  kgExcerptCount?: number;
+  /** #1843 — the user's datasets, processes and identity nodes. */
+  datasetCount?: number;
+  processCount?: number;
+  identityCount?: number;
+  /** #1986 — generated Office/Diagram files deleted from the bucket. */
+  generatedFileCount?: number;
+  /** #2292 — the person's accounts whose open web sessions the purge ends. */
+  sessionAccountCount?: number;
+  /** #1840 — the person a user-axis selector resolved to. */
+  resolvedUser?: { idariaUserId: string; via: string };
   /** Top-level entries a re-seed resets and writes back (#1335). */
   reseedEntries: string[];
   warnings: MemoryPurgeWarning[];
@@ -4776,7 +4947,15 @@ export interface MemoryPurgePreviewResult {
 export interface MemoryPurgeResult {
   scratchDeleted: number;
   kgDeleted: number;
+  kgDeowned?: number;
+  kgExcerptsDeleted?: number;
   conversationDeleted: number;
+  datasetsDeleted?: number;
+  processesDeleted?: number;
+  identityDeleted?: number;
+  generatedFilesDeleted?: number;
+  /** #2292 — accounts whose open web sessions the purge ended. */
+  sessionsRevoked?: number;
   /** Files the re-seed wrote back; present only on a re-seed purge. */
   reseededFiles?: number;
   /** `memory_purge_audit` row id; absent when the purge was not recorded. */
@@ -4834,6 +5013,56 @@ export async function purgeMemory(body: {
     );
   }
   return JSON.parse(text) as MemoryPurgeResult;
+}
+
+// -----------------------------------------------------------------------------
+// Owner-less memories (ADR-0185, #1829/#1831) — memorable knowledge with an
+// empty owner list (scratch reaper, seeded rules). No owner can delete it, so
+// the operator lists and deletes single entries at
+// /api/v1/admin/memory/ownerless (cookie session, audited server-side).
+// Owned entries are refused by the server (409 has_owners).
+// -----------------------------------------------------------------------------
+
+export interface OwnerlessMemory {
+  id: string;
+  kind: MemorableKind | null;
+  summary: string;
+  createdBy: string | null;
+  originAgent: string | null;
+  createdAt: string | null;
+  /** A rule entry derived from a file under /memories/_rules/. */
+  isRule: boolean;
+}
+
+export interface OwnerlessMemoriesResult {
+  /** False when the knowledge graph cannot list owner-less entries. */
+  supported: boolean;
+  items: OwnerlessMemory[];
+}
+
+export async function listOwnerlessMemories(): Promise<OwnerlessMemoriesResult> {
+  return getJson<OwnerlessMemoriesResult>("/v1/admin/memory/ownerless");
+}
+
+export async function deleteOwnerlessMemory(id: string): Promise<void> {
+  const forwarded = await forwardCookieHeader();
+  const res = await fetch(
+    botApi(`/v1/admin/memory/ownerless/${encodeURIComponent(id)}`),
+    {
+      method: "DELETE",
+      headers: { accept: "application/json", ...forwarded },
+      credentials: "include",
+      cache: "no-store",
+    },
+  );
+  if (!res.ok) {
+    maybeNavigateToLogin(res.status);
+    throw new ApiError(
+      res.status,
+      `DELETE memory/ownerless failed: ${res.status}`,
+      await res.text(),
+    );
+  }
 }
 
 // -----------------------------------------------------------------------------
@@ -5055,7 +5284,11 @@ export function operatorMemoryContextsFileUrl(path: string): string {
 export type MemoryBackend = "postgres" | "inmemory";
 
 export interface MemoryBackendState {
+  /** The backend that is running now. */
   current: MemoryBackend;
+  /** The saved choice the next boot applies; differs from `current` only
+   *  while `restartRequiredToApply`. Optional for older middleware builds. */
+  desired?: MemoryBackend;
   envDefault: string;
   databaseUrlPresent: boolean;
   activeProviderId: string | null;
@@ -5177,6 +5410,8 @@ export interface EmbeddingProviderDrift {
  * `no-active-provider` — nothing is activated at all.
  * `missing-credentials` — a KEYED adapter is active without a key/base URL.
  * `missing-weights` — the keyless adapter is active, its model is not on disk.
+ * `weights-ready-reactivate` — #1857: the keyless adapter is the only
+ *   provider, its weights are complete, it only needs a reactivation.
  * `not-published` — weights are there, yet nothing was published: the adapter
  *   stood down because a sibling already held the service, or activation failed.
  */
@@ -5184,7 +5419,22 @@ export type EmbeddingCapabilityGap =
   | "no-active-provider"
   | "missing-credentials"
   | "missing-weights"
+  | "weights-ready-reactivate"
   | "not-published";
+
+/** #1814 — an `embeddingClient@1` provider the store offers, not installed. */
+export interface InstallableEmbeddingProvider {
+  pluginId: string;
+  label: string;
+  keyless: boolean;
+}
+
+/** #1818 — where the knowledge graph's dedup threshold came from. */
+export interface EmbeddingDedupThresholdProvenance {
+  source: "default" | "recommended" | "operator";
+  value: string | null;
+  recommendedBy: string | null;
+}
 
 export interface EmbeddingWidthCollision {
   providerDimensions: number | null;
@@ -5195,6 +5445,11 @@ export interface EmbeddingWidthCollision {
 
 export interface EmbeddingProviderState {
   providers: EmbeddingProviderOption[];
+  /** #1814 — store providers not installed yet. Optional for older builds. */
+  installableProviders?: InstallableEmbeddingProvider[];
+  /** #1818 — provenance of `process_dedup_threshold`; `null` without a KG.
+   *  Optional for older builds. */
+  dedupThresholdProvenance?: EmbeddingDedupThresholdProvenance | null;
   activeProviderId: string | null;
   activeModel: { modelId: string; dimensions: number } | null;
   /** Optional so older middleware builds still satisfy this type. */
@@ -5242,6 +5497,9 @@ export interface EmbeddingProviderState {
 export interface SwitchEmbeddingProviderResult extends EmbeddingProviderState {
   ok: true;
   switchedTo: string;
+  /** #1818 — what the switch did about the dedup threshold. Optional for
+   *  older builds. */
+  dedupThreshold?: EmbeddingDedupThresholdResult;
   /**
    * Did the knowledge-graph's model/dimension gate actually re-run against the
    * new provider? False on a deployment with no Postgres knowledge-graph
@@ -5292,7 +5550,8 @@ export type MemoryFeatureReason =
   | "no_embedding_provider"
   | "no_graph_pool"
   | "disabled_by_config"
-  | "plugin_inactive";
+  | "plugin_inactive"
+  | "no_batch_job_registry";
 
 export interface MemoryFeatureStatus {
   factExtractor: MemoryFeatureState;
@@ -5350,7 +5609,12 @@ export interface EmbeddingDedupThresholdResult {
   value: number | null;
   previous: string | null;
   reason:
-    "applied" | "operator-set" | "no-recommendation" | "no-knowledge-graph";
+    | "applied"
+    | "cleared"
+    | "unchanged"
+    | "operator-set"
+    | "no-recommendation"
+    | "no-knowledge-graph";
 }
 
 export interface ReactivateEmbeddingProviderResult extends EmbeddingProviderState {
@@ -5729,10 +5993,24 @@ export interface ConductorRun {
   currentStepId: string | null;
   context: unknown;
   triggerKind: string;
+  triggerSource?: { timezone?: string; slotAt?: string } | null;
   startedAt: string;
   endedAt: string | null;
   /** #759 — set while an operator cancel is pending on a 'running' run. */
   cancelRequestedAt?: string | null;
+  /** #1699 — why a `failed` run failed, copied from the step that failed. Null
+   *  on a run that failed before migration 0013: "cause not recorded". */
+  errorCode?: string | null;
+  errorMessage?: string | null;
+}
+
+/**
+ * #1710 — a run-history row: the history spans every version of the workflow, so
+ * a row carries the version NUMBER it ran. Optional — a middleware older than
+ * #1710 serves rows without it.
+ */
+export interface ConductorRunListEntry extends ConductorRun {
+  workflowVersion?: number | null;
 }
 
 export interface ConductorRunStep {
@@ -5743,6 +6021,17 @@ export interface ConductorRunStep {
   actor: unknown;
   postconditionOutcome: string | null;
   transitionTaken: string | null;
+  /** #1699 — the API has always served these two; the client type simply never
+   *  declared them, so the step duration could not be rendered even once the
+   *  timestamps became meaningful. */
+  startedAt?: string;
+  endedAt?: string | null;
+  /** #1699 — why this step did not complete normally. Also set on a step the run
+   *  recovered from (a human step skipped for want of a holder, an await that
+   *  timed out into its fallback). */
+  errorCode?: string | null;
+  errorMessage?: string | null;
+  errorDetail?: unknown;
 }
 
 export interface ConductorRunResult {
@@ -5758,72 +6047,25 @@ export async function listConductorWorkflows(): Promise<{
   return getJson(CONDUCTOR_BASE);
 }
 
-// #330 round 4 — operator lens over LIVE facilitations (ephemeral workflows
-// are hidden from the library by design). Wire shape mirrors the kernel's
-// FacilitationOverview.
-export interface FacilitationOverview {
-  workflowId: string;
-  slug: string;
-  name: string;
-  createdByAgent: string | null;
-  expiresAt: string | null;
-  conversation: { channelType: string; conversationId: string } | null;
-  roleKey: string | null;
-  initiators: string[];
-  /** True when the kernel could not load every detail — the row may under-report. */
-  incomplete: boolean;
-  run: {
-    id: string;
-    status: "running" | "waiting" | "completed" | "failed" | "cancelled";
-    startedAt: string | null;
-    endedAt: string | null;
-    cancelRequestedAt: string | null;
-    currentStepId: string | null;
-    goal: string | null;
-    definitionOfDone: string | null;
-    rounds: number;
-    lastVerdict: {
-      dodMet: boolean | null;
-      summary: string | null;
-      /** Per-DoD-point interim state (pattern v3+); null on runs started before it. */
-      items: Array<{
-        point: number | null;
-        label: string | null;
-        status: "done" | "partial" | "open" | null;
-        note: string | null;
-      }> | null;
-    } | null;
-  } | null;
-  participants: Array<{ displayName: string; isBot: boolean }> | null;
-  participantsPartial: boolean;
-}
-
-export async function listFacilitations(): Promise<{
-  facilitations: FacilitationOverview[];
+export async function getConductorWorkflowGraph(slug: string): Promise<{
+  workflow: ConductorWorkflow;
+  graph: unknown;
+  schedules?: Array<{ cron: string; timezone: string }>;
 }> {
-  return getJson(`${CONDUCTOR_BASE}/facilitations`);
-}
-
-/** Cancel the facilitation's active runs and dispose of its scaffold (binding + initiator role go with it). */
-export async function terminateFacilitation(
-  workflowId: string,
-): Promise<{ cancelledRuns: number; disposed: boolean }> {
-  return postJson(
-    `${CONDUCTOR_BASE}/facilitations/${encodeURIComponent(workflowId)}/terminate`,
-    {},
-  );
-}
-
-export async function getConductorWorkflowGraph(
-  slug: string,
-): Promise<{ workflow: ConductorWorkflow; graph: unknown }> {
   return getJson(`${CONDUCTOR_BASE}/${encodeURIComponent(slug)}`);
 }
 
-/** Declared emittable domain events (US4), for the Designer's event-trigger picker. */
+/**
+ * Declared emittable domain events (US4), for the Designer's event-trigger picker and the
+ * template form's event slots. `endpointEvents` (#1713) are the ids configured on inbound
+ * webhook endpoints — emittable here too, but declared by an operator instead of a plugin
+ * manifest, so they are suggested separately. Both lists are suggestions: an event id is
+ * free text everywhere it is entered.
+ */
 export async function getConductorEventCatalog(): Promise<{
   events: string[];
   byPlugin: Record<string, string[]>;
+  endpointEvents?: string[];
 }> {
   return getJson(`${CONDUCTOR_BASE}/events/catalog`);
 }
@@ -5843,7 +6085,10 @@ export async function getConductorAgents(): Promise<{
 }
 
 /** Registered deterministic-action / tool ids, for the Designer's action-step dropdown. */
-export async function getConductorActions(): Promise<{ actions: string[] }> {
+export async function getConductorActions(): Promise<{
+  actions: string[];
+  serverNames?: Record<string, string>;
+}> {
   return getJson(`${CONDUCTOR_BASE}/actions`);
 }
 
@@ -5888,6 +6133,34 @@ export async function createConductorRole(
   return postJson(`${CONDUCTOR_BASE}/roles`, { key, label });
 }
 
+export async function updateConductorRoleLabel(
+  key: string,
+  label: string,
+): Promise<void> {
+  await getJson(`${CONDUCTOR_BASE}/roles/${encodeURIComponent(key)}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ label }),
+  });
+}
+
+export async function deleteConductorRole(key: string): Promise<void> {
+  const path = `${CONDUCTOR_BASE}/roles/${encodeURIComponent(key)}`;
+  const response = await fetch(botApi(path), {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (!response.ok) {
+    const body = await response.text().catch(() => "");
+    maybeNavigateToLogin(response.status);
+    throw new ApiError(
+      response.status,
+      `DELETE ${path} failed: ${response.status}`,
+      body,
+    );
+  }
+}
+
 export async function assignRoleHolder(
   key: string,
   holderId: string,
@@ -5903,6 +6176,10 @@ export interface ConductorEmitResult {
   eventId: string;
   matchedWorkflows: number;
   startedRuns: Array<{ workflowSlug: string; runId: string }>;
+  suppressed?: Array<{
+    workflowSlug: string;
+    reason: "workflow_disabled" | "workflow_not_found";
+  }>;
 }
 
 export async function emitConductorEvent(
@@ -5935,6 +6212,7 @@ export async function publishConductorWorkflow(body: {
   description?: string;
   graph: unknown;
   enable?: boolean;
+  expectNew?: boolean;
 }): Promise<{
   workflow: ConductorWorkflow;
   version: { id: string; version: number };
@@ -5978,7 +6256,7 @@ export async function previewConductorWorkflow(
 
 export async function listConductorRuns(
   slug: string,
-): Promise<{ runs: ConductorRun[] }> {
+): Promise<{ runs: ConductorRunListEntry[] }> {
   return getJson(`${CONDUCTOR_BASE}/${encodeURIComponent(slug)}/runs`);
 }
 
@@ -6020,6 +6298,21 @@ export async function deleteConductorWorkflow(
     );
   }
   return JSON.parse(text) as { deleted: boolean; mode: "hard" | "soft" };
+}
+
+/** Enable or disable a workflow (#1711). The middleware answers 204; postJson
+ *  maps that to `undefined`, so there is no body to read. A template
+ *  instantiated without `enable: true` lands in `disabled`, where every run
+ *  start answers 409 `conductor.disabled` — this is the operator UI's way back
+ *  out of that state. Reserved ephemeral slugs are refused with 400 by the
+ *  route (their status belongs to the reaper, #330). */
+export async function setConductorWorkflowStatus(
+  slug: string,
+  status: "enabled" | "disabled",
+): Promise<void> {
+  await postJson<void>(`${CONDUCTOR_BASE}/${encodeURIComponent(slug)}/status`, {
+    status,
+  });
 }
 
 /** #759 — cancel a run. 'waiting' finalizes immediately; 'running' flags the
@@ -6080,6 +6373,7 @@ export interface ConductorTemplateSlots {
   agents?: ConductorTemplateSlot[];
   actions?: ConductorTemplateSlot[];
   roles?: ConductorTemplateSlot[];
+  people?: ConductorTemplateSlot[];
   events?: ConductorTemplateSlot[];
   channels?: ConductorTemplateSlot[];
   text?: ConductorTemplateTextSlot[];
@@ -6090,7 +6384,7 @@ export interface ConductorTemplateSlots {
  *  additive — absent for pure-ref v1 mappings). */
 export type ConductorTemplateSlotMapping = Partial<
   Record<
-    "agents" | "actions" | "roles" | "events" | "channels",
+    "agents" | "actions" | "roles" | "people" | "events" | "channels",
     Record<string, string>
   >
 > & {
@@ -6156,6 +6450,7 @@ export async function fetchConductorTemplate(
 export async function saveWorkflowAsTemplate(slug: string): Promise<{
   draft: ConductorTemplate;
   sourceWorkflow: { slug: string; version: number };
+  urlInputStepIds?: string[];
 }> {
   return postJson(
     `${CONDUCTOR_BASE}/${encodeURIComponent(slug)}/save-as-template`,
@@ -6241,10 +6536,11 @@ export async function submitConductorTemplate(
  *  non-author reviewer can act; `reviewed_by` is recorded server-side. */
 export async function approveConductorTemplate(
   id: string,
+  reviewedVersion?: number,
 ): Promise<{ template: ConductorTemplate | null }> {
   return postJson(
     `${CONDUCTOR_BASE}/templates/${encodeURIComponent(id)}/approve`,
-    {},
+    { reviewedVersion },
   );
 }
 
@@ -6253,10 +6549,11 @@ export async function approveConductorTemplate(
  *  the returned `template` can be null. */
 export async function rejectConductorTemplate(
   id: string,
+  reviewedVersion?: number,
 ): Promise<{ template: ConductorTemplate | null }> {
   return postJson(
     `${CONDUCTOR_BASE}/templates/${encodeURIComponent(id)}/reject`,
-    {},
+    { reviewedVersion },
   );
 }
 
@@ -6277,7 +6574,7 @@ export async function resolveConductorTemplate(
   id: string,
   mapping: ConductorTemplateSlotMapping,
   version?: number,
-): Promise<{ graph: unknown }> {
+): Promise<{ graph: unknown; warnings?: ConductorValidationWarning[] }> {
   return postJson(
     `${CONDUCTOR_BASE}/templates/${encodeURIComponent(id)}/resolve`,
     {
@@ -6303,6 +6600,9 @@ export async function instantiateConductorTemplate(
 ): Promise<{
   workflow: ConductorWorkflow;
   version: { id: string; version: number };
+  /** #759/#1713 — non-blocking findings on the resolved graph (e.g. an event id nothing
+   *  installed declares yet). The instantiation stands; the operator must still see them. */
+  warnings?: ConductorValidationWarning[];
 }> {
   return postJson(
     `${CONDUCTOR_BASE}/templates/${encodeURIComponent(id)}/instantiate`,
@@ -6324,6 +6624,7 @@ export interface ConductorValidationError {
 export interface ConductorValidationResult {
   ok: boolean;
   errors: ConductorValidationError[];
+  warnings?: ConductorValidationWarning[];
 }
 
 export interface ConductorGraphPatch {
@@ -6530,6 +6831,10 @@ export interface ConductorWebhookEndpoint {
   eventId: string;
   description: string | null;
   enabled: boolean;
+  /** #1707 — while this is in the future, the secret the last rotation superseded
+   *  still verifies, so a sender can be reconfigured without an outage. Null once the
+   *  grace has lapsed (or if nothing was ever rotated). Never the secret itself. */
+  secretPreviousUntil: string | null;
   createdBy: string;
   createdAt: string;
   /** Absolute inbound URL (`<middleware base>/api/hooks/:endpointId`), computed
@@ -6553,8 +6858,32 @@ export interface ConductorWebhookSubscription {
   event: string;
   description: string | null;
   enabled: boolean;
+  /** #1707 — whether this subscription's deliveries carry the run `context` (every
+   *  step result, free-text human responses included). False for every subscription
+   *  by default; it is an explicit opt-in. */
+  includeContext: boolean;
   createdBy: string;
   createdAt: string;
+}
+
+/**
+ * #1707 — the operator-visible state of the webhook surface. `inboundEnabled` is the
+ * `CONDUCTOR_WEBHOOKS_ENABLED` kill switch, which used to be invisible everywhere:
+ * with it off, every inbound request was answered `200 {"outcome":"disabled"}`, so
+ * senders saw success, the log printed its usual mount line and the admin page showed
+ * nothing. `configured: false` means the middleware has no Conductor wiring at all
+ * (no Postgres) — also "webhooks are off", for a different reason.
+ */
+export interface ConductorWebhookPosture {
+  configured: boolean;
+  inboundEnabled: boolean;
+  requireTimestamp?: boolean;
+  timestampToleranceSeconds?: number;
+  secretGraceSeconds?: number;
+  maxInboundDeliveriesPerMinute?: number;
+  payloadRetentionDays?: number;
+  deliveryRetentionDays?: number;
+  contextOptIn?: boolean;
 }
 
 export interface ConductorWebhookOutboundDelivery {
@@ -6591,6 +6920,12 @@ async function deleteRequest(path: string): Promise<void> {
   }
 }
 
+export async function getWebhookPosture(): Promise<{
+  posture: ConductorWebhookPosture;
+}> {
+  return getJson(`${WEBHOOKS_BASE}/posture`);
+}
+
 export async function listWebhookEndpoints(): Promise<{
   endpoints: ConductorWebhookEndpoint[];
 }> {
@@ -6604,11 +6939,15 @@ export async function createWebhookEndpoint(input: {
   return postJson(`${WEBHOOKS_BASE}/endpoints`, input);
 }
 
+/** #1707 — `immediate` opts out of the rotation grace and cuts over at once, which is
+ *  the right answer when the rotation IS the response to a leaked secret. */
 export async function rotateWebhookEndpointSecret(
   endpointId: string,
-): Promise<{ secret: string }> {
+  opts?: { immediate?: boolean },
+): Promise<{ secret: string; previousSecretValidUntil: string | null }> {
+  const query = opts?.immediate === true ? "?immediate=true" : "";
   return postJson(
-    `${WEBHOOKS_BASE}/endpoints/${encodeURIComponent(endpointId)}/rotate-secret`,
+    `${WEBHOOKS_BASE}/endpoints/${encodeURIComponent(endpointId)}/rotate-secret${query}`,
     {},
   );
 }
@@ -6647,8 +6986,22 @@ export async function createWebhookSubscription(input: {
   url: string;
   event: string;
   description?: string;
+  /** #1707 — opt in to the run context. Omitted/false means the delivery carries the
+   *  run's identity and outcome but none of its step results. */
+  includeContext?: boolean;
 }): Promise<{ subscription: ConductorWebhookSubscription; secret: string }> {
   return postJson(`${WEBHOOKS_BASE}/subscriptions`, input);
+}
+
+/** #1707 — flip the run-context opt-in on an existing subscription. */
+export async function setWebhookSubscriptionIncludeContext(
+  id: string,
+  includeContext: boolean,
+): Promise<void> {
+  return postJson(
+    `${WEBHOOKS_BASE}/subscriptions/${encodeURIComponent(id)}/payload-scope`,
+    { includeContext },
+  );
 }
 
 export async function rotateWebhookSubscriptionSecret(
@@ -6855,11 +7208,11 @@ export interface UpdateStatus {
     pinPersisted?: boolean;
   };
   auditAvailable: boolean;
-  /** Where the middleware runs. Only used to make the manual instructions
-   *  concrete — `unknown` on compose and anywhere else, which is the generic
-   *  case, not an error. */
+  /** Where the middleware runs. Picks the manual instructions: concrete on Fly,
+   *  none on the self-updating desktop app, and `unknown` on compose and anywhere
+   *  else, which is the generic case, not an error. */
   platform?: {
-    kind: "fly" | "unknown";
+    kind: "fly" | "desktop" | "unknown";
     appName?: string;
     machineId?: string;
   };
@@ -6897,4 +7250,23 @@ export async function triggerUpdate(body: {
   confirm: string;
 }): Promise<{ accepted: boolean; targetVersion: string; auditId: string }> {
   return postJson(UPDATE_BASE, body);
+}
+
+// ---------------------------------------------------------------------------
+// #1964 (ADR-0266) — renew an expired Office/Diagram download link
+// ---------------------------------------------------------------------------
+
+export interface RenewedFileLink {
+  url: string;
+  /** Expiry of `url`, unix seconds. */
+  expiresAt: number;
+}
+
+/**
+ * Ask the kernel for a freshly signed link to the same file. Refusals carry
+ * `file_link.too_old` (410), `file_link.unknown_route` (404) or
+ * `file_link.invalid_signature` (403) as {@link ApiError.code}.
+ */
+export async function renewFileLink(url: string): Promise<RenewedFileLink> {
+  return postJson<RenewedFileLink>("/v1/files/renew", { url });
 }

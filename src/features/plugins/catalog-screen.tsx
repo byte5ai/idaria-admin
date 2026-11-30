@@ -20,8 +20,9 @@ import {
   Stack,
   TextLink,
 } from "@/components/ui";
+import { useAppVersion } from "@/lib/app-version-context";
 import { listProfiles, listStorePlugins } from "@/lib/core/api";
-import { APP_VERSION, UNKNOWN_VERSION } from "@/lib/core/app-version";
+import { UNKNOWN_VERSION } from "@/lib/core/app-version";
 import {
   countReadiness,
   isOperatorInstalled,
@@ -40,6 +41,7 @@ import {
   parseQuery,
   SOURCES,
 } from "./catalog-params";
+import { PackagelessEntries } from "./packageless-entries";
 import { PluginCard } from "./plugin-card";
 import { usePluginSituation } from "./plugin-situation";
 import { TechnicalDetail } from "./plugin-text";
@@ -145,6 +147,7 @@ export function CatalogScreen({
   highlight: string | undefined;
 }) {
   const t = useTranslations("plugins");
+  const appVersion = useAppVersion();
   const router = useRouter();
   const pathname = usePathname();
   // The search filters on the server, the situation line must not follow it.
@@ -413,7 +416,10 @@ export function CatalogScreen({
           aria-label={t("catalog.kind_label")}
           value={kind}
           onChange={goKind}
-          options={KINDS.map((value) => ({
+          options={KINDS.filter(
+            (value) =>
+              value === "all" || value === kind || (counts[value] ?? 0) > 0,
+          ).map((value) => ({
             value,
             label: t(`kind.${value}`),
             count: catalog.data
@@ -424,6 +430,7 @@ export function CatalogScreen({
           }))}
         />
       </Row>
+      {source === "installed" && <PackagelessEntries />}
       {source === "hub" && !catalog.error && failed.length > 0 && (
         <RegistryNotices failed={failed} healthy={healthy} />
       )}
@@ -451,9 +458,9 @@ export function CatalogScreen({
         </div>
       )}
       <span className="text-13 leading-[1.45] text-meta">
-        {APP_VERSION === UNKNOWN_VERSION
+        {appVersion === UNKNOWN_VERSION
           ? t("catalog.footer_no_version")
-          : t("catalog.footer", { version: APP_VERSION })}
+          : t("catalog.footer", { version: appVersion })}
       </span>
       {uploading && (
         <UploadModal onClose={() => setUploading(false)} onUploaded={reload} />

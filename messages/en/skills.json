@@ -204,5 +204,57 @@
     "slug_hint": "Lowercase letters, digits and hyphens. Suggested from the name.",
     "slug_taken": "This slug is already taken. Pick another one.",
     "failed": "The skill could not be created."
+  },
+  "view": {
+    "label": "View",
+    "library": "Library",
+    "lifecycle": "Lifecycle"
+  },
+  "lifecycle": {
+    "description": "All skills with their home and lifecycle. A skill starts personal; it reaches a team or the whole organisation only when it is promoted after publication. Promotion re-signs its manifest.",
+    "hint": "Only a published skill with an owner can be promoted. There is no admin control for review and publication yet.",
+    "load_failed": "Skill lifecycle",
+    "empty": "There are no skills yet.",
+    "skill": "Skill",
+    "owner": "Home",
+    "state": "Lifecycle",
+    "capabilities": "Needs",
+    "signed": "Signed",
+    "promote": "Promote",
+    "unowned": "No owner (legacy)",
+    "status": {
+      "draft": "Draft",
+      "reviewed": "Reviewed",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "capabilities_none": "Nothing",
+    "capabilities_invalid": "Invalid value",
+    "never_signed": "Never",
+    "not_promotable": {
+      "unowned": "Needs an owner first",
+      "status": "Published skills only"
+    }
+  },
+  "promote": {
+    "kind_label": "Promote to",
+    "kind": {
+      "group": "Team",
+      "org": "Organisation"
+    },
+    "group_ref": "Team ID",
+    "org_id": "Organisation ID",
+    "submit": "Promote",
+    "confirm_title": "Promote {name}?",
+    "confirm_text": {
+      "group": "The skill is available to team {id} afterwards. Promotion re-signs the manifest.",
+      "org": "The skill is available to the whole organisation {id} afterwards. Promotion re-signs the manifest."
+    },
+    "acknowledge": "I understand that the whole organisation gets the skill.",
+    "error_not_eligible": "This skill is not published or has no owner and cannot be promoted.",
+    "error_not_found": "This skill no longer exists.",
+    "error_rejected": "The lifecycle rules rejected the promotion.",
+    "error_invalid": "Enter the ID of the team or organisation.",
+    "error_automation": "An automation may not promote skills."
   }
 }

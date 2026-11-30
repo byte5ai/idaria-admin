@@ -21,7 +21,8 @@
     "state_failed": "failed",
     "state_rolled_back": "rolled back",
     "platform": "Platform",
-    "platform_fly": "Fly · {app} · {machine}"
+    "platform_fly": "Fly · {app} · {machine}",
+    "platform_desktop": "Desktop app"
   },
   "status": {
     "available": "{version} is available",
@@ -37,7 +38,8 @@
     "fly": "Fly.io",
     "fly_order": "In this order: the middleware runs migrations at start, so wait for its new version, then move the admin UI.",
     "fly_pin": "Then change the image line in fly.toml: --image only applies to this deploy.",
-    "docs": "Kubernetes and other platforms: see <code>docs/upgrading.md</code>."
+    "docs": "Kubernetes and other platforms: see <code>docs/upgrading.md</code>.",
+    "no_target": "There is no release newer than the running version, so the commands show vX.Y.Z. Put in the version you want to run."
   },
   "confirm": {
     "title": "Update to {version}?",
@@ -138,5 +140,9 @@
     "replace_body": "The platform refused the swap. The exact error is in the updater log.",
     "unknown_title": "The update did not land.",
     "docs": "docs/upgrading.md"
+  },
+  "desktop": {
+    "title": "Desktop app",
+    "body": "The desktop app updates itself: it looks for a new release on every start, downloads it and asks before restarting. You can also check under Help > Check for updates or from the tray icon."
   }
 }

@@ -6,8 +6,7 @@ import {
   PAIRING_DISCOVERY_WELL_KNOWN_PATH,
 } from "@/lib/core/pairing-discovery-paths";
 import { applyOperatorUiSecurityHeaders } from "@/lib/core/security-headers";
-
-const SESSION_COOKIE = "idaria_session";
+import { isFreshSessionToken, SESSION_COOKIE } from "@/lib/core/session-token";
 
 /**
  * Next.js proxy — gates every page + API call on the Admin UI.
@@ -17,20 +16,27 @@ const SESSION_COOKIE = "idaria_session";
  * runtime; this gate uses only runtime-agnostic APIs (cookie read, base64
  * decode, JSON parse) so the Node runtime is a non-issue.
  *
- * Rules:
- *   - `/login`, `/setup`, and `/bot-api/v1/auth/*` pass through (the auth
- *     UI itself + the login/logout/callback endpoints must be reachable
- *     without a session).
- *   - `/_next/*`, static assets, and Next's own route handlers pass through.
- *   - The pairing-discovery descriptor (`/.well-known/idaria-ui` and its
- *     rewrite target `/pairing-discovery`) passes through, exact match only.
- *     A desktop client reads it before it has a session, and it carries
+ * Public without a session (exactly this list, nothing else):
+ *   - `/login`, `/setup` (exact).
+ *   - `/bot-api/v1/auth/` prefix: login, logout and callback endpoints.
+ *   - `/_next/` prefix: Next's own assets and HMR.
+ *   - `/health` (exact): liveness target, answers before any login.
+ *   - `/favicon.ico` and `/icon.svg` (exact).
+ *   - `/fonts/` prefix: the webfont, needed on /login and /setup. A path with
+ *     `..` or a percent escape is not public.
+ *   - `/design-kit/` prefix, only when `NODE_ENV !== "production"`. The
+ *     routes do not exist in a production build (`*.dev.tsx` page files).
+ *   - `/.well-known/idaria-ui` and `/pairing-discovery` (exact): the pairing
+ *     descriptor a desktop client reads before it has a session. It carries
  *     nothing the middleware does not already serve without one.
- *   - Everything else requires an `idaria_session` cookie carrying an
- *     unexpired JWT. We decode-only (no signature verify — backend's
- *     `requireAuth` is the authoritative check), so a stale/expired or
- *     malformed cookie bounces to `/login?return=<encoded original path>`
- *     instead of rendering a broken page that 401s on every API call.
+ *   - `/p/` prefix: plugin-served UI surfaces; the middleware enforces the
+ *     session on those routes.
+ *
+ * Everything else requires an `idaria_session` cookie carrying an unexpired
+ * JWT. We decode-only (no signature verify, the backend's `requireAuth` is
+ * the authoritative check), so a stale/expired or malformed cookie is
+ * deleted and bounces to `/login?return=<encoded original path>` instead of
+ * rendering a broken page that 401s on every API call.
  *
  * Every response on an operator route also carries the security headers from
  * `app/_lib/securityHeaders.ts` (frame policy, nosniff, Referrer-Policy),
@@ -49,9 +55,7 @@ function gateRequest(req: NextRequest): NextResponse {
   }
 
   const sessionCookie = req.cookies.get(SESSION_COOKIE);
-  const hasFreshSession =
-    sessionCookie?.value && !isJwtExpiredOrMalformed(sessionCookie.value);
-  if (hasFreshSession) {
+  if (isFreshSessionToken(sessionCookie?.value)) {
     const forwarded = new Headers(req.headers);
     forwarded.set("x-pathname", pathname);
     return NextResponse.next({ request: { headers: forwarded } });
@@ -67,6 +71,15 @@ function gateRequest(req: NextRequest): NextResponse {
   return response;
 }
 
+/** `/fonts/<file>`, never a path that could climb out of the prefix. */
+function isFontPath(pathname: string): boolean {
+  return (
+    pathname.startsWith("/fonts/") &&
+    !pathname.includes("..") &&
+    !pathname.includes("%")
+  );
+}
+
 function isPublicPath(pathname: string): boolean {
   if (pathname === "/login") return true;
   if (pathname === "/setup") return true;
@@ -78,7 +91,7 @@ function isPublicPath(pathname: string): boolean {
   if (pathname === "/favicon.ico") return true;
   if (pathname === "/icon.svg") return true;
   // Webfont for every page, including /login and /setup before a session.
-  if (pathname.startsWith("/fonts/")) return true;
+  if (isFontPath(pathname)) return true;
   // Component kit check pages: no data behind them, and they answer 404 in a
   // production build. Open in dev so the pixel comparison needs no session.
   if (
@@ -106,28 +119,6 @@ function isPublicPath(pathname: string): boolean {
   // the Tab iframe.
   if (pathname.startsWith("/p/")) return true;
   return false;
-}
-
-/**
- * Decode the JWT payload (no signature verification) and check the `exp`
- * claim. Returns true if the token is malformed or already expired — in
- * either case we treat it as no-session and bounce to /login. Backend's
- * `requireAuth` performs full HMAC verification on every API call.
- */
-function isJwtExpiredOrMalformed(token: string): boolean {
-  const parts = token.split(".");
-  if (parts.length !== 3) return true;
-  const payloadSegment = parts[1];
-  if (!payloadSegment) return true;
-  try {
-    const b64 = payloadSegment.replace(/-/g, "+").replace(/_/g, "/");
-    const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
-    const payload = JSON.parse(atob(padded)) as { exp?: unknown };
-    if (typeof payload.exp !== "number") return true;
-    return payload.exp * 1000 <= Date.now();
-  } catch {
-    return true;
-  }
 }
 
 export const config = {

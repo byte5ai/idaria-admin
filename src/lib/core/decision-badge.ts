@@ -33,6 +33,7 @@ export type DecisionStepTask =
   | "direct"
   | "slot"
   | "layout"
+  | "detail"
   | "other";
 
 /** One decision-model answer for the hover list. `choiceKey` keys
@@ -74,6 +75,7 @@ const TASKS: Readonly<Record<string, DecisionStepTask>> = {
   "fast-path.turn-gate.direct": "direct",
   "fast-path.turn-gate.slot": "slot",
   "canvas.layout": "layout",
+  "canvas.detail-tool": "detail",
 };
 
 const CHOICES = new Set([

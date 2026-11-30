@@ -48,7 +48,8 @@
     "revoke": "Revoke",
     "restore": "Restore access",
     "edit": "Edit",
-    "save_binding": "Save binding"
+    "save_binding": "Save binding",
+    "replace_binding": "Replace binding"
   },
   "column": {
     "server": "Server",
@@ -273,7 +274,10 @@
     "warning_key_id_unknown": "No API key with this ID exists. The binding is saved but reaches nothing. Check the ID for a typo.",
     "warning_agent_id_unknown": "This binding names an agent that no longer exists. It reaches nothing.",
     "parked_save_title": "This key is revoked.",
-    "parked_save_text": "Saving changes the binding but does not reactivate the key. Only “Restore access” does."
+    "parked_save_text": "Saving changes the binding but does not reactivate the key. Only “Restore access” does.",
+    "replaced": "The existing binding of this key was replaced.",
+    "warning_key_revoked": "The API key of this binding was revoked, so the binding reaches nothing.",
+    "warning_key_expired": "The API key of this binding has expired, so the binding reaches nothing."
   },
   "audit": {
     "filter": "Filter by server",
@@ -302,7 +306,9 @@
     "binding_revoke_title": "Revoke binding?",
     "binding_revoke_text": "The key {key} reaches nothing from now on. The binding stays visible, parked.",
     "binding_restore_title": "Restore access?",
-    "binding_restore_text": "The key {key} gets these tools back at once:"
+    "binding_restore_text": "The key {key} gets these tools back at once:",
+    "binding_replace_title": "Replace the existing binding?",
+    "binding_replace_text": "The key {key} is already bound to {agent}. Saving replaces agent, tools and write budget of that binding. Tools so far:"
   },
   "error": {
     "servers_failed": "MCP servers could not be loaded.",
@@ -371,5 +377,34 @@
     "count": "{servers, plural, one {# server} other {# servers}}, {tools, plural, one {# tool} other {# tools}}.",
     "needs_ack": "{count, plural, one {One tool is waiting for acknowledgement.} other {# tools are waiting for acknowledgement.}}",
     "needs_auth": "{count, plural, one {{name} needs authorization.} other {# servers need authorization.}}"
+  },
+  "headers": {
+    "title": "Request headers",
+    "description": "Static headers sent with every request, for example an API key in x-api-key or Authorization: Bearer …. A header marked secret is stored encrypted in the vault and never shown again; leave it blank to keep the stored value. Prefer a header over a key in the endpoint URL: an upstream error can quote the URL.",
+    "name": "Header name",
+    "name_placeholder": "x-api-key",
+    "value": "Header value",
+    "value_placeholder": "value",
+    "secret": "Secret",
+    "secret_stored": "stored – leave empty to keep",
+    "secret_placeholder": "enter secret value",
+    "add": "Add header",
+    "remove": "Remove header",
+    "save": "Save headers",
+    "saved": "Saved",
+    "empty": "No headers set.",
+    "load_failed": "The headers could not be loaded.",
+    "error": {
+      "header_name_invalid": "A header name may only contain letters, digits and - _ . ! # $ % & ' * + ^ ` | ~.",
+      "header_name_reserved": "The MCP transport sets this header itself (for example Content-Type, Accept, Host).",
+      "header_name_duplicate": "A header is listed twice.",
+      "header_value_invalid": "A header value may not contain line breaks and has at most 8192 characters.",
+      "header_value_required": "A header that is not secret needs a value.",
+      "header_secret_required": "A new secret header needs a value.",
+      "headers_too_many": "A server has at most 20 headers.",
+      "headers_invalid": "The header list could not be read. Reload the page and try again.",
+      "headers_not_supported": "A stdio server takes its credentials as config fields, not headers.",
+      "secrets_unavailable": "No vault is configured, so secret headers cannot be stored."
+    }
   }
 }

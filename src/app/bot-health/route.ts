@@ -3,6 +3,8 @@ import {
   type MiddlewareHealth,
 } from "@/lib/core/platform-health";
 
+import { projectHealth } from "./project-health";
+
 export type HealthSnapshot = {
   health: MiddlewareHealth;
   instanceName: string | null;
@@ -24,14 +26,18 @@ async function readInstanceName(): Promise<string | null> {
 /**
  * The middleware's `/health` lives outside its `/api` mount, so the browser
  * cannot reach it through `/bot-api`. This hop reads it server-side and still
- * answers during an outage, which is when the screens need it most.
+ * answers during an outage, which is when the screens need it most. Only the
+ * fields the screens read leave this hop (`project-health.ts`).
  */
 export async function GET(): Promise<Response> {
   const [health, instanceName] = await Promise.all([
     fetchMiddlewareHealth(),
     readInstanceName(),
   ]);
-  const snapshot: HealthSnapshot = { health, instanceName };
+  const snapshot: HealthSnapshot = {
+    health: projectHealth(health),
+    instanceName,
+  };
   return Response.json(snapshot, {
     headers: { "cache-control": "no-store" },
   });

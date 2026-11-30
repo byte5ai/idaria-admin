@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -26,13 +26,17 @@ export function Switch({
   "aria-label": ariaLabel,
   className,
 }: SwitchProps) {
+  const ownId = useId();
+  const buttonId = id ?? ownId;
+  const descriptionId = description ? `${buttonId}-description` : undefined;
   const toggle = (
     <button
-      id={id}
+      id={buttonId}
       type="button"
       role="switch"
       aria-checked={checked}
       aria-label={ariaLabel ?? (typeof label === "string" ? label : undefined)}
+      aria-describedby={descriptionId}
       disabled={disabled}
       onClick={() => onChange?.(!checked)}
       className={cn(
@@ -55,9 +59,20 @@ export function Switch({
     <div className={cn("flex items-center gap-12", className)}>
       {toggle}
       <div className="flex flex-col gap-2">
-        <span className="text-14 text-ink">{label}</span>
+        {/* A label for the button: clicking the text toggles too. */}
+        <label
+          htmlFor={buttonId}
+          className={cn(
+            "text-14 text-ink",
+            disabled ? "cursor-default" : "cursor-pointer",
+          )}
+        >
+          {label}
+        </label>
         {description && (
-          <span className="text-13 text-meta">{description}</span>
+          <span id={descriptionId} className="text-13 text-meta">
+            {description}
+          </span>
         )}
       </div>
     </div>

@@ -12,9 +12,6 @@ import {
   Status,
   TextLink,
 } from "@/components/ui";
-import { BOUNDARY_PRESETS } from "@/lib/core/boundary-presets";
-import { getPersonaTemplate } from "@/lib/core/persona-templates";
-import type { PersonaAxes } from "@/lib/core/persona-types";
 
 import { CredentialFields } from "./credential-fields";
 import { useShell } from "./shell-context";
@@ -44,26 +41,7 @@ function Block({
   );
 }
 
-/** Axes far from neutral read as words; the rest stays quiet. */
-function axisWords(
-  axes: PersonaAxes | undefined,
-  t: (key: string) => string,
-): string[] {
-  if (!axes) return [];
-  return (["formality", "conciseness", "proactivity", "warmth"] as const)
-    .filter((axis) => (axes[axis] ?? 50) >= 65)
-    .map((axis) => t(`persona_axis.${axis}`));
-}
-
-export function BlueprintPane({
-  onCustomize,
-  personaOpen,
-  showingPreview,
-}: {
-  onCustomize: () => void;
-  personaOpen: boolean;
-  showingPreview: boolean;
-}) {
+export function BlueprintPane({ showingPreview }: { showingPreview: boolean }) {
   const t = useTranslations("builder");
   const { draft, smoke, readOnly } = useWorkspace();
   const { turn, secrets, openSection, showChat, showPreview } = useShell();
@@ -87,24 +65,6 @@ export function BlueprintPane({
       .catch((cause: unknown) => setError(cause))
       .finally(() => setSaving(false));
   };
-
-  const template = spec.persona?.template
-    ? getPersonaTemplate(spec.persona.template)
-    : undefined;
-  const words = axisWords(spec.persona?.axes, t);
-  const personaLine = [
-    spec.persona?.template
-      ? template
-        ? t(`persona_template.${template.id.replaceAll("-", "_")}`)
-        : spec.persona.template
-      : null,
-    words.length > 0 ? t("persona.leaning", { words: words.join(", ") }) : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  const boundaries = (spec.quality?.boundaries?.presets ?? []).filter((id) =>
-    BOUNDARY_PRESETS.some((preset) => preset.id === id),
-  );
 
   return (
     <section
@@ -230,27 +190,6 @@ export function BlueprintPane({
             )}
           </div>
         )}
-      </Block>
-      <Block
-        title={t("blueprint.personality")}
-        action={
-          <TextLink onClick={onCustomize}>
-            {personaOpen ? t("button.close") : t("button.customize")}
-          </TextLink>
-        }
-      >
-        <div className="flex min-w-0 flex-col gap-4">
-          <span className="text-15 text-ink">
-            {personaLine || t("blueprint.personality_default")}
-          </span>
-          {boundaries.length > 0 && (
-            <Hint>
-              {boundaries
-                .map((id) => t(`boundary.${id.replaceAll("-", "_")}`))
-                .join(", ")}
-            </Hint>
-          )}
-        </div>
       </Block>
       <div className="px-20 py-18">
         <Button

@@ -2,7 +2,7 @@
 
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
-import { useChatSessionsCtx } from "@/lib/core/chat-sessions-context";
+import { Skeleton } from "@/components/ui";
 import {
   dismissSeenTurns,
   isStreamActive,
@@ -10,6 +10,7 @@ import {
 } from "@/lib/core/stream-store";
 
 import { ChatConversation } from "./chat-conversation";
+import { RequireChatSessions, useLiveChatSessions } from "./chat-runtime";
 import { InsightPanel } from "./insight-panel";
 import { SessionList } from "./session-list";
 
@@ -52,8 +53,17 @@ function usePanelHeight(panelRef: RefObject<HTMLDivElement | null>) {
   }, [panelRef]);
 }
 
+/** The full chat page; the sessions start with it (`ChatRuntime`). */
 export function ChatScreen() {
-  const chat = useChatSessionsCtx();
+  return (
+    <RequireChatSessions fallback={<Skeleton height={860} />}>
+      <LiveChatScreen />
+    </RequireChatSessions>
+  );
+}
+
+function LiveChatScreen() {
+  const chat = useLiveChatSessions();
   const store = useStreamStore();
   const {
     sessions,

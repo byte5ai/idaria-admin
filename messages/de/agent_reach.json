@@ -1,0 +1,19 @@
+{
+  "summary": {
+    "some": "Reichweite: {count} von {total} angebundenen Systemen ({reads} lesend, {writes} schreibend)",
+    "none": "Reichweite: kein angebundenes System",
+    "unavailable": "Reichweite gerade nicht ermittelbar",
+    "broad": "{summary} · alle angebundenen Systeme"
+  },
+  "confirm": {
+    "grant_title": "{agent} Zugriff auf alle angebundenen Systeme geben?",
+    "grant_body": "Nach dieser Änderung erreicht {agent} alle {count} angebundenen Systeme. Wer diesen Agenten erreicht, hält den Schlüssel zu jedem davon. Die Änderung wird im Audit-Log festgehalten.",
+    "grant_yes": "Zugriff auf alles freigeben",
+    "default_title": "{agent} zum Standard machen?",
+    "default_body": "{agent} erreicht alle {count} angebundenen Systeme. Als Standard beantwortet er Nachrichten, die an niemanden gerichtet sind. Wer schreibt, ohne einen Agenten zu nennen, erreicht damit jedes dieser Systeme. Die Änderung wird im Audit-Log festgehalten.",
+    "default_yes": "Zum Standard machen",
+    "acknowledge": "Mir ist klar, dass dieser Agent damit alle angebundenen Systeme erreicht.",
+    "systems": "Betroffen: {systems}"
+  },
+  "declined_rest": "Der Zugriff auf alle angebundenen Systeme wurde nicht bestätigt, deshalb wurden die übrigen Tools nicht freigegeben."
+}

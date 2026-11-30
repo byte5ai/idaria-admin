@@ -119,8 +119,17 @@ export interface PluginPermissionsSummary {
   sql?: { ledger: string; migrations?: string; handoff?: string };
   memory_reads: string[];
   memory_writes: string[];
+  /** ADR-0256 — top-level `/memories` trees the plugin's `memoryStore@1` may
+   *  change (`permissions.memory.trees`); the first plugin to use one owns
+   *  it. Optional: absent on store payloads from an older middleware. */
+  memory_trees?: string[];
   graph_reads: string[];
   graph_writes: string[];
+  /** ADR-0167 (#2245) — systems the plugin may write entity nodes for
+   *  (`permissions.graph.entity_systems`, e.g. `odoo`). Nothing ties a system
+   *  to one plugin, so the store shows it before install. Optional: absent on
+   *  store payloads from an older middleware. */
+  graph_entity_systems?: string[];
   network_outbound: string[];
   /** #91 — true when the plugin is an audit/scanner whose `ctx.http` may
    *  reach arbitrary public hosts (gated by the operator-selected
@@ -153,8 +162,71 @@ export type PluginInstallOrigin = "bundled" | "operator";
 export type PluginInstallState =
   "available" | "installed" | "update-available" | "incompatible";
 
+/** What a plugin delivers (spec 2042 §5.10). `agent` and `extension` are
+ *  retired kinds a package installed before the release train may still
+ *  carry. */
 export type PluginKind =
-  "agent" | "integration" | "channel" | "tool" | "extension";
+  | "integration"
+  | "tool"
+  | "skill"
+  | "channel"
+  | "model"
+  /** #2088 — delivers an agent archetype; see `Plugin.archetype`. */
+  | "archetype"
+  | "system-module"
+  | "agent-template"
+  | "agent"
+  | "extension";
+
+/** A retired kind (spec 2042 §5.10, the contract step): an installed plugin
+ *  of it runs on as legacy, but no new version of it is accepted. Mirrors the
+ *  kernel's `isLegacyKind`. */
+export function isLegacyKind(kind: PluginKind): boolean {
+  return kind === "agent" || kind === "extension";
+}
+
+/** The Hub categories (spec 2042 §5.10): one per kind of delivery. */
+export type StoreCategory =
+  | "capabilities"
+  | "channels"
+  | "models"
+  | "archetypes"
+  | "systemModules"
+  | "templates";
+
+export const STORE_CATEGORIES: readonly StoreCategory[] = [
+  "capabilities",
+  "channels",
+  "models",
+  "archetypes",
+  "systemModules",
+  "templates",
+];
+
+/** The category a plugin is listed under. A retired `agent` package is about
+ *  to become a capability, an `extension` a system module. */
+export function storeCategoryOf(kind: PluginKind): StoreCategory {
+  switch (kind) {
+    case "integration":
+    case "tool":
+    case "skill":
+    case "agent":
+      return "capabilities";
+    case "channel":
+      return "channels";
+    case "model":
+      return "models";
+    case "archetype":
+      return "archetypes";
+    case "system-module":
+    case "extension":
+      return "systemModules";
+    case "agent-template":
+      return "templates";
+  }
+  // A kind a newer Hub lists that this UI does not know yet.
+  return "systemModules";
+}
 
 export type ChannelTransportKind = "webhook" | "websocket" | "long-poll";
 
@@ -399,6 +471,8 @@ export interface StoreGetResponse {
   plugin: Plugin;
   manifest: unknown;
   install_available: boolean;
+  has_builder_draft?: boolean;
+  has_self_extension_templates?: boolean;
   blocking_reasons?: string[];
   /** Advisory-only — never blocks install (issue #453). */
   verdict?: PluginVerdict;

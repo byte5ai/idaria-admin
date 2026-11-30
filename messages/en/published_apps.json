@@ -1,0 +1,36 @@
+{
+  "page": {
+    "section": "Capabilities",
+    "title": "Published apps",
+    "description": "Internal web apps agents published from their sandbox. Every publication is a new, immutable version; one of them is live.",
+    "hint": "Read only. A rollback moves the live pointer and is done by the agent's rollback tool, not by this page. The version list needs the Postgres database."
+  },
+  "situation": {
+    "count": "{count, plural, =0 {No app published.} one {# app.} other {# apps.}}"
+  },
+  "table": {
+    "app": "App",
+    "live": "Live",
+    "versions": "Versions",
+    "updated": "Last change",
+    "toggle": "Versions",
+    "not_live": "No live version",
+    "live_latest": "Version {version} (newest)",
+    "live_older": "Version {version} (newest is {latest})"
+  },
+  "versions": {
+    "not_found": "No versions are recorded for this app.",
+    "label": "Version {version}",
+    "live": "live",
+    "meta": "Published on {date}",
+    "source": "From",
+    "hash": "Content"
+  },
+  "empty": {
+    "message": "No app has been published yet."
+  },
+  "error": {
+    "list": "Published apps",
+    "versions": "Versions"
+  }
+}

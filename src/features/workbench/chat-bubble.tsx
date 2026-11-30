@@ -6,7 +6,6 @@ import { useState } from "react";
 
 import { AgentDot, Icon, IconButton } from "@/components/ui";
 import { useExitPresence } from "@/components/ui/use-exit-presence";
-import { useChatSessionsCtx } from "@/lib/core/chat-sessions-context";
 import {
   dismissSeenTurns,
   isStreamActive,
@@ -14,8 +13,13 @@ import {
 } from "@/lib/core/stream-store";
 
 import { ChatConversation } from "./chat-conversation";
-
-const CHAT_PATH = "/workbench/chat";
+import {
+  CHAT_PATH,
+  RequireChatSessions,
+  useChatActivation,
+  useChatSessionsIfLive,
+  useLiveChatSessions,
+} from "./chat-runtime";
 /** Keep in step with `.chat-popover` in globals.css. */
 const EXIT_MS = 180;
 
@@ -27,14 +31,16 @@ export function ChatBubble() {
   const t = useTranslations("workbench");
   const pathname = usePathname();
   const router = useRouter();
-  const { activeId, hydrating, createSession } = useChatSessionsCtx();
+  const { activate } = useChatActivation();
+  // Before the chat is opened there is no session, so nothing can run.
+  const activeId = useChatSessionsIfLive()?.activeId ?? "";
   const store = useStreamStore();
   const [open, setOpen] = useState(false);
   const shown = useExitPresence(open, EXIT_MS);
 
   if (pathname.startsWith(CHAT_PATH)) return null;
 
-  const running = isStreamActive(store.get(activeId));
+  const running = activeId !== "" && isStreamActive(store.get(activeId));
 
   return (
     // The open phone navigation reaches the corner: its account button is there.
@@ -53,15 +59,9 @@ export function ChatBubble() {
             <span className="flex-1 text-13 font-medium text-meta">
               {t("bubble.title")}
             </span>
-            <IconButton
-              icon="plus"
-              label={t("session.new")}
-              disabled={hydrating}
-              onClick={() => {
-                dismissSeenTurns(store, activeId);
-                createSession();
-              }}
-            />
+            <RequireChatSessions>
+              <NewSessionButton />
+            </RequireChatSessions>
             <IconButton
               icon="external"
               label={t("bubble.maximize")}
@@ -77,7 +77,9 @@ export function ChatBubble() {
             />
           </div>
           <section className="flex min-h-0 flex-1 flex-col gap-12 px-16 pt-12 pb-14">
-            <ChatConversation compact />
+            <RequireChatSessions>
+              <ChatConversation compact />
+            </RequireChatSessions>
           </section>
         </div>
       )}
@@ -85,11 +87,32 @@ export function ChatBubble() {
         type="button"
         aria-expanded={open}
         aria-label={t(open ? "bubble.close" : "bubble.open")}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          // Opening the bubble is what starts the chat (sessions, deliveries).
+          activate();
+          setOpen((value) => !value);
+        }}
         className="pointer-events-auto flex size-48 cursor-pointer items-center justify-center rounded-pill border border-line-strong bg-lit text-ink shadow-lit hover:border-ink"
       >
         {running ? <AgentDot size={22} /> : <Icon name="chat" size={20} />}
       </button>
     </div>
+  );
+}
+
+function NewSessionButton() {
+  const t = useTranslations("workbench");
+  const store = useStreamStore();
+  const { activeId, hydrating, createSession } = useLiveChatSessions();
+  return (
+    <IconButton
+      icon="plus"
+      label={t("session.new")}
+      disabled={hydrating}
+      onClick={() => {
+        dismissSeenTurns(store, activeId);
+        createSession();
+      }}
+    />
   );
 }

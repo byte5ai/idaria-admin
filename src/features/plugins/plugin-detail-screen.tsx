@@ -26,6 +26,7 @@ import { listOperatorAgents } from "@/lib/core/agents";
 import { ApiError, getStorePlugin } from "@/lib/core/api";
 import { pickLocalized } from "@/lib/core/localized";
 import { PRIVACY_GUARD_ID } from "@/lib/core/privacy-guard";
+import { providerAdminLink } from "@/lib/core/provider-admin-link";
 import type {
   Plugin,
   PluginActionStatus,
@@ -35,7 +36,13 @@ import type {
 import { useResource } from "@/lib/use-resource";
 
 import { AuditModePane } from "./audit-mode-pane";
+import {
+  EntitySystemOverlapNotice,
+  useEntitySystemOverlaps,
+} from "./entity-system-overlap-notice";
+import { GrantToAgents } from "./grant-to-agents";
 import { GrantsPane } from "./grants-pane";
+import { LegacyKindNotice } from "./legacy-kind-notice";
 import { PluginHeader } from "./plugin-header";
 import {
   DeveloperSection,
@@ -56,10 +63,27 @@ const ATTACHABLE: ReadonlySet<PluginKind> = new Set<PluginKind>([
   "tool",
 ]);
 
+const PROVIDER_CTA = {
+  alreadyProvidedCta: "configure_provider",
+  alreadyProvidedCtaEmbedding: "configure_embedding",
+  alreadyProvidedCtaTranscription: "configure_transcription",
+} as const;
+
 function isInstalled(plugin: Plugin): boolean {
   return (
     plugin.install_state === "installed" ||
     plugin.install_state === "update-available"
+  );
+}
+
+/** Offered to agents only once the plugin runs: setup and errors come first. */
+function isRunning(plugin: Plugin): boolean {
+  const state = plugin.readiness?.state;
+  return (
+    state !== "errored" &&
+    state !== "connection_failed" &&
+    state !== "config_required" &&
+    state !== "awaiting_llm"
   );
 }
 
@@ -242,14 +266,15 @@ function InstallInfo({ detail }: { detail: StoreGetResponse }) {
   const reasons = detail.blocking_reasons ?? [];
   const provider = detail.blocked_by_active_provider;
   if (detail.install_available && !provider) return null;
+  const link = provider ? providerAdminLink(provider.capability) : null;
   return (
     <InlineNotice
       tone="warn"
       title={t("install.blocked")}
       actions={
-        provider ? (
-          <TextLink href="/system/llm" icon="arrow-right">
-            {t("install.configure_provider")}
+        link ? (
+          <TextLink href={link.href} icon="arrow-right">
+            {t(`install.${PROVIDER_CTA[link.ctaKey]}`)}
           </TextLink>
         ) : undefined
       }
@@ -267,6 +292,22 @@ function InstallInfo({ detail }: { detail: StoreGetResponse }) {
         )}
       </Stack>
     </InlineNotice>
+  );
+}
+
+/** The manifest block with the entity-system overlap read next to it. */
+function ManifestWithOverlap({ plugin }: { plugin: Plugin }) {
+  const { overlaps, unavailable } = useEntitySystemOverlaps(plugin);
+  return (
+    <ManifestSection
+      perms={plugin.permissions_summary}
+      overlaps={
+        <EntitySystemOverlapNotice
+          overlaps={overlaps}
+          unavailable={unavailable}
+        />
+      }
+    />
   );
 }
 
@@ -393,9 +434,13 @@ export function PluginDetailScreen({
       ) : (
         <div className="grid grid-cols-1 items-start gap-20 min-[1080px]:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
           <div className="flex min-w-0 flex-col gap-20">
+            <LegacyKindNotice kind={plugin.kind} />
             {!installed && <InstallInfo detail={detail} />}
             {installed && action && <ActionStatusNotice status={action} />}
             {installed && <NextSteps plugin={plugin} attachedTo={attachedTo} />}
+            {installed && isRunning(plugin) && (
+              <GrantToAgents pluginId={plugin.id} pluginName={plugin.name} />
+            )}
             {!installed && descriptionPane}
             {!installed && <DeclaredFields plugin={plugin} />}
             {installed && plugin.setup_fields.length > 0 && (
@@ -415,10 +460,16 @@ export function PluginDetailScreen({
             {installed && descriptionPane}
           </div>
           <div className="flex min-w-0 flex-col gap-24">
-            {plugin.install_state === "installed" && (
-              <SelfExtensionPane pluginId={plugin.id} onChanged={reload} />
-            )}
-            <ManifestSection perms={plugin.permissions_summary} />
+            {plugin.install_state === "installed" &&
+              (detail.has_builder_draft ||
+                detail.has_self_extension_templates) && (
+                <SelfExtensionPane
+                  pluginId={plugin.id}
+                  canEditSpec={detail.has_builder_draft === true}
+                  onChanged={reload}
+                />
+              )}
+            <ManifestWithOverlap plugin={plugin} />
             {detail.verdict && (
               <ScanSection
                 pluginId={plugin.id}

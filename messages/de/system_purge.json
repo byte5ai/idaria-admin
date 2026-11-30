@@ -72,5 +72,26 @@
     "preview_required": "Die Vorschau ist abgelaufen oder gehört zu einer anderen Auswahl. Erstell sie neu.",
     "confirmation_mismatch": "Die Bestätigung stimmt nicht.",
     "audit_write_failed": "Das Audit-Log ließ sich nicht schreiben, es wurde nichts gelöscht."
+  },
+  "ownerless": {
+    "title": "Erinnerungen ohne Eigentümer",
+    "intro": "Einträge, die das System angelegt hat: Notizen, die der Scratch-Reaper übernommen hat, und Regeln aus /memories/_rules/. Niemand besitzt sie, deshalb kann nur ein Operator sie hier löschen, einzeln. Eine Regel, deren Datei noch existiert, kommt beim nächsten Abgleich zurück.",
+    "empty": "Keine Erinnerungen ohne Eigentümer.",
+    "unsupported": "Dieser Wissensgraph kann Erinnerungen ohne Eigentümer nicht auflisten.",
+    "summary": "Eintrag",
+    "source": "Herkunft",
+    "created": "Angelegt",
+    "actions": "Aktionen",
+    "source_rule": "Regel",
+    "source_system": "Angelegt von {createdBy}, Agent {agent}",
+    "delete": "Löschen",
+    "delete_aria": "Erinnerung „{summary}“ löschen",
+    "confirm_title": "Erinnerung ohne Eigentümer löschen?",
+    "confirm_body": "Der Eintrag wird endgültig gelöscht. Niemand sonst kann ihn löschen oder wiederherstellen.",
+    "confirm_rule": "Der Eintrag ist eine Regel. Existiert ihre Datei unter /memories/_rules/ noch, kommt sie beim nächsten Abgleich zurück.",
+    "error_has_owners": "Diese Erinnerung hat inzwischen einen Eigentümer. Ihre Eigentümer löschen sie unter Erinnerungen.",
+    "error_not_found": "Diese Erinnerung existiert nicht mehr.",
+    "error_forbidden": "Du darfst diese Erinnerung nicht löschen.",
+    "error_generic": "Die Erinnerungen ohne Eigentümer konnten nicht geladen oder gelöscht werden."
   }
 }

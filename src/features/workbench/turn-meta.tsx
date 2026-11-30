@@ -60,25 +60,16 @@ function Routing({ routing }: { routing: NonNullable<Message["routing"]> }) {
   );
 }
 
-function Persona({ persona }: { persona: NonNullable<Message["persona"]> }) {
+function WorkingMode({ mode }: { mode: NonNullable<Message["workingMode"]> }) {
   const t = useTranslations("workbench");
-  if (persona.bucket === "matched" && persona.skillName) {
-    return (
-      <span>
-        {t("meta.persona_matched")}{" "}
-        <Code size={12} color="text">
-          {persona.skillName}
-        </Code>
-      </span>
-    );
-  }
+  if (mode.bucket !== "matched" || !mode.modeName) return null;
   return (
-    <span>
-      {t(
-        persona.bucket === "fallback"
-          ? "meta.persona_fallback"
-          : "meta.persona_none",
-      )}
+    <span
+      title={t("meta.working_mode_title", {
+        classifier: mode.classifierModel,
+      })}
+    >
+      {t("meta.working_mode", { name: mode.modeName })}
     </span>
   );
 }
@@ -143,7 +134,11 @@ export function TurnMeta({ message }: { message: Message }) {
   const dropped = proactive?.droppedAttachments ?? 0;
   const hasPlan = plan !== undefined && plan.steps.length > 0;
   const hasLine =
-    proactive || view || message.routing || message.persona || hasPlan;
+    proactive ||
+    view ||
+    message.routing ||
+    message.workingMode?.modeName ||
+    hasPlan;
   if (!hasLine) return null;
   return (
     <div className="flex min-w-0 flex-col gap-8">
@@ -167,7 +162,7 @@ export function TurnMeta({ message }: { message: Message }) {
           </Toggle>
         )}
         {message.routing && <Routing routing={message.routing} />}
-        {message.persona && <Persona persona={message.persona} />}
+        {message.workingMode && <WorkingMode mode={message.workingMode} />}
         {hasPlan && (
           <Toggle
             bare

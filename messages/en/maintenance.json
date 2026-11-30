@@ -124,8 +124,7 @@
     "at": "Resolved at",
     "by": "Resolved by",
     "read_only_resolved": "Resolved pairs are read-only.",
-    "read_only_dismissed": "Dismissed pairs are read-only and never checked again.",
-    "read_only_open": ""
+    "read_only_dismissed": "Dismissed pairs are read-only and never checked again."
   },
   "detail": {
     "loading": "Loading …"

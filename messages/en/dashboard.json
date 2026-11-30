@@ -116,7 +116,8 @@
     "no_graph_pool": "no graph store",
     "disabled_by_config": "off by configuration",
     "plugin_inactive": "plugin not active",
-    "unknown": "reason unknown"
+    "unknown": "reason unknown",
+    "no_batch_job_registry": "no batch scheduler in the kernel"
   },
   "notice": {
     "platform_action": "Open platform",

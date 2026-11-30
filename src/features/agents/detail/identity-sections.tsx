@@ -33,6 +33,7 @@ import {
   findUnknownBoundaryPresets,
 } from "@/lib/core/boundary-presets";
 import type { QualityConfig, SycophancyLevel } from "@/lib/core/builder-types";
+import { FACILITATOR_DEFAULT_SYCOPHANCY } from "@/lib/core/facilitators";
 
 import { snakeKey } from "../shared/use-error-text";
 
@@ -52,6 +53,8 @@ const CATEGORIES: readonly BoundaryCategory[] = [
   "communication",
 ];
 const SYCOPHANCY: readonly SycophancyLevel[] = ["off", "low", "medium", "high"];
+/** The segment for a guard level nobody set. */
+const UNSET = "unset";
 
 export const COLOR = /^#[0-9a-fA-F]{6}$/;
 
@@ -247,16 +250,30 @@ export function BoundariesEditor({
   quality,
   customText,
   disabled,
+  facilitator = false,
+  sycophancyError,
   onQuality,
   onCustomText,
 }: {
   quality: QualityConfig;
   customText: string;
   disabled: boolean;
+  /** #2066 — the sycophancy guard of a facilitator is never off. */
+  facilitator?: boolean;
+  sycophancyError?: string;
   onQuality: (next: QualityConfig) => void;
   onCustomText: (next: string) => void;
 }) {
   const t = useTranslations("orchestrators");
+  // Unset is its own state (the Quality Guard default applies), not "off";
+  // a facilitator's guard is never off and its unset shows its default.
+  const levels: readonly (SycophancyLevel | typeof UNSET)[] = facilitator
+    ? SYCOPHANCY.filter((level) => level !== "off")
+    : [UNSET, ...SYCOPHANCY];
+  const sycophancy =
+    facilitator && (!quality.sycophancy || quality.sycophancy === "off")
+      ? FACILITATOR_DEFAULT_SYCOPHANCY
+      : (quality.sycophancy ?? UNSET);
   const presets = quality.boundaries?.presets ?? [];
   const unknown = findUnknownBoundaryPresets(presets);
 
@@ -324,19 +341,20 @@ export function BoundariesEditor({
         <Field
           label={t("boundary.sycophancy")}
           hint={t("identity.boundaries.sycophancy_hint")}
+          error={sycophancyError}
         >
           <div>
             <Segmented
               aria-label={t("boundary.sycophancy")}
-              value={quality.sycophancy ?? "off"}
-              options={SYCOPHANCY.map((level) => ({
+              value={sycophancy}
+              options={levels.map((level) => ({
                 value: level,
                 label: t(`identity.boundaries.sycophancy_levels.${level}`),
                 disabled,
               }))}
               onChange={(level) => {
                 const next = { ...quality };
-                if (level === "off") delete next.sycophancy;
+                if (level === UNSET) delete next.sycophancy;
                 else next.sycophancy = level;
                 onQuality(next);
               }}
@@ -351,14 +369,20 @@ export function BoundariesEditor({
 export function PromptPreview({
   dto,
   dirty,
+  facilitator = false,
 }: {
   dto: AgentIdentityDto;
   dirty: boolean;
+  facilitator?: boolean;
 }) {
   const t = useTranslations("orchestrators");
+  const tDetail = useTranslations("agent_detail");
   return (
     <Pane title={t("identity.tabs.prompt")} pad={20} gap={16}>
       <Stack>
+        {facilitator && (
+          <Hint>{tDetail("facilitator.identity.prompt_note")}</Hint>
+        )}
         <Hint>
           {dto.composed_family
             ? t("identity.prompt.hint_with_family", {

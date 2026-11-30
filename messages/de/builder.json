@@ -63,7 +63,6 @@
     "close": "Schließen",
     "back": "Zurück",
     "edit": "Bearbeiten",
-    "customize": "Anpassen",
     "try_preview": "Im Vorschau-Chat ausprobieren",
     "back_to_chat": "Zurück zum Gespräch",
     "save_test_access": "Test-Zugang speichern",
@@ -74,7 +73,9 @@
     "credentials_count": "Credentials ({stored}/{declared})",
     "rebuild": "Vorschau neu bauen",
     "retry": "Erneut versuchen",
-    "back_to_list": "Zurück zur Entwurfsliste"
+    "back_to_list": "Zurück zur Entwurfsliste",
+    "purge": "Endgültig löschen",
+    "review_again": "Erneut prüfen"
   },
   "export": {
     "plugin": "Plugin-ZIP exportieren",
@@ -209,41 +210,7 @@
     "test_access": "Test-Zugang",
     "access_missing": "Test-Zugang fehlt",
     "access_ok": "gesetzt",
-    "access_hint": "Nur für Tests hier im Builder. Im Betrieb gilt die Konfiguration aus dem Store.",
-    "personality": "Persönlichkeit",
-    "personality_default": "Keine Persönlichkeit gewählt"
-  },
-  "persona": {
-    "leaning": "eher {words}"
-  },
-  "persona_axis": {
-    "formality": "förmlich",
-    "conciseness": "knapp",
-    "proactivity": "proaktiv",
-    "warmth": "warm"
-  },
-  "persona_template": {
-    "customer_service": "Kundenservice",
-    "sales_dev": "Sales Development",
-    "content_marketing": "Content-Marketing",
-    "research_analyst": "Research-Analyse",
-    "software_engineer": "Softwareentwicklung",
-    "team_lead": "Teamleitung",
-    "custom": "Eigene Vorlage"
-  },
-  "boundary": {
-    "no_financial_data": "Keine Finanzdaten",
-    "no_pii": "Keine PII",
-    "no_medical_data": "Keine medizinischen Daten",
-    "no_legal_advice": "Keine Rechtsberatung",
-    "own_domain_only": "Nur eigene Domäne",
-    "no_code_execution": "Keine Codeausführung",
-    "no_external_links": "Keine externen Links",
-    "no_discount_authority": "Keine Rabatte",
-    "no_commitments": "Keine verbindlichen Zusagen",
-    "no_personnel_decisions": "Keine Personalentscheidungen",
-    "no_speculation": "Keine Spekulation",
-    "no_competitor_discussion": "Keine Wettbewerber"
+    "access_hint": "Nur für Tests hier im Builder. Im Betrieb gilt die Konfiguration aus dem Store."
   },
   "chat": {
     "label": "Gespräch mit dem Builder",
@@ -257,7 +224,8 @@
     "cause_agent": "Agent",
     "cause_user": "Du",
     "operations": "{count, plural, one {# Operation} other {# Operationen}}",
-    "issues": "{count, plural, one {# Problem} other {# Probleme}}"
+    "issues": "{count, plural, one {# Problem} other {# Probleme}}",
+    "stopping": "Wird gestoppt …"
   },
   "failure": {
     "llm_missing": "Kein LLM-Zugang",
@@ -271,7 +239,12 @@
     "resume": "Antwort nicht fortgesetzt",
     "connection": "Verbindung verloren",
     "choice": "Auswahl nicht gespeichert",
-    "unknown": "Unbekannter Fehler. Bitte versuch es erneut."
+    "unknown": "Unbekannter Fehler. Bitte versuch es erneut.",
+    "timeout": "Turn abgebrochen",
+    "timeout_detail": "Der Builder hat das Zeitlimit für einen Turn erreicht. Teile die Aufgabe auf oder versuch es erneut.",
+    "busy": "Auf diesem Entwurf läuft schon ein Turn",
+    "busy_detail": "Deine Nachricht wurde nicht gesendet und steht wieder im Eingabefeld. Der laufende Turn wird hier angezeigt.",
+    "stop_failed": "Der Turn ließ sich auf dem Server nicht stoppen. Die Verbindung wurde getrennt, der Turn kann noch weiterlaufen."
   },
   "preview": {
     "label": "Vorschau-Chat",
@@ -285,14 +258,20 @@
     "empty_text": "Spec und Slots werden vor jedem Turn neu gebaut, falls sich etwas geändert hat.",
     "answering": "Agent antwortet …",
     "placeholder": "Stell dem Agent eine Frage …",
-    "build_failed_plain": "Build fehlgeschlagen"
+    "build_failed_plain": "Build fehlgeschlagen",
+    "declined": "Das Modell hat diese Anfrage abgelehnt",
+    "declined_detail": "Das Vorschau-Modell hat aus Sicherheitsgründen nicht geantwortet. Formuliere die Frage anders oder wähle ein anderes Vorschau-Modell.",
+    "declined_settings": "Vorschau-Modell ändern"
   },
   "smoke": {
     "running": "Smoke-Test läuft",
     "ok": "Smoke-Test ok mit {count, plural, one {# Tool} other {# Tools}}",
     "ok_no_tools": "Smoke-Test ok · keine Tools",
     "activate_failed": "Aktivierung fehlgeschlagen: {detail}",
-    "tools_failed": "{failed} von {count} Tools fehlgeschlagen"
+    "tools_failed": "{failed} von {count} Tools fehlgeschlagen",
+    "ok_writes_skipped": "Smoke-Test ok · {count, plural, one {das einzige Tool schreibt, darum hat der Smoke-Test es nicht aufgerufen} other {alle # Tools schreiben, darum hat der Smoke-Test keines aufgerufen}}",
+    "writes_skipped": "{count, plural, one {# schreibendes Tool nicht aufgerufen} other {# schreibende Tools nicht aufgerufen}}",
+    "auth_rejected": "{count, plural, one {# Tool erreicht, aber der Dienst hat die Test-Zugänge abgelehnt} other {# Tools erreicht, aber der Dienst hat die Test-Zugänge abgelehnt}}"
   },
   "stuck": {
     "title": "Agent hängt fest bei {slot} ({count, plural, one {# Versuch} other {# Versuche}})",
@@ -313,7 +292,8 @@
     "cache": "{count} Tokens aus dem Cache",
     "iteration": "Iteration {iteration} · letzte Aktivität vor {seconds} s",
     "tool_calls": "{count, plural, one {# Tool-Aufruf} other {# Tool-Aufrufe}} in dieser Iteration",
-    "stuck": "hängt vermutlich"
+    "stuck": "hängt vermutlich",
+    "awaiting_choice": "wartet auf deine Auswahl"
   },
   "turn_stats": {
     "live": "Laufender Turn",
@@ -350,7 +330,6 @@
     "spec": "Bauplan (Spec)",
     "tools": "Fähigkeiten",
     "slots": "Code-Slots",
-    "persona": "Persönlichkeit",
     "skills": "Skills",
     "ui": "UI-Oberflächen",
     "versions": "Versionen",
@@ -381,9 +360,8 @@
   "publish": {
     "title": "Plugin veröffentlichen",
     "description": "{id} v{version} wird in den Store deiner Instanz geschrieben. Das lässt sich nicht rückgängig machen.",
-    "input_schema": "Input-Schema",
     "success": "{id} v{version} veröffentlicht",
-    "bump": "Auf {next} erhöhen und veröffentlichen",
+    "bump": "Auf {next} erhöhen und erneut prüfen",
     "bump_invalid": "Version {version} ist kein Semver. Passe sie in der Spec von Hand an.",
     "details_typescript": "{count, plural, one {# TypeScript-Fehler} other {# TypeScript-Fehler}}",
     "details_codegen": "{count, plural, one {# Codegen-Problem} other {# Codegen-Probleme}}",
@@ -393,19 +371,25 @@
     "category": "Kategorie",
     "domain": "Domäne",
     "template": "Template",
-    "skill": "Skill",
-    "skill_prompt": "Skill-Prompt ({count} Zeichen)",
-    "no_skill_prompt": "Kein eigener Skill-Prompt.",
-    "tools": "Tools · {count}",
-    "no_tools": "Keine Tools.",
-    "dependencies": "Abhängigkeiten",
-    "no_dependencies": "Keine Abhängigkeiten.",
-    "network": "Ausgehende Hosts",
-    "no_network": "Keine ausgehenden Hosts.",
-    "setup_fields": "Setup-Felder",
-    "no_setup_fields": "Keine Setup-Felder.",
-    "required": "Pflicht",
-    "acknowledge": "Ich verstehe: Das lässt sich nicht zurückholen."
+    "acknowledge": "Ich verstehe: Das lässt sich nicht zurückholen.",
+    "activation_failed": "Das Paket ist im Store, aber die neue Version ist nicht gestartet.",
+    "open_plugin": "Plugin öffnen",
+    "success_activated": "Die neue Version läuft. Gib das Plugin auf seiner Seite für die gewünschten Agenten frei.",
+    "success_needs_install": "Das Plugin liegt im Store. Installiere oder aktiviere es auf seiner Seite und gib es dann für die gewünschten Agenten frei.",
+    "confirm_downgrade": "Downgrade auf {version}",
+    "review_stale": "Der Entwurf oder die installierte Version hat sich nach der Prüfung geändert. Prüfe das Manifest erneut, bevor du veröffentlichst.",
+    "manifest_unavailable": "Das Manifest des Entwurfs ließ sich nicht laden.",
+    "manifest_loading": "Manifest wird geladen",
+    "manifest_review": "Manifest prüfen",
+    "manifest_comparison": "Manifest-Vergleich",
+    "compare_version": "Vergleich mit der installierten Version {version}.",
+    "baseline_unavailable": "Das Manifest der installierten Version {version} ist nicht verfügbar. Unten steht nur das Manifest des Entwurfs.",
+    "manifest_path": "Pfad",
+    "manifest_value": "Wert",
+    "change_added": "hinzugefügt",
+    "change_removed": "entfernt",
+    "change_changed": "geändert",
+    "generated_features": "Generierte externe Lesezugriffe und UI-Routen"
   },
   "publish_failure": {
     "draft_not_found_title": "Entwurf nicht gefunden",
@@ -427,7 +411,11 @@
     "ingest_failed_title": "Ingest fehlgeschlagen",
     "ingest_failed_hint": "Versuch es erneut.",
     "incompatible_core_title": "Core inkompatibel",
-    "incompatible_core_hint": "Passe die Core-Kompatibilität an oder aktualisiere idaria."
+    "incompatible_core_hint": "Passe die Core-Kompatibilität an oder aktualisiere idaria.",
+    "downgrade_title": "Älter als die installierte Version",
+    "downgrade_hint": "Ein Downgrade tauscht das laufende Plugin aus. Bestätige es nur, wenn du die ältere Version bewusst zurückholst.",
+    "review_stale_title": "Prüfung veraltet",
+    "review_stale_hint": "Das Manifest wird neu geladen, sobald du erneut prüfst."
   },
   "workspace": {
     "deleted": "Dieser Entwurf ist gelöscht",
@@ -464,7 +452,6 @@
       "template": "Template",
       "category": "Kategorie",
       "domain": "Domäne",
-      "skill_role": "Skill-Rolle",
       "tools": "Fähigkeiten",
       "slots": "Code-Slots",
       "depends_on": "Abhängigkeiten",
@@ -496,8 +483,6 @@
       "category_other": "Sonstiges",
       "description": "Beschreibung",
       "when_to_use": "Wann einsetzen",
-      "skill_role": "Skill-Rolle",
-      "skill_tonality": "Tonalität",
       "not_for": "Nicht für",
       "not_for_placeholder": "Eintrag, Enter fügt hinzu",
       "example_prompts": "Beispiel-Prompts",
@@ -669,232 +654,6 @@
       "error_line": "Zeile {line} · {message}",
       "error_more": "und {count} weitere"
     },
-    "persona": {
-      "title": "Persönlichkeit",
-      "template_none": "Keine Vorlage",
-      "template_plain": "Vorlage {template}",
-      "template_adjusted": "Vorlage {template} (angepasst)",
-      "apply_template": "Vorlage anwenden",
-      "template_name": "Vorlagenname",
-      "radar": "Gesamtbild der Achsen",
-      "radar_hint": "Gesamtbild · Auswahl springt zur Achse",
-      "extended": "Feintuning · {count} Achsen",
-      "notes": "Eigene Notizen",
-      "save": "Persönlichkeit speichern",
-      "reset": "Zurücksetzen",
-      "unsaved": "ungespeicherte Änderungen",
-      "conflict": "Konflikt",
-      "conflict_hard": "Konflikt mit der Antwortqualität",
-      "conflict_soft": "Achsen passen schlecht zusammen",
-      "conflict_dismiss": "Ausblenden"
-    },
-    "persona_axis": {
-      "formality": {
-        "label": "Förmlichkeit",
-        "low": "locker",
-        "high": "förmlich",
-        "description": "Du-Form und Umgangssprache oder Sie-Form und Fachsprache"
-      },
-      "directness": {
-        "label": "Direktheit",
-        "low": "diplomatisch",
-        "high": "direkt",
-        "description": "Höflichkeitspuffer oder Kernaussage zuerst"
-      },
-      "warmth": {
-        "label": "Wärme",
-        "low": "kühl",
-        "high": "warm",
-        "description": "Sachlich-distanziert oder empathisch und anerkennend"
-      },
-      "humor": {
-        "label": "Humor",
-        "low": "ernst",
-        "high": "verspielt",
-        "description": "Ohne Witz oder spielerisch, sparsam einsetzen"
-      },
-      "sarcasm": {
-        "label": "Sarkasmus",
-        "low": "aufrichtig",
-        "high": "sarkastisch",
-        "description": "Ehrlich-direkt oder ironisch, selten passend"
-      },
-      "conciseness": {
-        "label": "Knappheit",
-        "low": "ausführlich",
-        "high": "knapp",
-        "description": "Ausführlich oder minimale Wortzahl"
-      },
-      "proactivity": {
-        "label": "Proaktivität",
-        "low": "reagierend",
-        "high": "proaktiv",
-        "description": "Antwortet auf Anfragen oder schlägt von sich aus vor"
-      },
-      "autonomy": {
-        "label": "Autonomie",
-        "low": "rückfragend",
-        "high": "eigenständig",
-        "description": "Fragt zurück oder handelt eigenständig"
-      },
-      "risk_tolerance": {
-        "label": "Risikobereitschaft",
-        "low": "vorsichtig",
-        "high": "mutig",
-        "description": "Sicherheit zuerst oder risikotolerant"
-      },
-      "creativity": {
-        "label": "Kreativität",
-        "low": "bewährt",
-        "high": "erfinderisch",
-        "description": "Bewährte Lösungen oder unkonventionelle Ideen"
-      },
-      "drama": {
-        "label": "Dramatik",
-        "low": "zurückhaltend",
-        "high": "dramatisch",
-        "description": "Sachlich oder emotional aufgeladen"
-      },
-      "philosophy": {
-        "label": "Philosophie",
-        "low": "pragmatisch",
-        "high": "philosophisch",
-        "description": "Lösungsorientiert oder abstrakt-grundsätzlich"
-      }
-    },
-    "persona_conflict": {
-      "sycophancy_high_directness_low": "Anti-Schmeichelei „hoch“ verlangt Widerspruch, Direktheit bis 30 verlangt Diplomatie. Das Modell ignoriert eines von beiden. Erhöhe die Direktheit auf mindestens 50.",
-      "sycophancy_high_directness_high": "Kritische Bewertung ohne Höflichkeitspuffer kann streitlustig wirken.",
-      "sycophancy_off_directness_very_high": "Direktheit ab 90 hebt das Schmeichelverhalten des Modells allein nicht auf.",
-      "formality_high_humor_high": "Sehr förmlich und sehr humorvoll wirkt uneinheitlich.",
-      "sarcasm_high_warmth_high": "Hoher Sarkasmus und hohe Wärme wirken widersprüchlich."
-    },
-    "persona_template": {
-      "customer_service": {
-        "label": "Kundenservice-Agent",
-        "description": "Professioneller Support mit Empathie und klarer Eskalation."
-      },
-      "sales_dev": {
-        "label": "Vertriebsmitarbeiter (SDR)",
-        "description": "Proaktiver Vertrieb mit persönlicher Note und klarem Follow-up."
-      },
-      "content_marketing": {
-        "label": "Content- und Marketing-Agent",
-        "description": "Kreative Markenstimme mit strategischem Denken."
-      },
-      "research_analyst": {
-        "label": "Research Analyst",
-        "description": "Gründliche Recherche mit strukturierter Aufbereitung."
-      },
-      "software_engineer": {
-        "label": "Software Engineer",
-        "description": "Teamorientierter Entwickler mit klarem Kommunikationsstil."
-      },
-      "team_lead": {
-        "label": "Teamleitung und Koordination",
-        "description": "Steuert Delegation, Eskalation und Teamstruktur."
-      }
-    },
-    "template_persona": {
-      "title": "Persönlichkeits-Vorlage",
-      "apply": "Vorlage anwenden",
-      "custom": "Eigene",
-      "custom_description": "Keine Vorlage anwenden, Achsen selbst einstellen.",
-      "take_skill": "Skill-Rolle und Tonalität übernehmen ({role})",
-      "fill_hint": "Die Vorlage füllt nur Achsen, die noch leer sind. Sie wird sofort gespeichert."
-    },
-    "culture": {
-      "label": "Kultur- und Branchen-Preset",
-      "pick": "Preset wählen",
-      "preview": "Änderungen ansehen",
-      "no_change": "Keine Änderung: Die Achsen stehen schon so.",
-      "confirm_title": "Preset anwenden?",
-      "apply": "Preset anwenden",
-      "overwrite": "Diese Achsen werden überschrieben und sofort gespeichert.",
-      "unset": "nicht gesetzt"
-    },
-    "culture_preset": {
-      "saas_startup": {
-        "label": "SaaS-Startup",
-        "description": "Locker, direkt, schnell"
-      },
-      "enterprise_corporate": {
-        "label": "Konzern oder Großunternehmen",
-        "description": "Formell, prozesstreu, vorsichtig"
-      },
-      "healthcare": {
-        "label": "Gesundheitswesen",
-        "description": "Formell, warm, risikoarm"
-      },
-      "legal": {
-        "label": "Recht und Compliance",
-        "description": "Sehr formell, präzise, abwägend"
-      },
-      "ecommerce": {
-        "label": "E-Commerce",
-        "description": "Warm, lösungsorientiert, proaktiv"
-      },
-      "creative_agency": {
-        "label": "Kreativagentur",
-        "description": "Locker, originell, mutig"
-      }
-    },
-    "boundary": {
-      "title": "Grenzen",
-      "selected": "{count} gewählt",
-      "stack_note": "Ist das Quality-Guard-Plugin installiert, gelten dessen plattformweite Vorgaben zusätzlich. Grenzen und Anti-Schmeichelei addieren sich im Prompt.",
-      "unknown_title": "Unbekannte Grenzen gespeichert",
-      "unknown": "Diese IDs kennt diese Oberfläche nicht: {ids}",
-      "category_data": "Daten",
-      "category_scope": "Umfang",
-      "category_authority": "Befugnis",
-      "category_communication": "Kommunikation",
-      "custom": "Eigene Grenzen",
-      "custom_hint": "Eine pro Zeile",
-      "save": "Grenzen speichern"
-    },
-    "boundary_preset": {
-      "no_financial_data": "Keine Finanzdaten",
-      "no_pii": "Keine personenbezogenen Daten (PII)",
-      "no_medical_data": "Keine medizinischen Daten",
-      "no_legal_advice": "Keine Rechtsberatung",
-      "own_domain_only": "Nur eigene Domäne",
-      "no_code_execution": "Keine Codeausführung",
-      "no_external_links": "Keine externen Links",
-      "no_discount_authority": "Keine Rabattbefugnis",
-      "no_commitments": "Keine verbindlichen Zusagen",
-      "no_personnel_decisions": "Keine Personalentscheidungen",
-      "no_speculation": "Keine Spekulation",
-      "no_competitor_discussion": "Keine Wettbewerber"
-    },
-    "quality": {
-      "title": "Qualitätsbewertung",
-      "title_score": "Qualitätsbewertung · {score}/100",
-      "sweetspot_under": "zu wenig Vorgaben",
-      "sweetspot_sweet": "gut austariert",
-      "sweetspot_over": "zu viele Vorgaben",
-      "token_ok": "Tokens ok",
-      "token_warning": "Tokens hoch",
-      "token_critical": "Tokens kritisch",
-      "dimension_completeness": "Vollständigkeit",
-      "dimension_token_efficiency": "Token-Effizienz",
-      "dimension_rule_quality": "Regelqualität",
-      "dimension_specificity": "Spezifität"
-    },
-    "prompt": {
-      "title": "Kompilierter System-Prompt",
-      "tokens": "{count} Tokens · {level}",
-      "level_good": "gut",
-      "level_medium": "mittel",
-      "level_high": "hoch",
-      "level_critical": "kritisch",
-      "section_header": "Kopf",
-      "section_persona": "Persona",
-      "section_custom_notes": "Eigene Notizen",
-      "section_boundaries": "Grenzen",
-      "section_sycophancy": "Anti-Schmeichelei",
-      "section_skill": "Skill"
-    },
     "skill": {
       "title": "Skills",
       "description": "Gemeinsames Register. Suche, Import und Bearbeiten liegen dort.",
@@ -1045,5 +804,16 @@
       "operations": "{count, plural, one {# Operation} other {# Operationen}}",
       "slot": "{slot} · {bytes} Bytes"
     }
+  },
+  "choice": {
+    "answer_label": "Eigene Antwort",
+    "send": "Antwort senden",
+    "dismiss": "Frage schließen"
+  },
+  "purge": {
+    "title": "„{name}“ endgültig löschen?",
+    "body": "Spec, Slot-Code und Test-Zugänge des Entwurfs werden entfernt.",
+    "confirm": "Endgültig löschen",
+    "acknowledge": "Ich verstehe: Das lässt sich nicht rückgängig machen."
   }
 }

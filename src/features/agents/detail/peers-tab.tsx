@@ -30,6 +30,12 @@ import {
 import { useResource } from "@/lib/use-resource";
 
 import { useErrorText } from "../shared/use-error-text";
+import { isRevisionConflict } from "./agent-errors";
+import { ConsultationPane } from "./consultation-pane";
+import {
+  RevisionConflictNotice,
+  useAgentErrorText,
+} from "./use-agent-error-text";
 
 function candidateLabel(candidate: PeerChatCandidateDto): string {
   return candidate.label ?? candidate.channelKey;
@@ -37,7 +43,9 @@ function candidateLabel(candidate: PeerChatCandidateDto): string {
 
 export function PeersTab({ slug }: { slug: string }) {
   const t = useTranslations("orchestrators");
-  const errorText = useErrorText();
+  const loadErrorText = useErrorText();
+  const errorText = useAgentErrorText();
+  const [conflict, setConflict] = useState(false);
   const peers = useResource(() => getAgentPeerChannels(slug), [slug]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,9 +55,13 @@ export function PeersTab({ slug }: { slug: string }) {
   async function run(op: () => Promise<unknown>) {
     setBusy(true);
     setError(null);
+    setConflict(false);
     await op()
       .then(() => peers.reload())
-      .catch((cause: unknown) => setError(errorText(cause)));
+      .catch((cause: unknown) => {
+        setConflict(isRevisionConflict(cause));
+        setError(errorText(cause));
+      });
     setBusy(false);
   }
 
@@ -57,7 +69,7 @@ export function PeersTab({ slug }: { slug: string }) {
     return (
       <ErrorBlock
         title={t("peer.heading")}
-        what={errorText(peers.error)}
+        what={loadErrorText(peers.error)}
         error={peers.error}
         onRetry={() => void peers.reload()}
       />
@@ -65,7 +77,7 @@ export function PeersTab({ slug }: { slug: string }) {
   }
   if (!peers.data) return <Skeleton height={260} />;
 
-  const { mode, channels, channelTypes, available } = peers.data;
+  const { mode, channels, channelTypes, available, revision } = peers.data;
   const activeType = channelType || channelTypes[0] || "";
   const offered = available.filter(
     (chat) =>
@@ -98,10 +110,21 @@ export function PeersTab({ slug }: { slug: string }) {
             label={t("peer.switch_label")}
             description={t(`peer.mode_hints.${mode}`)}
             onChange={(next) =>
-              void run(() => setAgentAgentToAgent(slug, next ? "on" : "off"))
+              void run(() =>
+                setAgentAgentToAgent(slug, next ? "on" : "off", revision),
+              )
             }
           />
-          {error && <ErrorBlock what={error} />}
+          {conflict && (
+            <RevisionConflictNotice
+              onReload={() => {
+                setConflict(false);
+                setError(null);
+                void peers.reload();
+              }}
+            />
+          )}
+          {error && !conflict && <ErrorBlock what={error} />}
         </Stack>
       </Pane>
       <Pane
@@ -286,6 +309,7 @@ export function PeersTab({ slug }: { slug: string }) {
           </Stack>
         </Pane>
       )}
+      <ConsultationPane slug={slug} />
     </Stack>
   );
 }

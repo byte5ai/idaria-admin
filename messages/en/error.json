@@ -2,7 +2,9 @@
   "not_found": {
     "meta_title": "Page not found",
     "title": "This page does not exist.",
-    "body": "Maybe the orchestrator was renamed or deleted."
+    "body_page": "Maybe the address has a typo, or what it pointed to was moved or deleted.",
+    "body_orchestrator": "Maybe the orchestrator was renamed or deleted.",
+    "body_draft": "Maybe the draft was deleted, or it belongs to someone else."
   },
   "page": {
     "status": "Page error",

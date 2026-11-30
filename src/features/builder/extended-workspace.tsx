@@ -11,7 +11,6 @@ import { AutoFixNotice } from "./auto-fix-notice";
 import { BuildStatusBar } from "./build-status-bar";
 import { BuilderChatPane } from "./builder-chat-pane";
 import { OverviewSection } from "./editor/overview-section";
-import { PersonaSection } from "./editor/persona-section";
 import { SkillsSection } from "./editor/skills-section";
 import { SlotsSection } from "./editor/slots-section";
 import { SpecSection } from "./editor/spec-section";
@@ -27,7 +26,6 @@ export const SECTIONS = [
   "spec",
   "tools",
   "slots",
-  "persona",
   "skills",
   "ui",
   "versions",
@@ -46,8 +44,6 @@ function SectionBody({ section }: { section: Section }) {
       return <ToolsSection />;
     case "slots":
       return <SlotsSection />;
-    case "persona":
-      return <PersonaSection />;
     case "skills":
       return <SkillsSection />;
     case "ui":

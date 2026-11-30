@@ -31,8 +31,9 @@ import { useResource } from "@/lib/use-resource";
 
 import { apiCode, setWorkflowStatus } from "./api";
 import { shortCron } from "./cron";
-import { isActiveRun, RunStatus, shortRunId } from "./run-status";
+import { isActiveRun, RunStatus } from "./run-status";
 import { useWhen } from "./when";
+import { versionLabel } from "./workflow-version";
 
 type GraphTrigger = { kind?: string; eventId?: string; cron?: string };
 
@@ -212,9 +213,9 @@ function WorkflowRow({
       </Td>
       <Td>
         <Code size={13} color="text">
-          {workflow.activeVersionId
-            ? shortRunId(workflow.activeVersionId)
-            : "–"}
+          {versionLabel(workflow, (version) =>
+            t("designer.version", { version }),
+          )}
         </Code>
         {update && (
           <>

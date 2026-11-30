@@ -15,7 +15,6 @@ import {
   ErrorBlock,
   Hint,
   Icon,
-  InlineNotice,
   Mono,
   Pane,
   Row,
@@ -30,6 +29,7 @@ import {
   replaceAgentPlugins,
 } from "@/lib/core/agents";
 
+import { useBroadReachConfirm } from "../shared/broad-reach";
 import { useErrorText } from "../shared/use-error-text";
 import { countOverrides, PluginConfigModal } from "./plugin-config-modal";
 
@@ -125,7 +125,6 @@ function PluginRow({
   entry,
   assigned,
   selected,
-  storeOnly,
   disabled,
   dragging,
   onDragChange,
@@ -137,7 +136,6 @@ function PluginRow({
   entry: PluginCatalogEntryDto;
   assigned: boolean;
   selected?: Selected;
-  storeOnly: boolean;
   disabled: boolean;
   dragging: boolean;
   onDragChange: (dragging: boolean) => void;
@@ -228,7 +226,7 @@ function PluginRow({
             {t("overview.dependency_missing_badge")}
           </span>
         )}
-        {assigned && !storeOnly && entry.setup_fields.length > 0 && (
+        {assigned && entry.setup_fields.length > 0 && (
           <TextLink onClick={onConfigure} disabled={disabled}>
             {overrides > 0
               ? t("plugin.config_overrides", { count: overrides })
@@ -300,21 +298,23 @@ function Column({
 /** Local until saved; saving replaces the whole set. Order is not stored. */
 export function PluginAssignment({
   slug,
+  agentName,
   plugins,
   catalog,
-  isFallback,
   locked,
   onSaved,
 }: {
   slug: string;
+  /** Names the agent in the broad-reach confirmation; the slug otherwise. */
+  agentName?: string;
   plugins: readonly OperatorAgentPluginDto[];
   catalog: readonly PluginCatalogEntryDto[];
-  isFallback: boolean;
   locked: boolean;
   onSaved: () => Promise<void>;
 }) {
   const t = useTranslations("orchestrators");
   const errorText = useErrorText();
+  const broadReach = useBroadReachConfirm();
   const initial = useMemo(
     () =>
       new Map<string, Selected>(
@@ -363,21 +363,21 @@ export function PluginAssignment({
       out.push({
         id,
         enabled: entry.enabled,
-        config: isFallback ? {} : entry.config,
+        config: entry.config,
       });
     }
     return out;
-  }, [selected, byId, kept, isFallback]);
+  }, [selected, byId, kept]);
 
   const dirty = useMemo(() => {
     const key = (rows: readonly OperatorAgentPluginDto[]) =>
       JSON.stringify(
         [...rows]
           .sort((x, y) => x.id.localeCompare(y.id))
-          .map((row) => [row.id, row.enabled, isFallback ? {} : row.config]),
+          .map((row) => [row.id, row.enabled, row.config]),
       );
     return key(payload) !== key(plugins);
-  }, [payload, plugins, isFallback]);
+  }, [payload, plugins]);
 
   function attach(id: string) {
     capture();
@@ -419,8 +419,12 @@ export function PluginAssignment({
   async function save() {
     setBusy(true);
     setError(undefined);
-    await replaceAgentPlugins(slug, payload)
-      .then(() => onSaved())
+    // #2054: a set that gives the agent every connected system is confirmed.
+    await broadReach
+      .guard(agentName ?? slug, (confirm) =>
+        replaceAgentPlugins(slug, payload, { confirmBroadReach: confirm }),
+      )
+      .then((saved) => (saved === undefined ? undefined : onSaved()))
       .catch((cause: unknown) => setError(cause));
     setBusy(false);
   }
@@ -438,10 +442,8 @@ export function PluginAssignment({
       pad={20}
       gap={16}
     >
+      {broadReach.dialog}
       <Stack gap={16}>
-        {isFallback && (
-          <InlineNotice tone="info" title={t("plugin.fallback_store_only")} />
-        )}
         {catalog.length === 0 && orphans.length === 0 ? (
           <Hint>{t("overview.catalog_empty")}</Hint>
         ) : (
@@ -467,7 +469,6 @@ export function PluginAssignment({
                     row={row}
                     entry={entry}
                     assigned={false}
-                    storeOnly={isFallback}
                     disabled={disabled}
                     dragging={drag?.id === row.id}
                     onDragChange={(active) =>
@@ -500,7 +501,6 @@ export function PluginAssignment({
                     entry={entry}
                     assigned
                     selected={current}
-                    storeOnly={isFallback}
                     disabled={disabled}
                     dragging={drag?.id === row.id}
                     onDragChange={(active) =>

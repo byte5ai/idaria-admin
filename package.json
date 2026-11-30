@@ -13,7 +13,8 @@
     "lint:fix": "eslint . --fix",
     "tokens": "node scripts/build-tokens.mjs",
     "format": "prettier --write src",
-    "test": "vitest run"
+    "test": "vitest run",
+    "i18n:check": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist-mono": "^5.2.8",
@@ -46,6 +47,7 @@
     "eslint-plugin-promise": "^7.2.1",
     "eslint-plugin-simple-import-sort": "^12.1.1",
     "eslint-plugin-unused-imports": "^4.1.4",
+    "jsdom": "^31.0.1",
     "prettier": "^3.6.2",
     "prettier-plugin-tailwindcss": "^0.6.14",
     "tailwindcss": "^4.3.3",

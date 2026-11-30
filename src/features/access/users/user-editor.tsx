@@ -24,9 +24,11 @@ import {
   type AdminUser,
   ApiError,
   deleteAdminUser,
+  getAdminUser,
   resetAdminUserPassword,
   updateAdminUser,
 } from "@/lib/core/api";
+import { useResource } from "@/lib/use-resource";
 
 import { USERS_PATH } from "../paths";
 import { passwordError, providerLabel } from "./user-text";
@@ -179,13 +181,26 @@ function PasswordForm({ user }: { user: AdminUser }) {
   );
 }
 
+/** `null` = the server could not count them (or the count is still loading). */
+function deleteConfirmText(
+  routineCount: number | null,
+  t: ReturnType<typeof useTranslations>,
+): string {
+  if (routineCount === null) return t("delete.confirm_text_routines_unknown");
+  if (routineCount > 0)
+    return t("delete.confirm_text_routines", { count: routineCount });
+  return t("delete.confirm_text");
+}
+
 function DeleteRow({
   user,
   self,
+  routineCount,
   onDeleted,
 }: {
   user: AdminUser;
   self: boolean;
+  routineCount: number | null;
   onDeleted: () => void;
 }) {
   const t = useTranslations("users");
@@ -217,7 +232,7 @@ function DeleteRow({
         )}
       >
         <span className="text-14 leading-[1.5] text-text">
-          {t("delete.confirm_text")}
+          {deleteConfirmText(routineCount, t)}
         </span>
       </ConfirmAction>
     </div>
@@ -243,6 +258,10 @@ export function UserEditor({
   const t = useTranslations("users");
   const router = useRouter();
   const local = user.provider === "local";
+  // Only the detail response carries the routine count and the knowledge-graph id.
+  const detail = useResource(() => getAdminUser(user.id), [user.id]);
+  const idariaUserId = detail.data?.user.idariaUserId;
+  const routineCount = detail.data ? (detail.data.routine_count ?? null) : null;
   return (
     <Stack>
       <FactGrid columns={3}>
@@ -254,6 +273,17 @@ export function UserEditor({
           <Code>{user.id}</Code>
         </Fact>
       </FactGrid>
+      <Hint>
+        {idariaUserId ? (
+          <>
+            {t("field.idaria_user_id")} <Code>{idariaUserId}</Code>
+            {" — "}
+            {t("field.idaria_user_id_hint")}
+          </>
+        ) : detail.data ? (
+          t("field.idaria_user_id_none")
+        ) : null}
+      </Hint>
       {self && lastActive && <Hint>{t("self.last_admin")}</Hint>}
       <ProfileForm user={user} self={self} onSaved={onSaved} />
       {local && (
@@ -266,6 +296,7 @@ export function UserEditor({
       <DeleteRow
         user={user}
         self={self}
+        routineCount={routineCount}
         onDeleted={onDeleted ?? (() => router.replace(USERS_PATH))}
       />
     </Stack>

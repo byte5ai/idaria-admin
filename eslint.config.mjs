@@ -16,6 +16,9 @@ const config = [
       "design/**",
       "public/**",
       "next-env.d.ts",
+      // Declaration-only twins of runtime .mjs files; the unused-imports
+      // rule crashes on their function signatures.
+      "**/*.d.mts",
     ],
   },
   js.configs.recommended,

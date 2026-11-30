@@ -32,6 +32,13 @@ import type {
   UnresolvedCapabilityEntry,
 } from "@/lib/core/store-types";
 
+import { type InstallRefusal, installRefusal } from "./install-confirm";
+import {
+  InstallRefusalBody,
+  useRefusalConfirmLabel,
+  useRefusalTitle,
+} from "./install-confirm-body";
+import { usePluginKindLabel } from "./kind-label";
 import { OkNotice } from "./plugin-text";
 import {
   extractValues,
@@ -63,6 +70,12 @@ type Phase =
       index: number;
       form: InstallSetupField[] | null;
     }
+  | {
+      kind: "confirm";
+      steps: ChainStep[];
+      index: number;
+      refusal: InstallRefusal;
+    }
   | { kind: "success"; notRunning: string[] }
   | { kind: "error"; message: string };
 
@@ -88,6 +101,7 @@ function ProviderNote({
   only: boolean;
 }) {
   const t = useTranslations("plugins");
+  const kindLabel = usePluginKindLabel();
   const notes = [
     only ? t("chain.recommended") : null,
     candidate.update_from !== undefined
@@ -102,7 +116,7 @@ function ProviderNote({
           : candidate.source === "registry"
             ? t("chain.from_hub")
             : null,
-    t(`kind.${candidate.kind}`),
+    kindLabel(candidate.kind),
   ].filter(Boolean);
   return (
     <>
@@ -141,6 +155,9 @@ export function DependencyChain({
   const resolver = useRef<((values: Record<string, unknown>) => void) | null>(
     null,
   );
+  const confirmResolver = useRef<((confirmed: boolean) => void) | null>(null);
+  const refusalTitle = useRefusalTitle();
+  const refusalConfirmLabel = useRefusalConfirmLabel();
 
   const allChosen = selections.every((entry) => entry.providerId !== null);
 
@@ -162,6 +179,33 @@ export function DependencyChain({
       };
     });
     return [...steps, { pluginId: targetId, label: targetName }];
+  };
+
+  /**
+   * Creates the install job. An archetype or system module is installed only
+   * on an explicit confirmation: ask here instead of failing the chain.
+   */
+  const createStepJob = async (steps: ChainStep[], index: number) => {
+    const step = steps[index] as ChainStep;
+    return createInstallJob(step.pluginId).catch(async (cause: unknown) => {
+      const refusal = installRefusal(cause);
+      if (!refusal) throw cause;
+      const confirmed = await new Promise<boolean>((resolve) => {
+        confirmResolver.current = resolve;
+        setPhase({ kind: "confirm", steps, index, refusal });
+      });
+      if (!confirmed) {
+        throw new Error(t("chain.step_not_confirmed", { label: step.label }));
+      }
+      setPhase({ kind: "installing", steps, index, form: null });
+      return createInstallJob(step.pluginId, { confirmArchetype: true });
+    });
+  };
+
+  const answerConfirm = (confirmed: boolean) => {
+    const resolve = confirmResolver.current;
+    confirmResolver.current = null;
+    resolve?.(confirmed);
   };
 
   /** Returns a failure message, `null` when the step left the plugin installed. */
@@ -192,7 +236,7 @@ export function DependencyChain({
         return t("chain.step_needs_parents", { label: step.label });
       }
     }
-    const { job } = await createInstallJob(step.pluginId);
+    const { job } = await createStepJob(steps, index);
     const fields = installableFields(job.setup_schema?.fields);
     let values: Record<string, unknown> = {};
     if (fields.some((field) => field.required)) {
@@ -255,9 +299,9 @@ export function DependencyChain({
     resolve?.(extractValues(fields, draft));
   };
 
-  const installing = phase.kind === "installing";
+  const installing = phase.kind === "installing" || phase.kind === "confirm";
   const chainSteps: ProcessStep[] =
-    phase.kind === "installing"
+    phase.kind === "installing" || phase.kind === "confirm"
       ? phase.steps.map((step, index) => ({
           label: step.label,
           state:
@@ -273,9 +317,13 @@ export function DependencyChain({
     <Modal
       open
       width={640}
-      title={t("chain.title", { name: targetName })}
+      title={
+        phase.kind === "confirm"
+          ? refusalTitle(phase.refusal, phase.steps[phase.index]?.label ?? "")
+          : t("chain.title", { name: targetName })
+      }
       description={
-        phase.kind === "installing"
+        phase.kind === "installing" || phase.kind === "confirm"
           ? t("chain.step_of", {
               current: phase.index + 1,
               total: phase.steps.length,
@@ -295,6 +343,15 @@ export function DependencyChain({
               onClick={() => void run()}
             >
               {t("chain.install_all")}
+            </Button>
+          </>
+        ) : phase.kind === "confirm" ? (
+          <>
+            <Button variant="ghost" onClick={() => answerConfirm(false)}>
+              {t("button.cancel")}
+            </Button>
+            <Button variant="primary" onClick={() => answerConfirm(true)}>
+              {refusalConfirmLabel(phase.refusal)}
             </Button>
           </>
         ) : phase.kind === "installing" ? (
@@ -381,6 +438,15 @@ export function DependencyChain({
               />
             </Stack>
           )}
+        </Stack>
+      )}
+      {phase.kind === "confirm" && (
+        <Stack gap={16}>
+          <ProcessChain steps={chainSteps} />
+          <InstallRefusalBody
+            refusal={phase.refusal}
+            pluginName={phase.steps[phase.index]?.label ?? ""}
+          />
         </Stack>
       )}
       {phase.kind === "success" &&

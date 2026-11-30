@@ -42,9 +42,6 @@
     "hint": "Memories come from the chat: ask the agent to remember something, or keep an answer as a memory.",
     "open_chat": "Open chat"
   },
-  "hint": {
-    "capped": "Showing the first {count} entries."
-  },
   "field": {
     "audit_reason": "Reason (optional, audited)"
   },
@@ -106,6 +103,7 @@
     "shrink": "owner removed",
     "delete": "deleted",
     "edit": "edited",
-    "edit_excerpt": "quote edited"
+    "edit_excerpt": "quote edited",
+    "delete_excerpt": "quote deleted"
   }
 }

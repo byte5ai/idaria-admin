@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 
+import { PROXY_MAX_BODY_BYTES } from "./proxy-body-limit";
 import { publicScheme } from "./public-scheme";
 
 /**
@@ -17,9 +18,10 @@ import { publicScheme } from "./public-scheme";
  *
  * Streaming passes through untouched in both directions (SSE spec-event
  * streams, multi-megabyte plugin-ZIP uploads). WebSockets are NOT proxied
- * here — route handlers cannot upgrade a connection; nothing in the web-ui
- * connects via WS on its own origin (the canvas WS goes to the middleware
- * directly).
+ * here — route handlers cannot upgrade a connection. The canvas socket this
+ * front advertises is relayed one level below Next, by the image's entry
+ * point (`scripts/runtime/canvas-ws-proxy.mjs`, started by
+ * `scripts/runtime/idaria-server.mjs`).
  */
 
 /** Hop-by-hop headers never travel through a proxy (RFC 9110 §7.6.1). */
@@ -58,11 +60,34 @@ export function createMiddlewareProxy(
       // middleware decides the auth cookies' `Secure` flag from this header
       // (#1310, §10o), so a browser must not be able to pick it.
       if (key === "x-forwarded-proto") return;
+      // Same for the host: set below from the `Host` this hop received.
+      if (key === "x-forwarded-host") return;
       headers.set(key, value);
     });
     headers.set("x-forwarded-proto", publicScheme());
+    // Deliberate divergence from the kernel's old copy of this proxy, which
+    // relayed the browser's `X-Forwarded-Host`: the middleware builds links
+    // and cookie scope from it, so a client must not choose it. Matches
+    // `scripts/runtime/canvas-ws-proxy.mjs`. `X-Forwarded-For` stays as is.
+    headers.set(
+      "x-forwarded-host",
+      req.headers.get("host") ?? req.nextUrl.host,
+    );
 
     const hasBody = req.method !== "GET" && req.method !== "HEAD";
+    // #1846 — a body over the proxy limit arrives truncated; relaying it
+    // fails on the Content-Length mismatch and surfaced as a bare 500. Say
+    // what happened instead, in the same envelope the middleware uses.
+    const declaredLength = Number(req.headers.get("content-length") ?? "0");
+    if (hasBody && declaredLength > PROXY_MAX_BODY_BYTES) {
+      return Response.json(
+        {
+          code: "upload.too_large",
+          message: `request body exceeds the ${String(PROXY_MAX_BODY_BYTES)}-byte limit`,
+        },
+        { status: 413 },
+      );
+    }
     const upstream = await fetch(target, {
       method: req.method,
       headers,

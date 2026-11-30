@@ -203,7 +203,7 @@
   },
   "context_memory": {
     "heading": "Chat-context memory",
-    "hint": "Controls whether this orchestrator keeps one shared memory tree or a separate tree per chat context (team, channel, direct message). Off is the default and matches the behaviour before this feature existed.",
+    "hint": "Controls whether this orchestrator keeps one shared memory tree or a separate tree per chat context (team, channel, direct message). Orchestrators start with “Shared by the people present”. Off is only for orchestrators meant to be shared by everyone, and not available while the orchestrator holds capability grants.",
     "loading": "Loading the memory setting…",
     "state_summary": "Current: {mode}",
     "state_unknown": "Current: unknown",
@@ -219,7 +219,7 @@
     "modes": {
       "off": {
         "label": "Off",
-        "description": "One shared memory tree for every turn. The default, and identical to the behaviour before this feature."
+        "description": "Shared orchestrator: one memory tree for every turn, so every web chat account and every API key reads what the others asked it to remember. Only for orchestrators meant to be shared; not available while it holds capability grants."
       },
       "enforce": {
         "label": "Separate per context",
@@ -227,11 +227,11 @@
       },
       "enforce_strict": {
         "label": "Separate and sealed",
-        "description": "Each chat context gets its own memory tree and cannot read the orchestrator's own memory at all. Choose this when contexts must not share anything."
+        "description": "Each chat context, also each web chat account and each API key, gets its own memory tree and cannot read the orchestrator's own memory at all. Choose this when contexts must not share anything."
       },
       "members": {
         "label": "Shared by the people present",
-        "description": "Knowledge belongs to the people present when it came up. Any chat where only those people take part can use it, a direct message included; once someone else is present, it stays out."
+        "description": "Knowledge belongs to the people present when it came up. Any chat where only those people take part can use it, a direct message, a web chat or an API key's turns included; once someone else is present, it stays out. The default for a new orchestrator."
       }
     },
     "mode_label": "Mode"
@@ -423,8 +423,9 @@
       "custom_hint": "One rule per line, written as a complete sentence, it reaches the orchestrator exactly as typed.",
       "custom_placeholder": "Give no investment advice; refer to independent advisors.",
       "sycophancy_label": "Anti-flattery guard",
-      "sycophancy_hint": "How firmly the orchestrator may disagree instead of telling the user what they want to hear.",
+      "sycophancy_hint": "How firmly the orchestrator may disagree instead of telling the user what they want to hear. Not set: the Quality Guard default applies.",
       "sycophancy_levels": {
+        "unset": "Not set",
         "off": "Off",
         "low": "Light",
         "medium": "Medium",
@@ -922,13 +923,7 @@
     "title": "Default",
     "none": "None, reject unbound traffic",
     "label": "Default orchestrator",
-    "hint": "Takes effect at once. “None” rejects unbound traffic.",
-    "rehydrate": "Attach all plugins to the default",
-    "rehydrate_title": "Attach all plugins to the default?",
-    "rehydrate_body": "Every installed plugin is attached to the default. Existing configurations stay, new ones start empty.",
-    "rehydrate_confirm": "Attach",
-    "rehydrate_done": "{attached} of {requested} plugins attached.",
-    "rehydrate_hint": "asks first"
+    "hint": "Takes effect at once. “None” rejects unbound traffic."
   },
   "routing": {
     "title": "Test routing",
@@ -940,8 +935,10 @@
     "via": {
       "identity": "through its own bot · beats every binding",
       "binding": "through a binding",
-      "fallback": "through the default",
-      "none": "no route"
+      "none": "no route",
+      "explicit": "addressed directly",
+      "selection": "through the sender's choice",
+      "default": "through the default"
     }
   },
   "binding": {
@@ -968,7 +965,6 @@
   },
   "advanced": {
     "title": "{slug} · Advanced",
-    "fallback_store_only": "The default orchestrator always uses the global store configuration, there are no overrides.",
     "sessions": "Sessions",
     "drain_hint": "The next turn picks up the current configuration. Without asking.",
     "kill_hint": "History is lost. Asks first.",
@@ -984,13 +980,12 @@
     "title": "Delete {slug}?",
     "acknowledge": "I understand this cannot be undone.",
     "type_label": "Type the slug “{slug}” to confirm",
-    "body": "The orchestrator is removed with its plugins, bindings and identity. This cannot be undone."
+    "body": "The orchestrator is then out of service and answers nowhere. Its record, with identity, grants, bindings and schedules, is kept for the retention period, so a conversation bound to it is not taken over by another agent. You can remove it for good under “Deleted agents” on the orchestrators page."
   },
   "table": {
     "model_auto_resolved": "Auto · {model}",
     "model_auto": "Auto",
     "model_fallback": "falls back to {model}",
-    "fixed": "fixed",
     "toggle": "Enable or disable {slug}",
     "actions": "Actions for {slug}",
     "count": "{count, plural, one {# orchestrator} other {# orchestrators}}",
@@ -1017,7 +1012,6 @@
     "config_overrides": "Configuration · {count} overridden",
     "assignment_title": "Plugin assignment",
     "counts": "{assigned} assigned · {available} available",
-    "fallback_store_only": "The default orchestrator uses the global store configuration. Saving deletes any orchestrator configuration.",
     "available": "Available",
     "available_empty": "All installed plugins are assigned.",
     "assigned": "Assigned",
@@ -1049,7 +1043,8 @@
     "notes": "Own notes",
     "notes_hint": "Taken over verbatim.",
     "overview": "Overview",
-    "overview_hint": "Selecting jumps to the axis"
+    "overview_hint": "Selecting jumps to the axis",
+    "baseline_hint": "Each slider is the level you want. Its fill starts where the {family} model sits by itself; only the distance from there is written into the prompt, so an axis left at that point, or one you never moved, adds nothing."
   },
   "section": {
     "profile": "Profile",

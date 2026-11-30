@@ -145,6 +145,22 @@ export interface SubAgentNode {
   systemPromptOverride: string | null;
   status: NodeStatus;
   position: CanvasPosition | null;
+  /**
+   * #2050 — set when the runtime puts this enabled helper out of service: a
+   * model the agent's policy does not allow (every request is refused with the
+   * reason) or a tool-name collision (not offered). `reason` is the server's
+   * technical detail. Absent on an older middleware.
+   */
+  outOfService?: HelperOutOfService | null;
+}
+
+/** #2050 — the codes of {@link SubAgentNode.outOfService}. */
+export type HelperOutOfServiceCode =
+  "helper_model_not_allowed" | "helper_name_conflict";
+
+export interface HelperOutOfService {
+  code: HelperOutOfServiceCode;
+  reason: string;
 }
 
 export interface SkillNode {
@@ -256,6 +272,9 @@ export interface McpServerNode {
   status: NodeStatus;
   lastDiscoveredAt: string | null;
   discoveredTools: McpDiscoveredTool[];
+  /** #1916 — outcome of the last security re-scan; absent on older middleware. */
+  lastScanAt?: string | null;
+  lastScanError?: string | null;
   /** Marketplace provenance (issue #455); absent on older middleware builds. */
   source?: "manual" | "marketplace";
   registryId?: string | null;
@@ -298,6 +317,43 @@ export async function getMcpServerConfig(
 ): Promise<McpServerConfigState> {
   return callJson<McpServerConfigState>(
     `/v1/operator/mcp-servers/${encodeURIComponent(id)}/config`,
+  );
+}
+
+/** #1912 — one static header of an http/sse MCP server. A secret header never
+ *  carries its value back: `value` is `null`, `secretSet` says whether the
+ *  Vault holds one. */
+export interface McpServerHeader {
+  name: string;
+  secret: boolean;
+  value: string | null;
+  secretSet?: boolean;
+}
+
+/** #1912 — what the header editor saves. Omit `value` on a secret header to
+ *  keep the stored secret. */
+export interface McpServerHeaderInput {
+  name: string;
+  secret: boolean;
+  value?: string;
+}
+
+export async function getMcpServerHeaders(
+  id: string,
+): Promise<{ headers: McpServerHeader[] }> {
+  return callJson(`/v1/operator/mcp-servers/${encodeURIComponent(id)}/headers`);
+}
+
+export async function saveMcpServerHeaders(
+  id: string,
+  headers: McpServerHeaderInput[],
+): Promise<{ headers: McpServerHeader[] }> {
+  return callJson(
+    `/v1/operator/mcp-servers/${encodeURIComponent(id)}/headers`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ headers }),
+    },
   );
 }
 
@@ -793,11 +849,19 @@ export async function grantMcpToolToOrchestrator(
   agentSlug: string,
   mcpServerId: string,
   toolName: string,
-): Promise<void> {
+  opts?: { confirmBroadReach?: boolean },
+): Promise<true> {
   await callJson("/v1/operator/mcp-grants", {
     method: "PUT",
-    body: JSON.stringify({ agentSlug, mcpServerId, toolName }),
+    body: JSON.stringify({
+      agentSlug,
+      mcpServerId,
+      toolName,
+      // #2054 — answers `broad_reach_confirmation_required`.
+      ...(opts?.confirmBroadReach ? { confirmBroadReach: true } : {}),
+    }),
   });
+  return true;
 }
 
 /**
@@ -835,7 +899,7 @@ export async function replaceMcpToolAllowlist(
   agentSlug: string,
   mcpServerId: string,
   toolNames: string[],
-  opts?: { delegation?: McpDelegation },
+  opts?: { delegation?: McpDelegation; confirmBroadReach?: boolean },
 ): Promise<McpToolAllowlistResult> {
   return callJson<McpToolAllowlistResult>("/v1/operator/mcp-grants", {
     method: "PUT",
@@ -846,6 +910,8 @@ export async function replaceMcpToolAllowlist(
       ...(opts?.delegation !== undefined
         ? { delegation: opts.delegation }
         : {}),
+      // #2054 — answers `broad_reach_confirmation_required`.
+      ...(opts?.confirmBroadReach ? { confirmBroadReach: true } : {}),
     }),
   });
 }
@@ -921,13 +987,20 @@ export async function listMcpPluginCandidates(): Promise<{
   return callJson("/v1/operator/mcp-plugin-candidates");
 }
 
+/** #2054 — `confirmBroadReach`: the operator confirmed that the grant gives
+ *  an agent holding the plugin every connected system (409 otherwise). */
 export async function grantPluginMcpServer(
   pluginId: string,
   mcpServerId: string,
+  confirmBroadReach = false,
 ): Promise<void> {
   await callJson("/v1/operator/plugin-mcp-grants", {
     method: "PUT",
-    body: JSON.stringify({ pluginId, mcpServerId }),
+    body: JSON.stringify({
+      pluginId,
+      mcpServerId,
+      ...(confirmBroadReach ? { confirmBroadReach: true } : {}),
+    }),
   });
 }
 
@@ -1117,6 +1190,11 @@ export type McpDelegation = "per_user" | "service";
 export interface McpAuthStatus {
   protected: boolean;
   connected: boolean;
+  /** Why a stored token no longer counts, so `connected` is false although one
+   *  is stored: it expired with nothing to renew it, the authorization server
+   *  refused the refresh, or the MCP server refused the token. Null when the
+   *  token is fine or there is none. */
+  tokenInvalid?: "expired" | "refresh_failed" | "rejected" | null;
   issuer: string | null;
   issuerHost?: string | null;
   /** A client can be acquired with no operator setup — via a Client ID Metadata
@@ -1141,18 +1219,33 @@ export interface McpAuthStatus {
    *  `per_user` server means every call fails closed until an identity is
    *  available or the operator opts into `service` delegation. */
   identityResolved?: boolean;
+  /** The provider metadata could not be read right now; issuer and mode are
+   *  placeholders while this is set. */
+  discoveryUnavailable?: boolean;
+  /** #1924 — the metadata was read and is unusable: why. */
+  discoveryError?: string;
+  /** #1933 — `service` delegation: one authorization shared by every caller. */
+  sharedAuthorization?: boolean;
+  /** #2308 — under `service`: who stored the shared authorization, and when
+   *  (ISO). Absent for tokens stored before the attribution existed. */
+  sharedAuthorizationStoredBy?: { email: string | null; at: string };
 }
 
-/** Switch a server's delegation mode (W0-1). */
+/** Switch a server's delegation mode (W0-1). #1933 — switching to `service`
+ *  needs `confirm: true`; the caller asks the operator first. */
 export async function setMcpServerDelegation(
   serverId: string,
   delegation: McpDelegation,
+  opts: { readonly confirm?: boolean } = {},
 ): Promise<{ id: string; delegation: McpDelegation }> {
   return callJson(
     `/v1/operator/mcp-servers/${encodeURIComponent(serverId)}/delegation`,
     {
       method: "PUT",
-      body: JSON.stringify({ delegation }),
+      body: JSON.stringify({
+        delegation,
+        ...(opts.confirm ? { confirm: true } : {}),
+      }),
     },
   );
 }
@@ -1208,8 +1301,17 @@ export async function setMcpOAuthClient(
   });
 }
 
-export async function disconnectMcpServer(serverId: string): Promise<void> {
-  await callJson(
+/** What a disconnect did at the OAuth provider. idaria's own copy of the token
+ *  is removed in every case: `revoked` means the provider ended the grant too,
+ *  `unsupported` that it offers no revocation, `failed` that it did not
+ *  confirm one, `not_connected` that nothing was stored. */
+export type McpRevocationOutcome =
+  "revoked" | "unsupported" | "failed" | "not_connected";
+
+export async function disconnectMcpServer(
+  serverId: string,
+): Promise<{ revocation: McpRevocationOutcome }> {
+  return callJson(
     `/v1/operator/mcp-servers/${encodeURIComponent(serverId)}/token`,
     {
       method: "DELETE",
@@ -1312,7 +1414,9 @@ export async function exportSkill(id: string): Promise<string> {
  *  stable, locale-independent discriminator the pane renders from; `message` is
  *  the server's English fallback, for API consumers and logs. */
 export interface PublicMcpKeyBindingWarning {
-  code: "key_id_unknown" | "agent_id_unknown";
+  /** #1949 — `key_revoked`/`key_expired`: the key exists but cannot
+   *  authenticate; only `key_id_unknown` can be a typo. */
+  code: "key_id_unknown" | "key_revoked" | "key_expired" | "agent_id_unknown";
   message: string;
 }
 
@@ -1344,6 +1448,9 @@ export interface UpsertPublicMcpKeyBindingInput {
    *  RE-ARMS a revoked key, so this pane never sends it implicitly — un-parking
    *  goes through `restorePublicMcpKeyBinding` instead. */
   enabled?: boolean;
+  /** #1949 — overwrite an existing binding of this key. Without it the server
+   *  answers 409 `binding_exists` with the stored binding. */
+  replace?: boolean;
 }
 
 export async function listPublicMcpKeyBindings(): Promise<PublicMcpKeyBindingsResponse> {
@@ -1393,6 +1500,12 @@ export async function restorePublicMcpKeyBinding(
 
 export interface McpServersListResponse {
   servers: McpServerNode[];
+  /** #1957 — `MCP_STDIO_ENABLED` of this deployment; absent on older middleware. */
+  stdioEnabled?: boolean;
+  /** #2306 — stdio children run as their own OS user (`MCP_STDIO_RUN_AS`); absent on older middleware. */
+  stdioIsolated?: boolean;
+  /** #2306 — set when `MCP_STDIO_RUN_AS` is configured but the user switch fails (probe reason). */
+  stdioIsolationError?: string;
 }
 
 export async function listMcpServers(): Promise<McpServersListResponse> {
@@ -1489,9 +1602,7 @@ const EDGE_RULES: readonly EdgeRule[] = [
   { source: "agent", target: "subagent", kind: "subagent" },
   { source: "subagent", target: "skill", kind: "skill" },
   { source: "agent", target: "tool", kind: "tool_grant" },
-  { source: "agent", target: "mcp", kind: "tool_grant" },
   { source: "subagent", target: "tool", kind: "tool_grant" },
-  { source: "subagent", target: "mcp", kind: "tool_grant" },
   { source: "schedule", target: "agent", kind: "schedule" },
 ];
 

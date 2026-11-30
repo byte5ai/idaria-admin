@@ -7,7 +7,6 @@ import {
   Code,
   ConfirmAction,
   Hint,
-  InlineNotice,
   Pane,
   Stack,
   TextLink,
@@ -23,14 +22,12 @@ import { ChannelBindings } from "./channel-bindings";
 
 export function OrchestratorAdvanced({
   agent,
-  isFallback,
   channelTypes,
   locked,
   run,
   reload,
 }: {
   agent: OperatorAgentDto;
-  isFallback: boolean;
   channelTypes: readonly string[];
   locked: boolean;
   run: (op: () => Promise<unknown>) => Promise<boolean>;
@@ -64,9 +61,6 @@ export function OrchestratorAdvanced({
             .filter(Boolean)
             .join(" · ")}
         </Hint>
-        {isFallback && (
-          <InlineNotice tone="info" title={t("advanced.fallback_store_only")} />
-        )}
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-32">
           <ChannelBindings
             key={JSON.stringify(agent.bindings)}

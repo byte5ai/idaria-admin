@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { Hint, Icon, Stack } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import {
-  listMemoryContextLabels,
   listMemoryMemberGroups,
   type MemoryContextAxis,
   type MemoryMemberOwner,
@@ -24,7 +23,6 @@ type AxisKeys = Partial<Record<MemoryContextAxis, string[]>>;
 
 type AgentDetail = {
   axes: AxisKeys;
-  labels: Record<string, string>;
   members: Record<string, MemoryMemberOwner[]>;
 };
 
@@ -48,22 +46,16 @@ async function loadAgentDetail(slug: string): Promise<AgentDetail> {
       return [axis, names] as const;
     }),
   );
-  // Display names are an enrichment: without them the key is shown.
-  const labels = await listMemoryContextLabels(slug)
-    .then((res) =>
-      Object.fromEntries(
-        res.contexts
-          .filter((context) => context.displayName)
-          .map((context) => [context.ctxKey, context.displayName as string]),
-      ),
-    )
-    .catch(() => ({}) as Record<string, string>);
+  // Team, channel and chat trees are named by their key: the kernel has no
+  // display-name route for them (`listMemoryContextLabels` targets
+  // `/v1/operator/agents/:slug/memory/contexts`, which no kernel version
+  // mounts). Only a members tier is named, after its people.
   const members = await listMemoryMemberGroups(slug)
     .then((res) =>
       Object.fromEntries(res.groups.map((group) => [group.key, group.owners])),
     )
     .catch(() => ({}) as Record<string, MemoryMemberOwner[]>);
-  return { axes: Object.fromEntries(perAxis), labels, members };
+  return { axes: Object.fromEntries(perAxis), members };
 }
 
 const ROW =
@@ -174,7 +166,7 @@ export function ContextTree({ agents, active, onSelect }: ContextTreeProps) {
                                 detail.members[ctxKey],
                                 t("tree.unknown_person"),
                               )
-                            : detail.labels[ctxKey];
+                            : null;
                         return (
                           <button
                             key={ctxKey}

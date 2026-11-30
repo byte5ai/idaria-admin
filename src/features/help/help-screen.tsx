@@ -18,7 +18,7 @@ const REPOSITORY = "https://github.com/byte5ai/idaria";
 const FAQ = [
   { key: "invalid_key", href: "/system/llm" },
   { key: "plugin_needs_config", href: "/capabilities/plugins" },
-  { key: "cli_not_installed", href: "/system/llm" },
+  { key: "cli_not_installed", href: "/system/llm?tab=subscriptions" },
   { key: "no_models", href: "/system/llm" },
 ] as const;
 

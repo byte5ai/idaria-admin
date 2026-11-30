@@ -19,10 +19,13 @@ import {
 } from "@/components/ui";
 import {
   ApiError,
+  type EmbeddingDedupThresholdResult,
   type EmbeddingProviderOption,
   type EmbeddingProviderState,
   switchEmbeddingProvider,
 } from "@/lib/core/api";
+
+import { DedupThresholdResult, InstallableProviders } from "./embeddings-notes";
 
 const SWITCH_ERRORS: Record<string, string> = {
   "embeddingProvider.confirmation_required": "error.confirmation_required",
@@ -48,6 +51,9 @@ export function EmbeddingSwitch({
   const [switching, setSwitching] = useState(false);
   const [error, setError] = useState<unknown>(undefined);
   const [switchedTo, setSwitchedTo] = useState<string | null>(null);
+  const [dedup, setDedup] = useState<EmbeddingDedupThresholdResult | null>(
+    null,
+  );
 
   const candidates = state.providers.filter((provider) => !provider.active);
 
@@ -66,10 +72,12 @@ export function EmbeddingSwitch({
     setSwitching(true);
     setError(undefined);
     setSwitchedTo(null);
+    setDedup(null);
     await switchEmbeddingProvider(target, true)
       .then((result) => {
         onState(result);
         setSwitchedTo(result.switchedTo);
+        setDedup(result.dedupThreshold ?? null);
         setTarget(null);
         setConfirmed(false);
         return result;
@@ -100,6 +108,10 @@ export function EmbeddingSwitch({
           >
             {t("state.open_store")}
           </TextLink>
+          <InstallableProviders
+            providers={state.installableProviders}
+            activeProviderId={state.activeProviderId}
+          />
         </Stack>
       </Pane>
     );
@@ -186,12 +198,16 @@ export function EmbeddingSwitch({
             }
           />
         )}
+        <InstallableProviders
+          providers={state.installableProviders}
+          activeProviderId={state.activeProviderId}
+        />
         {switchedTo !== null && (
           <InlineNotice
             tone="info"
             title={t("switch.switched", { provider: switchedTo })}
           >
-            {t("switch.switched_hint")}
+            {t("switch.switched_hint")} <DedupThresholdResult result={dedup} />
           </InlineNotice>
         )}
       </Stack>

@@ -54,6 +54,7 @@ export const ERROR_HELP_CODES = [
   // install.ts — the four it emits as literals, plus the eleven its handleError
   // re-emits from an InstallError thrown in plugins/installService.ts.
   "install.already_installed",
+  "install.archetype_confirmation_required",
   "install.blocked",
   "install.capability_already_provided",
   "install.has_dependents",
@@ -68,6 +69,13 @@ export const ERROR_HELP_CODES = [
   "install.not_installed",
   // #1507 — the last Privacy Shield provider under IDARIA_PRIVACY_FORCE_GUARDED.
   "install.privacy_guard_required",
+  // Spec 2042 §5.10 — a stored package with a persona or speaker of its own
+  // (uploaded before the boundary existed) is not installed.
+  "install.persona_declared",
+  // Spec 2042 §5.10 — kind `agent` is never installed anew; a system module
+  // is installed on confirmation only.
+  "install.retired_kind",
+  "install.system_module_confirmation_required",
   "install.unexpected",
   "install.wrong_state",
   // cli_install.* — set by startCliInstall in
@@ -158,6 +166,9 @@ export const ERROR_HELP_CODES = [
   "runtime.options_provider_failed",
   "runtime.options_provider_timeout",
   "runtime.options_unavailable",
+  // #2240 / ADR-0215 — a provider API key sent to the verifier's or extras'
+  // own scope; the key belongs under LLM access.
+  "runtime.provider_key_in_kernel_scope",
   "runtime.public_path_not_declared",
   "runtime.public_paths_unavailable",
   "runtime.sql_grants_unavailable",

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { streamBuilderTurn } from "@/lib/core/api";
+import { stopBuilderTurn, streamBuilderTurn } from "@/lib/core/api";
 import type {
   BuilderTurnEvent,
   JsonPatch,
@@ -68,6 +68,33 @@ export type TurnLiveness = {
 };
 
 export type TurnUsage = { inputTokens: number; cacheReadInputTokens: number };
+
+/**
+ * #2214 — how long Stop waits for the stream to end after the server
+ * accepted it, before it drops the connection itself. A resend on a draft
+ * that is still busy gets a 409 and re-attaches, so this never starts a
+ * second turn.
+ */
+const STOP_FALLBACK_MS = 5_000;
+
+function lastUserText(items: readonly BuilderChatItem[]): string | null {
+  for (let index = items.length - 1; index >= 0; index -= 1) {
+    const item = items[index];
+    if (item?.kind === "message" && item.role === "user") return item.text;
+  }
+  return null;
+}
+
+/** The running turn's own message, unless the list already ends with it. */
+export function withAttachedUserLine(
+  items: readonly BuilderChatItem[],
+  text: string,
+  key: string,
+): readonly BuilderChatItem[] {
+  return lastUserText(items) === text
+    ? items
+    : [...items, { kind: "message", key, role: "user", text }];
+}
 
 function statusFor(event: BuilderTurnEvent): TurnStatusKey | null {
   switch (event.type) {
@@ -159,7 +186,10 @@ export function useBuilderTurn({
   const [liveness, setLiveness] = useState<TurnLiveness | null>(null);
   const [tokensPerSec, setTokensPerSec] = useState(0);
   const [usage, setUsage] = useState<TurnUsage | null>(null);
+  const [stopping, setStopping] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  /** #2214 — the server's id of the turn on screen, so Stop can end it there. */
+  const turnIdRef = useRef<string | null>(null);
   const counterRef = useRef(0);
   const echoRef = useRef<string | null>(null);
   const inflightRef = useRef(false);
@@ -177,6 +207,7 @@ export function useBuilderTurn({
       if (friendly) setStatus(friendly);
       switch (event.type) {
         case "turn_started":
+          turnIdRef.current = event.turnId;
           setStats({
             isLive: true,
             toolCount: 0,
@@ -312,7 +343,9 @@ export function useBuilderTurn({
       const message = text.trim();
       if (!message || inflightRef.current) return;
       const controller = new AbortController();
+      const bubbleKey = nextKey("msg");
       abortRef.current = controller;
+      turnIdRef.current = null;
       inflightRef.current = true;
       echoRef.current = message;
       setFailure(null);
@@ -322,19 +355,38 @@ export function useBuilderTurn({
       setInput("");
       setItems((current) => [
         ...current,
-        {
-          kind: "message",
-          key: nextKey("msg"),
-          role: "user",
-          text: message,
-        },
+        { kind: "message", key: bubbleKey, role: "user", text: message },
       ]);
+      // #2214 — set when the draft was busy and the pane re-attached to the
+      // turn that runs there. Its user message is the running turn's own.
+      let attached = false;
+
+      const onBusy = (runningTurnId: string) => {
+        attached = true;
+        turnIdRef.current = runningTurnId;
+        echoRef.current = null;
+        setInput(message);
+        setItems((current) => current.filter((item) => item.key !== bubbleKey));
+        setFailure({ kind: "busy" });
+      };
 
       const consume = async () => {
         for await (const event of streamBuilderTurn(draftId, message, {
           model,
           signal: controller.signal,
+          onBusy,
         })) {
+          if (
+            attached &&
+            event.type === "chat_message" &&
+            event.role === "user"
+          ) {
+            const key = nextKey("msg");
+            setItems((current) => [
+              ...withAttachedUserLine(current, event.text, key),
+            ]);
+            continue;
+          }
           applyEvent(event);
           if (event.type === "turn_done") return;
           if (event.type === "error") {
@@ -352,9 +404,14 @@ export function useBuilderTurn({
           }
         })
         .finally(() => {
+          // Stop's fallback may already have handed the pane to a newer
+          // turn; a late cleanup of this one must not reset that turn.
+          if (abortRef.current !== controller) return;
           inflightRef.current = false;
           abortRef.current = null;
+          turnIdRef.current = null;
           setInflight(false);
+          setStopping(false);
           setStartedAt(null);
           setLiveness(null);
           setTokensPerSec(0);
@@ -364,7 +421,46 @@ export function useBuilderTurn({
     [applyEvent, draftId, model, nextKey, onSettled],
   );
 
-  const stop = useCallback(() => abortRef.current?.abort(), []);
+  /**
+   * #2214 — Stop ends the turn on the server; the stream then closes with a
+   * `builder.turn_stopped` frame and the composer unlocks once the turn is
+   * over. Before the server named the turn, or when the stop request fails,
+   * it drops the connection instead.
+   */
+  const stop = useCallback(async () => {
+    const controller = abortRef.current;
+    if (!controller) return;
+    const turnId = turnIdRef.current;
+    setStopping(true);
+    const forceClear = () => {
+      if (abortRef.current !== controller) return;
+      controller.abort();
+      abortRef.current = null;
+      turnIdRef.current = null;
+      inflightRef.current = false;
+      setInflight(false);
+      setStopping(false);
+      setStartedAt(null);
+      setLiveness(null);
+      setTokensPerSec(0);
+      onSettled();
+    };
+    if (turnId === null) {
+      forceClear();
+      return;
+    }
+    const settled = await stopBuilderTurn(draftId, turnId)
+      .then((result) => result.status !== "not_running")
+      .catch((error: unknown) => {
+        setFailure({ kind: "stop_failed", error });
+        return false;
+      });
+    if (!settled) {
+      forceClear();
+      return;
+    }
+    window.setTimeout(forceClear, STOP_FALLBACK_MS);
+  }, [draftId, onSettled]);
 
   /** Adopts a transcript that grew elsewhere, for example in another tab. */
   const adoptTranscript = useCallback((entries: readonly TranscriptEntry[]) => {
@@ -389,6 +485,7 @@ export function useBuilderTurn({
     input,
     setInput,
     inflight,
+    stopping,
     failure,
     setFailure,
     status,

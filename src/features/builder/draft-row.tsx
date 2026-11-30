@@ -21,6 +21,7 @@ import {
 } from "@/components/ui";
 import {
   deleteBuilderDraft,
+  purgeBuilderDraft,
   restoreBuilderDraft,
   updateBuilderDraft,
 } from "@/lib/core/api";
@@ -163,14 +164,39 @@ export function DraftRow({
       <Td>{relative(draft.updatedAt)}</Td>
       <Td align="right">
         {deleted ? (
-          <Button
-            size={32}
-            icon="undo"
-            loading={pending}
-            onClick={() => void restore()}
-          >
-            {t("button.restore")}
-          </Button>
+          <div className="flex items-center justify-end gap-8">
+            <Button
+              size={32}
+              icon="undo"
+              loading={pending}
+              onClick={() => void restore()}
+            >
+              {t("button.restore")}
+            </Button>
+            <ConfirmAction
+              level={2}
+              tone="down"
+              title={t("purge.title", { name: draft.name })}
+              confirmLabel={t("purge.confirm")}
+              acknowledgeLabel={t("purge.acknowledge")}
+              onConfirm={() => purgeBuilderDraft(draft.id).then(onChanged)}
+              trigger={({ start }) => (
+                <Menu
+                  label={t("column.actions")}
+                  items={[
+                    {
+                      label: t("button.purge"),
+                      danger: true,
+                      disabled: pending,
+                      onSelect: start,
+                    },
+                  ]}
+                />
+              )}
+            >
+              <Prose>{t("purge.body")}</Prose>
+            </ConfirmAction>
+          </div>
         ) : (
           <div className="flex items-center justify-end gap-8">
             {exporter.busy && <Hint>{t("export.preparing")}</Hint>}

@@ -34,6 +34,14 @@ import { useResource } from "@/lib/use-resource";
 
 import { refLabel } from "../shared/agent-format";
 import { useErrorText } from "../shared/use-error-text";
+import { isRevisionConflict } from "./agent-errors";
+import { FastLanePane } from "./fast-lane-pane";
+import { ModelRoutingPane } from "./model-routing-pane";
+import { useReportUnsaved } from "./unsaved-guard";
+import {
+  RevisionConflictNotice,
+  useAgentErrorText,
+} from "./use-agent-error-text";
 
 type Slot = "primary" | "fallback";
 const NO_EFFORT = "__default";
@@ -163,7 +171,10 @@ function SlotEditor({
                     },
                     ...efforts.map((level) => ({
                       value: level,
-                      label: t(`model_policy.effort.${level}`),
+                      // Levels come from the model catalogue; a new one shows raw.
+                      label: t.has(`model_policy.effort.${level}`)
+                        ? t(`model_policy.effort.${level}`)
+                        : level,
                     })),
                   ]}
                   onChange={(next) =>
@@ -202,8 +213,10 @@ function Form({
   reload: () => Promise<void>;
 }) {
   const t = useTranslations("orchestrators");
-  const errorText = useErrorText();
+  const errorText = useAgentErrorText();
   const [draft, setDraft] = useState(loaded.policy);
+  const [revision, setRevision] = useState(loaded.revision);
+  const [conflict, setConflict] = useState(false);
   const [saved, setSaved] = useState(loaded.policy);
   const [vision, setVision] = useState(loaded.vision);
   const [deferred, setDeferred] = useState(loaded.deferredProvider);
@@ -211,6 +224,7 @@ function Form({
   const [error, setError] = useState<string | null>(null);
 
   const dirty = JSON.stringify(saved) !== JSON.stringify(draft);
+  useReportUnsaved("model-policy", dirty);
   const bothRefs = isModelRef(draft.primary) && isModelRef(draft.fallback);
   const sameProvider =
     bothRefs &&
@@ -237,15 +251,20 @@ function Form({
   async function save() {
     setBusy(true);
     setError(null);
-    await setAgentModelPolicy(slug, draft)
+    setConflict(false);
+    await setAgentModelPolicy(slug, draft, revision)
       .then(async (result) => {
+        setRevision(result.revision);
         setSaved(result.policy);
         setDraft(result.policy);
         setVision(result.vision);
         setDeferred(result.deferredProvider);
         await reload();
       })
-      .catch((cause: unknown) => setError(errorText(cause)));
+      .catch((cause: unknown) => {
+        setConflict(isRevisionConflict(cause));
+        setError(errorText(cause));
+      });
     setBusy(false);
   }
 
@@ -310,7 +329,16 @@ function Form({
             title={t("model_policy.primary_no_vision")}
           />
         )}
-        {error && <ErrorBlock what={error} />}
+        {conflict && (
+          <RevisionConflictNotice
+            onReload={() => {
+              setConflict(false);
+              setError(null);
+              void reload();
+            }}
+          />
+        )}
+        {error && !conflict && <ErrorBlock what={error} />}
         <Row>
           <Button
             variant="primary"
@@ -331,7 +359,15 @@ function Form({
   );
 }
 
-export function ModelTab({ slug }: { slug: string }) {
+export function ModelTab({
+  slug,
+  facilitator = false,
+}: {
+  slug: string;
+  /** A facilitator has no fast lane (spec 2043 §2.3); like the old page it
+   *  shows the model policy only. */
+  facilitator?: boolean;
+}) {
   const t = useTranslations("orchestrators");
   const errorText = useErrorText();
   const policy = useResource(() => getAgentModelPolicy(slug), [slug]);
@@ -371,12 +407,14 @@ export function ModelTab({ slug }: { slug: string }) {
         <InlineNotice tone="warn" title={t("model.catalog_unavailable")} />
       )}
       <Form
-        key={slug}
+        key={`${slug}:${String(policy.data.revision)}`}
         slug={slug}
         loaded={policy.data}
         providers={providers}
         reload={policy.reload}
       />
+      {!facilitator && <ModelRoutingPane slug={slug} />}
+      {!facilitator && <FastLanePane slug={slug} />}
     </Stack>
   );
 }

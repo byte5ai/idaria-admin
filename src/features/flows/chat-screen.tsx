@@ -40,6 +40,7 @@ import {
 import { useResource } from "@/lib/use-resource";
 
 import { apiCode, codedErrors, type CodedMessage, safeJson } from "./api";
+import { ConnectMcpModal } from "./connect-mcp-modal";
 import {
   describeActionId,
   EMPTY_GRAPH,
@@ -53,6 +54,7 @@ import {
   setStepPrincipal,
   stepChannel,
 } from "./graph-edits";
+import { mcpServerOfAction } from "./mcp-pick";
 import { useCatalogs } from "./use-catalogs";
 import { useClickGuard } from "./use-click-guard";
 
@@ -129,6 +131,7 @@ function MissingCard({
   frozen,
   actions,
   onPick,
+  onConnect,
   onReset,
 }: {
   item: ConductorMissingCapability;
@@ -136,6 +139,8 @@ function MissingCard({
   frozen: boolean;
   actions: readonly string[];
   onPick: (actionId: string) => void;
+  /** Opens the inline MCP connect; a server id jumps to that server's tools. */
+  onConnect: (serverId?: string) => void;
   onReset: () => void;
 }) {
   const t = useTranslations("workflows");
@@ -153,6 +158,13 @@ function MissingCard({
         <Code size={13} color="text">
           {describeActionId(connected).label}
         </Code>
+        {mcpServerOfAction(connected) && (
+          <TextLink
+            onClick={() => onConnect(mcpServerOfAction(connected) ?? undefined)}
+          >
+            {t("chat.mcp_change")}
+          </TextLink>
+        )}
         <TextLink onClick={onReset}>{t("chat.reset")}</TextLink>
       </Row>
     );
@@ -163,7 +175,7 @@ function MissingCard({
         {t("chat.missing_action")} <Code size={13}>{item.ref}</Code>
       </Hint>
       <Row gap={8}>
-        <Button size={32} href="/capabilities/mcp" external>
+        <Button size={32} disabled={frozen} onClick={() => onConnect()}>
           {t("chat.connect_mcp")}
         </Button>
         {actions.length > 0 && (
@@ -254,6 +266,10 @@ export function ChatScreen() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<unknown>(undefined);
+  const [connectFor, setConnectFor] = useState<{
+    item: ConductorMissingCapability;
+    serverId?: string;
+  } | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [published, setPublished] = useState<string | null>(null);
   const [publishFailure, setPublishFailure] = useState<unknown>(undefined);
@@ -497,6 +513,9 @@ export function ChatScreen() {
                         frozen={busy}
                         actions={catalogs.actions}
                         onPick={(actionId) => pickTool(capability, actionId)}
+                        onConnect={(serverId) =>
+                          setConnectFor({ item: capability, serverId })
+                        }
                         onReset={() => resetTool(capability)}
                       />
                     ))}
@@ -678,6 +697,17 @@ export function ChatScreen() {
           </Stack>
         </Pane>
       </div>
+      {connectFor && (
+        <ConnectMcpModal
+          missingRef={connectFor.item.ref}
+          initialServerId={connectFor.serverId}
+          onClose={() => setConnectFor(null)}
+          onResolve={(resolution) => {
+            pickTool(connectFor.item, resolution.actionId);
+            setConnectFor(null);
+          }}
+        />
+      )}
     </Page>
   );
 }

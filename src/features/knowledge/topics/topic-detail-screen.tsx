@@ -126,7 +126,9 @@ export function TopicDetailScreen({ id }: { id: string }) {
                       >
                         <Td>
                           <Code size={12} color="text">
-                            {tk(`kind.${member.props.kind}`)}
+                            {tk.has(`kind.${member.props.kind}`)
+                              ? tk(`kind.${member.props.kind}`)
+                              : member.props.kind}
                           </Code>
                         </Td>
                         <Td strong>{clip(member.props.summary, 140)}</Td>

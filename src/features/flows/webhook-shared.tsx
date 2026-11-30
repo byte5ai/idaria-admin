@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import {
@@ -16,7 +16,17 @@ import { ApiError } from "@/lib/core/api";
 
 import { apiCode } from "./api";
 
-export type RevealedSecret = { id: string; secret: string };
+/**
+ * A secret shown once. `previousUntil` is set after a rotation that keeps the
+ * old secret valid for a while; `replaced` after one that revoked it at once
+ * (inbound: senders must switch; outbound: idaria signs with it from now on).
+ */
+export type RevealedSecret = {
+  id: string;
+  secret: string;
+  replaced?: "inbound" | "outbound";
+  previousUntil?: string | null;
+};
 
 /** Readable text per server code; the raw message stays in the details. */
 export function WebhookFailure({ error }: { error: unknown }) {
@@ -57,11 +67,24 @@ export function SecretPane({
   onConfirm: () => void;
 }) {
   const t = useTranslations("webhooks");
+  const format = useFormatter();
+  const until = secret.previousUntil ? new Date(secret.previousUntil) : null;
+  const message =
+    until && !Number.isNaN(until.getTime())
+      ? t("secret.message_grace", {
+          when: format.dateTime(until, {
+            dateStyle: "medium",
+            timeStyle: "short",
+          }),
+        })
+      : secret.replaced
+        ? t(`secret.message_replaced_${secret.replaced}`)
+        : t("secret.message");
   return (
     <Pane tone="ok" title={t("secret.title")}>
       <SecretOnce
         value={secret.secret}
-        message={t("secret.message")}
+        message={message}
         confirmLabel={t("secret.confirm")}
         blockedHint={t("secret.blocked")}
         onConfirm={onConfirm}
@@ -70,11 +93,63 @@ export function SecretPane({
   );
 }
 
+/** A menu entry that asks first (level 1) before it runs. */
+export type ConfirmEntry = {
+  label: ReactNode;
+  title: ReactNode;
+  body: ReactNode;
+  confirmLabel: ReactNode;
+  danger?: boolean;
+  disabled?: boolean;
+  onConfirm: () => Promise<unknown>;
+};
+
+/** Plain menu entries without a question. */
+export type PlainEntry = {
+  label: ReactNode;
+  disabled?: boolean;
+  onSelect: () => void;
+};
+
+/** Opens every confirmation in turn so each entry gets its own `start`. */
+function ConfirmChain({
+  entries,
+  starts,
+  render,
+}: {
+  entries: readonly ConfirmEntry[];
+  starts: readonly (() => void)[];
+  render: (starts: readonly (() => void)[]) => ReactNode;
+}) {
+  const [head, ...rest] = entries;
+  if (!head) return <>{render(starts)}</>;
+  return (
+    <ConfirmAction
+      level={1}
+      tone={head.danger ? "down" : "warn"}
+      title={head.title}
+      confirmLabel={head.confirmLabel}
+      onConfirm={head.onConfirm}
+      trigger={({ start }) => (
+        <ConfirmChain
+          entries={rest}
+          starts={[...starts, start]}
+          render={render}
+        />
+      )}
+    >
+      {head.body}
+    </ConfirmAction>
+  );
+}
+
 export function RowActions({
   enabled,
   busy,
   historyOpen,
   secretOpen,
+  plain = [],
+  confirms = [],
   deleteTitle,
   deleteBody,
   onHistory,
@@ -86,6 +161,10 @@ export function RowActions({
   busy: boolean;
   historyOpen: boolean;
   secretOpen: boolean;
+  /** Extra entries after „rotate“, run at once. */
+  plain?: readonly PlainEntry[];
+  /** Extra entries after „rotate“, each with its own question. */
+  confirms?: readonly ConfirmEntry[];
   deleteTitle: ReactNode;
   deleteBody: ReactNode;
   onHistory: () => void;
@@ -94,18 +173,26 @@ export function RowActions({
   onDelete: () => Promise<unknown>;
 }) {
   const t = useTranslations("webhooks");
+  const entries: ConfirmEntry[] = [
+    ...confirms,
+    {
+      label: t("action.delete"),
+      title: deleteTitle,
+      body: deleteBody,
+      confirmLabel: t("action.delete"),
+      danger: true,
+      onConfirm: onDelete,
+    },
+  ];
   return (
     <div className="flex min-w-0 items-center justify-end gap-6">
       <Button size={32} variant="ghost" onClick={onHistory}>
         {historyOpen ? t("action.hide_history") : t("action.history")}
       </Button>
-      <ConfirmAction
-        level={1}
-        tone="down"
-        title={deleteTitle}
-        confirmLabel={t("action.delete")}
-        onConfirm={onDelete}
-        trigger={({ start }) => (
+      <ConfirmChain
+        entries={entries}
+        starts={[]}
+        render={(starts) => (
           <Menu
             label={t("action.menu")}
             items={[
@@ -119,13 +206,21 @@ export function RowActions({
                 disabled: busy || secretOpen,
                 onSelect: onRotate,
               },
-              { label: t("action.delete"), danger: true, onSelect: start },
+              ...plain.map((entry) => ({
+                label: entry.label,
+                disabled: entry.disabled ?? busy,
+                onSelect: entry.onSelect,
+              })),
+              ...entries.map((entry, index) => ({
+                label: entry.label,
+                danger: entry.danger,
+                disabled: entry.disabled ?? (!entry.danger && busy),
+                onSelect: starts[index] ?? (() => undefined),
+              })),
             ]}
           />
         )}
-      >
-        {deleteBody}
-      </ConfirmAction>
+      />
     </div>
   );
 }

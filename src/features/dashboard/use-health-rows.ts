@@ -221,7 +221,7 @@ export function useHealthRows(data: DashboardData): HealthRow[] {
       };
     }
     const fallback = agents.find(
-      (agent) => agent.id === source.data?.fallback_agent_id,
+      (agent) => agent.id === source.data?.default_agent_id,
     );
     return {
       ...base,

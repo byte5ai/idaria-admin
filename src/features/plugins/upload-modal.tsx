@@ -24,6 +24,8 @@ import type {
   UploadPackageResponse,
 } from "@/lib/core/store-types";
 
+import { type UpdateReason, updateRefusalReasons } from "./install-confirm";
+import { UpdateReasonList } from "./install-confirm-body";
 import { ActivationNotice, OkNotice, useStoreErrorText } from "./plugin-text";
 import { parseErrorBody } from "./plugins-api";
 
@@ -44,6 +46,8 @@ type State =
       what?: string;
       code?: string;
       retry?: File;
+      /** #2088: the upload changes what the plugin is to the instance. */
+      confirm?: { file: File; reasons: UpdateReason[] };
     };
 
 function humanBytes(bytes: number): string {
@@ -76,7 +80,10 @@ export function UploadModal({
 
   useEffect(() => () => abort.current?.abort(), []);
 
-  const send = async (file: File, allowDowngrade = false) => {
+  const send = async (
+    file: File,
+    flags: { allowDowngrade?: boolean; confirmArchetype?: boolean } = {},
+  ) => {
     if (!file.name.toLowerCase().endsWith(".zip")) {
       setState({
         kind: "error",
@@ -96,7 +103,8 @@ export function UploadModal({
       signal: controller.signal,
       onProgress: (loaded, total) =>
         setState({ kind: "uploading", name: file.name, loaded, total }),
-      ...(allowDowngrade ? { allowDowngrade: true } : {}),
+      ...(flags.allowDowngrade ? { allowDowngrade: true } : {}),
+      ...(flags.confirmArchetype ? { confirmArchetype: true } : {}),
     })
       .then((response) => {
         setState({
@@ -116,6 +124,9 @@ export function UploadModal({
           return;
         }
         const code = parseErrorBody(cause)?.code;
+        const reasons = flags.confirmArchetype
+          ? null
+          : updateRefusalReasons(cause);
         setState({
           kind: "error",
           error: cause,
@@ -126,6 +137,7 @@ export function UploadModal({
               : undefined),
           ...(code ? { code } : {}),
           ...(code === "package.downgrade_blocked" ? { retry: file } : {}),
+          ...(reasons ? { confirm: { file, reasons } } : {}),
         });
       });
   };
@@ -230,12 +242,32 @@ export function UploadModal({
               what={state.what}
               details={state.code}
             />
+            {state.confirm && (
+              <>
+                <UpdateReasonList reasons={state.confirm.reasons} />
+                <Row>
+                  <Button
+                    variant="danger"
+                    size={32}
+                    onClick={() =>
+                      void send(state.confirm?.file as File, {
+                        confirmArchetype: true,
+                      })
+                    }
+                  >
+                    {t("upload.confirm_archetype")}
+                  </Button>
+                </Row>
+              </>
+            )}
             {state.retry && (
               <Row>
                 <Button
                   variant="danger"
                   size={32}
-                  onClick={() => void send(state.retry as File, true)}
+                  onClick={() =>
+                    void send(state.retry as File, { allowDowngrade: true })
+                  }
                 >
                   {t("upload.confirm_downgrade")}
                 </Button>

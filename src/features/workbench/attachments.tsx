@@ -1,49 +1,105 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useState } from "react";
+import { type MouseEvent, useState } from "react";
 
-import {
-  Button,
-  Hint,
-  ListRow,
-  Modal,
-  Stack,
-  TextLink,
-  useNow,
-} from "@/components/ui";
+import { Button, ListRow, Modal, Stack, TextLink } from "@/components/ui";
 import type {
   DiagramAttachment,
   OutgoingFileAttachment,
 } from "@/lib/core/chat-sessions";
+import {
+  type FileLinkFailure,
+  isSignedLinkExpired,
+  type RenewableFileLink,
+  useRenewableFileLink,
+} from "@/lib/core/file-link-renewal";
 
-import { fileExtension, SIGNED_LINK_TTL_MS } from "./chat-model";
+import { fileExtension } from "./chat-model";
+
+const FAILURE_KEY: Record<FileLinkFailure, string> = {
+  tooOld: "too_old",
+  unavailable: "unavailable",
+  failed: "failed",
+};
+
+/**
+ * #1964 (ADR-0266) — a click on an expired link renews it first. The tab opens
+ * inside the click (a tab opened after the await counts as a popup) and is
+ * pointed at the fresh link once it is there.
+ */
+function openFresh(link: RenewableFileLink) {
+  return (event: MouseEvent<HTMLElement>) => {
+    if (!isSignedLinkExpired(link.url)) return;
+    event.preventDefault();
+    const tab = window.open("", "_blank");
+    if (tab) tab.opener = null;
+    void link.renew().then((fresh) => {
+      if (fresh && tab) tab.location.href = fresh;
+      else if (fresh) window.location.assign(fresh);
+      else tab?.close();
+      return fresh;
+    });
+  };
+}
+
+function LinkNotice({
+  renewing,
+  failure,
+}: {
+  renewing: boolean;
+  failure: FileLinkFailure | null;
+}) {
+  const t = useTranslations("workbench");
+  if (failure) {
+    return (
+      <span role="status" className="text-12 text-status-warning">
+        {t(`attachment.renew.${FAILURE_KEY[failure]}`)}
+      </span>
+    );
+  }
+  if (!renewing) return null;
+  return (
+    <span role="status" className="text-12 text-meta">
+      {t("attachment.renew.renewing")}
+    </span>
+  );
+}
 
 function Diagram({ attachment }: { attachment: DiagramAttachment }) {
   const t = useTranslations("workbench");
+  const link = useRenewableFileLink(attachment.url);
   const [open, setOpen] = useState(false);
-  const [broken, setBroken] = useState(false);
-  if (broken) return <Hint>{t("attachment.expired")}</Hint>;
+  // The renewed image failed as well (file deleted, store down).
+  const [brokenAfterRenew, setBrokenAfterRenew] = useState(false);
+  const onImageError = () => {
+    if (link.url !== attachment.url) setBrokenAfterRenew(true);
+    else void link.renew();
+  };
+  const failure = link.failure ?? (brokenAfterRenew ? "failed" : null);
   return (
-    <>
-      <button
-        type="button"
-        aria-label={t("attachment.enlarge", { name: attachment.altText })}
-        onClick={() => setOpen(true)}
-        className="flex max-w-full cursor-pointer flex-col gap-6 self-start rounded-12 border border-line bg-lit p-8 text-left hover:border-line-strong"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element -- signed middleware URL */}
-        <img
-          src={attachment.url}
-          alt={attachment.altText}
-          onError={() => setBroken(true)}
-          className="max-h-500 w-auto max-w-full"
-        />
-        <span className="text-12 text-meta">
-          {attachment.diagramKind}
-          {attachment.cacheHit && ` · ${t("attachment.cached")}`}
-        </span>
-      </button>
+    <Stack gap={6}>
+      {!failure && (
+        <button
+          type="button"
+          aria-label={t("attachment.enlarge", { name: attachment.altText })}
+          onClick={() => setOpen(true)}
+          className="flex max-w-full cursor-pointer flex-col gap-6 self-start rounded-12 border border-line bg-lit p-8 text-left hover:border-line-strong"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- signed middleware URL */}
+          <img
+            src={link.url}
+            alt={attachment.altText}
+            onError={onImageError}
+            className="max-h-500 w-auto max-w-full"
+          />
+          <span className="text-12 text-meta">
+            {attachment.diagramKind}
+            {attachment.cacheHit && ` · ${t("attachment.cached")}`}
+          </span>
+        </button>
+      )}
+      <LinkNotice renewing={link.renewing} failure={failure} />
       {open && (
         <Modal
           open
@@ -57,19 +113,15 @@ function Diagram({ attachment }: { attachment: DiagramAttachment }) {
           }
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- signed middleware URL */}
-          <img
-            src={attachment.url}
-            alt={attachment.altText}
-            className="w-full"
-          />
+          <img src={link.url} alt={attachment.altText} className="w-full" />
         </Modal>
       )}
-    </>
+    </Stack>
   );
 }
 
 /** Size in the largest unit that keeps it readable. */
-function useFileSize() {
+export function useFileSize() {
   const format = useFormatter();
   return (bytes: number) => {
     if (bytes < 1024) return `${bytes} B`;
@@ -81,49 +133,56 @@ function useFileSize() {
   };
 }
 
+function FileRow({ file }: { file: OutgoingFileAttachment }) {
+  const t = useTranslations("workbench");
+  const fileSize = useFileSize();
+  const link = useRenewableFileLink(file.url);
+  return (
+    <Stack gap={6}>
+      <ListRow
+        title={file.altText}
+        subtitle={[
+          fileExtension(file.altText) || file.mediaType,
+          file.sizeBytes ? fileSize(file.sizeBytes) : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+        trailing={
+          <TextLink
+            href={link.url}
+            external
+            icon="download"
+            onClick={openFresh(link)}
+          >
+            {t("attachment.download")}
+          </TextLink>
+        }
+      />
+      <LinkNotice renewing={link.renewing} failure={link.failure} />
+    </Stack>
+  );
+}
+
 /**
- * Signed links lapse after about 15 minutes and cannot be renewed here, so an
- * older turn says that instead of offering a dead link as if it worked.
+ * Diagram images and file rows under an answer. Their links are signed and
+ * expire (ADR-0137); an older message renews them through the kernel
+ * (`POST /v1/files/renew`, ADR-0266) instead of showing a dead link.
  */
 export function Attachments({
   images,
   files,
-  finishedAt,
 }: {
   images?: readonly DiagramAttachment[];
   files?: readonly OutgoingFileAttachment[];
-  finishedAt?: number;
 }) {
-  const t = useTranslations("workbench");
-  const now = useNow(60_000);
-  const fileSize = useFileSize();
-  const stale =
-    finishedAt !== undefined &&
-    now !== null &&
-    now - finishedAt > SIGNED_LINK_TTL_MS;
   return (
     <Stack gap={8}>
       {images?.map((image, index) => (
         <Diagram key={`${image.url}-${index}`} attachment={image} />
       ))}
       {files?.map((file, index) => (
-        <ListRow
-          key={`${file.url}-${index}`}
-          title={file.altText}
-          subtitle={[
-            fileExtension(file.altText) || file.mediaType,
-            file.sizeBytes ? fileSize(file.sizeBytes) : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-          trailing={
-            <TextLink href={file.url} external icon="download">
-              {t("attachment.download")}
-            </TextLink>
-          }
-        />
+        <FileRow key={`${file.url}-${index}`} file={file} />
       ))}
-      {stale && <Hint>{t("attachment.expired")}</Hint>}
     </Stack>
   );
 }

@@ -135,7 +135,6 @@ export function PluginsTab({ slug }: { slug: string }) {
           slug={slug}
           plugins={plugins.data.plugins}
           catalog={catalog.data.items}
-          isFallback={plugins.data.fallback}
           locked={busy !== null}
           onSaved={plugins.reload}
         />

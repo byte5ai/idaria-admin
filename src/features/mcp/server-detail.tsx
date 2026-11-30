@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
+import { useState } from "react";
 
 import {
   Code,
@@ -25,6 +26,7 @@ import { useResource } from "@/lib/use-resource";
 import { type DiscoverNotice, flowSteps, safeHttpUrl } from "./mcp-lib";
 import { ServerAuth, ServerDelegation } from "./server-auth";
 import { ServerConfig } from "./server-config";
+import { ServerHeaders } from "./server-headers";
 import { ServerTools } from "./server-tools";
 
 function Provenance({ server }: { server: McpServerNode }) {
@@ -72,6 +74,8 @@ export function ServerDetail({
 }) {
   const t = useTranslations("mcp");
   const format = useFormatter();
+  // Headers can add config placeholders, so a save remounts the config pane.
+  const [configKey, setConfigKey] = useState(0);
   const auth = useResource(() => getMcpAuthStatus(server.id), [server.id]);
   const status = auth.data;
   const unauthorized = Boolean(status?.protected && !status.connected);
@@ -196,7 +200,16 @@ export function ServerDetail({
         </Stack>
       </Pane>
 
+      <ServerHeaders
+        server={server}
+        onSaved={async () => {
+          setConfigKey((key) => key + 1);
+          await onChanged();
+        }}
+      />
+
       <ServerConfig
+        key={configKey}
         serverId={server.id}
         missing={notice?.kind === "config" ? notice.missing : []}
         onSaved={async () => {

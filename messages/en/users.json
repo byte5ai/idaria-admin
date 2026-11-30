@@ -49,7 +49,10 @@
     "new_password": "New password",
     "new_password_hint": "At least 8 characters. Ends all sessions. The user is not notified, pass it on securely.",
     "active": "Active",
-    "active_hint": "Disabling ends all sessions at once."
+    "active_hint": "Disabling ends all sessions at once.",
+    "idaria_user_id": "idaria user id:",
+    "idaria_user_id_hint": "use it for the memory purge (axis User).",
+    "idaria_user_id_none": "No idaria user id yet: the account has not signed in yet."
   },
   "self": {
     "no_disable": "You cannot disable yourself. Another admin has to do that.",
@@ -65,7 +68,9 @@
     "text": "Irreversible. The audit entry stays.",
     "confirm_title": "Delete {email}?",
     "confirm_text": "The account is gone at once and cannot be restored. The audit entry stays.",
-    "acknowledge": "I understand that this cannot be undone."
+    "acknowledge": "I understand that this cannot be undone.",
+    "confirm_text_routines": "The account is gone at once and cannot be restored. Its {count, plural, one {# routine is} other {# routines are}} deleted with it. The audit entry stays.",
+    "confirm_text_routines_unknown": "The account is gone at once and cannot be restored. Its routines could not be counted; any it owns are deleted with it. The audit entry stays."
   },
   "create": {
     "title": "Add user",

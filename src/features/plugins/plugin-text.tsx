@@ -258,11 +258,11 @@ export function useStoreErrorText(): (error: unknown) => string | undefined {
       code,
       stringParams(body.params),
       body.message ?? code,
-      (key, values) =>
-        t(
-          `upload_error.${key.replace(/[A-Z]/g, (char) => `_${char.toLowerCase()}`)}`,
-          values,
-        ),
+      (key, values) => {
+        const path = `upload_error.${key.replace(/[A-Z]/g, (char) => `_${char.toLowerCase()}`)}`;
+        // A code without a sentence keeps the server's own message.
+        return t.has(path) ? t(path, values) : (body.message ?? code);
+      },
     );
   };
 }

@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Nutzung und Kosten",
-    "description": "Tokens und Kosten aller LLM-Aufrufe: Orchestrator, Sub-Agents, Builder, Plugins und Hintergrundaufgaben. Immer in USD.",
+    "description": "Tokens und Kosten aller LLM-Aufrufe: Orchestrator, Sub-Agents, Builder, Plugins und Hintergrundaufgaben. Das Hauptbuch führt USD; die Euro-Ansicht rechnet zum EZB-Kurs um.",
     "range": "Zeitraum"
   },
   "situation": {
@@ -29,7 +29,9 @@
     "cache": "Cache-Trefferquote",
     "cache_hint": "Anteil Input aus dem Cache",
     "tokens": "Tokens",
-    "tokens_hint": "rein / raus"
+    "tokens_hint": "rein / raus",
+    "cache_savings": "Cache-Ersparnis",
+    "cache_savings_hint": "Ohne Cache: {uncached}"
   },
   "chart": {
     "title_day": "Kosten pro Tag",
@@ -70,10 +72,15 @@
     "reference": "Abo-Äquivalent",
     "no_price": "Preis unbekannt",
     "partly_unpriced": "{count} Aufrufe ohne Preis",
-    "cache_hint": "lesen / schreiben"
+    "cache_hint": "lesen / schreiben",
+    "cache_savings": "Cache-Ersparnis {saving}"
   },
   "group": {
     "builder": "Builder ({count, plural, one {# Entwurf} other {# Entwürfe}})",
     "other": "Sonstige ({count, plural, one {# Quelle} other {# Quellen}})"
+  },
+  "currency": {
+    "label": "Währung",
+    "converted": "{usd} · EZB-Kurs vom {date}"
   }
 }

@@ -1,10 +1,8 @@
 // -----------------------------------------------------------------------------
-// Agent-Builder types. Mirrors middleware/src/plugins/builder/types.ts +
+// Plugin Builder types. Mirrors middleware/src/plugins/builder/types.ts +
 // middleware/src/routes/builder*.ts response shapes.
 // Keep in sync manually until the admin API gets a shared type package.
 // -----------------------------------------------------------------------------
-
-import type { PersonaConfig } from "./persona-types";
 
 export type DraftStatus = "draft" | "published" | "archived";
 
@@ -143,8 +141,22 @@ export interface ToolTestCase {
 export interface SetupField {
   key: string;
   label?: string;
+  label_localized?: { en: string; de: string };
   description?: string;
-  type?: "string" | "secret" | "url" | "number" | "boolean" | "oauth";
+  help?: string;
+  help_localized?: { en: string; de: string };
+  enum_labels?: Record<string, { en: string; de: string }>;
+  type?:
+    | "string"
+    | "secret"
+    | "url"
+    | "number"
+    | "integer"
+    | "boolean"
+    | "oauth"
+    | "enum"
+    | "host_list"
+    | "json_file";
   required?: boolean;
   /** Spec 005 (#371) — for `type: 'oauth'` fields: the oauth_providers[].id
    *  this field connects through, plus the requested scopes. */
@@ -169,8 +181,17 @@ export interface OAuthProvider {
   client_secret_field: string;
 }
 
+/** Manifest kind of a Plugin Builder plugin (spec 2042 §5.10): the Plugin
+ *  Builder generates capability plugins only. */
+export type BuilderPluginKind = "integration" | "tool";
+
 export interface AgentSpecSkeleton {
+  /** Boilerplate id: `integration` | `tool`. Drafts stored before #2049 may
+   *  still carry `agent-integration` / `agent-pure-llm`; see
+   *  `normalizeTemplateId` in `store/builder/[id]/_components/pluginKind.ts`. */
   template?: string;
+  /** Manifest kind. Absent = derived (see `effectivePluginKind`). */
+  kind?: BuilderPluginKind;
   id: string;
   name: string;
   version: string;
@@ -186,7 +207,6 @@ export interface AgentSpecSkeleton {
   domain: string;
   depends_on: string[];
   tools: ToolSpec[];
-  skill: { role: string; tonality?: string };
   setup_fields: SetupField[];
   /** Spec 005 (#371) — declarative OAuth-provider descriptors. Optional;
    *  defaults to [] in spec. Mirrors middleware AgentSpecSkeleton. */
@@ -211,21 +231,13 @@ export interface AgentSpecSkeleton {
   builder_settings?: { auto_fix_enabled: boolean };
   /** B.11-6: Operator-promoted tool-test records. */
   test_cases?: ToolTestCase[];
-  /** Phase-1 Kemia: optional response-quality block (sycophancy +
-   *  boundary presets / custom lines). Mirrors middleware
-   *  QualityConfigSchema. */
-  quality?: QualityConfig;
-  /** Phase-3 Kemia (OB-67): optional persona block (template + 12 axes
-   *  0–100 + custom_notes). Mirrors middleware PersonaConfigSchema —
-   *  see personaTypes.ts for the canonical TS-shape used by the
-   *  Browser-View. */
-  persona?: PersonaConfig;
 }
 
 export interface TranscriptEntry {
   role: "user" | "assistant";
   content: string;
   timestamp: number;
+  status?: "declined";
 }
 
 export interface Draft extends DraftSummary {
@@ -256,6 +268,31 @@ export type JsonPatch =
 
 export type SpecBusCause = "agent" | "user";
 
+/** Per-tool runtime-smoke outcome. Mirror of `ToolSmokeStatus` in
+ *  middleware/src/plugins/builder/runtimeSmoke.ts (ADR-0232). */
+export type RuntimeSmokeToolStatus =
+  | "ok"
+  | "auth_rejected"
+  | "skipped"
+  | "timeout"
+  | "threw"
+  | "validation_failed";
+
+export type RuntimeSmokeReason =
+  | "ok"
+  | "writes_skipped"
+  | "activate_failed"
+  | "tool_failures"
+  | "no_tools"
+  | "admin_route_schema_violation"
+  | "ui_route_render_failed";
+
+/** ADR-0232 — a tool fails the smoke unless its handler ran cleanly, the
+ *  upstream refused the stub credentials, or it was skipped as a write. */
+export function isSmokeToolFailure(status: RuntimeSmokeToolStatus): boolean {
+  return status !== "ok" && status !== "auth_rejected" && status !== "skipped";
+}
+
 export type SpecBusEvent =
   | { type: "spec_patch"; patches: JsonPatch[]; cause: SpecBusCause }
   | { type: "slot_patch"; slotKey: string; source: string; cause: SpecBusCause }
@@ -268,8 +305,12 @@ export type SpecBusEvent =
       type: "build_status";
       phase: "building" | "ok" | "failed";
       buildN?: number;
+      templateId?: string;
       reason?: string;
       errorCount?: number;
+      /** #1809 — only with `ok`: the build compiled, but the preview waits
+       *  for a test credential for this setup key. Not a failed build. */
+      missingSetupKey?: string;
       /** Structured tsc errors (per-file, per-line) — used by the Slot
        *  editor to hang Monaco markers on the exact source lines. Mirrors
        *  the BuildErrorRow shape so the Preview-pane and the Slot-editor
@@ -300,11 +341,11 @@ export type SpecBusEvent =
       type: "runtime_smoke_status";
       phase: "running" | "ok" | "failed";
       buildN: number;
-      reason?: "ok" | "activate_failed" | "tool_failures" | "no_tools";
+      reason?: RuntimeSmokeReason;
       activateError?: string;
       results?: ReadonlyArray<{
         toolId: string;
-        status: "ok" | "timeout" | "threw" | "validation_failed";
+        status: RuntimeSmokeToolStatus;
         durationMs: number;
         errorMessage?: string;
       }>;
@@ -387,6 +428,7 @@ export interface InstallSuccess {
   publishedAgentId: string;
   version: string;
   packageBytes: number;
+  activated?: true;
 }
 
 export type InstallFailureReason =
@@ -398,6 +440,7 @@ export type InstallFailureReason =
   | "conflict"
   | "too_large"
   | "manifest_invalid"
+  | "activation_failed"
   | "ingest_failed";
 
 export interface InstallFailure {
@@ -411,6 +454,30 @@ export interface InstallFailure {
 }
 
 export type InstallResponse = InstallSuccess | InstallFailure;
+
+export interface BuilderInstallManifest {
+  pluginId: string;
+  version: string;
+  fingerprint: string;
+  manifest: Record<string, unknown>;
+  generatedFeatures: { external_reads: unknown[]; ui_routes: unknown[] };
+  installedVersion: string | null;
+  installedManifest: Record<string, unknown> | null;
+  installedManifestFingerprint: string | null;
+}
+
+export interface BuilderInstallOptions {
+  review: {
+    fingerprint: string;
+    installed: { version: string | null; manifestFingerprint: string | null };
+  };
+  allowDowngrade?: true;
+  downgradeConfirmation?: {
+    pluginId: string;
+    fromVersion: string;
+    toVersion: string;
+  };
+}
 
 // -----------------------------------------------------------------------------
 // Boilerplate types — GET /drafts/:id/types (B.6-11).
@@ -505,6 +572,7 @@ export interface TemplateSlotsResponse {
 
 export type PreviewStreamEvent =
   | { type: "chat_message"; role: "user" | "assistant"; text: string }
+  | { type: "turn_declined"; turnId: string }
   | { type: "tool_use"; useId: string; toolId: string; input: unknown }
   | {
       type: "tool_result";
@@ -519,7 +587,10 @@ export type PreviewStreamEvent =
       type: "build_status";
       phase: "building" | "ok" | "failed";
       buildN?: number;
+      templateId?: string;
       reason?: string;
+      /** #1809 — `ok` whose preview waits for this test credential. */
+      missingSetupKey?: string;
       errors?: ReadonlyArray<BuildErrorRow>;
       codegenIssues?: ReadonlyArray<CodegenIssueRow>;
     }

@@ -5,41 +5,69 @@ import { useMemo, useState } from "react";
 
 import {
   Button,
-  ConfirmAction,
   ErrorBlock,
   Field,
   Hint,
   InlineNotice,
   Pane,
-  Row,
   Select,
   Stack,
   TextInput,
-  TextLink,
 } from "@/components/ui";
 import {
   type OperatorAgentDto,
-  rehydrateFallback,
   resolveAgentForChannel,
   type ResolveChannelResponse,
-  setFallbackAgent,
+  setInstanceDefaultAgent,
 } from "@/lib/core/agents";
+import { ApiError } from "@/lib/core/api";
+
+import type { BroadReachGuard } from "../shared/broad-reach";
+import { defaultEntryRefusalOf } from "./default-agents";
+
+const HTTP_CONFLICT = 409;
 
 const NONE = "__none";
 
 export function StandardPane({
   agents,
-  fallbackSlug,
+  defaultSlug,
   locked,
   run,
+  guard,
 }: {
   agents: readonly OperatorAgentDto[];
-  fallbackSlug: string | null;
+  defaultSlug: string | null;
   locked: boolean;
-  run: (op: () => Promise<unknown>) => Promise<boolean>;
+  run: (
+    op: () => Promise<unknown>,
+    whatOf?: (cause: unknown) => string | undefined,
+  ) => Promise<boolean>;
+  guard: BroadReachGuard;
 }) {
   const t = useTranslations("orchestrators");
-  const [receipt, setReceipt] = useState<string | null>(null);
+  const ti = useTranslations("agents_index");
+
+  /** The instance entry's 409: a named refusal, or the general sentence. */
+  function refusalText(cause: unknown): string | undefined {
+    const code = defaultEntryRefusalOf(cause);
+    if (code) return ti(`default_entry.refusal.${code}`);
+    return cause instanceof ApiError && cause.status === HTTP_CONFLICT
+      ? ti("default_entry.instance_refused")
+      : undefined;
+  }
+
+  function choose(value: string) {
+    const slug = value === NONE ? null : value;
+    const name = agents.find((agent) => agent.slug === slug)?.name ?? "";
+    void run(
+      () =>
+        guard(name, (confirm) =>
+          setInstanceDefaultAgent(slug, { confirmBroadReach: confirm }),
+        ),
+      refusalText,
+    );
+  }
 
   const options = useMemo(
     () => [
@@ -56,48 +84,14 @@ export function StandardPane({
 
   return (
     <Pane title={t("standard.title")} pad={18} gap={12}>
-      <Stack>
-        <Field label={t("standard.label")} hint={t("standard.hint")}>
-          <Select
-            value={fallbackSlug ?? NONE}
-            options={options}
-            disabled={locked}
-            onChange={(value) =>
-              void run(() => setFallbackAgent(value === NONE ? null : value))
-            }
-          />
-        </Field>
-        {fallbackSlug && (
-          <Row>
-            <ConfirmAction
-              level={1}
-              title={t("standard.rehydrate_title")}
-              confirmLabel={t("standard.rehydrate_confirm")}
-              confirmVariant="primary"
-              onConfirm={() =>
-                rehydrateFallback().then((result) => {
-                  setReceipt(
-                    t("standard.rehydrate_done", {
-                      attached: result.attached,
-                      requested: result.requested,
-                    }),
-                  );
-                  return run(() => Promise.resolve());
-                })
-              }
-              trigger={({ start }) => (
-                <TextLink onClick={locked ? undefined : start}>
-                  {t("standard.rehydrate")}
-                </TextLink>
-              )}
-            >
-              {t("standard.rehydrate_body")}
-            </ConfirmAction>
-            <Hint>{t("standard.rehydrate_hint")}</Hint>
-          </Row>
-        )}
-        {receipt && <Hint>{receipt}</Hint>}
-      </Stack>
+      <Field label={t("standard.label")} hint={t("standard.hint")}>
+        <Select
+          value={defaultSlug ?? NONE}
+          options={options}
+          disabled={locked}
+          onChange={choose}
+        />
+      </Field>
     </Pane>
   );
 }
@@ -138,6 +132,7 @@ export function RoutingTestPane({
   locked: boolean;
 }) {
   const t = useTranslations("orchestrators");
+  const ti = useTranslations("agents_index");
   const [type, setType] = useState("");
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
@@ -215,7 +210,15 @@ export function RoutingTestPane({
               </span>
             </div>
           ) : (
-            <InlineNotice tone="warn" title={t("routing.no_match")} />
+            <InlineNotice tone="warn" title={t("routing.no_match")}>
+              {result.notice?.text && (
+                // The system notice as the sender would get it, untranslated.
+                <Stack gap={2}>
+                  <Hint>{ti("routing.notice_label")}</Hint>
+                  <span>{result.notice.text}</span>
+                </Stack>
+              )}
+            </InlineNotice>
           ))}
         {error !== undefined && <ErrorBlock error={error} />}
       </Stack>

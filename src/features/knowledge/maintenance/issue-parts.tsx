@@ -122,7 +122,7 @@ export function ResolvedFacts({
           {resolvedBy ? (nameOf(resolvedBy) ?? resolvedBy) : "–"}
         </Fact>
       </FactGrid>
-      <Hint>{t(`resolved.read_only_${status}`)}</Hint>
+      {status !== "open" && <Hint>{t(`resolved.read_only_${status}`)}</Hint>}
     </Stack>
   );
 }
