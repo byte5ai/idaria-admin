@@ -25,6 +25,7 @@ import { McpAuthCard } from "./mcp-auth-card";
 import { MessageFooter } from "./message-footer";
 import { NudgeList } from "./nudge-list";
 import { RecalledContext } from "./recalled-context";
+import { SpeakerLine } from "./speaker-line";
 import { ToolTrace } from "./tool-trace";
 import { TurnMeta } from "./turn-meta";
 import { TurnFailed, TurnIncomplete, VerifierBlocked } from "./turn-notices";
@@ -33,7 +34,8 @@ type AssistantMessageProps = {
   message: ChatMessage;
   /** A turn runs in this chat, or sessions are still loading. */
   disabled: boolean;
-  onChoose: (value: string) => void;
+  /** `displayText` is what the transcript keeps instead of `value` (#1953). */
+  onChoose: (value: string, displayText?: string) => void;
   /** Only the last regular answer to a typed question can be resized. */
   onResize?: (level: AnswerVerbosity) => void;
   onStop: () => void;
@@ -97,6 +99,7 @@ function AssistantMessageRow({
 
   return (
     <div className="flex min-w-0 flex-col gap-18">
+      {message.speaker && <SpeakerLine speaker={message.speaker} />}
       <TurnMeta message={message} />
       {message.recalledContext && (
         <RecalledContext recalled={message.recalledContext} />
@@ -174,7 +177,6 @@ function AssistantMessageRow({
         <Attachments
           images={message.attachments}
           files={message.fileAttachments}
-          finishedAt={message.finishedAt}
         />
       )}
       {(message.followUpOptions?.length ?? 0) > 0 && (

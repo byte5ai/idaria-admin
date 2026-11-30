@@ -3,38 +3,80 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-import {
-  Code,
-  Hint,
-  Select,
-  Skeleton,
-  Status,
-  TextLink,
-} from "@/components/ui";
-import type { EnabledAgentDto, EnabledAgentsListDto } from "@/lib/core/agents";
+import { Hint, Select, Skeleton, Status, TextLink } from "@/components/ui";
+import type {
+  AgentDirectoryEntry,
+  AvailableAgents,
+} from "@/lib/core/available-agents";
 import type { Resource } from "@/lib/use-resource";
 
-function agentDescription(
-  agent: EnabledAgentDto,
-  isDefault: boolean,
-  t: ReturnType<typeof useTranslations>,
-): string {
-  return [
-    agent.name,
-    agent.description,
-    t("orchestrator.privacy", { profile: agent.privacy_profile }),
-    isDefault ? t("orchestrator.default") : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+import { AgentAvatar } from "./agent-avatar";
+import { defaultNoticeKey } from "./chat-send";
+
+/** A pinned agent that left the directory is still shown, by its slug. */
+function entryFor(
+  slug: string,
+  agents: readonly AgentDirectoryEntry[],
+): AgentDirectoryEntry {
+  return (
+    agents.find((agent) => agent.slug === slug) ?? {
+      slug,
+      name: slug,
+      avatarUrl: null,
+      shortDescription: null,
+      archetype: "standard",
+      reach: null,
+      isDefault: false,
+    }
+  );
+}
+
+function AgentName({ agent }: { agent: AgentDirectoryEntry }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-8">
+      <AgentAvatar name={agent.name} url={agent.avatarUrl} />
+      <span className="overflow-hidden text-ellipsis whitespace-nowrap">
+        {agent.name}
+      </span>
+    </span>
+  );
+}
+
+/** Read-only: the pinned agent, or the only one there is. */
+function FixedAgent({
+  agent,
+  label,
+  hint,
+}: {
+  agent: AgentDirectoryEntry;
+  label: string;
+  hint: string;
+}) {
+  return (
+    <span
+      className="inline-flex items-center gap-8 text-13 leading-[1.45] text-meta"
+      title={hint}
+    >
+      {label}
+      <Link
+        href={`/agents/orchestrators/${encodeURIComponent(agent.slug)}`}
+        className="text-14 text-ink"
+      >
+        <AgentName agent={agent} />
+      </Link>
+      <span className="sr-only">{hint}</span>
+    </span>
+  );
 }
 
 function Picker({
   agents,
+  pinned,
   selected,
   onSelect,
 }: {
-  agents: Resource<EnabledAgentsListDto>;
+  agents: Resource<AvailableAgents>;
+  pinned: string | undefined;
   selected: string | undefined;
   onSelect: (slug: string) => void;
 }) {
@@ -50,24 +92,62 @@ function Picker({
     );
   }
   if (!agents.data) return <Skeleton height={12} width={160} />;
-  if (agents.data.agents.length <= 1) return null;
+  const list = agents.data.agents;
+  if (pinned) {
+    return (
+      <FixedAgent
+        agent={entryFor(pinned, list)}
+        label={t("orchestrator.pinned")}
+        hint={t("orchestrator.pinned_hint")}
+      />
+    );
+  }
+  const notice = agents.data.defaultNotice
+    ? t(`orchestrator.notice.${defaultNoticeKey(agents.data.defaultNotice)}`)
+    : null;
+  if (list.length === 0) {
+    return (
+      <span className="inline-flex flex-wrap items-center gap-8">
+        <Hint>{notice ?? t("orchestrator.none")}</Hint>
+        <TextLink href="/agents/orchestrators">
+          {t("orchestrator.open_list")}
+        </TextLink>
+      </span>
+    );
+  }
+  const only = list.length === 1 ? list[0] : undefined;
+  if (only) {
+    return (
+      <FixedAgent
+        agent={only}
+        label={t("orchestrator.only")}
+        hint={t("orchestrator.only_hint")}
+      />
+    );
+  }
   return (
-    <Select
-      aria-label={t("orchestrator.label")}
-      className="w-240"
-      value={selected ?? agents.data.default_slug ?? undefined}
-      onChange={onSelect}
-      options={agents.data.agents.map((agent) => ({
-        value: agent.slug,
-        label: agent.slug,
-        mono: true,
-        description: agentDescription(
-          agent,
-          agent.slug === agents.data?.default_slug,
-          t,
-        ),
-      }))}
-    />
+    <span className="inline-flex flex-wrap items-center gap-8">
+      <Select
+        aria-label={t("orchestrator.label")}
+        className="w-260"
+        value={selected}
+        placeholder={t("orchestrator.choose")}
+        onChange={onSelect}
+        options={list.map((agent) => ({
+          value: agent.slug,
+          label: <AgentName agent={agent} />,
+          text: agent.name,
+          description:
+            [
+              agent.shortDescription,
+              agent.isDefault ? t("orchestrator.default") : null,
+            ]
+              .filter(Boolean)
+              .join(" · ") || undefined,
+        }))}
+      />
+      {!selected && notice && <Hint>{notice}</Hint>}
+    </span>
   );
 }
 
@@ -82,9 +162,10 @@ export function ChatHeader({
   /** Popover: the frame already says what this is. */
   compact?: boolean;
   title: string;
-  /** Set after the first turn: the session stays bound to this orchestrator. */
+  /** Set after the first turn: the session stays bound to this agent. */
   pinned: string | undefined;
-  agents: Resource<EnabledAgentsListDto>;
+  /** The agents available to this person in the web chat (`channel=web`). */
+  agents: Resource<AvailableAgents>;
   selected: string | undefined;
   onSelect: (slug: string) => void;
 }) {
@@ -94,22 +175,12 @@ export function ChatHeader({
       <span className="min-w-0 overflow-hidden text-18 font-medium text-ellipsis whitespace-nowrap text-ink">
         {title}
       </span>
-      {pinned ? (
-        <span
-          className="text-13 leading-[1.45] text-meta"
-          title={t("orchestrator.pinned_hint")}
-        >
-          {t("orchestrator.pinned")}{" "}
-          <Link href={`/agents/orchestrators/${encodeURIComponent(pinned)}`}>
-            <Code size={12} color="text">
-              {pinned}
-            </Code>
-          </Link>
-          <span className="sr-only">{t("orchestrator.pinned_hint")}</span>
-        </span>
-      ) : (
-        <Picker agents={agents} selected={selected} onSelect={onSelect} />
-      )}
+      <Picker
+        agents={agents}
+        pinned={pinned}
+        selected={selected}
+        onSelect={onSelect}
+      />
       {!compact && (
         <>
           <span className="flex-1" />

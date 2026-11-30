@@ -34,9 +34,20 @@
     "label": "Orchestrator für den ersten Turn",
     "pinned": "angeheftet an",
     "pinned_hint": "Die Sitzung ist angeheftet. Umhängen geht über Orchestrator, Drain.",
-    "privacy": "Datenschutzprofil {profile}",
     "default": "Standard",
-    "unavailable": "Orchestrator-Liste nicht verfügbar."
+    "unavailable": "Orchestrator-Liste nicht verfügbar.",
+    "only": "Orchestrator",
+    "only_hint": "Das ist der einzige Orchestrator, der dir hier zur Verfügung steht.",
+    "choose": "Orchestrator wählen",
+    "none": "Hier steht dir kein Orchestrator zur Verfügung.",
+    "open_list": "Orchestratoren öffnen",
+    "notice": {
+      "no_agent": "Hier ist dir kein Orchestrator zugeordnet. Bitte einen Admin, einen freizugeben.",
+      "agent_not_available": "Der Standard-Orchestrator steht dir hier nicht zur Verfügung.",
+      "agent_disabled": "Der Standard-Orchestrator ist ausgeschaltet.",
+      "agent_deleted": "Der Standard-Orchestrator existiert nicht mehr.",
+      "generic": "Hier gibt es keinen Standard-Orchestrator. Wähle einen, um zu starten."
+    }
   },
   "recovery": {
     "none_title": "Es läuft kein Orchestrator",
@@ -45,7 +56,8 @@
     "unavailable_title": "Der Orchestrator dieser Sitzung ist nicht mehr verfügbar",
     "unavailable_body": "<slug></slug> wurde gelöscht oder deaktiviert. Wie soll diese Sitzung weiterlaufen?",
     "rebind": "An Standard neu binden",
-    "delete_body": "Die Sitzung wird gelöscht. Das lässt sich nicht rückgängig machen."
+    "delete_body": "Die Sitzung wird gelöscht. Das lässt sich nicht rückgängig machen.",
+    "replaced_body": "<slug></slug> ist jetzt ein anderer Orchestrator. Der, mit dem diese Sitzung begonnen wurde, wurde gelöscht, deshalb erreicht sie ihn nicht mehr. Neu binden oder löschen."
   },
   "empty": {
     "title": "Stell dem Orchestrator eine Frage. Die Antwort kommt live, mit allen Tool-Aufrufen.",
@@ -268,13 +280,20 @@
     "secret_hint": "Bei der Eingabe verborgen — an den Server geht der Wert unverändert.",
     "warning": "Was du hier eingibst, geht an den externen Server „{server}“. Gib nur Daten ein, die dieser Server bekommen darf.",
     "submit": "An Server senden",
-    "sent": "Eingaben an den externen Server gesendet."
+    "sent": "Eingaben an den externen Server gesendet.",
+    "sent_fields": "An „{server}“ gesendet: {fields}",
+    "sent_empty": "An „{server}“ gesendet, keine Felder ausgefüllt."
   },
   "attachment": {
     "enlarge": "{name} groß anzeigen",
     "cached": "zwischengespeichert",
     "download": "Herunterladen",
-    "expired": "Signierte Links verfallen nach rund 15 Minuten und lassen sich hier nicht erneuern."
+    "renew": {
+      "renewing": "Dieser Link ist abgelaufen und wird erneuert.",
+      "too_old": "Dieser Datei-Link ist zu alt, um ihn zu erneuern. Fordere die Datei neu an.",
+      "unavailable": "Diese Datei lässt sich hier nicht mehr erneuern, das Plugin, das sie erzeugt hat, ist nicht aktiv. Fordere die Datei neu an.",
+      "failed": "Der Datei-Link ließ sich nicht erneuern. Lade den Chat neu oder fordere die Datei neu an."
+    }
   },
   "follow_up": {
     "title": "Nächste Varianten"
@@ -458,5 +477,38 @@
     "private_blocks": "'<private>'-Blöcke entfernt",
     "hint_tags": "'<palaia-hint>'-Tags",
     "entities": "{count, plural, one {# verknüpfte Entität} other {# verknüpfte Entitäten}}"
+  },
+  "upload": {
+    "attach": "Dateien anhängen",
+    "attach_hint": "Dateien anhängen: Aufnahmen, PDFs, Tabellen, Dokumente, Bilder, je bis {maxMb} MB",
+    "list": "Angehängte Dateien",
+    "sent_list": "Mit dieser Nachricht gesendete Dateien",
+    "uploading": "wird hochgeladen",
+    "remove": "{name} entfernen",
+    "drop_hint": "Dateien hier ablegen, um sie anzuhängen.",
+    "wait": "Warte, bis alle Dateien hochgeladen sind.",
+    "error": {
+      "too_large": "zu groß",
+      "unsupported_type": "Dateityp nicht unterstützt",
+      "too_many": "zu viele Dateien für eine Nachricht",
+      "empty": "leere Datei",
+      "store_unavailable": "auf dieser Instanz ist kein Dateispeicher eingerichtet",
+      "chat_limit": "dieser Chat enthält bereits die maximale Anzahl Dateien",
+      "account_limit": "dein Konto enthält bereits die maximale Anzahl hochgeladener Dateien; lösche Chats mit Dateien, um Platz zu schaffen",
+      "content_mismatch": "der Dateiinhalt passt nicht zum Dateityp",
+      "no_account": "zum Hochladen mit einem Konto anmelden",
+      "failed": "Hochladen fehlgeschlagen",
+      "unknown_attachment": "Eine angehängte Datei gehört nicht mehr zu diesem Chat. Entferne sie und hänge sie erneut an."
+    }
+  },
+  "speaker": {
+    "system": "Systemhinweis",
+    "avatar_alt": "Avatar von {name}"
+  },
+  "routines": {
+    "delete_paused": "{count, plural, one {Die Routine {names} stellt in diese Sitzung zu und wird pausiert.} other {Die # Routinen {names} stellen in diese Sitzung zu und werden pausiert.}}",
+    "delete_unknown": "Die Routinen dieser Sitzung ließen sich nicht prüfen. Routinen, die hierher zustellen, werden pausiert.",
+    "reset_continue": "{count, plural, one {Die Routine {names} stellt weiter in diesen Chat zu.} other {Die # Routinen {names} stellen weiter in diesen Chat zu.}}",
+    "reset_unknown": "Die Routinen dieses Chats ließen sich nicht prüfen. Routinen, die hierher zustellen, laufen weiter."
   }
 }

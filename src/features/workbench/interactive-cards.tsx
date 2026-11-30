@@ -75,7 +75,11 @@ export function McpInputCard({
 }: {
   request: PendingMcpInput;
   disabled: boolean;
-  onSubmit: (message: string) => void;
+  /**
+   * The envelope goes to the server; `displayText` is what the chat shows and
+   * stores (#1953): field names only, never the values, which may be secret.
+   */
+  onSubmit: (message: string, displayText: string) => void;
 }) {
   const t = useTranslations("workbench");
   const [values, setValues] = useState<Record<string, string>>({});
@@ -94,7 +98,16 @@ export function McpInputCard({
       }),
     );
     setSubmitted(true);
-    onSubmit(formatMcpInputReply(request.correlationId, filled));
+    const names = Object.keys(filled);
+    onSubmit(
+      formatMcpInputReply(request.correlationId, filled),
+      names.length > 0
+        ? t("mcp_input.sent_fields", {
+            server: request.serverName,
+            fields: names.join(", "),
+          })
+        : t("mcp_input.sent_empty", { server: request.serverName }),
+    );
   };
 
   return (

@@ -13,7 +13,7 @@ import {
 } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { AnswerVerbosity } from "@/lib/core/agent-identity";
-import { listEnabledAgents } from "@/lib/core/agents";
+import { fetchAvailableAgents } from "@/lib/core/available-agents";
 import { hasNoTurns } from "@/lib/core/chat-proactive-merge";
 import {
   deriveTitle,
@@ -22,7 +22,9 @@ import {
   stripStaleInteractives,
 } from "@/lib/core/chat-sessions";
 import { useChatSessionsCtx } from "@/lib/core/chat-sessions-context";
+import type { UploadedFile } from "@/lib/core/chat-uploads";
 import { isStreamActive, useStreamStore } from "@/lib/core/stream-store";
+import { useComposerUploads } from "@/lib/core/use-composer-uploads";
 import { useStickToBottom } from "@/lib/core/use-stick-to-bottom";
 import { useResource } from "@/lib/use-resource";
 
@@ -34,17 +36,41 @@ import {
   isMcpInputReply,
   resizableQuestionFor,
 } from "./chat-model";
+import {
+  attachmentRefsOf,
+  firstTurnSlug,
+  messageUploadsOf,
+  titleSource,
+} from "./chat-send";
 import { Composer, type ResetResult } from "./composer";
+import { SentUploads } from "./composer-uploads";
 import { useSessionTitle } from "./session-list";
+import { ResetSessionBody } from "./session-routines";
 
 function UserMessage({ message }: { message: Message }) {
   const t = useTranslations("workbench");
+  const uploads = message.uploads ?? [];
   return (
-    <div className="max-w-[70%] self-end rounded-12 border border-line bg-lit px-14 py-10 text-15 wrap-anywhere whitespace-pre-wrap text-ink">
-      {isMcpInputReply(message.content) ? t("mcp_input.sent") : message.content}
+    <div className="flex max-w-[70%] flex-col items-end gap-6 self-end">
+      {uploads.length > 0 && <SentUploads uploads={uploads} />}
+      {message.content !== "" && (
+        <div className="rounded-12 border border-line bg-lit px-14 py-10 text-15 wrap-anywhere whitespace-pre-wrap text-ink">
+          {/* Transcripts from before #1953 hold the envelope itself. */}
+          {isMcpInputReply(message.content)
+            ? t("mcp_input.sent")
+            : message.content}
+        </div>
+      )}
     </div>
   );
 }
+
+type SendOptions = {
+  answerVerbosity?: AnswerVerbosity;
+  /** #1953 — shown and stored instead of `text` (an MCP reply's values). */
+  displayText?: string;
+  files?: readonly UploadedFile[];
+};
 
 function EmptyChat({ hydrating }: { hydrating: boolean }) {
   const t = useTranslations("workbench");
@@ -118,7 +144,10 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
   const sessionTitle = useSessionTitle();
   const chat = useChatSessionsCtx();
   const store = useStreamStore();
-  const agents = useResource(() => listEnabledAgents(), []);
+  const agents = useResource(
+    () => fetchAvailableAgents({ channel: "web" }),
+    [],
+  );
   const {
     activeId,
     activeSession,
@@ -129,6 +158,8 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
     refreshProactive,
   } = chat;
   const [selectedSlug, setSelectedSlug] = useState<string>();
+  // #2336 — the composer's files, bound to the chat they were attached in.
+  const uploads = useComposerUploads(activeId);
   const [resetResult, setResetResult] = useState<ResetResult | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { messages } = activeSession;
@@ -139,8 +170,11 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
   const record = store.get(activeId);
   const sending = isStreamActive(record);
   const noTurns = hasNoTurns(messages);
-  const defaultSlug = agents.data?.default_slug ?? undefined;
-  const selected = selectedSlug ?? defaultSlug;
+  const selected = firstTurnSlug(
+    selectedSlug,
+    agents.data?.defaultSlug,
+    agents.data?.agents ?? [],
+  );
   const pinned =
     activeSession.snapshot?.agentSlug ?? (noTurns ? undefined : selected);
 
@@ -150,27 +184,35 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
   }, [hydrating, activeId, refreshProactive]);
 
   const send = useCallback(
-    (text: string, answerVerbosity?: AnswerVerbosity): boolean => {
-      if (hydrating) return false;
+    (text: string, options: SendOptions = {}): boolean => {
+      const files = options.files ?? [];
+      if (hydrating || (!text && files.length === 0)) return false;
       const now = Date.now();
       const pendingId = newSessionId();
+      const shown = options.displayText ?? text;
       const started = store.startTurn({
         sessionId: activeId,
         pendingMessageId: pendingId,
         message: text,
         ...(noTurns && selected ? { agentSlug: selected } : {}),
-        ...(answerVerbosity ? { answerVerbosity } : {}),
+        ...(options.answerVerbosity
+          ? { answerVerbosity: options.answerVerbosity }
+          : {}),
+        ...(files.length > 0 ? { attachments: attachmentRefsOf(files) } : {}),
       });
       if (!started) return false;
       mutateById(activeId, (session) => ({
         ...session,
-        title: hasNoTurns(session.messages) ? deriveTitle(text) : session.title,
+        title: hasNoTurns(session.messages)
+          ? deriveTitle(titleSource(shown, files))
+          : session.title,
         messages: [
           ...stripStaleInteractives(session.messages),
           {
             id: newSessionId(),
             role: "user",
-            content: text,
+            content: shown,
+            ...(files.length > 0 ? { uploads: messageUploadsOf(files) } : {}),
             startedAt: now,
             finishedAt: now,
           },
@@ -192,7 +234,15 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
   );
 
   const stop = useCallback(() => store.abort(activeId), [activeId, store]);
-  const choose = useCallback((value: string) => void send(value), [send]);
+  const choose = useCallback(
+    (value: string, displayText?: string) =>
+      void send(value, displayText === undefined ? {} : { displayText }),
+    [send],
+  );
+  const sendTyped = useCallback(
+    (text: string, files: UploadedFile[]) => send(text, { files }),
+    [send],
+  );
 
   const discardAutoPromoted = useCallback(
     (messageId: string) => {
@@ -224,6 +274,8 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
   const noteEmpty = useCallback(() => setResetResult("empty"), []);
 
   const recovered = () => {
+    // The pick belonged to the dead pin (#2314).
+    setSelectedSlug(undefined);
     store.patch(activeId, {
       agentUnavailableSlug: undefined,
       agentUnavailableReason: undefined,
@@ -234,12 +286,17 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
     });
   };
 
-  const noOrchestrator =
-    record?.agentUnavailableReason === "no_agents_active" ||
-    (agents.data?.agents.length === 0 && !defaultSlug);
+  const addressed = pinned ?? selected;
+  const agentName =
+    agents.data?.agents.find((agent) => agent.slug === addressed)?.name ??
+    addressed ??
+    t("composer.default_agent");
+  const noOrchestrator = record?.agentUnavailableReason === "no_agents_active";
+  const unavailableReason = record?.agentUnavailableReason;
   const unavailable =
-    record?.agentUnavailableReason === "agent_unavailable"
-      ? (record.agentUnavailableSlug ?? "")
+    unavailableReason === "agent_unavailable" ||
+    unavailableReason === "agent_deleted"
+      ? (record?.agentUnavailableSlug ?? "")
       : undefined;
 
   return (
@@ -257,8 +314,12 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
         <AgentRecovery
           sessionId={activeId}
           slug={unavailable}
+          replaced={unavailableReason === "agent_deleted"}
           onRecovered={recovered}
-          onDelete={() => remove(activeId)}
+          onDelete={() => {
+            setSelectedSlug(undefined);
+            remove(activeId);
+          }}
         />
       )}
       <div className="relative flex min-h-0 flex-1 flex-col">
@@ -271,7 +332,9 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
         >
           {messages.length === 0 && <EmptyChat hydrating={hydrating} />}
           {messages.map((message, index) =>
-            message.role === "user" ? (
+            // #1896 — a deliberate NO_REPLY turn leaves no bubble.
+            message.silent === true &&
+            message.content === "" ? null : message.role === "user" ? (
               <UserMessage key={message.id} message={message} />
             ) : (
               <AssistantMessage
@@ -286,7 +349,8 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
                   resizableQuestionFor(messages, index) !== undefined
                     ? (level) => {
                         const question = resizableQuestionFor(messages, index);
-                        if (question) send(question, level);
+                        if (question)
+                          send(question, { answerVerbosity: level });
                       }
                     : undefined
                 }
@@ -304,12 +368,13 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
       </div>
       <Composer
         sessionId={activeId}
-        agentName={pinned ?? selected ?? t("composer.default_agent")}
+        agentName={agentName}
         sending={sending}
         hydrating={hydrating}
+        uploads={uploads}
         resetResult={resetResult}
         onResetNoteDone={clearResetResult}
-        onSend={send}
+        onSend={sendTyped}
         onStop={stop}
         resetControl={
           <ConfirmAction
@@ -326,9 +391,7 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
               />
             )}
           >
-            <span className="text-14 leading-[1.5] text-text">
-              {t("reset.body")}
-            </span>
+            <ResetSessionBody sessionId={activeId} body={t("reset.body")} />
           </ConfirmAction>
         }
       />
