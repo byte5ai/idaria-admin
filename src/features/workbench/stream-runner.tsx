@@ -19,6 +19,7 @@ import {
 } from "@/lib/core/stream-store";
 
 import type { ChatMessage, TurnError } from "./chat-model";
+import { classifyStreamRefusal } from "./chat-send";
 
 const PROVIDER_KEYS: Record<string, string> = {
   errorProviderAuth: "error.provider_auth",
@@ -181,29 +182,31 @@ async function failedResponseText(
   if (!contentType.includes("application/json")) {
     return body || t("error.proxy", { status: res.status });
   }
-  let parsed: { error?: string; message?: string; slug?: string } = {};
+  let parsed: Parameters<typeof classifyStreamRefusal>[1] = {};
   try {
     parsed = JSON.parse(body) as typeof parsed;
   } catch {
     return body || t("error.proxy", { status: res.status });
   }
-  if (res.status === 503 && parsed.error === "agent_unavailable") {
-    store.patch(sessionId, {
-      agentUnavailableSlug: parsed.slug ?? "",
-      agentUnavailableReason: "agent_unavailable",
-    });
-    return t("error.agent_unavailable");
+  const refusal = classifyStreamRefusal(res.status, parsed);
+  switch (refusal.kind) {
+    case "unavailable":
+      store.patch(sessionId, {
+        agentUnavailableSlug: refusal.slug,
+        agentUnavailableReason: refusal.reason,
+      });
+      return t("error.agent_unavailable");
+    case "no_agents":
+      store.patch(sessionId, {
+        agentUnavailableSlug: "",
+        agentUnavailableReason: "no_agents_active",
+      });
+      return t("error.no_agents_active");
+    case "unknown_attachment":
+      return t("upload.error.unknown_attachment");
+    case "message":
+      return refusal.text ?? t("error.proxy", { status: res.status });
   }
-  if (res.status === 503 && parsed.error === "no_agents_active") {
-    store.patch(sessionId, {
-      agentUnavailableSlug: parsed.slug ?? "",
-      agentUnavailableReason: "no_agents_active",
-    });
-    return t("error.no_agents_active");
-  }
-  return (
-    parsed.message ?? parsed.error ?? t("error.proxy", { status: res.status })
-  );
 }
 
 function parseLine(line: string): ChatStreamEvent | null {
@@ -293,6 +296,9 @@ async function runTurn(claim: ClaimedRequest, deps: DepsRef): Promise<void> {
       ...(request.agentSlug ? { agentSlug: request.agentSlug } : {}),
       ...(request.answerVerbosity
         ? { answerVerbosity: request.answerVerbosity }
+        : {}),
+      ...(request.attachments && request.attachments.length > 0
+        ? { attachments: request.attachments }
         : {}),
     }),
     signal,

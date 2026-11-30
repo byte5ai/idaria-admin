@@ -34,9 +34,20 @@
     "label": "Orchestrator for the first turn",
     "pinned": "pinned to",
     "pinned_hint": "This session is pinned. To move it, use Orchestrator, Drain.",
-    "privacy": "Privacy profile {profile}",
     "default": "Default",
-    "unavailable": "Orchestrator list not available."
+    "unavailable": "Orchestrator list not available.",
+    "only": "Orchestrator",
+    "only_hint": "This is the only orchestrator available to you here.",
+    "choose": "Choose an orchestrator",
+    "none": "No orchestrator is available to you here.",
+    "open_list": "Open orchestrators",
+    "notice": {
+      "no_agent": "No orchestrator is set up for you here. Ask an admin to make one available.",
+      "agent_not_available": "The default orchestrator is not available to you here.",
+      "agent_disabled": "The default orchestrator is switched off.",
+      "agent_deleted": "The default orchestrator no longer exists.",
+      "generic": "There is no default orchestrator here. Choose one to start."
+    }
   },
   "recovery": {
     "none_title": "No orchestrator is running",
@@ -45,7 +56,8 @@
     "unavailable_title": "This session’s orchestrator is no longer available",
     "unavailable_body": "<slug></slug> was deleted or disabled. How should this session continue?",
     "rebind": "Rebind to default",
-    "delete_body": "The session is deleted. This cannot be undone."
+    "delete_body": "The session is deleted. This cannot be undone.",
+    "replaced_body": "<slug></slug> is now a different orchestrator. The one this session was opened with was deleted, so it no longer reaches it. Rebind or delete it."
   },
   "empty": {
     "title": "Ask the orchestrator a question. The answer streams live, with every tool call.",
@@ -268,13 +280,20 @@
     "secret_hint": "Hidden while typing — the value is still sent to the server as entered.",
     "warning": "Whatever you enter is sent to the external server “{server}”. Only provide details you want that server to have.",
     "submit": "Send to server",
-    "sent": "Input sent to the external server."
+    "sent": "Input sent to the external server.",
+    "sent_fields": "Sent to “{server}”: {fields}",
+    "sent_empty": "Sent to “{server}”, no fields filled in."
   },
   "attachment": {
     "enlarge": "Show {name} large",
     "cached": "cached",
     "download": "Download",
-    "expired": "Signed links lapse after about 15 minutes and cannot be renewed here."
+    "renew": {
+      "renewing": "This link has expired and is being renewed.",
+      "too_old": "This file link is too old to renew. Ask for the file again.",
+      "unavailable": "This file can no longer be renewed here, the plugin that made it is not active. Ask for the file again.",
+      "failed": "The file link could not be renewed. Reload the chat or ask for the file again."
+    }
   },
   "follow_up": {
     "title": "Next variants"
@@ -458,5 +477,38 @@
     "private_blocks": "'<private>' blocks removed",
     "hint_tags": "'<palaia-hint>' tags",
     "entities": "{count, plural, one {# linked entity} other {# linked entities}}"
+  },
+  "upload": {
+    "attach": "Attach files",
+    "attach_hint": "Attach files: recordings, PDFs, spreadsheets, documents, images, up to {maxMb} MB each",
+    "list": "Attached files",
+    "sent_list": "Files sent with this message",
+    "uploading": "uploading",
+    "remove": "Remove {name}",
+    "drop_hint": "Drop files here to attach them.",
+    "wait": "Wait until all files are uploaded.",
+    "error": {
+      "too_large": "too large",
+      "unsupported_type": "file type not supported",
+      "too_many": "too many files for one message",
+      "empty": "empty file",
+      "store_unavailable": "no file storage configured on this instance",
+      "chat_limit": "this chat already holds the maximum number of files",
+      "account_limit": "your account already holds the maximum number of uploaded files; delete chats with files to free space",
+      "content_mismatch": "the file content does not match its type",
+      "no_account": "sign in with an account to upload",
+      "failed": "upload failed",
+      "unknown_attachment": "An attached file no longer belongs to this chat. Remove it and attach it again."
+    }
+  },
+  "speaker": {
+    "system": "System notice",
+    "avatar_alt": "Avatar of {name}"
+  },
+  "routines": {
+    "delete_paused": "{count, plural, one {The routine {names} delivers into this session and is paused.} other {The # routines {names} deliver into this session and are paused.}}",
+    "delete_unknown": "The routines of this session could not be checked. Any that deliver into it are paused.",
+    "reset_continue": "{count, plural, one {The routine {names} keeps delivering into this chat.} other {The # routines {names} keep delivering into this chat.}}",
+    "reset_unknown": "The routines of this chat could not be checked. Any that deliver into it keep running."
   }
 }

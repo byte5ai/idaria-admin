@@ -10,10 +10,17 @@ import {
 } from "react";
 
 import { IconButton, InlineNotice } from "@/components/ui";
+import { cn } from "@/lib/cn";
 import { steerActiveTurn } from "@/lib/core/api";
+import {
+  filesFromDataTransfer,
+  type UploadedFile,
+} from "@/lib/core/chat-uploads";
 import { isSendKey } from "@/lib/core/composer-keys";
+import type { ComposerUploads } from "@/lib/core/use-composer-uploads";
 
 import { STEER_MAX_LENGTH } from "./chat-model";
+import { AttachButton, ComposerUploadList } from "./composer-uploads";
 
 const NOTICE_MS = 4000;
 const PARTIAL_NOTICE_MS = 10_000;
@@ -66,11 +73,16 @@ function ResetNote({
   );
 }
 
+function hasFiles(event: { dataTransfer: DataTransfer }): boolean {
+  return event.dataTransfer.types.includes("Files");
+}
+
 export function Composer({
   sessionId,
   agentName,
   sending,
   hydrating,
+  uploads,
   resetResult,
   onResetNoteDone,
   onSend,
@@ -81,10 +93,12 @@ export function Composer({
   agentName: string;
   sending: boolean;
   hydrating: boolean;
+  /** #2336 — the files attached to this chat's next message. */
+  uploads: ComposerUploads;
   resetResult: ResetResult | null;
   onResetNoteDone: () => void;
-  /** False when the store refused the turn; the text then stays. */
-  onSend: (text: string) => boolean;
+  /** False when the store refused the turn; text and files then stay. */
+  onSend: (text: string, files: UploadedFile[]) => boolean;
   onStop: () => void;
   resetControl: React.ReactNode;
 }) {
@@ -92,8 +106,12 @@ export function Composer({
   const [text, setText] = useState("");
   const [steering, setSteering] = useState(false);
   const [notice, setNotice] = useExpiring<SteerNotice>(NOTICE_MS);
+  const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const trimmed = text.trim();
+  const files = uploads.ready;
+  const canSend =
+    (trimmed.length > 0 || files.length > 0) && !uploads.busy && !hydrating;
 
   useLayoutEffect(() => {
     const input = inputRef.current;
@@ -103,8 +121,11 @@ export function Composer({
   }, [text]);
 
   const send = () => {
-    if (!trimmed || hydrating) return;
-    if (onSend(trimmed)) setText("");
+    if (!canSend) return;
+    if (onSend(trimmed, files)) {
+      setText("");
+      if (files.length > 0) uploads.clear();
+    }
     inputRef.current?.focus();
   };
 
@@ -139,7 +160,33 @@ export function Composer({
     : t("composer.placeholder", { agent: agentName });
 
   return (
-    <div className="flex flex-col gap-6">
+    <div
+      className="flex flex-col gap-6"
+      onDragOver={(event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={(event) => {
+        if (event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          return;
+        }
+        setDragging(false);
+      }}
+      onDrop={(event) => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        setDragging(false);
+        if (!hydrating)
+          uploads.addFiles(filesFromDataTransfer(event.dataTransfer));
+      }}
+    >
+      {dragging && (
+        <span role="status" className="text-12 text-meta">
+          {t("upload.drop_hint")}
+        </span>
+      )}
+      <ComposerUploadList uploads={uploads.uploads} onRemove={uploads.remove} />
       {sending && (
         <span role="status" className="text-12 text-meta">
           {t(notice ? `steer.${notice}` : "steer.hint")}
@@ -148,7 +195,13 @@ export function Composer({
       {resetResult && (
         <ResetNote result={resetResult} onDone={onResetNoteDone} />
       )}
-      <div className="flex items-center gap-8 rounded-12 border border-line-strong bg-lit py-8 pr-8 pl-14 transition-colors duration-150 ease-light focus-within:border-ink focus-within:ring-focus">
+      <div
+        className={cn(
+          "flex items-center gap-8 rounded-12 border bg-lit py-8 pr-8 pl-8 transition-colors duration-150 ease-light focus-within:border-ink focus-within:ring-focus",
+          dragging ? "border-ink ring-focus" : "border-line-strong",
+        )}
+      >
+        <AttachButton disabled={hydrating} onFiles={uploads.addFiles} />
         <div className="relative flex min-w-0 flex-1">
           <textarea
             ref={inputRef}
@@ -159,6 +212,13 @@ export function Composer({
             placeholder={placeholder}
             onChange={(event) => setText(event.target.value)}
             onKeyDown={onKeyDown}
+            onPaste={(event) => {
+              // A pasted file (screenshot, copied file) is attached.
+              const pasted = filesFromDataTransfer(event.clipboardData);
+              if (pasted.length === 0) return;
+              event.preventDefault();
+              uploads.addFiles(pasted);
+            }}
             className="max-h-200 min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent p-0 text-15 leading-[1.45] text-ink outline-none placeholder:text-meta"
           />
         </div>
@@ -177,12 +237,17 @@ export function Composer({
             />
           </>
         ) : (
-          <IconButton
-            icon="arrow-right"
-            label={t("composer.send")}
-            disabled={!trimmed || hydrating}
-            onClick={send}
-          />
+          <span
+            className="inline-flex"
+            title={uploads.busy ? t("upload.wait") : undefined}
+          >
+            <IconButton
+              icon="arrow-right"
+              label={t("composer.send")}
+              disabled={!canSend}
+              onClick={send}
+            />
+          </span>
         )}
       </div>
       <span className="text-12 text-meta">

@@ -23,7 +23,6 @@ export const RENAME_MAX_LENGTH = 120;
 export const SUMMARY_MAX_LENGTH = 2000;
 export const RATIONALE_MAX_LENGTH = 10_000;
 export const TERM_MAX_LENGTH = 200;
-export const SIGNED_LINK_TTL_MS = 15 * 60 * 1000;
 export const STUCK_AFTER_MS = 30_000;
 export const VERY_SLOW_MS = 60_000;
 /** The title core gives a chat nobody named yet. Localized for display. */

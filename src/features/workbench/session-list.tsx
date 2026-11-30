@@ -22,6 +22,7 @@ import {
 } from "@/lib/core/stream-store";
 
 import { DEFAULT_TITLE, RENAME_MAX_LENGTH } from "./chat-model";
+import { DeleteSessionBody } from "./session-routines";
 
 type BackgroundState = "running" | "done" | "failed" | null;
 
@@ -227,9 +228,10 @@ function SessionRow({
             </div>
           )}
         >
-          <span className="text-14 leading-[1.5] text-text">
-            {t("session.delete_body", { title: title(session.title) })}
-          </span>
+          <DeleteSessionBody
+            sessionId={session.id}
+            body={t("session.delete_body", { title: title(session.title) })}
+          />
         </ConfirmAction>
       )}
     </div>
