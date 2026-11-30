@@ -108,7 +108,8 @@
   "button": {
     "cancel": "Cancel",
     "close": "Close",
-    "more_actions": "More actions"
+    "more_actions": "More actions",
+    "retry": "Retry"
   },
   "card": {
     "audience_end_user": "End user",
@@ -292,10 +293,15 @@
   },
   "kind": {
     "agent": "Agent",
+    "agent-template": "Agent template",
     "all": "All",
+    "archetype": "Archetype",
     "channel": "Channel",
     "extension": "Extension",
     "integration": "Integration",
+    "model": "Model",
+    "skill": "Skill",
+    "system-module": "System module",
     "tool": "Tool"
   },
   "meta": {
@@ -335,6 +341,18 @@
     "connected": "Connection established.",
     "failed": "Connection failed. Try again.",
     "failed_reason": "Reason: {reason}"
+  },
+  "packageless": {
+    "badge": "Package missing",
+    "body": "These are recorded as installed, but their package is no longer on this instance. They are not running, whatever status was last recorded for them.",
+    "hint": "Install the package again to bring an entry back, or uninstall the entry here. Nothing is removed automatically.",
+    "remove": "Uninstall entry",
+    "remove_body": "The entry, its configuration, its stored secrets and its grants are removed. There is no package to run, so nothing stops working. To use the plugin again, install its package anew.",
+    "remove_title": "Uninstall the entry {id}?",
+    "title": "{count, plural, one {One installed entry has no package.} other {# installed entries have no package.}}",
+    "unavailable": "Entries without a package could not be checked.",
+    "unavailable_hint": "The list of installed entries did not load. The catalog below is not affected.",
+    "version": "version {version}"
   },
   "permission": {
     "flows": "Runs credential flows",

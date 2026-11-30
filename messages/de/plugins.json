@@ -108,7 +108,8 @@
   "button": {
     "cancel": "Abbrechen",
     "close": "Schließen",
-    "more_actions": "Weitere Aktionen"
+    "more_actions": "Weitere Aktionen",
+    "retry": "Erneut versuchen"
   },
   "card": {
     "audience_end_user": "Endnutzer",
@@ -292,10 +293,15 @@
   },
   "kind": {
     "agent": "Agent",
+    "agent-template": "Agenten-Vorlage",
     "all": "Alle",
+    "archetype": "Archetyp",
     "channel": "Kanal",
     "extension": "Erweiterung",
     "integration": "Integration",
+    "model": "Modell",
+    "skill": "Skill",
+    "system-module": "Systemmodul",
     "tool": "Tool"
   },
   "meta": {
@@ -335,6 +341,18 @@
     "connected": "Verbindung hergestellt.",
     "failed": "Verbindung fehlgeschlagen. Versuch es erneut.",
     "failed_reason": "Grund: {reason}"
+  },
+  "packageless": {
+    "badge": "Paket fehlt",
+    "body": "Sie sind als installiert vermerkt, ihr Paket liegt aber nicht mehr auf dieser Instanz. Sie laufen nicht, gleich welcher Status zuletzt für sie vermerkt wurde.",
+    "hint": "Installiere das Paket erneut, um einen Eintrag zurückzuholen, oder deinstalliere den Eintrag hier. Nichts wird automatisch entfernt.",
+    "remove": "Eintrag deinstallieren",
+    "remove_body": "Der Eintrag, seine Konfiguration, seine gespeicherten Secrets und seine Freigaben werden entfernt. Es gibt kein Paket, das laufen könnte, also fällt nichts aus. Um das Plugin wieder zu nutzen, installiere sein Paket neu.",
+    "remove_title": "Den Eintrag {id} deinstallieren?",
+    "title": "{count, plural, one {Ein installierter Eintrag hat kein Paket.} other {# installierte Einträge haben kein Paket.}}",
+    "unavailable": "Einträge ohne Paket konnten nicht geprüft werden.",
+    "unavailable_hint": "Die Liste der installierten Einträge hat nicht geladen. Der Katalog darunter ist davon nicht betroffen.",
+    "version": "Version {version}"
   },
   "permission": {
     "flows": "Führt Credential-Flows aus",
