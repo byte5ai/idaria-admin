@@ -157,9 +157,9 @@ function usePinnedSnapshot(
           session.snapshot ? session : { ...session, snapshot },
         );
       })
-      .catch((err: unknown) => {
-        // The header keeps saying the pin is not known; the next answer names it.
-        console.warn("[chat] pinned agent not readable:", err);
+      .catch(() => {
+        // The header keeps saying the pin is not known (that is the visible
+        // error state); the next answer names it, a later visit asks again.
         asked.current.delete(sessionId);
       });
   }, [enabled, sessionId, mutateById]);
