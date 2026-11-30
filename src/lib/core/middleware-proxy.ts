@@ -60,9 +60,16 @@ export function createMiddlewareProxy(
       // middleware decides the auth cookies' `Secure` flag from this header
       // (#1310, §10o), so a browser must not be able to pick it.
       if (key === "x-forwarded-proto") return;
+      // Same for the host: set below from the `Host` this hop received.
+      if (key === "x-forwarded-host") return;
       headers.set(key, value);
     });
     headers.set("x-forwarded-proto", publicScheme());
+    // Deliberate divergence from the kernel's old copy of this proxy, which
+    // relayed the browser's `X-Forwarded-Host`: the middleware builds links
+    // and cookie scope from it, so a client must not choose it. Matches
+    // `scripts/runtime/canvas-ws-proxy.mjs`. `X-Forwarded-For` stays as is.
+    headers.set("x-forwarded-host", req.headers.get("host") ?? req.nextUrl.host);
 
     const hasBody = req.method !== "GET" && req.method !== "HEAD";
     // #1846 — a body over the proxy limit arrives truncated; relaying it

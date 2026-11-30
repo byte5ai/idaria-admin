@@ -218,6 +218,38 @@ describe("createMiddlewareProxy", () => {
     expect(captured?.headers["x-forwarded-proto"]).toBe("http");
   });
 
+  it("drops the client's x-forwarded-host and sets it from Host", async () => {
+    process.env.MIDDLEWARE_URL = baseUrl;
+    const proxy = createMiddlewareProxy("/api");
+    await proxy(
+      new NextRequest("http://web-ui.local/bot-api/v1/ping", {
+        headers: {
+          host: "admin.example.com",
+          "x-forwarded-host": "evil.example.net",
+          "x-forwarded-for": "203.0.113.9",
+        },
+      }),
+      ctx(["v1", "ping"]),
+    );
+
+    expect(captured?.headers["x-forwarded-host"]).toBe("admin.example.com");
+    // X-Forwarded-For is deliberately left as the client sent it.
+    expect(captured?.headers["x-forwarded-for"]).toBe("203.0.113.9");
+  });
+
+  it("sets x-forwarded-host from the request URL when no Host header exists", async () => {
+    process.env.MIDDLEWARE_URL = baseUrl;
+    const proxy = createMiddlewareProxy("/p");
+    await proxy(
+      new NextRequest("http://web-ui.local/p/my-plugin/tab", {
+        headers: { "x-forwarded-host": "evil.example.net" },
+      }),
+      ctx(["my-plugin", "tab"]),
+    );
+
+    expect(captured?.headers["x-forwarded-host"]).toBe("web-ui.local");
+  });
+
   it("maps /p/* without the /api prefix", async () => {
     process.env.MIDDLEWARE_URL = baseUrl;
     const proxy = createMiddlewareProxy("/p");
