@@ -54,8 +54,9 @@ export function useUnsavedTracker() {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [anyDirty]);
 
-  // Next's <Link> navigates from React's click handler; a capturing listener
-  // on the document runs before it and can hold the navigation back.
+  // Next's <Link> and the shell's page transition (a capturing listener on
+  // the document) both navigate on click. A capturing listener on the window
+  // runs before either and can hold the navigation back.
   useEffect(() => {
     if (!anyDirty) return undefined;
     const onClick = (event: MouseEvent) => {
@@ -76,8 +77,8 @@ export function useUnsavedTracker() {
       event.stopPropagation();
       setPendingHref(href);
     };
-    document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    window.addEventListener("click", onClick, true);
+    return () => window.removeEventListener("click", onClick, true);
   }, [anyDirty]);
 
   const hasUnsaved = useCallback(() => dirtyKeys.current.size > 0, []);
