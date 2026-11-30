@@ -21,7 +21,6 @@ import {
 } from "@/components/ui";
 import {
   getAgentTeams,
-  getAgentTeamsTargets,
   installAgentTeam,
   type InstalledTeamDto,
   parseInstalledTargetKind,
@@ -37,6 +36,7 @@ import { useResource } from "@/lib/use-resource";
 
 import { errorCodeOf, useErrorText } from "../shared/use-error-text";
 import { type TeamsTarget, TeamsTargetField } from "./teams-target-field";
+import { useTeamsTargets } from "./use-teams-targets";
 
 const CONSENT_TONE = {
   granted: "ok",
@@ -61,7 +61,7 @@ export function TeamsInstallsPane({
   const format = useFormatter();
   const errorText = useErrorText("teams_install.errors");
   const teams = useResource(() => getAgentTeams(slug), [slug, version]);
-  const targets = useResource(() => getAgentTeamsTargets(slug), [slug]);
+  const targets = useTeamsTargets(slug);
   const [target, setTarget] = useState<TeamsTarget>({ id: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -292,6 +292,7 @@ export function TeamsInstallsPane({
         <Stack gap={16}>
           {capabilities.install && (
             <TeamsTargetField
+              slug={slug}
               targets={targets.data}
               loading={targets.loading}
               value={target}

@@ -13,7 +13,10 @@ import {
   TextInput,
   TextLink,
 } from "@/components/ui";
-import type { AgentTeamsTargetsDto } from "@/lib/core/agents";
+import type {
+  AgentTeamsTargetsDto,
+  TeamsTargetListingUnavailable,
+} from "@/lib/core/agents";
 import {
   classifyKnownTeamsTarget,
   type KnownTeamsTarget,
@@ -21,7 +24,15 @@ import {
   type TeamsTargetKind,
 } from "@/lib/core/teams-install-target";
 
+import { TeamsChatSearch } from "./teams-chat-search";
+
 export type TeamsTarget = { id: string; known?: KnownTeamsTarget };
+
+/** #2043 reasons the older catalogue has no sentence for. */
+const DETAIL_REASONS: readonly TeamsTargetListingUnavailable[] = [
+  "loading",
+  "not_requested",
+];
 
 const CHAT_KIND = {
   group: "group-chat",
@@ -41,12 +52,15 @@ function kindKey(kind: TeamsTargetKind) {
 
 /** Pick from the tenant, or type an id with a live verdict. Three call sites. */
 export function TeamsTargetField({
+  slug,
   targets,
   loading,
   value,
   disabled,
   onChange,
 }: {
+  /** The agent, for the chat search (#2043). */
+  slug: string;
   targets: AgentTeamsTargetsDto | undefined;
   loading: boolean;
   value: TeamsTarget;
@@ -54,9 +68,21 @@ export function TeamsTargetField({
   onChange: (next: TeamsTarget) => void;
 }) {
   const t = useTranslations("orchestrators");
+  const tDetail = useTranslations("agent_detail");
+  const unavailable = (
+    half: "teams" | "chats",
+    reason: TeamsTargetListingUnavailable | undefined,
+  ) =>
+    reason && DETAIL_REASONS.includes(reason)
+      ? tDetail(`teams_target.unavailable.${half}.${reason}`)
+      : t(`teams_target.unavailable.${half}.${reason}`, {
+          scope: "Chat.ReadBasic",
+        });
   const classified = classifyKnownTeamsTarget(value.id, value.known);
   const teams = targets?.teams;
   const chats = targets?.chats;
+  const searchChats =
+    chats !== undefined && !chats.available && chats.reason === "not_requested";
 
   return (
     <Stack>
@@ -70,7 +96,7 @@ export function TeamsTargetField({
                 ? teams.items.length === 0
                   ? t("teams_target.teams_empty")
                   : undefined
-                : t(`teams_target.unavailable.teams.${teams?.reason}`)
+                : unavailable("teams", teams?.reason)
             }
           >
             <Select
@@ -87,50 +113,60 @@ export function TeamsTargetField({
               onChange={(id) => onChange({ id, known: { id, kind: "team" } })}
             />
           </Field>
-          <Field
-            label={t("teams_target.chats_label")}
-            hint={
-              chats?.available
-                ? chats.items.length === 0
-                  ? t("teams_target.chats_empty")
-                  : undefined
-                : t(`teams_target.unavailable.chats.${chats?.reason}`, {
-                    scope: "Chat.ReadBasic",
-                  })
-            }
-          >
-            <Select
-              searchable
-              disabled={
-                disabled || !chats?.available || chats.items.length === 0
-              }
-              placeholder={t("teams_target.choose")}
-              value={value.known && value.known.kind !== "team" ? value.id : ""}
-              options={(chats?.available ? chats.items : []).map((chat) => ({
-                value: chat.id,
-                label:
-                  chat.topic ??
-                  (chat.memberNames && chat.memberNames.length > 0
-                    ? chat.memberNames.join(", ")
-                    : chat.id),
-                description: t(
-                  `teams_target.chat_type.${CHAT_LABEL[chat.chatType]}`,
-                ),
-              }))}
-              onChange={(id) => {
-                const chat = chats?.available
-                  ? chats.items.find((item) => item.id === id)
-                  : undefined;
-                onChange({
-                  id,
-                  known: {
-                    id,
-                    kind: CHAT_KIND[chat?.chatType ?? "group"],
-                  },
-                });
-              }}
+          {searchChats ? (
+            <TeamsChatSearch
+              slug={slug}
+              recent={targets.recent}
+              value={value.id}
+              disabled={disabled}
+              onSelect={(id, kind) => onChange({ id, known: { id, kind } })}
             />
-          </Field>
+          ) : (
+            <Field
+              label={t("teams_target.chats_label")}
+              hint={
+                chats?.available
+                  ? chats.items.length === 0
+                    ? t("teams_target.chats_empty")
+                    : undefined
+                  : unavailable("chats", chats?.reason)
+              }
+            >
+              <Select
+                searchable
+                disabled={
+                  disabled || !chats?.available || chats.items.length === 0
+                }
+                placeholder={t("teams_target.choose")}
+                value={
+                  value.known && value.known.kind !== "team" ? value.id : ""
+                }
+                options={(chats?.available ? chats.items : []).map((chat) => ({
+                  value: chat.id,
+                  label:
+                    chat.topic ??
+                    (chat.memberNames && chat.memberNames.length > 0
+                      ? chat.memberNames.join(", ")
+                      : chat.id),
+                  description: t(
+                    `teams_target.chat_type.${CHAT_LABEL[chat.chatType]}`,
+                  ),
+                }))}
+                onChange={(id) => {
+                  const chat = chats?.available
+                    ? chats.items.find((item) => item.id === id)
+                    : undefined;
+                  onChange({
+                    id,
+                    known: {
+                      id,
+                      kind: CHAT_KIND[chat?.chatType ?? "group"],
+                    },
+                  });
+                }}
+              />
+            </Field>
+          )}
         </div>
       )}
       <Field
