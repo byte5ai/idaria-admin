@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import {
@@ -16,7 +16,17 @@ import { ApiError } from "@/lib/core/api";
 
 import { apiCode } from "./api";
 
-export type RevealedSecret = { id: string; secret: string };
+/**
+ * A secret shown once. `previousUntil` is set after a rotation that keeps the
+ * old secret valid for a while; `replaced` after one that revoked it at once
+ * (inbound: senders must switch; outbound: idaria signs with it from now on).
+ */
+export type RevealedSecret = {
+  id: string;
+  secret: string;
+  replaced?: "inbound" | "outbound";
+  previousUntil?: string | null;
+};
 
 /** Readable text per server code; the raw message stays in the details. */
 export function WebhookFailure({ error }: { error: unknown }) {
@@ -57,11 +67,24 @@ export function SecretPane({
   onConfirm: () => void;
 }) {
   const t = useTranslations("webhooks");
+  const format = useFormatter();
+  const until = secret.previousUntil ? new Date(secret.previousUntil) : null;
+  const message =
+    until && !Number.isNaN(until.getTime())
+      ? t("secret.message_grace", {
+          when: format.dateTime(until, {
+            dateStyle: "medium",
+            timeStyle: "short",
+          }),
+        })
+      : secret.replaced
+        ? t(`secret.message_replaced_${secret.replaced}`)
+        : t("secret.message");
   return (
     <Pane tone="ok" title={t("secret.title")}>
       <SecretOnce
         value={secret.secret}
-        message={t("secret.message")}
+        message={message}
         confirmLabel={t("secret.confirm")}
         blockedHint={t("secret.blocked")}
         onConfirm={onConfirm}

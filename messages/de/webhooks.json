@@ -88,8 +88,11 @@
   "secret": {
     "blocked": "Anlegen und Rotieren bleiben in diesem Bereich gesperrt, bis du es bestätigst.",
     "confirm": "Ich habe es kopiert",
-    "message": "Dieses Secret siehst du nur jetzt. Ein rotiertes Secret ersetzt das alte sofort.",
-    "title": "Signatur-Secret"
+    "message": "Dieses Secret siehst du nur jetzt.",
+    "title": "Signatur-Secret",
+    "message_grace": "Dieses Secret siehst du nur jetzt. Das alte Secret gilt noch bis {when}; stelle bis dahin jeden Absender um.",
+    "message_replaced_inbound": "Dieses Secret siehst du nur jetzt. Es ersetzt das alte sofort: Wer noch mit dem alten Secret sendet, wird ab jetzt abgewiesen.",
+    "message_replaced_outbound": "Dieses Secret siehst du nur jetzt. Es ersetzt das alte sofort: idaria signiert jede Zustellung ab jetzt damit, stelle also den Empfänger um."
   },
   "status": {
     "disabled": "deaktiviert",

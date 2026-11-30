@@ -277,14 +277,24 @@ export function EndpointsSection() {
                                 rotateWebhookEndpointSecret(id, {
                                   immediate: true,
                                 }).then((result) =>
-                                  setSecret({ id, secret: result.secret }),
+                                  setSecret({
+                                    id,
+                                    secret: result.secret,
+                                    replaced: "inbound",
+                                  }),
                                 ),
                             },
                           ]}
                           onRotate={() =>
                             void act(id, () =>
                               rotateWebhookEndpointSecret(id).then((result) =>
-                                setSecret({ id, secret: result.secret }),
+                                setSecret({
+                                  id,
+                                  secret: result.secret,
+                                  replaced: "inbound",
+                                  previousUntil:
+                                    result.previousSecretValidUntil,
+                                }),
                               ),
                             )
                           }

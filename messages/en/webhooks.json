@@ -88,8 +88,11 @@
   "secret": {
     "blocked": "Creating and rotating stay locked in this area until you confirm.",
     "confirm": "I have copied it",
-    "message": "You only see this secret now. A rotated secret replaces the old one at once.",
-    "title": "Signing secret"
+    "message": "You only see this secret now.",
+    "title": "Signing secret",
+    "message_grace": "You only see this secret now. The old secret stays valid until {when}; switch every sender over before then.",
+    "message_replaced_inbound": "You only see this secret now. It replaces the old one at once: a sender still using the old secret is refused from now on.",
+    "message_replaced_outbound": "You only see this secret now. It replaces the old one at once: idaria signs every delivery with it from now on, so update the receiver."
   },
   "status": {
     "disabled": "disabled",

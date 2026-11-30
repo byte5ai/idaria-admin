@@ -347,7 +347,11 @@ export function SubscriptionsSection() {
                             void act(id, () =>
                               rotateWebhookSubscriptionSecret(id).then(
                                 (result) =>
-                                  setSecret({ id, secret: result.secret }),
+                                  setSecret({
+                                    id,
+                                    secret: result.secret,
+                                    replaced: "outbound",
+                                  }),
                               ),
                             )
                           }
