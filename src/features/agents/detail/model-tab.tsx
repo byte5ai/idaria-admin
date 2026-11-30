@@ -171,7 +171,10 @@ function SlotEditor({
                     },
                     ...efforts.map((level) => ({
                       value: level,
-                      label: t(`model_policy.effort.${level}`),
+                      // Levels come from the model catalogue; a new one shows raw.
+                      label: t.has(`model_policy.effort.${level}`)
+                        ? t(`model_policy.effort.${level}`)
+                        : level,
                     })),
                   ]}
                   onChange={(next) =>

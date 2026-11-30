@@ -103,6 +103,7 @@
     "shrink": "Eigentümer entfernt",
     "delete": "gelöscht",
     "edit": "bearbeitet",
-    "edit_excerpt": "Zitat bearbeitet"
+    "edit_excerpt": "Zitat bearbeitet",
+    "delete_excerpt": "Zitat gelöscht"
   }
 }

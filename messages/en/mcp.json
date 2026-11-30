@@ -275,7 +275,9 @@
     "warning_agent_id_unknown": "This binding names an agent that no longer exists. It reaches nothing.",
     "parked_save_title": "This key is revoked.",
     "parked_save_text": "Saving changes the binding but does not reactivate the key. Only “Restore access” does.",
-    "replaced": "The existing binding of this key was replaced."
+    "replaced": "The existing binding of this key was replaced.",
+    "warning_key_revoked": "The API key of this binding was revoked, so the binding reaches nothing.",
+    "warning_key_expired": "The API key of this binding has expired, so the binding reaches nothing."
   },
   "audit": {
     "filter": "Filter by server",

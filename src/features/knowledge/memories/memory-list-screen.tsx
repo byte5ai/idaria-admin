@@ -172,7 +172,9 @@ export function MemoryListScreen() {
                       <Td strong>{clip(item.props.summary, 120)}</Td>
                       <Td>
                         <Code size={12} color="text">
-                          {tk(`kind.${item.props.kind}`)}
+                          {tk.has(`kind.${item.props.kind}`)
+                            ? tk(`kind.${item.props.kind}`)
+                            : item.props.kind}
                         </Code>
                       </Td>
                       <Td align="right">

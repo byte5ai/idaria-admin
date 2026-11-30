@@ -40,6 +40,14 @@
     "unknown": {
       "next": "Das technische Detail unten hilft vielleicht weiter. Wenn nicht, melde es dem Herausgeber des Plugins.",
       "what": "Das Plugin ist nicht gestartet."
+    },
+    "database_not_available": {
+      "what": "Die eigene Datenbank des Plugins konnte nicht eingerichtet werden.",
+      "next": "Das technische Detail unten nennt den Grund. Steht dort, dass eine Rolle außerhalb ihres Schemas Objekte anlegen darf, führe die genannte Anweisung (meist REVOKE CREATE ON SCHEMA public FROM PUBLIC) als Eigentümer der Datenbank aus und starte idaria danach neu."
+    },
+    "kind_retired": {
+      "what": "Dieses Plugin hat die ausgemusterte Art 'agent'. idaria führt Plugins mit eigenem Agenten nicht mehr aus.",
+      "next": "In der Einrichtung lässt sich das nicht beheben. Aktualisiere das Plugin auf eine Version, die Fähigkeiten (oder Agent-Vorlagen) liefert, oder deinstalliere es. Seine Einrichtungswerte bleiben für die neue Version erhalten."
     }
   },
   "admin_ui": {

@@ -103,6 +103,7 @@
     "shrink": "owner removed",
     "delete": "deleted",
     "edit": "edited",
-    "edit_excerpt": "quote edited"
+    "edit_excerpt": "quote edited",
+    "delete_excerpt": "quote deleted"
   }
 }

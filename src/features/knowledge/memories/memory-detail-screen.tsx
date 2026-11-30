@@ -202,7 +202,11 @@ function MemoryContent({ node }: { node: MemorableKnowledgeNode }) {
       <Stack gap={16}>
         <FactGrid columns={4}>
           <Fact label={t("column.kind")}>
-            <Code>{tk(`kind.${node.props.kind}`)}</Code>
+            <Code>
+              {tk.has(`kind.${node.props.kind}`)
+                ? tk(`kind.${node.props.kind}`)
+                : node.props.kind}
+            </Code>
           </Fact>
           <Fact label={t("column.significance")}>
             {node.props.significance === undefined

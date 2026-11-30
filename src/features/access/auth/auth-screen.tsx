@@ -135,7 +135,11 @@ export function AuthScreen() {
                           {provider.id}
                         </Code>
                       </Td>
-                      <Td>{t(`kind.${provider.kind}`)}</Td>
+                      <Td>
+                        {t.has(`kind.${provider.kind}`)
+                          ? t(`kind.${provider.kind}`)
+                          : provider.kind}
+                      </Td>
                       <Td>
                         <Status tone={provider.active ? "ok" : "rest"}>
                           {provider.active

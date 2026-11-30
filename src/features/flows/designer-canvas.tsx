@@ -162,7 +162,12 @@ function TriggerNodeView() {
       <NodeCard
         icon="clock"
         kind={t("designer.trigger")}
-        title={short ?? t(`trigger.${triggerKind}`)}
+        title={
+          short ??
+          (t.has(`trigger.${triggerKind}`)
+            ? t(`trigger.${triggerKind}`)
+            : triggerKind)
+        }
         detail={[triggerKind, triggerValue].filter(Boolean).join(" · ")}
       />
       <Handle

@@ -40,6 +40,14 @@
     "unknown": {
       "next": "The technical detail below may help. If it does not, report it to the plugin's publisher.",
       "what": "The plugin did not start."
+    },
+    "database_not_available": {
+      "what": "The plugin's own database could not be set up.",
+      "next": "The technical detail below names the reason. If it says a role may create objects outside its schema, run the statement it names (usually REVOKE CREATE ON SCHEMA public FROM PUBLIC) as the database owner, then restart idaria."
+    },
+    "kind_retired": {
+      "what": "This plugin is of the retired kind 'agent'. idaria no longer runs plugins with an agent of their own.",
+      "next": "Nothing in the setup fixes this. Update the plugin to a version that delivers capabilities (or agent templates), or uninstall it. Its setup values are kept for the new version."
     }
   },
   "admin_ui": {

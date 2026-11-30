@@ -275,7 +275,9 @@
     "warning_agent_id_unknown": "Diese Bindung nennt einen Agent, den es nicht mehr gibt. Sie erreicht nichts.",
     "parked_save_title": "Dieser Key ist widerrufen.",
     "parked_save_text": "Speichern ändert die Bindung, reaktiviert den Key aber nicht. Das geht nur über „Zugriff wiederherstellen“.",
-    "replaced": "Die bisherige Bindung dieses Keys wurde ersetzt."
+    "replaced": "Die bisherige Bindung dieses Keys wurde ersetzt.",
+    "warning_key_revoked": "Der API-Key dieser Bindung wurde widerrufen, daher erreicht die Bindung nichts.",
+    "warning_key_expired": "Der API-Key dieser Bindung ist abgelaufen, daher erreicht die Bindung nichts."
   },
   "audit": {
     "filter": "Nach Server filtern",
