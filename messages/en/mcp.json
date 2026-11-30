@@ -48,7 +48,8 @@
     "revoke": "Revoke",
     "restore": "Restore access",
     "edit": "Edit",
-    "save_binding": "Save binding"
+    "save_binding": "Save binding",
+    "replace_binding": "Replace binding"
   },
   "column": {
     "server": "Server",
@@ -273,7 +274,8 @@
     "warning_key_id_unknown": "No API key with this ID exists. The binding is saved but reaches nothing. Check the ID for a typo.",
     "warning_agent_id_unknown": "This binding names an agent that no longer exists. It reaches nothing.",
     "parked_save_title": "This key is revoked.",
-    "parked_save_text": "Saving changes the binding but does not reactivate the key. Only “Restore access” does."
+    "parked_save_text": "Saving changes the binding but does not reactivate the key. Only “Restore access” does.",
+    "replaced": "The existing binding of this key was replaced."
   },
   "audit": {
     "filter": "Filter by server",
@@ -302,7 +304,9 @@
     "binding_revoke_title": "Revoke binding?",
     "binding_revoke_text": "The key {key} reaches nothing from now on. The binding stays visible, parked.",
     "binding_restore_title": "Restore access?",
-    "binding_restore_text": "The key {key} gets these tools back at once:"
+    "binding_restore_text": "The key {key} gets these tools back at once:",
+    "binding_replace_title": "Replace the existing binding?",
+    "binding_replace_text": "The key {key} is already bound to {agent}. Saving replaces agent, tools and write budget of that binding. Tools so far:"
   },
   "error": {
     "servers_failed": "MCP servers could not be loaded.",
