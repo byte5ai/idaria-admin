@@ -51,11 +51,39 @@
     "failed": "{count} failed",
     "promoted": "{count, plural, one {# turn promoted} other {# turns promoted}}",
     "skipped": "{scanned} scanned · {already} already promoted · {below} below threshold",
-    "rerun": "Another run picks up what failed."
+    "rerun": "Another run picks up what failed.",
+    "left_out": "{count} left out on purpose (deleted, discarded, no person owner or agent narration), not failed."
   },
   "error": {
     "unavailable": "Bulk promotion is not active on this instance.",
     "limit": "A whole number from 1 to 1,000.",
     "failed": "Job failed"
+  },
+  "retired": {
+    "title": "Turns excluded from promotion",
+    "intro": "A turn is excluded once an entry from it was deleted, discarded or merged, or when it cannot become knowledge (no person owns it, agent narration). Allow a turn again so the next bulk run considers it. Turns without a person owner stay excluded.",
+    "empty": "No turns excluded.",
+    "turn": "Turn",
+    "reason_label": "Reason",
+    "agent": "Agent",
+    "at": "Excluded on",
+    "actions": "Actions",
+    "reason": {
+      "memory_deleted": "Entry deleted",
+      "no_person_owner": "No person owns it",
+      "hygiene": "Agent narration",
+      "discretion": "Knowledge from another conversation"
+    },
+    "allow": "Allow again",
+    "allow_aria": "Allow turn {turnId} for promotion again",
+    "confirm_title": "Allow this turn again?",
+    "confirm_body": "The next bulk run considers this turn again. The release is written to the audit log.",
+    "error": {
+      "bulk_unretire_not_found": "This turn is no longer excluded.",
+      "bulk_unretire_no_person_owner": "No person owns this turn, so it cannot become knowledge.",
+      "bulk_unretire_unsupported": "This installation cannot list or release excluded turns.",
+      "audit_write_failed": "The change could not be written to the audit log, so nothing was changed.",
+      "failed": "The excluded turns could not be loaded or changed."
+    }
   }
 }

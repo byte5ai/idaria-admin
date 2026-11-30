@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Usage and cost",
-    "description": "Tokens and cost of all LLM calls: orchestrator, sub-agents, Builder, plugins and background tasks. Always in USD.",
+    "description": "Tokens and cost of all LLM calls: orchestrator, sub-agents, Builder, plugins and background tasks. The ledger is kept in USD; the euro view converts at the ECB rate.",
     "range": "Period"
   },
   "situation": {
@@ -29,7 +29,9 @@
     "cache": "Cache hit rate",
     "cache_hint": "Share of input from the cache",
     "tokens": "Tokens",
-    "tokens_hint": "in / out"
+    "tokens_hint": "in / out",
+    "cache_savings": "Cache savings",
+    "cache_savings_hint": "Without cache: {uncached}"
   },
   "chart": {
     "title_day": "Cost per day",
@@ -70,10 +72,15 @@
     "reference": "Subscription equivalent",
     "no_price": "Price unknown",
     "partly_unpriced": "{count} calls without a price",
-    "cache_hint": "read / write"
+    "cache_hint": "read / write",
+    "cache_savings": "Cache savings {saving}"
   },
   "group": {
     "builder": "Builder ({count, plural, one {# draft} other {# drafts}})",
     "other": "Other ({count, plural, one {# source} other {# sources}})"
+  },
+  "currency": {
+    "label": "Currency",
+    "converted": "{usd} · ECB rate of {date}"
   }
 }

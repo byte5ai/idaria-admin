@@ -52,9 +52,7 @@
   },
   "reactivate": {
     "published": "Provider reaktiviert. Er veröffentlicht jetzt einen Embedding-Client.",
-    "not_published": "Provider reaktiviert, er veröffentlicht weiterhin nichts.",
-    "dedup_applied": "Duplikat-Schwelle auf {value} gesetzt.",
-    "dedup_kept": "Duplikat-Schwelle bleibt bei {current}, weil sie gesetzt ist. Empfohlen wären {recommended}."
+    "not_published": "Provider reaktiviert, er veröffentlicht weiterhin nichts."
   },
   "drift": {
     "title": "Provider-Drift",
@@ -111,5 +109,18 @@
     "unknown_target": "Dieses Plugin ist kein installierter Embedding-Provider.",
     "already_active": "Dieser Provider ist bereits aktiv.",
     "target_unavailable": "Das Ziel konnte nicht übernehmen, der vorherige Provider ist wieder aktiv. Konfiguriere erst Key oder URL."
+  },
+  "dedup": {
+    "applied": "Duplikat-Schwelle des Wissensgraphen auf {value} gesetzt, den Wert, den dieses Modell braucht. Wirksam beim nächsten Start des Wissensgraph-Plugins.",
+    "kept": "Duplikat-Schwelle bleibt bei {current}, weil sie gesetzt ist. Für dieses Modell wären {recommended} passend.",
+    "cleared": "Die Duplikat-Schwelle {previous}, die idaria für das vorherige Modell gesetzt hatte, wurde entfernt. Der Wissensgraph nutzt ab seinem nächsten Start wieder seinen Standardwert.",
+    "provenance_recommended": "Duplikat-Schwelle: {value}, von idaria als Empfehlung für {provider} gesetzt. Sie wird ersetzt oder entfernt, wenn der Anbieter wechselt.",
+    "provenance_operator": "Duplikat-Schwelle: {value}, in der Konfiguration des Wissensgraphen gesetzt. idaria ändert sie nicht.",
+    "provenance_default": "Duplikat-Schwelle: Standardwert des Wissensgraphen (0,90)."
+  },
+  "installable": {
+    "intro": "Im Store verfügbar: Um auf einen davon zu wechseln, deinstalliere {active} im Store, installiere den neuen Anbieter und komm dann hierher zurück (beim schlüssellosen Anbieter: Modell laden, dann Anbieter neu aktivieren).",
+    "intro_no_active": "Im Store verfügbar: Installiere einen davon und komm dann hierher zurück (beim schlüssellosen Anbieter: Modell laden, dann Anbieter neu aktivieren).",
+    "keyless": "ohne Schlüssel, ohne Server"
   }
 }

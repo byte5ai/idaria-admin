@@ -497,6 +497,11 @@ export function UpdateScreen({ webUiApp }: { webUiApp?: string }) {
                     {t(`fact.state_${executor.state}`)}
                   </Fact>
                 )}
+                {status.platform?.kind === "desktop" && (
+                  <Fact label={t("fact.platform")}>
+                    {t("fact.platform_desktop")}
+                  </Fact>
+                )}
                 {status.platform?.kind === "fly" && (
                   <Fact label={t("fact.platform")}>
                     {t("fact.platform_fly", {
@@ -542,13 +547,21 @@ export function UpdateScreen({ webUiApp }: { webUiApp?: string }) {
         </InlineNotice>
       )}
 
-      {status !== null && !status.executor.configured && (
-        <ManualInstructions
-          status={status}
-          target={target}
-          webUiApp={webUiApp}
-        />
+      {status?.platform?.kind === "desktop" && (
+        <InlineNotice tone="info" title={t("desktop.title")}>
+          {t("desktop.body")}
+        </InlineNotice>
       )}
+
+      {status !== null &&
+        !status.executor.configured &&
+        status.platform?.kind !== "desktop" && (
+          <ManualInstructions
+            status={status}
+            target={target}
+            webUiApp={webUiApp}
+          />
+        )}
 
       {status?.auditAvailable === true && history.length > 0 && (
         <Pane flush title={t("history.pane")}>

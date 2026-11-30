@@ -32,6 +32,7 @@ import { useResource } from "@/lib/use-resource";
 import { KnowledgePage, useKnowledgeCrumbs } from "../shared/page-shell";
 import { isServiceMissing, SourceFailure } from "../shared/source-failure";
 import { useKnowledgeFormat } from "../shared/use-knowledge-format";
+import { RetiredTurnsPane } from "./retired-turns-pane";
 
 const CONFIRM_ABOVE = 50;
 const COST_PER_SCORE_USD = 0.02;
@@ -267,6 +268,7 @@ export function BulkPromoteScreen() {
           onRetry={() => void run()}
         />
       )}
+      <RetiredTurnsPane />
     </KnowledgePage>
   );
 }
@@ -305,7 +307,16 @@ function PromoteReceipt({ result }: { result: BulkPromoteRunResult }) {
               ? t("receipt.failed", { count: promote.failed })
               : undefined
           }
-          note={failed > 0 ? t("receipt.rerun") : undefined}
+          note={
+            [
+              (promote.skipped ?? 0) > 0
+                ? t("receipt.left_out", { count: promote.skipped ?? 0 })
+                : null,
+              failed > 0 ? t("receipt.rerun") : null,
+            ]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
         />
       </Pane>
     </div>

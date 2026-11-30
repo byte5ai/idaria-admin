@@ -42,9 +42,6 @@
     "hint": "Memories entstehen im Chat: Bitte den Agenten, sich etwas zu merken, oder nimm eine Antwort als Memory auf.",
     "open_chat": "Chat öffnen"
   },
-  "hint": {
-    "capped": "Zeigt die ersten {count} Einträge."
-  },
   "field": {
     "audit_reason": "Grund (optional, auditiert)"
   },

@@ -21,7 +21,8 @@
     "state_failed": "failed",
     "state_rolled_back": "rolled back",
     "platform": "Platform",
-    "platform_fly": "Fly · {app} · {machine}"
+    "platform_fly": "Fly · {app} · {machine}",
+    "platform_desktop": "Desktop app"
   },
   "status": {
     "available": "{version} is available",
@@ -138,5 +139,9 @@
     "replace_body": "The platform refused the swap. The exact error is in the updater log.",
     "unknown_title": "The update did not land.",
     "docs": "docs/upgrading.md"
+  },
+  "desktop": {
+    "title": "Desktop app",
+    "body": "The desktop app updates itself: it looks for a new release on every start, downloads it and asks before restarting. You can also check under Help > Check for updates or from the tray icon."
   }
 }
