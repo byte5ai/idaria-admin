@@ -83,7 +83,9 @@
   "run_status": {
     "error": "error",
     "ok": "ok",
-    "timeout": "timeout"
+    "timeout": "timeout",
+    "cancelled": "cancelled",
+    "silent": "nothing to report"
   },
   "schedule": {
     "preview_advanced": "Custom schedule (cron)",

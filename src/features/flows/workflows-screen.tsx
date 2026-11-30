@@ -6,7 +6,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   Button,
-  DegradedSection,
   EmptyState,
   ErrorBlock,
   InlineNotice,
@@ -17,7 +16,6 @@ import {
   Tabs,
 } from "@/components/ui";
 import {
-  ApiError,
   type ConductorRun,
   type ConductorTemplate,
   type ConductorTemplateSlotMapping,
@@ -26,12 +24,10 @@ import {
   getAuthMe,
   listConductorRoles,
   listConductorWorkflows,
-  listFacilitations,
   resolveConductorText,
 } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
-import { FacilitationPane } from "./facilitations";
 import { takeProposal } from "./graph";
 import { RolesSection } from "./roles-section";
 import { LiveRun, RunHistory } from "./run-panel";
@@ -45,7 +41,7 @@ import { useRunPoll } from "./use-run-poll";
 import { useDay } from "./when";
 import { WorkflowTable } from "./workflow-table";
 
-type Tab = "workflows" | "templates" | "moderations" | "roles" | "testbank";
+type Tab = "workflows" | "templates" | "roles" | "testbank";
 
 type Selected = {
   template: ConductorTemplate;
@@ -77,17 +73,6 @@ export function WorkflowsScreen() {
   const workflows = useResource(() => listConductorWorkflows(), []);
   const templates = useResource(() => fetchConductorTemplates(), []);
   const roles = useResource(() => listConductorRoles(), []);
-  const facilitations = useResource(
-    () =>
-      listFacilitations().catch((error: unknown) => {
-        // Hosts without the facilitator answer 501: the area does not exist.
-        if (error instanceof ApiError && error.status === 501) {
-          return { facilitations: [] };
-        }
-        throw error;
-      }),
-    [],
-  );
   const viewerMe = useResource(() => getAuthMe(), []);
   const catalogs = useCatalogs();
 
@@ -114,7 +99,6 @@ export function WorkflowsScreen() {
     void workflows.reload();
     void templates.reload();
     void roles.reload();
-    void facilitations.reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -125,7 +109,6 @@ export function WorkflowsScreen() {
     () => templates.data?.templates ?? [],
     [templates.data?.templates],
   );
-  const moderations = facilitations.data?.facilitations ?? [];
   const running = live.runningSlug !== null;
   const updates = list.filter((workflow) => workflow.template?.updateAvailable);
   const liveName =
@@ -179,15 +162,6 @@ export function WorkflowsScreen() {
       label: t("tab.templates"),
       count: templates.data ? catalog.length : undefined,
     },
-    ...(moderations.length > 0
-      ? [
-          {
-            value: "moderations" as const,
-            label: t("tab.moderations"),
-            count: moderations.length,
-          },
-        ]
-      : []),
     { value: "roles" as const, label: t("tab.roles") },
     { value: "testbank" as const, label: t("tab.testbank") },
   ];
@@ -375,12 +349,6 @@ export function WorkflowsScreen() {
             />
           )}
           {liveElsewhere && liveRun}
-          {moderations.length > 0 && (
-            <FacilitationPane
-              facilitations={moderations.slice(0, 1)}
-              onChanged={() => void facilitations.reload()}
-            />
-          )}
         </>
       )}
       {tab === "templates" && (
@@ -390,21 +358,6 @@ export function WorkflowsScreen() {
           onUse={(template) => openTemplate({ template })}
         />
       )}
-      {tab === "moderations" &&
-        (facilitations.error !== undefined &&
-        facilitations.data === undefined ? (
-          <DegradedSection
-            title={t("facilitation.title")}
-            reason={t("facilitation.load_error")}
-            onRetry={() => void facilitations.reload()}
-          />
-        ) : (
-          <FacilitationPane
-            facilitations={moderations}
-            onChanged={() => void facilitations.reload()}
-            onRefresh={() => void facilitations.reload()}
-          />
-        ))}
       {tab === "roles" && <RolesSection roles={roles} />}
       {tab === "testbank" && <Testbank onEmitted={reload} />}
       {selected && (

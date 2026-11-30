@@ -83,7 +83,9 @@
   "run_status": {
     "error": "Fehler",
     "ok": "ok",
-    "timeout": "timeout"
+    "timeout": "timeout",
+    "cancelled": "abgebrochen",
+    "silent": "nichts zu melden"
   },
   "schedule": {
     "preview_advanced": "Eigener Zeitplan (Cron)",

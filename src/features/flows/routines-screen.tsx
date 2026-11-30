@@ -49,6 +49,8 @@ const RUN_TONE: Record<RoutineRunStatus, StatusTone> = {
   ok: "ok",
   error: "down",
   timeout: "down",
+  cancelled: "rest",
+  silent: "neutral",
 };
 
 /** The runner writes this when a web chat is gone and it paused the routine. */
