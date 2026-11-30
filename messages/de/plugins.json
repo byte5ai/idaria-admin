@@ -264,6 +264,20 @@
     "title": "Grants",
     "yes": "ja"
   },
+  "grant_agents": {
+    "already": "bereits freigegeben",
+    "broad_body": "Mit {plugin} bekäme dieser Agent Zugriff auf alle angebundenen Systeme. Bestätige das im Reiter „Plugins“ des Orchestrators.",
+    "broad_title": "{agent}: Zugriff auf alle angebundenen Systeme braucht eine Bestätigung",
+    "done": "Freigegeben für {agents}.",
+    "failed": "Die Freigabe für {agent} ist fehlgeschlagen.",
+    "hint": "Die Installation hat {plugin} keinem Agenten gegeben. Wähle die Agenten, die es nutzen dürfen. Vorausgewählt ist keiner.",
+    "load_failed": "Die Agenten konnten nicht geladen werden, deshalb lässt sich dieses Plugin hier keinem Agenten anbieten.",
+    "load_failed_hint": "Es ist keinem Agenten freigegeben, bis du es auf der Seite eines Orchestrators freigibst.",
+    "no_agents": "Es gibt noch keinen Agenten. Lege einen auf der Seite „Agenten“ an und gib es dort frei.",
+    "submit": "Für ausgewählte Agenten freigeben",
+    "title": "Agenten freigeben",
+    "to_plugin_tab": "Reiter Plugins öffnen"
+  },
   "install": {
     "activation_failed_lead": "Installiert, aber das Plugin ist nicht gestartet.",
     "already_provided": "Diese Capability wird bereits von {owner} bereitgestellt. Ein zweiter Provider lässt sich nicht installieren – konfiguriere stattdessen den vorhandenen.",

@@ -42,6 +42,7 @@ import {
 } from "./entity-system-overlap-notice";
 import { LegacyKindNotice } from "./legacy-kind-notice";
 import { GrantsPane } from "./grants-pane";
+import { GrantToAgents } from "./grant-to-agents";
 import { PluginHeader } from "./plugin-header";
 import {
   DeveloperSection,
@@ -72,6 +73,17 @@ function isInstalled(plugin: Plugin): boolean {
   return (
     plugin.install_state === "installed" ||
     plugin.install_state === "update-available"
+  );
+}
+
+/** Offered to agents only once the plugin runs: setup and errors come first. */
+function isRunning(plugin: Plugin): boolean {
+  const state = plugin.readiness?.state;
+  return (
+    state !== "errored" &&
+    state !== "connection_failed" &&
+    state !== "config_required" &&
+    state !== "awaiting_llm"
   );
 }
 
@@ -426,6 +438,9 @@ export function PluginDetailScreen({
             {!installed && <InstallInfo detail={detail} />}
             {installed && action && <ActionStatusNotice status={action} />}
             {installed && <NextSteps plugin={plugin} attachedTo={attachedTo} />}
+            {installed && isRunning(plugin) && (
+              <GrantToAgents pluginId={plugin.id} pluginName={plugin.name} />
+            )}
             {!installed && descriptionPane}
             {!installed && <DeclaredFields plugin={plugin} />}
             {installed && plugin.setup_fields.length > 0 && (

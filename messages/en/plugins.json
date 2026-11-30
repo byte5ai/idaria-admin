@@ -264,6 +264,20 @@
     "title": "Grants",
     "yes": "yes"
   },
+  "grant_agents": {
+    "already": "already granted",
+    "broad_body": "Granting {plugin} would give this agent access to every connected system. Confirm that on the orchestrator's plugin tab.",
+    "broad_title": "{agent}: access to every connected system needs a confirmation",
+    "done": "Granted to {agents}.",
+    "failed": "The grant to {agent} failed.",
+    "hint": "Installing gave {plugin} to no agent. Pick the agents that may use it. None are preselected.",
+    "load_failed": "The agents could not be loaded, so this plugin cannot be offered to an agent here.",
+    "load_failed_hint": "It is granted to no agent until you grant it on an orchestrator's page.",
+    "no_agents": "There is no agent yet. Create one on the Agents page, then grant it from there.",
+    "submit": "Grant to selected agents",
+    "title": "Grant to agents",
+    "to_plugin_tab": "Open plugin tab"
+  },
   "install": {
     "activation_failed_lead": "Installed, but the plugin did not start.",
     "already_provided": "This capability is already provided by {owner}. Installing a second provider is not possible – configure the existing one instead.",
