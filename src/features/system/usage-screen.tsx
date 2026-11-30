@@ -31,10 +31,10 @@ import {
 } from "./api";
 import { CostChart, CostTable } from "./usage-chart";
 import {
-  DISPLAY_CURRENCIES,
   defaultCurrency,
-  eurPerUsdFor,
+  DISPLAY_CURRENCIES,
   type DisplayCurrency,
+  eurPerUsdFor,
 } from "./usage-currency";
 import { BreakdownPane, EurPerUsdContext, useUsageFormat } from "./usage-table";
 

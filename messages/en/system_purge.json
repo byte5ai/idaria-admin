@@ -72,5 +72,26 @@
     "preview_required": "The preview expired or belongs to another selection. Create it again.",
     "confirmation_mismatch": "The confirmation does not match.",
     "audit_write_failed": "The audit log could not be written, nothing was deleted."
+  },
+  "ownerless": {
+    "title": "Memories without an owner",
+    "intro": "Entries the system created: notes the scratch reaper took over and rules from /memories/_rules/. Nobody owns them, so only an operator can delete them here, one at a time. A rule whose file still exists comes back at the next sync.",
+    "empty": "No memories without an owner.",
+    "unsupported": "This knowledge graph cannot list memories without an owner.",
+    "summary": "Entry",
+    "source": "Origin",
+    "created": "Created",
+    "actions": "Actions",
+    "source_rule": "Rule",
+    "source_system": "Created by {createdBy}, agent {agent}",
+    "delete": "Delete",
+    "delete_aria": "Delete memory \"{summary}\"",
+    "confirm_title": "Delete memory without an owner?",
+    "confirm_body": "The entry is deleted for good. Nobody else can delete or restore it.",
+    "confirm_rule": "The entry is a rule. If its file under /memories/_rules/ still exists, it comes back at the next sync.",
+    "error_has_owners": "This memory has an owner by now. Its owners delete it under Memories.",
+    "error_not_found": "This memory no longer exists.",
+    "error_forbidden": "You are not allowed to delete this memory.",
+    "error_generic": "The memories without an owner could not be loaded or deleted."
   }
 }

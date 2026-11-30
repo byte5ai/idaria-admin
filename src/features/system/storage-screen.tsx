@@ -31,6 +31,7 @@ import { useHashScroll } from "@/lib/use-hash-scroll";
 import { useResource } from "@/lib/use-resource";
 
 import { MemoryPurgeSection } from "./memory-purge-section";
+import { OwnerlessMemoriesSection } from "./ownerless-memories-section";
 
 const BACKENDS: readonly MemoryBackend[] = ["postgres", "inmemory"];
 
@@ -193,6 +194,7 @@ export function StorageScreen() {
       )}
       <Divider />
       <MemoryPurgeSection />
+      <OwnerlessMemoriesSection />
     </Page>
   );
 }
