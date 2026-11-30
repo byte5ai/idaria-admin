@@ -248,7 +248,8 @@ export function PluginHeader({
   };
 
   const items: MenuItem[] = [
-    ...(plugin.install_state === "installed"
+    ...(plugin.install_state === "installed" &&
+    detail.has_builder_draft === true
       ? [
           {
             label: t("edit.in_builder"),
