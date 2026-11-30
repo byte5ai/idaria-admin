@@ -20,6 +20,7 @@ import {
 } from "@/lib/core/agent-builder";
 import { useResource } from "@/lib/use-resource";
 
+import { useBroadReachConfirm } from "../agents/shared/broad-reach";
 import { McpError } from "./mcp-error";
 
 export function PluginAccessPane() {
@@ -27,13 +28,18 @@ export function PluginAccessPane() {
   const data = useResource(() => listMcpPluginCandidates(), []);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<unknown>();
+  // #2054: a server granted to a plugin reaches every agent holding it; the
+  // refusal names the agent that would get every connected system.
+  const broadReach = useBroadReachConfirm();
 
   const toggle = async (pluginId: string, serverId: string, on: boolean) => {
     setBusy(`${pluginId} ${serverId}`);
     setError(undefined);
     await (
       on
-        ? grantPluginMcpServer(pluginId, serverId)
+        ? broadReach.guard("", (confirm) =>
+            grantPluginMcpServer(pluginId, serverId, confirm),
+          )
         : revokePluginMcpServer(pluginId, serverId)
     )
       .then(data.reload)
@@ -64,6 +70,7 @@ export function PluginAccessPane() {
 
   return (
     <Stack gap={16}>
+      {broadReach.dialog}
       <Hint>{t("plugin.description")}</Hint>
       {Boolean(error) && <McpError error={error} />}
       {plugins.map((plugin) => (

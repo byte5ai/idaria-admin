@@ -1,0 +1,19 @@
+{
+  "summary": {
+    "some": "Reach: {count} of {total} connected systems ({reads} read, {writes} write)",
+    "none": "Reach: no connected system",
+    "unavailable": "Reach cannot be determined right now",
+    "broad": "{summary} · every connected system"
+  },
+  "confirm": {
+    "grant_title": "Give {agent} access to every connected system?",
+    "grant_body": "After this change {agent} reaches all {count} connected systems. Whoever reaches this agent holds the key to every one of them. The change is recorded in the audit log.",
+    "grant_yes": "Grant access to everything",
+    "default_title": "Make {agent} the default?",
+    "default_body": "{agent} reaches all {count} connected systems. As the default it answers messages addressed to no one, so everyone who writes without naming an agent reaches every one of these systems. The change is recorded in the audit log.",
+    "default_yes": "Make it the default",
+    "acknowledge": "I understand that this agent then reaches every connected system.",
+    "systems": "Affected: {systems}"
+  },
+  "declined_rest": "Access to every connected system was not confirmed, so the remaining tools were not granted."
+}
