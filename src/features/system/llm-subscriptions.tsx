@@ -12,7 +12,11 @@ import {
   Stack,
   TextLink,
 } from "@/components/ui";
-import { type CliBackendsResponse, getCliBackends } from "@/lib/core/api";
+import {
+  type CliBackendsResponse,
+  getCliBackends,
+  recheckCliBackends,
+} from "@/lib/core/api";
 
 import { CliRow } from "./llm-cli-row";
 import { TurnBudget } from "./llm-turn-budget";
@@ -47,7 +51,8 @@ export function LlmSubscriptions({
 
   const load = async (force: boolean) => {
     if (force) setRechecking(true);
-    await getCliBackends(force)
+    // The re-check also adopts an already signed-in CLI as the provider.
+    await (force ? recheckCliBackends() : getCliBackends())
       .then((data) => {
         setState({ kind: "ready", data });
         if (force) {

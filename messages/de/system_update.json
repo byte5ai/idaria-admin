@@ -21,7 +21,8 @@
     "state_failed": "fehlgeschlagen",
     "state_rolled_back": "zurückgerollt",
     "platform": "Plattform",
-    "platform_fly": "Fly · {app} · {machine}"
+    "platform_fly": "Fly · {app} · {machine}",
+    "platform_desktop": "Desktop-App"
   },
   "status": {
     "available": "{version} ist verfügbar",
@@ -138,5 +139,9 @@
     "replace_body": "Die Plattform hat den Wechsel verweigert. Der genaue Fehler steht im Updater-Log.",
     "unknown_title": "Das Update ist nicht gelandet.",
     "docs": "docs/upgrading.md"
+  },
+  "desktop": {
+    "title": "Desktop-App",
+    "body": "Die Desktop-App aktualisiert sich selbst: Sie sucht bei jedem Start nach einem neuen Release, lädt es herunter und fragt vor dem Neustart. Prüfen kannst du es auch unter Hilfe > Nach Updates suchen oder über das Tray-Symbol."
   }
 }

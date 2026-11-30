@@ -39,7 +39,10 @@ function Tooltip({
     >
       <span className="text-12 text-meta">{label(bucket.bucket, false)}</span>
       <span className="text-14 text-ink tabular-nums">
-        {t("chart.tooltip", { cost: money(bucket.costUsd), calls: bucket.calls })}
+        {t("chart.tooltip", {
+          cost: money(bucket.costUsd),
+          calls: bucket.calls,
+        })}
       </span>
     </div>
   );

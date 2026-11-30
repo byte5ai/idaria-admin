@@ -39,6 +39,10 @@ import {
 } from "@/lib/core/api";
 import { trackResourceLoad } from "@/lib/resource-activity";
 
+import {
+  DedupThresholdProvenanceLine,
+  DedupThresholdResult,
+} from "./embeddings-notes";
 import { EmbeddingSwitch } from "./embeddings-switch";
 
 const POLL_MS = 10_000;
@@ -286,15 +290,6 @@ function ReactivateResult({
   dedup: EmbeddingDedupThresholdResult | null;
 }) {
   const t = useTranslations("system_embeddings");
-  const body =
-    dedup?.applied === true
-      ? t("reactivate.dedup_applied", { value: dedup.value ?? 0 })
-      : dedup?.reason === "operator-set"
-        ? t("reactivate.dedup_kept", {
-            current: dedup.previous ?? "",
-            recommended: dedup.value ?? 0,
-          })
-        : undefined;
   return (
     <InlineNotice
       tone="info"
@@ -304,7 +299,7 @@ function ReactivateResult({
           : "reactivate.not_published",
       )}
     >
-      {body}
+      <DedupThresholdResult result={dedup} />
     </InlineNotice>
   );
 }
@@ -473,6 +468,9 @@ export function EmbeddingsScreen() {
                 </Fact>
               </FactGrid>
               <Hint>{t("state.auto_hint")}</Hint>
+              <DedupThresholdProvenanceLine
+                provenance={state.dedupThresholdProvenance}
+              />
               {state.activeProviderId === null && (
                 <TextLink
                   href="/capabilities/plugins"

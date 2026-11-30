@@ -36,11 +36,7 @@ import {
   eurPerUsdFor,
   type DisplayCurrency,
 } from "./usage-currency";
-import {
-  BreakdownPane,
-  EurPerUsdContext,
-  useUsageFormat,
-} from "./usage-table";
+import { BreakdownPane, EurPerUsdContext, useUsageFormat } from "./usage-table";
 
 type RangeKey = "24h" | "7d" | "30d" | "all";
 
