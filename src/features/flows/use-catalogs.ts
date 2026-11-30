@@ -15,8 +15,12 @@ export type Catalogs = {
   roles: { key: string; label?: string; holders?: string[] }[];
 };
 
-/** Catalogs load one by one. A failed one only means free text there. */
-export function useCatalogs(): Catalogs {
+/**
+ * Catalogs load one by one. A failed one only means free text there.
+ * `reload` re-reads them: a role or agent made elsewhere on the page since
+ * (the Roles tab) must show up in a dialog opened afterwards.
+ */
+export function useCatalogs(): Catalogs & { reload: () => void } {
   const agents = useResource(() => getConductorAgents(), []);
   const actions = useResource(() => getConductorActions(), []);
   const events = useResource(() => getConductorEventCatalog(), []);
@@ -31,5 +35,11 @@ export function useCatalogs(): Catalogs {
       ]),
     ],
     roles: (roles.data?.roles ?? []).filter((role) => role.key),
+    reload: () => {
+      void agents.reload();
+      void actions.reload();
+      void events.reload();
+      void roles.reload();
+    },
   };
 }

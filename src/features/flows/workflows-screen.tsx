@@ -115,6 +115,7 @@ export function WorkflowsScreen() {
     list.find((workflow) => workflow.slug === live.resultSlug)?.name ?? "";
 
   const openTemplate = (next: Selected) => {
+    catalogs.reload();
     setSelected(next);
     setFormKey((key) => key + 1);
   };
