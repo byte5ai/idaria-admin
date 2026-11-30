@@ -6,10 +6,7 @@ import {
   PAIRING_DISCOVERY_WELL_KNOWN_PATH,
 } from "@/lib/core/pairing-discovery-paths";
 import { applyOperatorUiSecurityHeaders } from "@/lib/core/security-headers";
-import {
-  isFreshSessionToken,
-  SESSION_COOKIE,
-} from "@/lib/core/session-token";
+import { isFreshSessionToken, SESSION_COOKIE } from "@/lib/core/session-token";
 
 /**
  * Next.js proxy — gates every page + API call on the Admin UI.

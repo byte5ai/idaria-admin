@@ -69,7 +69,10 @@ export function createMiddlewareProxy(
     // relayed the browser's `X-Forwarded-Host`: the middleware builds links
     // and cookie scope from it, so a client must not choose it. Matches
     // `scripts/runtime/canvas-ws-proxy.mjs`. `X-Forwarded-For` stays as is.
-    headers.set("x-forwarded-host", req.headers.get("host") ?? req.nextUrl.host);
+    headers.set(
+      "x-forwarded-host",
+      req.headers.get("host") ?? req.nextUrl.host,
+    );
 
     const hasBody = req.method !== "GET" && req.method !== "HEAD";
     // #1846 — a body over the proxy limit arrives truncated; relaying it

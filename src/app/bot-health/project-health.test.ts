@@ -23,7 +23,7 @@ const FULL: MiddlewareHealth = {
       known: true,
       source: "operator",
       deviates: true,
-      channels: { teams: "full" },
+      channels: { teams: "off" },
       inertOverrides: [],
       warnings: [],
     },
