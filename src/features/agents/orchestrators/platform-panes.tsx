@@ -7,6 +7,7 @@ import {
   Button,
   ErrorBlock,
   Field,
+  Hint,
   InlineNotice,
   Pane,
   Select,
@@ -19,6 +20,12 @@ import {
   type ResolveChannelResponse,
   setInstanceDefaultAgent,
 } from "@/lib/core/agents";
+import { ApiError } from "@/lib/core/api";
+
+import type { BroadReachGuard } from "../shared/broad-reach";
+import { defaultEntryRefusalOf } from "./default-agents";
+
+const HTTP_CONFLICT = 409;
 
 const NONE = "__none";
 
@@ -27,13 +34,40 @@ export function StandardPane({
   defaultSlug,
   locked,
   run,
+  guard,
 }: {
   agents: readonly OperatorAgentDto[];
   defaultSlug: string | null;
   locked: boolean;
-  run: (op: () => Promise<unknown>) => Promise<boolean>;
+  run: (
+    op: () => Promise<unknown>,
+    whatOf?: (cause: unknown) => string | undefined,
+  ) => Promise<boolean>;
+  guard: BroadReachGuard;
 }) {
   const t = useTranslations("orchestrators");
+  const ti = useTranslations("agents_index");
+
+  /** The instance entry's 409: a named refusal, or the general sentence. */
+  function refusalText(cause: unknown): string | undefined {
+    const code = defaultEntryRefusalOf(cause);
+    if (code) return ti(`default_entry.refusal.${code}`);
+    return cause instanceof ApiError && cause.status === HTTP_CONFLICT
+      ? ti("default_entry.instance_refused")
+      : undefined;
+  }
+
+  function choose(value: string) {
+    const slug = value === NONE ? null : value;
+    const name = agents.find((agent) => agent.slug === slug)?.name ?? "";
+    void run(
+      () =>
+        guard(name, (confirm) =>
+          setInstanceDefaultAgent(slug, { confirmBroadReach: confirm }),
+        ),
+      refusalText,
+    );
+  }
 
   const options = useMemo(
     () => [
@@ -55,11 +89,7 @@ export function StandardPane({
           value={defaultSlug ?? NONE}
           options={options}
           disabled={locked}
-          onChange={(value) =>
-            void run(() =>
-              setInstanceDefaultAgent(value === NONE ? null : value),
-            )
-          }
+          onChange={choose}
         />
       </Field>
     </Pane>
@@ -102,6 +132,7 @@ export function RoutingTestPane({
   locked: boolean;
 }) {
   const t = useTranslations("orchestrators");
+  const ti = useTranslations("agents_index");
   const [type, setType] = useState("");
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
@@ -179,7 +210,15 @@ export function RoutingTestPane({
               </span>
             </div>
           ) : (
-            <InlineNotice tone="warn" title={t("routing.no_match")} />
+            <InlineNotice tone="warn" title={t("routing.no_match")}>
+              {result.notice?.text && (
+                // The system notice as the sender would get it, untranslated.
+                <Stack gap={2}>
+                  <Hint>{ti("routing.notice_label")}</Hint>
+                  <span>{result.notice.text}</span>
+                </Stack>
+              )}
+            </InlineNotice>
           ))}
         {error !== undefined && <ErrorBlock error={error} />}
       </Stack>
