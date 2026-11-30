@@ -24,7 +24,12 @@ export function useCatalogs(): Catalogs {
   return {
     agents: (agents.data?.agents ?? []).filter((agent) => agent.slug),
     actions: (actions.data?.actions ?? []).filter(Boolean),
-    events: [...new Set(events.data?.events ?? [])],
+    events: [
+      ...new Set([
+        ...(events.data?.events ?? []),
+        ...(events.data?.endpointEvents ?? []),
+      ]),
+    ],
     roles: (roles.data?.roles ?? []).filter((role) => role.key),
   };
 }

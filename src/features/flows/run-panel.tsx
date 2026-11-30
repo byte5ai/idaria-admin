@@ -25,7 +25,18 @@ import {
   getConductorRun,
   listConductorRuns,
 } from "@/lib/core/api";
+import {
+  type ConductorRunStartErrorKey,
+  describeConductorRunStartError,
+} from "@/lib/core/conductor-run-start-error";
 import { useResource } from "@/lib/use-resource";
+
+const START_ERROR_KEY: Record<ConductorRunStartErrorKey, string> = {
+  runDisabledError: "error_disabled",
+  runNotPublishedError: "error_not_published",
+  runNotFoundError: "error_not_found",
+  runError: "error_start",
+};
 
 import { apiCode } from "./api";
 import { isActiveRun, RunStatus, shortRunId } from "./run-status";
@@ -211,7 +222,6 @@ export function LiveRun({
   onClose?: () => void;
 }) {
   const t = useTranslations("workflows");
-  const code = apiCode(error);
   return (
     <Pane
       title={title}
@@ -230,13 +240,7 @@ export function LiveRun({
         {error !== undefined && (
           <ErrorBlock
             error={error}
-            what={
-              code === "conductor.disabled"
-                ? t("run.error_disabled")
-                : code === "conductor.not_published"
-                  ? t("run.error_not_published")
-                  : undefined
-            }
+            what={t(`run.${START_ERROR_KEY[describeConductorRunStartError(error).key]}`)}
           />
         )}
         {result && <RunTrace result={result} onChanged={onChanged} />}

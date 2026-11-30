@@ -73,6 +73,7 @@ import {
   type TriggerKind,
 } from "./graph";
 import { LiveRun } from "./run-panel";
+import { type ScheduleZones, scheduleZoneMap, zoneForCron } from "./cron";
 import { ScheduleBuilder } from "./schedule-builder";
 import { useCatalogs } from "./use-catalogs";
 import { useClickGuard } from "./use-click-guard";
@@ -127,6 +128,7 @@ function Designer({ id }: { id: string }) {
   const [slug, setSlug] = useState("");
   const [name, setName] = useState("");
   const [publishedSlug, setPublishedSlug] = useState<string | null>(null);
+  const [zones, setZones] = useState<ScheduleZones>({});
   const [version, setVersion] = useState<number | null>(null);
   const [selection, setSelection] = useState<{
     node?: string;
@@ -185,8 +187,9 @@ function Designer({ id }: { id: string }) {
         return;
       }
       await getConductorWorkflowGraph(id)
-        .then(({ workflow, graph }) => {
+        .then(({ workflow, graph, schedules }) => {
           if (cancelled) return workflow;
+          setZones(scheduleZoneMap(schedules));
           const hydrated = hydrateGraph(graph);
           slugEdited.current = true;
           publishEnable.current = true;
@@ -426,7 +429,7 @@ function Designer({ id }: { id: string }) {
     () => ({
       triggerKind: trigger.foreignKind ?? trigger.kind,
       triggerValue:
-        trigger.kind === "event"
+        trigger.kind === "event" || trigger.kind === "webhook"
           ? trigger.eventId
           : trigger.kind === "cron"
             ? trigger.cron
@@ -586,6 +589,7 @@ function Designer({ id }: { id: string }) {
                 <TriggerFields
                   trigger={trigger}
                   events={catalogs.events}
+                  zones={zones}
                   onChange={setTrigger}
                 />
                 {showLoad ? (
@@ -681,10 +685,12 @@ function Designer({ id }: { id: string }) {
 function TriggerFields({
   trigger,
   events,
+  zones,
   onChange,
 }: {
   trigger: TriggerDraft;
   events: readonly string[];
+  zones: ScheduleZones;
   onChange: (trigger: TriggerDraft) => void;
 }) {
   const t = useTranslations("workflows");
@@ -715,6 +721,7 @@ function TriggerFields({
           { value: "manual", label: t("trigger.manual_title") },
           { value: "event", label: t("trigger.event_title") },
           { value: "cron", label: t("trigger.cron_title") },
+          { value: "webhook", label: t("trigger.webhook_title") },
         ]}
       />
       <datalist id={eventList}>
@@ -722,7 +729,7 @@ function TriggerFields({
           <option key={item} value={item} />
         ))}
       </datalist>
-      {trigger.kind === "event" && (
+      {(trigger.kind === "event" || trigger.kind === "webhook") && (
         <Field
           hint={
             events.length > 0
@@ -746,10 +753,18 @@ function TriggerFields({
         </Field>
       )}
       {trigger.kind === "cron" && (
-        <ScheduleBuilder
-          value={trigger.cron}
-          onChange={(cron) => onChange({ ...trigger, cron })}
-        />
+        <Stack gap={8}>
+          <ScheduleBuilder
+            value={trigger.cron}
+            onChange={(cron) => onChange({ ...trigger, cron })}
+          />
+          <Hint>
+            {t("designer.schedule_zone", {
+              zone: zoneForCron(zones, trigger.cron),
+            })}
+          </Hint>
+          <Hint>{t("designer.schedule_missed")}</Hint>
+        </Stack>
       )}
     </Stack>
   );
