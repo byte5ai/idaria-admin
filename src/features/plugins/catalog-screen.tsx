@@ -20,8 +20,9 @@ import {
   Stack,
   TextLink,
 } from "@/components/ui";
+import { useAppVersion } from "@/lib/app-version-context";
 import { listProfiles, listStorePlugins } from "@/lib/core/api";
-import { APP_VERSION, UNKNOWN_VERSION } from "@/lib/core/app-version";
+import { UNKNOWN_VERSION } from "@/lib/core/app-version";
 import {
   countReadiness,
   isOperatorInstalled,
@@ -146,6 +147,7 @@ export function CatalogScreen({
   highlight: string | undefined;
 }) {
   const t = useTranslations("plugins");
+  const appVersion = useAppVersion();
   const router = useRouter();
   const pathname = usePathname();
   // The search filters on the server, the situation line must not follow it.
@@ -456,9 +458,9 @@ export function CatalogScreen({
         </div>
       )}
       <span className="text-13 leading-[1.45] text-meta">
-        {APP_VERSION === UNKNOWN_VERSION
+        {appVersion === UNKNOWN_VERSION
           ? t("catalog.footer_no_version")
-          : t("catalog.footer", { version: APP_VERSION })}
+          : t("catalog.footer", { version: appVersion })}
       </span>
       {uploading && (
         <UploadModal onClose={() => setUploading(false)} onUploaded={reload} />

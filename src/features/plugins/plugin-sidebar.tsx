@@ -19,9 +19,10 @@ import {
   Stack,
   TextLink,
 } from "@/components/ui";
+import { useAppVersion } from "@/lib/app-version-context";
 import type { PrivacyNameDetector } from "@/lib/core/api";
 import { getPrivacyPosture } from "@/lib/core/api";
-import { APP_VERSION, UNKNOWN_VERSION } from "@/lib/core/app-version";
+import { UNKNOWN_VERSION } from "@/lib/core/app-version";
 import { supportDetail } from "@/lib/core/scan-failure";
 import type {
   Plugin,
@@ -246,6 +247,7 @@ export function MetaSection({
   manifest: unknown;
 }) {
   const t = useTranslations("plugins");
+  const appVersion = useAppVersion();
   const categories = plugin.categories.filter((entry) => entry !== "legacy");
   const schema = manifestSchema(manifest);
   return (
@@ -304,9 +306,9 @@ export function MetaSection({
             ? t("meta.manifest_schema", { version: schema })
             : t("meta.manifest_legacy")}
         </Fact>
-        {APP_VERSION !== UNKNOWN_VERSION && (
+        {appVersion !== UNKNOWN_VERSION && (
           <Fact label={t("meta.app_version")}>
-            <Code>{APP_VERSION}</Code>
+            <Code>{appVersion}</Code>
           </Fact>
         )}
       </FactGrid>
