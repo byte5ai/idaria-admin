@@ -13,6 +13,7 @@ import {
 } from "@/components/ui";
 
 import { rebindSession } from "./chat-api";
+import { DeleteSessionBody } from "./session-routines";
 
 export function NoOrchestrator() {
   const t = useTranslations("workbench");
@@ -35,11 +36,14 @@ export function NoOrchestrator() {
 export function AgentRecovery({
   sessionId,
   slug,
+  replaced,
   onRecovered,
   onDelete,
 }: {
   sessionId: string;
   slug: string;
+  /** #2314 — the pinned agent was deleted and its slug now names another. */
+  replaced: boolean;
   onRecovered: () => void;
   onDelete: () => void;
 }) {
@@ -81,16 +85,20 @@ export function AgentRecovery({
                 </Button>
               )}
             >
-              <span className="text-14 leading-[1.5] text-text">
-                {t("recovery.delete_body")}
-              </span>
+              <DeleteSessionBody
+                sessionId={sessionId}
+                body={t("recovery.delete_body")}
+              />
             </ConfirmAction>
           </>
         }
       >
-        {t.rich("recovery.unavailable_body", {
-          slug: () => <Code size={13}>{slug}</Code>,
-        })}
+        {t.rich(
+          replaced ? "recovery.replaced_body" : "recovery.unavailable_body",
+          {
+            slug: () => <Code size={13}>{slug}</Code>,
+          },
+        )}
       </InlineNotice>
       {Boolean(error) && <ErrorBlock error={error} />}
     </Stack>
