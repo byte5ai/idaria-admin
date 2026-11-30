@@ -371,5 +371,34 @@
     "count": "{servers, plural, other {# Server}}, {tools, plural, one {# Tool} other {# Tools}}.",
     "needs_ack": "{count, plural, one {Ein Tool wartet auf Quittung.} other {# Tools warten auf Quittung.}}",
     "needs_auth": "{count, plural, one {{name} braucht eine Autorisierung.} other {# Server brauchen eine Autorisierung.}}"
+  },
+  "headers": {
+    "title": "Request-Header",
+    "description": "Statische Header, die mit jeder Anfrage gesendet werden, zum Beispiel ein API-Key in x-api-key oder Authorization: Bearer …. Ein als geheim markierter Header wird verschlüsselt im Vault gespeichert und nie wieder angezeigt; lass das Feld leer, um den gespeicherten Wert zu behalten. Nimm für einen Key lieber einen Header als die Endpunkt-URL: Eine Fehlermeldung des Servers kann die URL zitieren.",
+    "name": "Header-Name",
+    "name_placeholder": "x-api-key",
+    "value": "Header-Wert",
+    "value_placeholder": "Wert",
+    "secret": "Geheim",
+    "secret_stored": "gespeichert – leer lassen zum Behalten",
+    "secret_placeholder": "geheimen Wert eingeben",
+    "add": "Header hinzufügen",
+    "remove": "Header entfernen",
+    "save": "Header speichern",
+    "saved": "Gespeichert",
+    "empty": "Keine Header gesetzt.",
+    "load_failed": "Die Header ließen sich nicht laden.",
+    "error": {
+      "header_name_invalid": "Ein Header-Name darf nur Buchstaben, Ziffern und - _ . ! # $ % & ' * + ^ ` | ~ enthalten.",
+      "header_name_reserved": "Diesen Header setzt der MCP-Transport selbst (zum Beispiel Content-Type, Accept, Host).",
+      "header_name_duplicate": "Ein Header steht doppelt in der Liste.",
+      "header_value_invalid": "Ein Header-Wert darf keinen Zeilenumbruch enthalten und höchstens 8192 Zeichen lang sein.",
+      "header_value_required": "Ein nicht geheimer Header braucht einen Wert.",
+      "header_secret_required": "Ein neuer geheimer Header braucht einen Wert.",
+      "headers_too_many": "Ein Server hat höchstens 20 Header.",
+      "headers_invalid": "Die Header-Liste ließ sich nicht lesen. Lade die Seite neu und versuche es noch einmal.",
+      "headers_not_supported": "Ein stdio-Server bekommt seine Zugangsdaten als Config-Felder, nicht als Header.",
+      "secrets_unavailable": "Es ist kein Vault konfiguriert, daher lassen sich keine geheimen Header speichern."
+    }
   }
 }
