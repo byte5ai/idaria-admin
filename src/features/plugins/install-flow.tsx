@@ -33,11 +33,11 @@ import type {
 } from "@/lib/core/store-types";
 
 import { DependencyChain } from "./dependency-chain";
-import { GrantStep, hasGrantsToAsk } from "./grant-step";
 import {
   EntitySystemOverlapNotice,
   useEntitySystemOverlaps,
 } from "./entity-system-overlap-notice";
+import { GrantStep, hasGrantsToAsk } from "./grant-step";
 import { type InstallRefusal, installRefusal } from "./install-confirm";
 import {
   InstallRefusalBody,

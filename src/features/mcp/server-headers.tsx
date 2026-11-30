@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
   Button,
@@ -47,18 +47,9 @@ export function ServerHeaders({
 }) {
   const t = useTranslations("mcp");
   const stored = useResource(() => getMcpServerHeaders(server.id), [server.id]);
-  const [rows, setRows] = useState<HeaderRow[]>([]);
-  const [nextId, setNextId] = useState(0);
-  const [busy, setBusy] = useState(false);
+  // The form restarts from the server's rows after each save.
+  const [revision, setRevision] = useState(0);
   const [saved, setSaved] = useState(false);
-  const [error, setError] = useState<unknown>();
-
-  useEffect(() => {
-    if (!stored.data) return;
-    const next = rowsFromHeaders(stored.data.headers);
-    setRows(next);
-    setNextId(next.length);
-  }, [stored.data]);
 
   if (server.transport === "stdio") return null;
   if (stored.error && !stored.data) {
@@ -72,24 +63,58 @@ export function ServerHeaders({
   }
   if (!stored.data) return null;
 
+  return (
+    <HeadersForm
+      key={`${server.id}:${revision}`}
+      serverId={server.id}
+      initial={rowsFromHeaders(stored.data.headers)}
+      saved={saved}
+      onSaved={async () => {
+        await stored.reload();
+        setSaved(true);
+        setRevision((current) => current + 1);
+        await onSaved();
+      }}
+    />
+  );
+}
+
+function HeadersForm({
+  serverId,
+  initial,
+  saved,
+  onSaved,
+}: {
+  serverId: string;
+  initial: HeaderRow[];
+  saved: boolean;
+  onSaved: () => Promise<void>;
+}) {
+  const t = useTranslations("mcp");
+  const [rows, setRows] = useState<HeaderRow[]>(initial);
+  const [nextId, setNextId] = useState(initial.length);
+  const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [error, setError] = useState<unknown>();
+
+  const change = (next: (current: HeaderRow[]) => HeaderRow[]) => {
+    setRows(next);
+    setDirty(true);
+  };
   const update = (id: number, patch: Partial<HeaderRow>) =>
-    setRows((current) =>
+    change((current) =>
       current.map((row) => (row.id === id ? { ...row, ...patch } : row)),
     );
 
   const save = async () => {
     setBusy(true);
-    setSaved(false);
     setError(undefined);
-    await saveMcpServerHeaders(server.id, headersToSave(rows))
-      .then(async () => {
-        setSaved(true);
-        await stored.reload();
-        await onSaved();
-        return true;
-      })
-      .catch((cause: unknown) => setError(cause));
-    setBusy(false);
+    await saveMcpServerHeaders(serverId, headersToSave(rows))
+      .then(onSaved)
+      .catch((cause: unknown) => {
+        setError(cause);
+        setBusy(false);
+      });
   };
 
   const code = error instanceof ApiError ? error.code : null;
@@ -147,7 +172,7 @@ export function ServerHeaders({
               size={32}
               disabled={busy}
               onClick={() =>
-                setRows((current) => current.filter((r) => r.id !== row.id))
+                change((current) => current.filter((r) => r.id !== row.id))
               }
             />
           </Row>
@@ -158,7 +183,7 @@ export function ServerHeaders({
             size={32}
             disabled={busy}
             onClick={() => {
-              setRows((current) => [
+              change((current) => [
                 ...current,
                 {
                   id: nextId,
@@ -181,7 +206,7 @@ export function ServerHeaders({
           >
             {t("headers.save")}
           </Button>
-          {saved && <Status tone="ok">{t("headers.saved")}</Status>}
+          {saved && !dirty && <Status tone="ok">{t("headers.saved")}</Status>}
         </Row>
         {Boolean(error) && (
           <McpError

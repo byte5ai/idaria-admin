@@ -24,7 +24,7 @@ import type {
   UploadPackageResponse,
 } from "@/lib/core/store-types";
 
-import { updateRefusalReasons, type UpdateReason } from "./install-confirm";
+import { type UpdateReason, updateRefusalReasons } from "./install-confirm";
 import { UpdateReasonList } from "./install-confirm-body";
 import { ActivationNotice, OkNotice, useStoreErrorText } from "./plugin-text";
 import { parseErrorBody } from "./plugins-api";

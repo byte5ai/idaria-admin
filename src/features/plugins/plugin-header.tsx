@@ -33,7 +33,7 @@ import {
 import { deriveInitials } from "@/lib/core/plugin-initials";
 import type { Plugin, StoreGetResponse } from "@/lib/core/store-types";
 
-import { updateRefusalReasons, type UpdateReason } from "./install-confirm";
+import { type UpdateReason, updateRefusalReasons } from "./install-confirm";
 import { UpdateReasonList } from "./install-confirm-body";
 import type { PluginSituation } from "./plugin-situation";
 import {

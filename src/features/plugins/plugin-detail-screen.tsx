@@ -23,10 +23,10 @@ import {
   Th,
 } from "@/components/ui";
 import { listOperatorAgents } from "@/lib/core/agents";
-import { providerAdminLink } from "@/lib/core/provider-admin-link";
 import { ApiError, getStorePlugin } from "@/lib/core/api";
 import { pickLocalized } from "@/lib/core/localized";
 import { PRIVACY_GUARD_ID } from "@/lib/core/privacy-guard";
+import { providerAdminLink } from "@/lib/core/provider-admin-link";
 import type {
   Plugin,
   PluginActionStatus,
@@ -40,9 +40,9 @@ import {
   EntitySystemOverlapNotice,
   useEntitySystemOverlaps,
 } from "./entity-system-overlap-notice";
-import { LegacyKindNotice } from "./legacy-kind-notice";
-import { GrantsPane } from "./grants-pane";
 import { GrantToAgents } from "./grant-to-agents";
+import { GrantsPane } from "./grants-pane";
+import { LegacyKindNotice } from "./legacy-kind-notice";
 import { PluginHeader } from "./plugin-header";
 import {
   DeveloperSection,
