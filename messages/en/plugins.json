@@ -47,6 +47,42 @@
     "open": "Open admin page",
     "title": "{plugin} admin page"
   },
+  "archetype_confirm": {
+    "addition": {
+      "agent_turn": "Its plugin lets such an agent answer by itself; every answer runs through idaria with the agent's model policy and the Privacy Shield.",
+      "conversation_messages": "Its plugin receives every message people write in a conversation such an agent moderates, not only messages that mention it.",
+      "own_identity_send": "Its plugin posts and sends direct messages as the agent's own channel identity, in conversations the agent moderates and to their participants.",
+      "session_capabilities": "Its plugin learns what a live session's channel can do (polls, cards, a transcript)."
+    },
+    "adds_empty": "Nothing beyond what every agent has.",
+    "adds_heading": "What the archetype adds",
+    "cancel": "Cancel",
+    "confirm": "Add “{name}” and install",
+    "confirming": "Starting the install …",
+    "lead": "“{plugin}” is an archetype plugin. It adds a new kind of agent, “{name}”, to this instance. You create agents of it in the agent directory; the plugin itself is attached to no agent.",
+    "note": "idaria enforces these lists for every agent of the archetype. They come from the plugin and cannot be changed per agent.",
+    "omission": {
+      "agent_to_agent": "Conversations with other agents.",
+      "assistance": "Working as an assistant for one person.",
+      "channel_binding": "A binding to a channel through another bot.",
+      "consultation": "Consulting other agents, or being consulted by them.",
+      "default_agent": "The role of default agent.",
+      "fast_path": "The fast lane.",
+      "memory": "General memory across conversations.",
+      "persona_skill": "Working modes.",
+      "plugin_grant": "Capability plugins (access to company systems).",
+      "sub_agent": "Internal helpers, and being attached to another agent.",
+      "tool_grant": "Tools other than those of its own archetype plugin."
+    },
+    "omits_empty": "Nothing: its agents can be given everything a standard agent can.",
+    "omits_heading": "What its agents never get",
+    "requirement": {
+      "own_channel_identity": "Its own identity in the channel it works in (for Teams its own bot). It never speaks through another agent's identity."
+    },
+    "requires_heading": "What such an agent needs",
+    "title": "Add the archetype “{name}”?",
+    "unknown_entry": "{code} (no description in this version)"
+  },
   "audit": {
     "allowlist": "Allowlist",
     "allowlist_help": "Manifest hosts and the operator-maintained host list.",
@@ -126,6 +162,7 @@
     "step_activation_failed": "{label}: installed, but it did not start: {error}",
     "step_ended": "{label} ended in state {state}.",
     "step_needs_parents": "{label}: needs further plugins first. Install it on its page and repeat the installation.",
+    "step_not_confirmed": "{label} was not confirmed, so nothing further was installed.",
     "step_of": "Step {current} of {total}",
     "step_updated_not_started": "{label}: updated, but not started. Activate it on its page and repeat the installation.",
     "step_validation_failed": "{label}: the input contains errors.",
@@ -516,6 +553,13 @@
     "missing": "missing: {fields}",
     "update_available": "Update available"
   },
+  "system_module_confirm": {
+    "cancel": "Cancel",
+    "confirm": "Install system module",
+    "confirming": "Installing…",
+    "lead": "{plugin} is a system module: infrastructure of idaria itself that serves every agent and operator. It is attached to no agent. Install it only if you want this infrastructure on this instance.",
+    "title": "Install the system module {plugin}?"
+  },
   "title": {
     "install": "Install plugin",
     "list": "Plugins"
@@ -540,9 +584,19 @@
     "running": "Updating",
     "to": "Update to {version}"
   },
+  "update_confirm": {
+    "acknowledge": "I understand this cannot be undone for the moved tables.",
+    "intro": "This update changes more than the version. Confirm that you want it:",
+    "reason_becomes_archetype": "The plugin becomes an archetype plugin: it adds a kind of agent to this instance, and what those agents may do and never get is decided by the plugin, not by per-agent grants.",
+    "reason_descriptor_changed": "The plugin changes what agents of its archetype may do and what they never get.",
+    "reason_moves_database": "The plugin moves its tables into its own database schema. This happens once and cannot be undone: the version installed now cannot read them afterwards.",
+    "title": "Update {name} to {version}?",
+    "yes": "Update now"
+  },
   "upload": {
     "activation_failed": "Uploaded, but the running plugin did not restart.",
     "another": "Upload another package",
+    "confirm_archetype": "Update anyway",
     "confirm_downgrade": "Upload the older version anyway",
     "drop": "Drop ZIP",
     "drop_hint": "or choose a file · .zip only",
