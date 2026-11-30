@@ -197,6 +197,21 @@ function ConfirmModal({
   );
 }
 
+export type ConfirmDialogProps = ConfirmPanelProps & {
+  open: boolean;
+  onClose?: () => void;
+};
+
+/**
+ * Controlled confirmation for a question the code asks, not a control: the
+ * caller opens it (e.g. after a refusal of the server) and answers through
+ * `onConfirm` and `onCancel`. Each opening starts with a clean gate.
+ */
+export function ConfirmDialog({ open, ...props }: ConfirmDialogProps) {
+  if (!open) return null;
+  return <ConfirmModal {...props} />;
+}
+
 export type ConfirmActionProps = ConfirmContent & {
   /**
    * 0: runs at once and offers undo.
