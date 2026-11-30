@@ -74,7 +74,8 @@
     "rebuild": "Rebuild preview",
     "retry": "Try again",
     "back_to_list": "Back to the draft list",
-    "purge": "Delete permanently"
+    "purge": "Delete permanently",
+    "review_again": "Review again"
   },
   "export": {
     "plugin": "Export plugin ZIP",
@@ -360,7 +361,7 @@
     "title": "Publish plugin",
     "description": "{id} v{version} is written to the store of your instance. This cannot be undone.",
     "success": "{id} v{version} published",
-    "bump": "Bump to {next} and publish",
+    "bump": "Bump to {next} and review again",
     "bump_invalid": "Version {version} is not semver. Adjust it in the spec by hand.",
     "details_typescript": "{count, plural, one {# TypeScript error} other {# TypeScript errors}}",
     "details_codegen": "{count, plural, one {# codegen issue} other {# codegen issues}}",
@@ -371,16 +372,24 @@
     "domain": "Domain",
     "template": "Template",
     "acknowledge": "I understand: this cannot be taken back.",
-    "input_schema": "Input schema",
-    "tools": "Tools · {count}",
-    "no_tools": "No tools.",
-    "dependencies": "Dependencies",
-    "no_dependencies": "No dependencies.",
-    "network": "Outbound hosts",
-    "no_network": "No outbound hosts.",
-    "setup_fields": "Setup fields",
-    "no_setup_fields": "No setup fields.",
-    "required": "required"
+    "activation_failed": "The package is in the store, but the new version did not start.",
+    "open_plugin": "Open plugin",
+    "success_activated": "The new version is running. Grant the plugin to the agents you want on its page.",
+    "success_needs_install": "The plugin is in the store. Install or activate it on its page, then grant it to the agents you want.",
+    "confirm_downgrade": "Downgrade to {version}",
+    "review_stale": "The draft or the installed version changed after the review. Review the manifest again before you publish.",
+    "manifest_unavailable": "The draft’s manifest could not be loaded.",
+    "manifest_loading": "Loading manifest",
+    "manifest_review": "Review manifest",
+    "manifest_comparison": "Manifest comparison",
+    "compare_version": "Compared with the installed version {version}.",
+    "baseline_unavailable": "The manifest of the installed version {version} is not available. Below is only the draft’s manifest.",
+    "manifest_path": "Path",
+    "manifest_value": "Value",
+    "change_added": "added",
+    "change_removed": "removed",
+    "change_changed": "changed",
+    "generated_features": "Generated external reads and UI routes"
   },
   "publish_failure": {
     "draft_not_found_title": "Draft not found",
@@ -402,7 +411,11 @@
     "ingest_failed_title": "Ingest failed",
     "ingest_failed_hint": "Try again.",
     "incompatible_core_title": "Core incompatible",
-    "incompatible_core_hint": "Adjust the core compatibility or update idaria."
+    "incompatible_core_hint": "Adjust the core compatibility or update idaria.",
+    "downgrade_title": "Older than the installed version",
+    "downgrade_hint": "A downgrade swaps out the running plugin. Confirm it only if you mean to bring back the older version.",
+    "review_stale_title": "Review out of date",
+    "review_stale_hint": "The manifest reloads when you review again."
   },
   "workspace": {
     "deleted": "This draft is deleted",

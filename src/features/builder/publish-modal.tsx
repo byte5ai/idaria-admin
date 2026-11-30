@@ -1,12 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 
 import {
   Button,
   Checkbox,
+  ErrorBlock,
   Fact,
   FactGrid,
   Hint,
@@ -16,33 +16,39 @@ import {
   Pre,
   Stack,
   Status,
+  TextLink,
 } from "@/components/ui";
-import { installBuilderDraft } from "@/lib/core/api";
-import type { InstallFailureReason, ToolSpec } from "@/lib/core/builder-types";
+import { ActivationNotice } from "@/features/plugins/plugin-text";
+import { getBuilderInstallManifest, installBuilderDraft } from "@/lib/core/api";
+import type {
+  BuilderInstallManifest,
+  BuilderInstallOptions,
+} from "@/lib/core/builder-types";
+import { packageErrorText } from "@/lib/core/package-error-text";
+import { useResource } from "@/lib/use-resource";
 
+import { ManifestReview } from "./manifest-review";
+import {
+  blocksPublish,
+  bumpPatch,
+  downgradeConfirmation,
+  isReviewStale,
+  type PublishFailure,
+  reviewOptions,
+} from "./publish-review";
 import { useWorkspace } from "./workspace-context";
-
-type Failure = {
-  reason: InstallFailureReason;
-  code: string;
-  message: string;
-  details?: unknown;
-};
 
 type Phase =
   | { kind: "idle" }
   | { kind: "publishing" }
-  | { kind: "failed"; failure: Failure }
-  | { kind: "published"; id: string; version: string };
+  | { kind: "failed"; failure: PublishFailure }
+  | { kind: "published"; id: string; version: string; activated: boolean };
 
-function bumpPatch(version: string): string | null {
-  const match = /^(\d+)\.(\d+)\.(\d+)(?:-[A-Za-z0-9.-]+)?$/.exec(version);
-  if (!match) return null;
-  const [, major, minor, patch] = match;
-  return `${major}.${minor}.${Number(patch) + 1}`;
+function pluginHref(id: string): string {
+  return `/capabilities/plugins/${encodeURIComponent(id)}`;
 }
 
-function detailRows(failure: Failure): {
+function detailRows(failure: PublishFailure): {
   title: "typescript" | "codegen";
   rows: string[];
 } | null {
@@ -79,84 +85,207 @@ function detailRows(failure: Failure): {
   return null;
 }
 
-function SummaryBlock({
-  title,
-  empty,
-  children,
+/** Package refusals in the operator's locale, the server text otherwise. */
+function usePackageText(): (failure: PublishFailure) => string {
+  const t = useTranslations("plugins");
+  return (failure) =>
+    packageErrorText(
+      failure.code,
+      failure.params,
+      failure.message,
+      (key, values) => {
+        const path = `upload_error.${key.replace(/[A-Z]/g, (char) => `_${char.toLowerCase()}`)}`;
+        return t.has(path) ? t(path, values) : failure.message;
+      },
+    );
+}
+
+function FailureNotice({
+  failure,
+  version,
+  busy,
+  onReview,
+  onBump,
+  onDowngrade,
 }: {
-  title: ReactNode;
-  empty?: ReactNode;
-  children?: ReactNode;
+  failure: PublishFailure;
+  version: string;
+  busy: boolean;
+  onReview: () => void;
+  onBump: (next: string) => void;
+  onDowngrade?: (
+    confirmation: NonNullable<BuilderInstallOptions["downgradeConfirmation"]>,
+  ) => void;
 }) {
+  const t = useTranslations("builder");
+  const packageText = usePackageText();
+
+  if (failure.reason === "activation_failed") {
+    const details = (failure.details ?? {}) as {
+      errorCode?: unknown;
+      pluginId?: unknown;
+    };
+    return (
+      <Stack gap={6}>
+        <ActivationNotice
+          lead={t("publish.activation_failed")}
+          code={details.errorCode}
+          detail={failure.message}
+        />
+        {typeof details.pluginId === "string" && (
+          <TextLink href={pluginHref(details.pluginId)} icon="arrow-right">
+            {t("publish.open_plugin")}
+          </TextLink>
+        )}
+      </Stack>
+    );
+  }
+
+  const stale = isReviewStale(failure);
+  const downgrade = failure.code === "package.downgrade_blocked";
+  const key = stale
+    ? "review_stale"
+    : downgrade
+      ? "downgrade"
+      : failure.code === "package.incompatible_core"
+        ? "incompatible_core"
+        : failure.reason;
+  const duplicate =
+    failure.reason === "conflict" && failure.code.includes("duplicate_version");
+  const bumped = duplicate ? bumpPatch(version) : null;
+  const confirmation = downgradeConfirmation(failure, version);
+  const details = detailRows(failure);
+
+  let actions: ReactNode;
+  if (confirmation && onDowngrade) {
+    actions = (
+      <Button
+        size={32}
+        variant="danger"
+        disabled={busy}
+        onClick={() => onDowngrade(confirmation)}
+      >
+        {t("publish.confirm_downgrade", { version: confirmation.toVersion })}
+      </Button>
+    );
+  } else {
+    actions = (
+      <>
+        {bumped && (
+          <Button
+            size={32}
+            variant="primary"
+            disabled={busy}
+            onClick={() => onBump(bumped)}
+          >
+            {t("publish.bump", { current: version, next: bumped })}
+          </Button>
+        )}
+        <Button size={32} disabled={busy} onClick={onReview}>
+          {t("button.review_again")}
+        </Button>
+      </>
+    );
+  }
+
   return (
-    <div className="flex flex-col gap-8 border-t border-t-line pt-14">
-      <span className="text-13 font-medium text-meta">{title}</span>
-      {children ?? <Hint>{empty}</Hint>}
-    </div>
+    <InlineNotice
+      tone="down"
+      title={t(`publish_failure.${key}_title`)}
+      actions={actions}
+    >
+      <Stack gap={6}>
+        <Mono size={12} color="meta">
+          {failure.code}
+        </Mono>
+        <span>{stale ? t("publish.review_stale") : packageText(failure)}</span>
+        {duplicate && !bumped && (
+          <span>{t("publish.bump_invalid", { version })}</span>
+        )}
+        <span>{t(`publish_failure.${key}_hint`)}</span>
+        {details && (
+          <details>
+            <summary className="cursor-pointer text-13 text-meta">
+              {t(`publish.details_${details.title}`, {
+                count: details.rows.length,
+              })}
+            </summary>
+            <div className="mt-8">
+              <Pre>{details.rows.join("\n")}</Pre>
+            </div>
+          </details>
+        )}
+      </Stack>
+    </InlineNotice>
   );
 }
 
-function ToolSummary({ tool }: { tool: ToolSpec }) {
+function PublishedNotice({
+  phase,
+}: {
+  phase: Extract<Phase, { kind: "published" }>;
+}) {
   const t = useTranslations("builder");
   return (
-    <div className="flex flex-col gap-2">
-      <Mono size={13} color="ink">
-        {tool.id}
-      </Mono>
-      <Hint>{tool.description}</Hint>
-      {tool.input && (
-        <details>
-          <summary className="cursor-pointer text-13 text-meta">
-            {t("publish.input_schema")}
-          </summary>
-          <div className="mt-8">
-            <Pre>{JSON.stringify(tool.input, null, 2)}</Pre>
-          </div>
-        </details>
-      )}
-    </div>
+    <Stack gap={6}>
+      <Status tone="ok">
+        {t("publish.success", { id: phase.id, version: phase.version })}
+      </Status>
+      <Hint>
+        {phase.activated
+          ? t("publish.success_activated")
+          : t("publish.success_needs_install")}
+      </Hint>
+      <TextLink href={pluginHref(phase.id)} icon="arrow-right">
+        {t("publish.open_plugin")}
+      </TextLink>
+    </Stack>
   );
 }
 
-export function PublishModal({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
+function PublishDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslations("builder");
-  const router = useRouter();
   const { draft, patchSpec } = useWorkspace();
   const { spec } = draft;
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [acknowledged, setAcknowledged] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  // A new draft revision means a new review: the server refuses a publish
+  // whose fingerprint no longer matches (`builder.install_review_stale`).
+  const review = useResource(
+    () => getBuilderInstallManifest(draft.id),
+    [draft.id, draft.updatedAt, attempt],
+  );
+  const reviewed: BuilderInstallManifest | null =
+    review.loading || review.error !== undefined ? null : (review.data ?? null);
   const busy = phase.kind === "publishing";
+  const version = reviewed?.version ?? spec.version;
+  const blocked =
+    phase.kind === "published" ||
+    (phase.kind === "failed" && blocksPublish(phase.failure));
 
-  const close = () => {
+  const reviewAgain = () => {
     setPhase({ kind: "idle" });
-    setAcknowledged(false);
-    onClose();
+    setAttempt((count) => count + 1);
   };
 
-  const publish = async () => {
+  const publish = async (
+    downgrade?: BuilderInstallOptions["downgradeConfirmation"],
+  ) => {
+    if (!reviewed) return;
     setPhase({ kind: "publishing" });
-    await installBuilderDraft(draft.id)
+    await installBuilderDraft(draft.id, reviewOptions(reviewed, downgrade))
       .then((result) => {
-        if (result.ok) {
-          setPhase({
-            kind: "published",
-            id: result.publishedAgentId,
-            version: result.version,
-          });
-          window.setTimeout(() => {
-            router.push(
-              `/capabilities/plugins?highlight=${encodeURIComponent(result.publishedAgentId)}`,
-            );
-          }, 600);
-        } else {
-          setPhase({ kind: "failed", failure: result });
-        }
+        setPhase(
+          result.ok
+            ? {
+                kind: "published",
+                id: result.publishedAgentId,
+                version: result.version,
+                activated: result.activated === true,
+              }
+            : { kind: "failed", failure: result },
+        );
         return result;
       })
       .catch((cause: unknown) =>
@@ -171,10 +300,11 @@ export function PublishModal({
       );
   };
 
-  const bumpAndPublish = async (next: string) => {
+  // The bumped version is reviewed again before it is published.
+  const bump = async (next: string) => {
     setPhase({ kind: "publishing" });
     await patchSpec([{ op: "replace", path: "/version", value: next }])
-      .then(() => publish())
+      .then(() => setPhase({ kind: "idle" }))
       .catch((cause: unknown) =>
         setPhase({
           kind: "failed",
@@ -187,89 +317,26 @@ export function PublishModal({
       );
   };
 
-  let notice: ReactNode = null;
-  if (phase.kind === "published") {
-    notice = (
-      <Status tone="ok">
-        {t("publish.success", { id: phase.id, version: phase.version })}
-      </Status>
-    );
-  } else if (phase.kind === "failed") {
-    const { failure } = phase;
-    const coreIncompatible = failure.code === "package.incompatible_core";
-    const key = coreIncompatible ? "incompatible_core" : failure.reason;
-    const duplicate =
-      failure.reason === "conflict" &&
-      failure.code.includes("duplicate_version");
-    const bumped = duplicate ? bumpPatch(spec.version) : null;
-    const details = detailRows(failure);
-    notice = (
-      <InlineNotice
-        tone="down"
-        title={t(`publish_failure.${key}_title`)}
-        actions={
-          <>
-            {bumped && (
-              <Button
-                size={32}
-                variant="primary"
-                onClick={() => void bumpAndPublish(bumped)}
-              >
-                {t("publish.bump", { current: spec.version, next: bumped })}
-              </Button>
-            )}
-            <Button size={32} onClick={() => void publish()}>
-              {t("button.retry")}
-            </Button>
-          </>
-        }
-      >
-        <Stack gap={6}>
-          <Mono size={12} color="meta">
-            {failure.code}
-          </Mono>
-          <span>{failure.message}</span>
-          {duplicate && !bumped && (
-            <span>{t("publish.bump_invalid", { version: spec.version })}</span>
-          )}
-          <span>{t(`publish_failure.${key}_hint`)}</span>
-          {details && (
-            <details>
-              <summary className="cursor-pointer text-13 text-meta">
-                {t(`publish.details_${details.title}`, {
-                  count: details.rows.length,
-                })}
-              </summary>
-              <div className="mt-8">
-                <Pre>{details.rows.join("\n")}</Pre>
-              </div>
-            </details>
-          )}
-        </Stack>
-      </InlineNotice>
-    );
-  }
-
   return (
     <Modal
-      open={open}
-      onClose={busy ? undefined : close}
+      open
+      onClose={busy ? undefined : onClose}
       title={t("publish.title")}
       tone="warn"
       description={t("publish.description", {
-        id: spec.id,
-        version: spec.version,
+        id: reviewed?.pluginId ?? spec.id,
+        version,
       })}
       width={640}
       footer={
         <>
-          <Button variant="ghost" disabled={busy} onClick={close}>
+          <Button variant="ghost" disabled={busy} onClick={onClose}>
             {t("button.back")}
           </Button>
           <Button
             variant="primary"
             loading={busy}
-            disabled={!acknowledged || phase.kind === "published"}
+            disabled={!acknowledged || !reviewed || blocked}
             onClick={() => void publish()}
           >
             {t("button.publish")}
@@ -278,7 +345,19 @@ export function PublishModal({
       }
     >
       <Stack gap={14}>
-        {notice}
+        {phase.kind === "published" && <PublishedNotice phase={phase} />}
+        {phase.kind === "failed" && (
+          <FailureNotice
+            failure={phase.failure}
+            version={version}
+            busy={busy}
+            onReview={reviewAgain}
+            onBump={(next) => void bump(next)}
+            {...(reviewed
+              ? { onDowngrade: (confirmation) => void publish(confirmation) }
+              : {})}
+          />
+        )}
         <FactGrid columns={3}>
           <Fact label={t("publish.id")}>
             <Mono size={13}>{spec.id}</Mono>
@@ -296,56 +375,15 @@ export function PublishModal({
           </Fact>
         </FactGrid>
         {spec.description && <Hint>{spec.description}</Hint>}
-        <SummaryBlock
-          title={t("publish.tools", { count: spec.tools.length })}
-          empty={t("publish.no_tools")}
-        >
-          {spec.tools.length > 0
-            ? spec.tools.map((tool) => (
-                <ToolSummary key={tool.id} tool={tool} />
-              ))
-            : undefined}
-        </SummaryBlock>
-        <SummaryBlock
-          title={t("publish.dependencies")}
-          empty={t("publish.no_dependencies")}
-        >
-          {spec.depends_on.length > 0
-            ? spec.depends_on.map((item) => (
-                <Mono key={item} size={13} color="text">
-                  {item}
-                </Mono>
-              ))
-            : undefined}
-        </SummaryBlock>
-        <SummaryBlock
-          title={t("publish.network")}
-          empty={t("publish.no_network")}
-        >
-          {spec.network.outbound.length > 0
-            ? spec.network.outbound.map((host) => (
-                <Mono key={host} size={13} color="text">
-                  {host}
-                </Mono>
-              ))
-            : undefined}
-        </SummaryBlock>
-        <SummaryBlock
-          title={t("publish.setup_fields")}
-          empty={t("publish.no_setup_fields")}
-        >
-          {spec.setup_fields.length > 0
-            ? spec.setup_fields.map((field) => (
-                <span key={field.key} className="text-13 text-text">
-                  <Mono size={13} color="text">
-                    {field.key}
-                  </Mono>{" "}
-                  {field.type ?? "string"}
-                  {field.required ? ` · ${t("publish.required")}` : ""}
-                </span>
-              ))
-            : undefined}
-        </SummaryBlock>
+        {review.error !== undefined ? (
+          <ErrorBlock
+            error={review.error}
+            what={t("publish.manifest_unavailable")}
+            onRetry={reviewAgain}
+          />
+        ) : (
+          <ManifestReview review={reviewed} />
+        )}
         <Checkbox
           label={t("publish.acknowledge")}
           checked={acknowledged}
@@ -355,4 +393,15 @@ export function PublishModal({
       </Stack>
     </Modal>
   );
+}
+
+/** Publish review: the manifest the store will get, then the install. */
+export function PublishModal({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  return open ? <PublishDialog onClose={onClose} /> : null;
 }

@@ -74,7 +74,8 @@
     "rebuild": "Vorschau neu bauen",
     "retry": "Erneut versuchen",
     "back_to_list": "Zurück zur Entwurfsliste",
-    "purge": "Endgültig löschen"
+    "purge": "Endgültig löschen",
+    "review_again": "Erneut prüfen"
   },
   "export": {
     "plugin": "Plugin-ZIP exportieren",
@@ -360,7 +361,7 @@
     "title": "Plugin veröffentlichen",
     "description": "{id} v{version} wird in den Store deiner Instanz geschrieben. Das lässt sich nicht rückgängig machen.",
     "success": "{id} v{version} veröffentlicht",
-    "bump": "Auf {next} erhöhen und veröffentlichen",
+    "bump": "Auf {next} erhöhen und erneut prüfen",
     "bump_invalid": "Version {version} ist kein Semver. Passe sie in der Spec von Hand an.",
     "details_typescript": "{count, plural, one {# TypeScript-Fehler} other {# TypeScript-Fehler}}",
     "details_codegen": "{count, plural, one {# Codegen-Problem} other {# Codegen-Probleme}}",
@@ -371,16 +372,24 @@
     "domain": "Domäne",
     "template": "Template",
     "acknowledge": "Ich verstehe: Das lässt sich nicht zurückholen.",
-    "input_schema": "Input-Schema",
-    "tools": "Tools · {count}",
-    "no_tools": "Keine Tools.",
-    "dependencies": "Abhängigkeiten",
-    "no_dependencies": "Keine Abhängigkeiten.",
-    "network": "Ausgehende Hosts",
-    "no_network": "Keine ausgehenden Hosts.",
-    "setup_fields": "Setup-Felder",
-    "no_setup_fields": "Keine Setup-Felder.",
-    "required": "Pflicht"
+    "activation_failed": "Das Paket ist im Store, aber die neue Version ist nicht gestartet.",
+    "open_plugin": "Plugin öffnen",
+    "success_activated": "Die neue Version läuft. Gib das Plugin auf seiner Seite für die gewünschten Agenten frei.",
+    "success_needs_install": "Das Plugin liegt im Store. Installiere oder aktiviere es auf seiner Seite und gib es dann für die gewünschten Agenten frei.",
+    "confirm_downgrade": "Downgrade auf {version}",
+    "review_stale": "Der Entwurf oder die installierte Version hat sich nach der Prüfung geändert. Prüfe das Manifest erneut, bevor du veröffentlichst.",
+    "manifest_unavailable": "Das Manifest des Entwurfs ließ sich nicht laden.",
+    "manifest_loading": "Manifest wird geladen",
+    "manifest_review": "Manifest prüfen",
+    "manifest_comparison": "Manifest-Vergleich",
+    "compare_version": "Vergleich mit der installierten Version {version}.",
+    "baseline_unavailable": "Das Manifest der installierten Version {version} ist nicht verfügbar. Unten steht nur das Manifest des Entwurfs.",
+    "manifest_path": "Pfad",
+    "manifest_value": "Wert",
+    "change_added": "hinzugefügt",
+    "change_removed": "entfernt",
+    "change_changed": "geändert",
+    "generated_features": "Generierte externe Lesezugriffe und UI-Routen"
   },
   "publish_failure": {
     "draft_not_found_title": "Entwurf nicht gefunden",
@@ -402,7 +411,11 @@
     "ingest_failed_title": "Ingest fehlgeschlagen",
     "ingest_failed_hint": "Versuch es erneut.",
     "incompatible_core_title": "Core inkompatibel",
-    "incompatible_core_hint": "Passe die Core-Kompatibilität an oder aktualisiere idaria."
+    "incompatible_core_hint": "Passe die Core-Kompatibilität an oder aktualisiere idaria.",
+    "downgrade_title": "Älter als die installierte Version",
+    "downgrade_hint": "Ein Downgrade tauscht das laufende Plugin aus. Bestätige es nur, wenn du die ältere Version bewusst zurückholst.",
+    "review_stale_title": "Prüfung veraltet",
+    "review_stale_hint": "Das Manifest wird neu geladen, sobald du erneut prüfst."
   },
   "workspace": {
     "deleted": "Dieser Entwurf ist gelöscht",
