@@ -979,7 +979,7 @@
     "title": "{slug} löschen?",
     "acknowledge": "Mir ist klar, dass das nicht rückgängig zu machen ist.",
     "type_label": "Tippe zur Bestätigung den Slug „{slug}“ ein",
-    "body": "Der Orchestrator wird mit Plugins, Bindungen und Identität entfernt. Das lässt sich nicht rückgängig machen."
+    "body": "Der Orchestrator ist danach außer Dienst und antwortet nirgends mehr. Sein Datensatz mit Identität, Freigaben, Zuordnungen und Zeitplänen bleibt während der Aufbewahrungsfrist erhalten, damit ein ihm zugeordnetes Gespräch nicht von einem anderen Agenten übernommen wird. Unter „Gelöschte Agenten“ auf der Orchestratoren-Seite lässt er sich endgültig entfernen."
   },
   "table": {
     "model_auto_resolved": "Auto · {model}",

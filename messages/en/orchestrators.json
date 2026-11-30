@@ -979,7 +979,7 @@
     "title": "Delete {slug}?",
     "acknowledge": "I understand this cannot be undone.",
     "type_label": "Type the slug “{slug}” to confirm",
-    "body": "The orchestrator is removed with its plugins, bindings and identity. This cannot be undone."
+    "body": "The orchestrator is then out of service and answers nowhere. Its record, with identity, grants, bindings and schedules, is kept for the retention period, so a conversation bound to it is not taken over by another agent. You can remove it for good under “Deleted agents” on the orchestrators page."
   },
   "table": {
     "model_auto_resolved": "Auto · {model}",
