@@ -203,7 +203,7 @@
   },
   "context_memory": {
     "heading": "Chat-Kontext-Gedächtnis",
-    "hint": "Legt fest, ob dieser Orchestrator ein gemeinsames Gedächtnis führt oder je Chat-Kontext (Team, Kanal, Direktnachricht) ein eigenes. „Aus“ ist die Voreinstellung und entspricht dem Verhalten vor dieser Funktion.",
+    "hint": "Legt fest, ob dieser Orchestrator ein gemeinsames Gedächtnis führt oder je Chat-Kontext (Team, Kanal, Direktnachricht) ein eigenes. Orchestratoren starten mit „Geteilt unter den Anwesenden“. „Aus“ ist nur für Orchestratoren gedacht, die alle gemeinsam nutzen sollen, und nicht möglich, solange der Orchestrator Capability-Grants hat.",
     "loading": "Gedächtnis-Einstellung wird geladen…",
     "state_summary": "Aktuell: {mode}",
     "state_unknown": "Aktuell: unbekannt",
@@ -219,7 +219,7 @@
     "modes": {
       "off": {
         "label": "Aus",
-        "description": "Ein gemeinsames Gedächtnis für alle Turns. Voreinstellung und identisch mit dem Verhalten vor dieser Funktion."
+        "description": "Gemeinsamer Orchestrator: ein Gedächtnis für alle Turns, jedes Web-Chat-Konto und jeder API-Key liest also, was die anderen ihm zum Merken gegeben haben. Nur für Orchestratoren, die alle teilen sollen; nicht möglich, solange er Capability-Grants hat."
       },
       "enforce": {
         "label": "Je Kontext getrennt",
@@ -227,11 +227,11 @@
       },
       "enforce_strict": {
         "label": "Getrennt und abgeschottet",
-        "description": "Jeder Chat-Kontext bekommt ein eigenes Gedächtnis und kann das eigene Gedächtnis des Orchestrators gar nicht lesen. Für Kontexte, die nichts teilen dürfen."
+        "description": "Jeder Chat-Kontext, auch jedes Web-Chat-Konto und jeder API-Key, bekommt ein eigenes Gedächtnis und kann das eigene Gedächtnis des Orchestrators gar nicht lesen. Für Kontexte, die nichts teilen dürfen."
       },
       "members": {
         "label": "Geteilt unter den Anwesenden",
-        "description": "Wissen gehört den Personen, die dabei waren, als es entstand. Jeder Chat, an dem nur diese Personen teilnehmen, kann es nutzen, auch ein Einzelchat. Sobald jemand anderes dabei ist, bleibt es draußen."
+        "description": "Wissen gehört den Personen, die dabei waren, als es entstand. Jeder Chat, an dem nur diese Personen teilnehmen, kann es nutzen, auch ein Einzelchat, ein Web-Chat oder die Turns eines API-Keys. Sobald jemand anderes dabei ist, bleibt es draußen. Voreinstellung für einen neuen Orchestrator."
       }
     },
     "mode_label": "Modus"

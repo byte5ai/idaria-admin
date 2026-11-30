@@ -203,7 +203,7 @@
   },
   "context_memory": {
     "heading": "Chat-context memory",
-    "hint": "Controls whether this orchestrator keeps one shared memory tree or a separate tree per chat context (team, channel, direct message). Off is the default and matches the behaviour before this feature existed.",
+    "hint": "Controls whether this orchestrator keeps one shared memory tree or a separate tree per chat context (team, channel, direct message). Orchestrators start with “Shared by the people present”. Off is only for orchestrators meant to be shared by everyone, and not available while the orchestrator holds capability grants.",
     "loading": "Loading the memory setting…",
     "state_summary": "Current: {mode}",
     "state_unknown": "Current: unknown",
@@ -219,7 +219,7 @@
     "modes": {
       "off": {
         "label": "Off",
-        "description": "One shared memory tree for every turn. The default, and identical to the behaviour before this feature."
+        "description": "Shared orchestrator: one memory tree for every turn, so every web chat account and every API key reads what the others asked it to remember. Only for orchestrators meant to be shared; not available while it holds capability grants."
       },
       "enforce": {
         "label": "Separate per context",
@@ -227,11 +227,11 @@
       },
       "enforce_strict": {
         "label": "Separate and sealed",
-        "description": "Each chat context gets its own memory tree and cannot read the orchestrator's own memory at all. Choose this when contexts must not share anything."
+        "description": "Each chat context, also each web chat account and each API key, gets its own memory tree and cannot read the orchestrator's own memory at all. Choose this when contexts must not share anything."
       },
       "members": {
         "label": "Shared by the people present",
-        "description": "Knowledge belongs to the people present when it came up. Any chat where only those people take part can use it, a direct message included; once someone else is present, it stays out."
+        "description": "Knowledge belongs to the people present when it came up. Any chat where only those people take part can use it, a direct message, a web chat or an API key's turns included; once someone else is present, it stays out. The default for a new orchestrator."
       }
     },
     "mode_label": "Mode"
