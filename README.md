@@ -17,8 +17,10 @@ In der Middleware müssen `PUBLIC_BASE_URL`, `AUTH_REDIRECT_URI` und `MCP_OAUTH_
 ## Betrieb
 
 - **Gleiche Origin.** Die Middleware hat kein CORS, die Sitzung ist ein `httpOnly`-Cookie. Die App bringt deshalb ihren eigenen Proxy mit: `/bot-api/*` geht auf `MIDDLEWARE_URL/api/*`, `/p/*` auf `MIDDLEWARE_URL/p/*`. Beide streamen in beide Richtungen und reichen Redirects und mehrere `Set-Cookie` durch.
-- **Build.** `npm run build` erzeugt `.next/standalone`. Beim Ausliefern `.next/static` nach `.next/standalone/.next/static` und `public` nach `.next/standalone/public` kopieren, dann `node server.js` starten. `MIDDLEWARE_URL` wird pro Request gelesen, ein Image läuft also überall.
-- **TLS.** Hinter TLS `PUBLIC_SCHEME=https` setzen. Das steuert das `Secure`-Flag der Sitzung.
+- **Image.** `docker build --build-arg IDARIA_VERSION=sha-<8> .` baut das Standalone-Image (Node 22, `USER node`, Port 3000). Gestartet wird `node idaria-server.mjs`: Nexts `server.js` plus das Weiterreichen des Canvas-WebSockets (`/idaria-ui/canvas`) an die Middleware. Veröffentlicht wird das Image von der Release-Pipeline des Cores als `ghcr.io/byte5ai/idaria-web-ui`. `MIDDLEWARE_URL` wird pro Request gelesen, ein Image läuft also überall.
+- **TLS.** Hinter TLS `WEB_UI_PUBLIC_SCHEME=https` setzen. Das steuert das `X-Forwarded-Proto` an die Middleware und damit das `Secure`-Flag der Sitzung, außerdem `wss://` und `https://` im Pairing-Deskriptor.
+- **Pairing.** `/.well-known/idaria-ui` beschreibt der Desktop-App den Canvas-Socket und die Anmeldung (`IDARIA_UI_INSTANCE_NAME`, `IDARIA_UI_PUBLIC_WS_URL`). Ohne erreichbare Middleware antwortet es `503`.
+- **Umgebung.** Alle Variablen, die die App liest, stehen mit Erklärung in [.env.example](.env.example).
 - **Healthcheck.** `GET /health` antwortet ohne Sitzung.
 
 ## Aufbau
@@ -34,4 +36,9 @@ Regeln, Struktur und Routen stehen in [CLAUDE.md](CLAUDE.md). Der Baukasten ist 
 ```bash
 npm run typecheck
 npm run lint
+npm test
+npm run i18n:check
+npm run build
 ```
+
+CI (`.github/workflows/ci.yml`) führt dieselben Schritte aus und baut das Docker-Image, ohne es zu veröffentlichen.
