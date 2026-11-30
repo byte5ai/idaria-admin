@@ -1,6 +1,11 @@
 "use client";
 
-import { useFormatter, useTimeZone, useTranslations } from "next-intl";
+import {
+  useFormatter,
+  useLocale,
+  useTimeZone,
+  useTranslations,
+} from "next-intl";
 import { useMemo, useState } from "react";
 
 import {
@@ -11,6 +16,7 @@ import {
   Page,
   PageHeader,
   Pane,
+  Row,
   Segmented,
   Skeleton,
   Stack,
@@ -24,7 +30,17 @@ import {
   type UsageDashboard,
 } from "./api";
 import { CostChart, CostTable } from "./usage-chart";
-import { BreakdownPane, useUsageFormat } from "./usage-table";
+import {
+  DISPLAY_CURRENCIES,
+  defaultCurrency,
+  eurPerUsdFor,
+  type DisplayCurrency,
+} from "./usage-currency";
+import {
+  BreakdownPane,
+  EurPerUsdContext,
+  useUsageFormat,
+} from "./usage-table";
 
 type RangeKey = "24h" | "7d" | "30d" | "all";
 
@@ -82,19 +98,50 @@ function Kpi({
   );
 }
 
-function Kpis({ data }: { data: UsageDashboard }) {
+function Kpis({
+  data,
+  isConverted,
+}: {
+  data: UsageDashboard;
+  isConverted: boolean;
+}) {
   const t = useTranslations("system_usage");
-  const { usd, tokens, count, percent } = useUsageFormat();
-  const { totals } = data;
+  const format = useFormatter();
+  const { money, usd, tokens, count, percent } = useUsageFormat();
+  const { totals, fx } = data;
   const unpriced = totals.unpricedCalls ?? 0;
+  const savings = totals.cacheSavingsUsd ?? 0;
+  // A converted figure is never shown as a ledger figure: name rate and day.
+  const converted =
+    isConverted && fx
+      ? t("currency.converted", {
+          usd: usd(totals.costUsd),
+          // A publication day, not an instant: noon UTC keeps every zone on it.
+          date: format.dateTime(new Date(`${fx.date}T12:00:00Z`), {
+            dateStyle: "medium",
+            timeZone: "UTC",
+          }),
+        })
+      : undefined;
+  const costHint = [
+    converted,
+    unpriced > 0 ? t("kpi.cost_unpriced", { count: unpriced }) : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return (
-    <div className="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-14 max-lg:grid-cols-[repeat(2,minmax(0,1fr))]">
+    <div className="grid grid-cols-[repeat(5,minmax(0,1fr))] gap-14 max-xl:grid-cols-[repeat(3,minmax(0,1fr))] max-lg:grid-cols-[repeat(2,minmax(0,1fr))]">
       <Kpi
         label={t("kpi.cost")}
-        value={usd(totals.costUsd)}
-        hint={
-          unpriced > 0 ? t("kpi.cost_unpriced", { count: unpriced }) : undefined
-        }
+        value={money(totals.costUsd)}
+        hint={costHint || undefined}
+      />
+      <Kpi
+        label={t("kpi.cache_savings")}
+        value={money(savings)}
+        hint={t("kpi.cache_savings_hint", {
+          uncached: money(totals.costUsd + savings),
+        })}
       />
       <Kpi
         label={t("kpi.calls")}
@@ -123,7 +170,7 @@ function Kpis({ data }: { data: UsageDashboard }) {
 
 function UsageNotes({ data }: { data: UsageDashboard }) {
   const t = useTranslations("system_usage");
-  const { usd } = useUsageFormat();
+  const { money } = useUsageFormat();
   const { totals } = data;
   const unpriced = totals.unpricedCalls ?? 0;
   const models = totals.unpricedModels ?? [];
@@ -136,7 +183,7 @@ function UsageNotes({ data }: { data: UsageDashboard }) {
   const modelNames = models.join(", ");
   const unpricedBody = t("note.unpriced_body", { models: modelNames });
   const subscriptionBody = t("note.subscription_body", {
-    reference: usd(totals.referenceCostUsd),
+    reference: money(totals.referenceCostUsd),
   });
 
   return (
@@ -165,13 +212,17 @@ function UsageNotes({ data }: { data: UsageDashboard }) {
   );
 }
 
-function useSituation(data: UsageDashboard | undefined, range: RangeKey) {
+function useSituation(
+  data: UsageDashboard | undefined,
+  range: RangeKey,
+  eurPerUsd: number | null,
+) {
   const t = useTranslations("system_usage");
-  const { usd, percent } = useUsageFormat();
+  const { money, percent } = useUsageFormat(eurPerUsd);
   if (data === undefined) return undefined;
 
   const { totals, byModel } = data;
-  const context = t(`situation.cost_${range}`, { cost: usd(totals.costUsd) });
+  const context = t(`situation.cost_${range}`, { cost: money(totals.costUsd) });
 
   // The total is short by these calls, which outweighs how it is split.
   const unpriced = totals.unpricedCalls ?? 0;
@@ -214,6 +265,10 @@ export function UsageScreen() {
   const timeZone = useTimeZone();
   const [rangeKey, setRangeKey] = useState<RangeKey>("24h");
   const [asTable, setAsTable] = useState(false);
+  const locale = useLocale();
+  const [currency, setCurrency] = useState<DisplayCurrency>(
+    defaultCurrency(locale),
+  );
   const range = RANGES.find((item) => item.key === rangeKey) ?? RANGES[0];
 
   const { data, error, loading, reload } = useResource(
@@ -225,10 +280,12 @@ export function UsageScreen() {
       }).then((dashboard) => ({ ...dashboard, rangeKey })),
     [rangeKey, timeZone],
   );
+  const eurPerUsd = eurPerUsdFor(currency, data?.fx);
   // `data` outlives a range switch; the line only speaks for the selection.
   const situation = useSituation(
     data?.rangeKey === rangeKey && error == null ? data : undefined,
     rangeKey,
+    eurPerUsd,
   );
 
   const hasUsage = data?.timeSeries.some((bucket) => bucket.calls > 0) ?? false;
@@ -258,21 +315,35 @@ export function UsageScreen() {
           { label: tSystem("crumb.usage"), href: "/system/usage" },
         ]}
         actions={
-          <Segmented
-            aria-label={t("page.range")}
-            value={rangeKey}
-            onChange={setRangeKey}
-            options={RANGES.map((item) => ({
-              value: item.key,
-              label: t(`range.${item.key}`),
-            }))}
-          />
+          <Row>
+            {data?.fx && (
+              <Segmented
+                aria-label={t("currency.label")}
+                value={currency}
+                onChange={setCurrency}
+                options={DISPLAY_CURRENCIES.map((code) => ({
+                  value: code,
+                  label: code,
+                }))}
+              />
+            )}
+            <Segmented
+              aria-label={t("page.range")}
+              value={rangeKey}
+              onChange={setRangeKey}
+              options={RANGES.map((item) => ({
+                value: item.key,
+                label: t(`range.${item.key}`),
+              }))}
+            />
+          </Row>
         }
       />
 
       {data === undefined && loading && (
         <Stack gap={14} aria-busy="true">
-          <div className="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-14">
+          <div className="grid grid-cols-[repeat(5,minmax(0,1fr))] gap-14">
+            <Skeleton height={104} />
             <Skeleton height={104} />
             <Skeleton height={104} />
             <Skeleton height={104} />
@@ -291,11 +362,11 @@ export function UsageScreen() {
       )}
 
       {data && (
-        <>
+        <EurPerUsdContext.Provider value={eurPerUsd}>
           {Boolean(error) && (
             <ErrorBlock error={error} onRetry={() => void reload()} />
           )}
-          <Kpis data={data} />
+          <Kpis data={data} isConverted={eurPerUsd !== null} />
           {hasUsage ? (
             <Pane
               title={t(
@@ -343,7 +414,7 @@ export function UsageScreen() {
               />
             </>
           )}
-        </>
+        </EurPerUsdContext.Provider>
       )}
     </Page>
   );

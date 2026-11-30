@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { createContext, useContext, useMemo } from "react";
 
 import {
   Code,
@@ -21,11 +21,29 @@ function digits(value: number): number {
   return value > 0 && value < 1 ? 4 : 2;
 }
 
-/** Ledger amounts stay USD. Only the presentation follows the locale. */
-export function useUsageFormat() {
+/** EUR per USD while the EUR view is on; `null` keeps the ledger's USD. */
+export const EurPerUsdContext = createContext<number | null>(null);
+
+/** Ledger amounts are USD; the EUR view converts at the ECB rate. */
+export function useUsageFormat(override?: number | null) {
   const format = useFormatter();
-  return useMemo(
-    () => ({
+  const fromContext = useContext(EurPerUsdContext);
+  const eurPerUsd = override === undefined ? fromContext : override;
+  return useMemo(() => {
+    const currency = eurPerUsd === null ? "USD" : "EUR";
+    const rate = eurPerUsd ?? 1;
+    return {
+      /** A ledger amount in the display currency. */
+      money: (value: number) => {
+        const converted = value * rate;
+        return format.number(converted, {
+          style: "currency",
+          currency,
+          minimumFractionDigits: digits(Math.abs(converted)),
+          maximumFractionDigits: digits(Math.abs(converted)),
+        });
+      },
+      /** The ledger amount itself, always USD. */
       usd: (value: number) =>
         format.number(value, {
           style: "currency",
@@ -33,12 +51,12 @@ export function useUsageFormat() {
           minimumFractionDigits: digits(value),
           maximumFractionDigits: digits(value),
         }),
-      /** Chart axis: whole dollars read better than `20,00 $`. */
+      /** Chart axis: whole units read better than `20,00 $`. */
       tick: (value: number) =>
-        format.number(value, {
+        format.number(value * rate, {
           style: "currency",
-          currency: "USD",
-          maximumFractionDigits: value >= 1 ? 0 : 2,
+          currency,
+          maximumFractionDigits: value * rate >= 1 ? 0 : 2,
         }),
       count: (value: number) => format.number(value),
       tokens: (value: number) =>
@@ -55,9 +73,8 @@ export function useUsageFormat() {
             : format.number(value),
       percent: (ratio: number) =>
         format.number(ratio, { style: "percent", maximumFractionDigits: 0 }),
-    }),
-    [format],
-  );
+    };
+  }, [format, eurPerUsd]);
 }
 
 function ShareBar({ share, label }: { share: number; label: string }) {
@@ -98,7 +115,7 @@ export function BreakdownPane({
   mono?: boolean;
 }) {
   const t = useTranslations("system_usage");
-  const { usd, tokens, count, percent } = useUsageFormat();
+  const { money, tokens, count, percent } = useUsageFormat();
   const showReference = rows.some((row) => row.referenceCostUsd > 0);
 
   return (
@@ -139,7 +156,7 @@ export function BreakdownPane({
                       {noPrice ? (
                         <span className="text-meta">—</span>
                       ) : (
-                        usd(row.costUsd)
+                        money(row.costUsd)
                       )}
                     </Td>
                     <Td>
@@ -165,11 +182,18 @@ export function BreakdownPane({
                       {row.cacheReadTokens + row.cacheCreationTokens > 0
                         ? `${tokens(row.cacheReadTokens)} / ${tokens(row.cacheCreationTokens)}`
                         : "–"}
+                      {(row.cacheSavingsUsd ?? 0) !== 0 && (
+                        <Hint>
+                          {t("breakdown.cache_savings", {
+                            saving: money(row.cacheSavingsUsd ?? 0),
+                          })}
+                        </Hint>
+                      )}
                     </Td>
                     {showReference && (
                       <Td>
                         {row.referenceCostUsd > 0
-                          ? usd(row.referenceCostUsd)
+                          ? money(row.referenceCostUsd)
                           : "–"}
                       </Td>
                     )}

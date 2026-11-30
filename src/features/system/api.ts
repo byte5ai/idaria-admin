@@ -44,6 +44,8 @@ export type UsageTotals = {
   cacheHitRatio: number;
   unpricedCalls?: number;
   unpricedModels?: string[];
+  /** Net USD prompt caching saved on metered calls; absent from an older middleware. */
+  cacheSavingsUsd?: number;
 };
 
 export type UsageByKey = {
@@ -58,15 +60,22 @@ export type UsageByKey = {
   group?: "builder" | "other";
   members?: number;
   unpricedCalls?: number;
+  /** Net cache saving of this model's metered calls; "by model" rows only. */
+  cacheSavingsUsd?: number;
 };
 
 export type UsageBucket = { bucket: string; costUsd: number; calls: number };
+
+/** The ECB rate the middleware converts with; `date` is its publication day. */
+export type FxRate = { eurPerUsd: number; date: string; source: "ECB" };
 
 export type UsageDashboard = {
   totals: UsageTotals;
   byModel: UsageByKey[];
   bySource: UsageByKey[];
   timeSeries: UsageBucket[];
+  /** Absent from an older middleware, null when no rate could be fetched. */
+  fx?: FxRate | null;
 };
 
 export type UsageBucketSize = "hour" | "day";

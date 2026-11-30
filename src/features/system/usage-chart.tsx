@@ -31,7 +31,7 @@ function Tooltip({
   label: BucketLabel;
 }) {
   const t = useTranslations("system_usage");
-  const { usd } = useUsageFormat();
+  const { money } = useUsageFormat();
   return (
     <div
       role="tooltip"
@@ -39,7 +39,7 @@ function Tooltip({
     >
       <span className="text-12 text-meta">{label(bucket.bucket, false)}</span>
       <span className="text-14 text-ink tabular-nums">
-        {t("chart.tooltip", { cost: usd(bucket.costUsd), calls: bucket.calls })}
+        {t("chart.tooltip", { cost: money(bucket.costUsd), calls: bucket.calls })}
       </span>
     </div>
   );
@@ -57,7 +57,7 @@ export function CostChart({
   label: BucketLabel;
 }) {
   const t = useTranslations("system_usage");
-  const { usd, tick: tickLabel } = useUsageFormat();
+  const { money, tick: tickLabel } = useUsageFormat();
   const [hovered, setHovered] = useState<string | null>(null);
 
   const max = Math.max(...series.map((bucket) => bucket.costUsd), 0);
@@ -80,7 +80,7 @@ export function CostChart({
       aria-label={t(size === "hour" ? "chart.aria_hour" : "chart.aria_day", {
         count: series.length,
         peak: highest ? label(highest.bucket, false) : "",
-        cost: highest ? usd(highest.costUsd) : "",
+        cost: highest ? money(highest.costUsd) : "",
       })}
       className="relative pt-8 pr-0 pb-0 pl-36"
       onMouseLeave={() => setHovered(null)}
@@ -149,7 +149,7 @@ export function CostTable({
   label: BucketLabel;
 }) {
   const t = useTranslations("system_usage");
-  const { usd, count } = useUsageFormat();
+  const { money, count } = useUsageFormat();
   return (
     <TableScroll vertical className="max-h-320">
       <Table stickyHead>
@@ -164,7 +164,7 @@ export function CostTable({
           {series.map((bucket) => (
             <tr key={bucket.bucket}>
               <Td strong>{label(bucket.bucket, false)}</Td>
-              <Td>{usd(bucket.costUsd)}</Td>
+              <Td>{money(bucket.costUsd)}</Td>
               <Td>{count(bucket.calls)}</Td>
             </tr>
           ))}
