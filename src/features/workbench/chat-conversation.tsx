@@ -30,6 +30,7 @@ import { useResource } from "@/lib/use-resource";
 
 import { AgentRecovery, NoOrchestrator } from "./agent-recovery";
 import { AssistantMessage } from "./assistant-message";
+import { fetchSessionSnapshot } from "./chat-api";
 import { ChatHeader } from "./chat-header";
 import {
   type ChatMessage,
@@ -40,6 +41,7 @@ import {
   attachmentRefsOf,
   firstTurnSlug,
   messageUploadsOf,
+  pinnedSlugOf,
   titleSource,
 } from "./chat-send";
 import { Composer, type ResetResult } from "./composer";
@@ -136,6 +138,34 @@ function ResetControl({
 }
 
 /**
+ * A chat with turns whose pin the browser does not know (a reload keeps the
+ * local copy, which never carries the server's snapshot) reads it once.
+ */
+function usePinnedSnapshot(
+  sessionId: string,
+  enabled: boolean,
+  mutateById: ReturnType<typeof useChatSessionsCtx>["mutateById"],
+) {
+  const asked = useRef(new Set<string>());
+  useEffect(() => {
+    if (!enabled || !sessionId || asked.current.has(sessionId)) return;
+    asked.current.add(sessionId);
+    void fetchSessionSnapshot(sessionId)
+      .then((snapshot) => {
+        if (!snapshot) return;
+        mutateById(sessionId, (session) =>
+          session.snapshot ? session : { ...session, snapshot },
+        );
+      })
+      .catch((err: unknown) => {
+        // The header keeps saying the pin is not known; the next answer names it.
+        console.warn("[chat] pinned agent not readable:", err);
+        asked.current.delete(sessionId);
+      });
+  }, [enabled, sessionId, mutateById]);
+}
+
+/**
  * The conversation itself: header, messages, composer. The full page frames it
  * with sessions and insights, the popover shows it alone.
  */
@@ -175,8 +205,16 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
     agents.data?.defaultSlug,
     agents.data?.agents ?? [],
   );
-  const pinned =
-    activeSession.snapshot?.agentSlug ?? (noTurns ? undefined : selected);
+  // Where the pin was dropped (recovery), answers before it no longer count.
+  const [unpinnedAt, setUnpinnedAt] = useState<Record<string, number>>({});
+  const pinned = noTurns
+    ? undefined
+    : pinnedSlugOf(activeSession, unpinnedAt[activeId]);
+  usePinnedSnapshot(
+    activeId,
+    !hydrating && !noTurns && !pinned && unpinnedAt[activeId] === undefined,
+    mutateById,
+  );
 
   // A routine created from a chat delivers into it on the server.
   useEffect(() => {
@@ -276,6 +314,7 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
   const recovered = () => {
     // The pick belonged to the dead pin (#2314).
     setSelectedSlug(undefined);
+    setUnpinnedAt((current) => ({ ...current, [activeId]: Date.now() }));
     store.patch(activeId, {
       agentUnavailableSlug: undefined,
       agentUnavailableReason: undefined,
@@ -286,7 +325,7 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
     });
   };
 
-  const addressed = pinned ?? selected;
+  const addressed = noTurns ? selected : pinned;
   const agentName =
     agents.data?.agents.find((agent) => agent.slug === addressed)?.name ??
     addressed ??
@@ -305,6 +344,7 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
         compact={compact}
         title={sessionTitle(activeSession.title)}
         pinned={pinned}
+        bound={!noTurns}
         agents={agents}
         selected={selected}
         onSelect={setSelectedSlug}

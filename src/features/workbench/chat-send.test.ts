@@ -7,6 +7,7 @@ import {
   defaultNoticeKey,
   firstTurnSlug,
   messageUploadsOf,
+  pinnedSlugOf,
   speakerAvatarUrl,
   titleSource,
 } from "./chat-send";
@@ -107,5 +108,43 @@ describe("speakerAvatarUrl", () => {
     ).toBe("/bot-api/v1/operator/agents/a1/identity/avatar?v=3");
     expect(speakerAvatarUrl("https://example.com/x.png")).toBeNull();
     expect(speakerAvatarUrl(undefined)).toBeNull();
+  });
+});
+
+describe("pinnedSlugOf", () => {
+  const answer = (slug: string) => ({
+    id: slug,
+    role: "assistant" as const,
+    content: "",
+    startedAt: 0,
+    speaker: { kind: "agent" as const, agentId: "a", slug, displayName: slug },
+  });
+  it("prefers the server snapshot", () => {
+    expect(
+      pinnedSlugOf({
+        snapshot: { agentSlug: "picked", capturedAt: 1 },
+        messages: [answer("other")],
+      }),
+    ).toBe("picked");
+  });
+  it("falls back to the latest agent speaker", () => {
+    expect(
+      pinnedSlugOf({ messages: [answer("first"), answer("second")] }),
+    ).toBe("second");
+  });
+  it("ignores answers from before a dropped pin", () => {
+    expect(
+      pinnedSlugOf({ messages: [{ ...answer("dead"), startedAt: 5 }] }, 10),
+    ).toBeUndefined();
+  });
+  it("never guesses when nothing is recorded", () => {
+    expect(
+      pinnedSlugOf({
+        messages: [
+          { id: "u", role: "user", content: "hi", startedAt: 0 },
+          { ...answer("x"), speaker: { kind: "system" as const } },
+        ],
+      }),
+    ).toBeUndefined();
   });
 });

@@ -1,4 +1,4 @@
-import type { MessageUpload } from "@/lib/core/chat-sessions";
+import type { ChatSession, MessageUpload } from "@/lib/core/chat-sessions";
 import type { ChatUploadError, UploadedFile } from "@/lib/core/chat-uploads";
 import type { StreamRecord } from "@/lib/core/stream-store";
 
@@ -109,6 +109,26 @@ export function firstTurnSlug(
     defaultSlug ??
     (agents.length === 1 ? agents[0]?.slug : undefined)
   );
+}
+
+/**
+ * The agent a chat is pinned to, from what the server recorded: the session
+ * snapshot, else the speaker the server stamped on the latest agent answer
+ * (`agent_bound` stamps it on a live turn too). `undefined` when neither is
+ * known; the first-turn pick is never shown as the pin.
+ */
+export function pinnedSlugOf(
+  session: Pick<ChatSession, "snapshot" | "messages">,
+  /** Ignore answers before this time (the pin was dropped then). */
+  since = -Infinity,
+): string | undefined {
+  if (session.snapshot?.agentSlug) return session.snapshot.agentSlug;
+  for (let i = session.messages.length - 1; i >= 0; i -= 1) {
+    const message = session.messages[i];
+    if (!message || message.startedAt < since) break;
+    if (message.speaker?.kind === "agent") return message.speaker.slug;
+  }
+  return undefined;
 }
 
 /** i18n key segment (`upload.error.<key>`) for a refused upload. */

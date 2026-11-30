@@ -72,11 +72,13 @@ function FixedAgent({
 function Picker({
   agents,
   pinned,
+  bound,
   selected,
   onSelect,
 }: {
   agents: Resource<AvailableAgents>;
   pinned: string | undefined;
+  bound: boolean;
   selected: string | undefined;
   onSelect: (slug: string) => void;
 }) {
@@ -102,6 +104,8 @@ function Picker({
       />
     );
   }
+  // After the first turn the pick no longer applies; never show a guess.
+  if (bound) return <Hint>{t("orchestrator.pinned_unknown")}</Hint>;
   const notice = agents.data.defaultNotice
     ? t(`orchestrator.notice.${defaultNoticeKey(agents.data.defaultNotice)}`)
     : null;
@@ -155,6 +159,7 @@ export function ChatHeader({
   compact = false,
   title,
   pinned,
+  bound,
   agents,
   selected,
   onSelect,
@@ -164,6 +169,8 @@ export function ChatHeader({
   title: string;
   /** Set after the first turn: the session stays bound to this agent. */
   pinned: string | undefined;
+  /** The session has turns: its agent is fixed, known or not. */
+  bound: boolean;
   /** The agents available to this person in the web chat (`channel=web`). */
   agents: Resource<AvailableAgents>;
   selected: string | undefined;
@@ -178,6 +185,7 @@ export function ChatHeader({
       <Picker
         agents={agents}
         pinned={pinned}
+        bound={bound}
         selected={selected}
         onSelect={onSelect}
       />

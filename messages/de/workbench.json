@@ -47,7 +47,8 @@
       "agent_disabled": "Der Standard-Orchestrator ist ausgeschaltet.",
       "agent_deleted": "Der Standard-Orchestrator existiert nicht mehr.",
       "generic": "Hier gibt es keinen Standard-Orchestrator. Wähle einen, um zu starten."
-    }
+    },
+    "pinned_unknown": "Der Orchestrator dieser Sitzung ist noch nicht bekannt; er erscheint mit der nächsten Antwort."
   },
   "recovery": {
     "none_title": "Es läuft kein Orchestrator",

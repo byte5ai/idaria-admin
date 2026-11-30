@@ -47,7 +47,8 @@
       "agent_disabled": "The default orchestrator is switched off.",
       "agent_deleted": "The default orchestrator no longer exists.",
       "generic": "There is no default orchestrator here. Choose one to start."
-    }
+    },
+    "pinned_unknown": "The orchestrator of this session is not known yet; it shows with the next answer."
   },
   "recovery": {
     "none_title": "No orchestrator is running",
