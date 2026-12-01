@@ -42,3 +42,7 @@ npm run build
 ```
 
 CI (`.github/workflows/ci.yml`) führt dieselben Schritte aus und baut das Docker-Image, ohne es zu veröffentlichen.
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE). Der Core liegt unter [byte5ai/idaria](https://github.com/byte5ai/idaria).
