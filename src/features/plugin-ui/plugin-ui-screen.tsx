@@ -134,7 +134,14 @@ export function PluginUiScreen({
   const t = useTranslations("shell");
   return (
     <Page>
-      <PageHeader title={name} description={t("plugin_ui.disclosure")} />
+      <PageHeader
+        title={name}
+        breadcrumbs={[
+          { label: t("group.plugins") },
+          { label: name, href: `/plugin-ui/${encodeURIComponent(pluginId)}` },
+        ]}
+        description={t("plugin_ui.disclosure")}
+      />
       <PluginFrame pluginId={pluginId} name={name} />
     </Page>
   );
