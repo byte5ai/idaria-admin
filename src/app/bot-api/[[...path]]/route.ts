@@ -1,6 +1,15 @@
-import { createMiddlewareProxy } from "@/lib/core/middleware-proxy";
+import type { NextRequest } from "next/server";
 
-const proxy = createMiddlewareProxy("/api");
+import { createMiddlewareProxy } from "@/lib/core/middleware-proxy";
+import { catchNavigationFailure } from "@/lib/navigation-failure";
+
+const relay = createMiddlewareProxy("/api");
+
+type RouteContext = Parameters<typeof relay>[1];
+
+async function proxy(req: NextRequest, ctx: RouteContext): Promise<Response> {
+  return catchNavigationFailure(req, await relay(req, ctx));
+}
 
 export {
   proxy as DELETE,

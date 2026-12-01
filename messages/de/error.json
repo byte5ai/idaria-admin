@@ -15,6 +15,17 @@
   "button": {
     "to_overview": "Zur Übersicht",
     "reload": "Neu laden",
-    "reset_chat": "Lokale Chat-Daten zurücksetzen"
+    "reset_chat": "Lokale Chat-Daten zurücksetzen",
+    "back": "Zurück"
+  },
+  "request": {
+    "meta_title": "Anfrage fehlgeschlagen",
+    "status": "Anfrage fehlgeschlagen",
+    "title_denied": "Dafür fehlt dir die Berechtigung.",
+    "title_missing": "Das gibt es hier nicht mehr.",
+    "title_server": "Der Server konnte die Anfrage nicht beantworten.",
+    "title_other": "Diese Anfrage hat nicht geklappt.",
+    "body": "Die übrigen Bereiche funktionieren. Geh zurück und versuche es erneut; wenn es wieder passiert, nenn dem Support den Code.",
+    "reference": "Fehlercode"
   }
 }

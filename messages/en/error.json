@@ -15,6 +15,17 @@
   "button": {
     "to_overview": "To the overview",
     "reload": "Reload",
-    "reset_chat": "Reset local chat data"
+    "reset_chat": "Reset local chat data",
+    "back": "Back"
+  },
+  "request": {
+    "meta_title": "Request failed",
+    "status": "Request failed",
+    "title_denied": "You lack the permission for this.",
+    "title_missing": "This is no longer here.",
+    "title_server": "The server could not answer the request.",
+    "title_other": "This request did not work.",
+    "body": "Everything else still works. Go back and try again; if it happens again, give support the code.",
+    "reference": "Error code"
   }
 }

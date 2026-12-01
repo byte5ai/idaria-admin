@@ -22,7 +22,14 @@
     "invalid_credentials": "Email or password is incorrect.",
     "user_disabled": "This account is disabled. Ask an admin to enable it again.",
     "not_whitelisted": "Your email is not on the admin list. Ask an admin to add it.",
-    "providers_unavailable": "The sign-in methods could not be loaded."
+    "providers_unavailable": "The sign-in methods could not be loaded.",
+    "unknown_user": "Your email is not cleared for signing in with {provider}. Ask an admin to add it to <var>ADMIN_ALLOWED_EMAILS</var> on the middleware.",
+    "expired": "The sign-in with {provider} expired or was started in another window. Start it here again.",
+    "idp_error": "{provider} refused the sign-in. Try again; if it happens again, ask an admin to check the setup.",
+    "callback_failed": "The sign-in with {provider} stopped with <var>{code}</var>. Try again; if it happens again, give an admin the code.",
+    "unknown_user_email": "{email} is not cleared for signing in with {provider}. Ask an admin to add the address to <var>ADMIN_ALLOWED_EMAILS</var> on the middleware.",
+    "provider_unknown": "SSO",
+    "details": "Original message"
   },
   "no_providers": {
     "title": "No sign-in methods set up.",

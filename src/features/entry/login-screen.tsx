@@ -12,6 +12,7 @@ import {
   Field,
   Icon,
   InlineNotice,
+  Pre,
   Skeleton,
   TextInput,
   useNow,
@@ -25,6 +26,7 @@ import {
   postAuthLogin,
   type SessionStatus,
 } from "@/lib/core/api";
+import type { SignInFailure } from "@/lib/navigation-failure";
 
 import { EntryFrame, EntryHeading } from "./entry-frame";
 
@@ -222,10 +224,67 @@ function Providers({
   );
 }
 
+/** Message key per sign-in error code from a failed callback redirect. */
+const CALLBACK_MESSAGE: Readonly<Record<string, string>> = {
+  "auth.not_whitelisted": "error.not_whitelisted",
+  "auth.user_disabled": "error.user_disabled",
+  "auth.state_mismatch": "error.expired",
+  "auth.state_missing": "error.expired",
+  "auth.callback_invalid": "error.expired",
+  "auth.idp_error": "error.idp_error",
+};
+
+/** A provider sign-in came back failed (see `lib/navigation-failure.ts`). */
+function CallbackFailure({
+  failure,
+  providers,
+}: {
+  failure: SignInFailure;
+  providers: AuthProviderSummary[];
+}) {
+  const t = useTranslations("login");
+  const provider =
+    providers.find((entry) => entry.id === failure.provider)?.displayName ??
+    failure.provider ??
+    t("error.provider_unknown");
+  const rich = {
+    provider,
+    email: failure.email ?? "",
+    code: failure.code,
+    var: (chunks: ReactNode) => <Code>{chunks}</Code>,
+  };
+  const key =
+    failure.code === "auth.unknown_user"
+      ? failure.email
+        ? "error.unknown_user_email"
+        : "error.unknown_user"
+      : (CALLBACK_MESSAGE[failure.code] ?? "error.callback_failed");
+  return (
+    <InlineNotice tone="down" title={t("error.title")}>
+      <span className="flex flex-col gap-10">
+        <span>{t.rich(key, rich)}</span>
+        {failure.message && (
+          <details>
+            <summary className="cursor-pointer text-13 text-meta">
+              {t("error.details")}
+            </summary>
+            <span className="mt-8 block">
+              <Pre className="break-words whitespace-pre-wrap">
+                {`${failure.code}: ${failure.message}`}
+              </Pre>
+            </span>
+          </details>
+        )}
+      </span>
+    </InlineNotice>
+  );
+}
+
 export function LoginScreen({
   returnPath,
   forceForm,
   setupDone,
+  callbackError,
   instance,
 }: {
   returnPath: string;
@@ -233,6 +292,8 @@ export function LoginScreen({
   forceForm: boolean;
   /** Came from `/setup`, which is already done. */
   setupDone: boolean;
+  /** Error code of a provider sign-in that failed on its way back. */
+  callbackError: SignInFailure | null;
   instance: string | null;
 }) {
   const t = useTranslations("login");
@@ -319,6 +380,12 @@ export function LoginScreen({
         <InlineNotice tone="info" title={t("setup_done.title")}>
           {t("setup_done.body")}
         </InlineNotice>
+      )}
+      {callbackError && !notAdmin && (
+        <CallbackFailure
+          failure={callbackError}
+          providers={view.kind === "ready" ? view.providers : []}
+        />
       )}
       {notAdmin && (
         <InlineNotice tone="down" title={t("error.title")}>
