@@ -1,5 +1,6 @@
 "use client";
 
+import { size } from "lodash";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Fragment, type ReactNode, useRef } from "react";
@@ -13,6 +14,7 @@ export type BreadcrumbItem = { label: ReactNode; href?: string };
 
 export function Breadcrumbs({ items }: { items: readonly BreadcrumbItem[] }) {
   const t = useTranslations("global");
+  const lastIndex = size(items) - 1;
   return (
     <nav
       aria-label={t("breadcrumb.label")}
@@ -21,7 +23,12 @@ export function Breadcrumbs({ items }: { items: readonly BreadcrumbItem[] }) {
       {items.map((item, index) => (
         <Fragment key={index}>
           {index > 0 && <span className="text-dim">/</span>}
-          {item.href ? (
+          {index === lastIndex ? (
+            // The page you are on is not a link to itself.
+            <span aria-current="page" className="text-13 text-meta">
+              {item.label}
+            </span>
+          ) : item.href ? (
             <Link href={item.href} className="text-13 text-meta no-underline">
               {item.label}
             </Link>

@@ -31,7 +31,7 @@ Boards: **F** muster-felder, **A** muster-absicherung, **S** muster-status, **V*
 |---|---|---|
 | `Page` | Spalte `gap-32` im `main`, volle Breite | alle Screens |
 | `PageHeader` | `title`, `breadcrumbs`, `eyebrow`, `situation` (Lage-Zeile), `description`, `actions`, `meta` (Faktenzeile unter dem Titel), `size` 34/44 | plugins; F, A, S, V (44) |
-| `Breadcrumbs` | `items: {label, href?}[]` | plugins |
+| `Breadcrumbs` | `items: {label, href?}[]`; der letzte Eintrag ist die aktuelle Seite und nie ein Link (`aria-current="page"`) | plugins |
 | `SectionHeader` | `title`, `description` | S, V |
 | `Pane` | `title`, `description`, `actions`, `tone` ok/warn/down, `pad` 10/14/16/18/20, `gap` 6/8/10/12/16, `flush` (Tabellen, Trace; Kopf dann 14) | überall |
 | `Card` | Kachel auf `surface`, `article` | plugins |
