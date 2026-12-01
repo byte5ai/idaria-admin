@@ -1,0 +1,153 @@
+"use client";
+
+import "@xyflow/react/dist/base.css";
+
+import {
+  BaseEdge,
+  type Edge,
+  EdgeLabelRenderer,
+  type EdgeProps,
+  getBezierPath,
+  getSmoothStepPath,
+  MarkerType,
+  ReactFlow,
+  type ReactFlowProps,
+} from "@xyflow/react";
+import { useTranslations } from "next-intl";
+
+import type { CanvasEdgeData, CanvasEdgeSpec } from "./canvas-model";
+import { type CanvasNode, NODE_TYPES } from "./canvas-nodes";
+
+export type CanvasEdge = Edge<CanvasEdgeData, "link">;
+
+const DASH = "5 5";
+
+/** Lines the instance derives, or a grant that is switched off. */
+function isDashed(data: CanvasEdgeData): boolean {
+  return (
+    data.kind === "routing" ||
+    data.kind === "mcp" ||
+    (data.kind === "grant" && data.enabled === false)
+  );
+}
+
+function LinkEdge({
+  id,
+  sourceX,
+  sourceY,
+  targetX,
+  targetY,
+  sourcePosition,
+  targetPosition,
+  markerEnd,
+  selected,
+  data,
+}: EdgeProps<CanvasEdge>) {
+  const t = useTranslations("agent_canvas");
+  const ends = {
+    sourceX,
+    sourceY,
+    targetX,
+    targetY,
+    sourcePosition,
+    targetPosition,
+  };
+  // Consultations run between cards of one column: steps keep them readable.
+  const [path, labelX, labelY] =
+    data?.kind === "consultation"
+      ? getSmoothStepPath({ ...ends, borderRadius: 20, offset: 26 })
+      : getBezierPath(ends);
+  const label = !data
+    ? null
+    : data.kind === "routing"
+      ? [
+          data.isDefault ? t("edge.default") : null,
+          data.ownIdentity ? t("edge.own_identity") : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : data.kind === "grant" && data.enabled === false
+        ? t("edge.off")
+        : data.kind === "consultation"
+          ? t("edge.consultation")
+          : null;
+  return (
+    <>
+      <BaseEdge
+        id={id}
+        path={path}
+        markerEnd={markerEnd}
+        style={{
+          stroke: selected ? "var(--ink)" : "var(--line-strong)",
+          strokeWidth: 1.5,
+          strokeDasharray: data && isDashed(data) ? DASH : undefined,
+        }}
+      />
+      {label && (
+        <EdgeLabelRenderer>
+          <span
+            style={{
+              transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
+            }}
+            className={
+              selected
+                ? "absolute rounded-small bg-ground px-4 py-1 text-11 text-ink"
+                : "absolute rounded-small bg-ground px-4 py-1 text-11 text-meta"
+            }
+          >
+            {label}
+          </span>
+        </EdgeLabelRenderer>
+      )}
+    </>
+  );
+}
+
+const EDGE_TYPES = { link: LinkEdge };
+
+const ARROW = {
+  type: MarkerType.ArrowClosed,
+  color: "var(--line-strong)",
+  width: 14,
+  height: 14,
+};
+
+/** A line of the model as React Flow draws it. */
+export function toFlowEdge(
+  spec: CanvasEdgeSpec,
+  selectedId: string | null,
+): CanvasEdge {
+  return {
+    id: spec.id,
+    type: "link",
+    source: spec.source,
+    sourceHandle: spec.sourceHandle,
+    target: spec.target,
+    targetHandle: spec.targetHandle,
+    data: spec.data,
+    selected: spec.id === selectedId,
+    // Who asks whom has a direction; every other line is a plain link.
+    ...(spec.data.kind === "consultation" ? { markerEnd: ARROW } : {}),
+  };
+}
+
+/** The dotted canvas of the workflow designer, here for the agents' links. */
+export function AgentCanvas(props: ReactFlowProps<CanvasNode, CanvasEdge>) {
+  return (
+    <div className="relative box-content h-[calc(100vh-320px)] min-h-520 overflow-hidden rounded-panel border border-line bg-ground [background-image:radial-gradient(var(--line)_1px,_transparent_1px)] [background-size:20px_20px]">
+      <ReactFlow<CanvasNode, CanvasEdge>
+        nodeTypes={NODE_TYPES}
+        edgeTypes={EDGE_TYPES}
+        proOptions={{ hideAttribution: true }}
+        minZoom={0.3}
+        maxZoom={1.5}
+        deleteKeyCode={null}
+        multiSelectionKeyCode={null}
+        selectionKeyCode={null}
+        fitView
+        fitViewOptions={{ padding: 0.12, maxZoom: 1 }}
+        {...props}
+      />
+    </div>
+  );
+}

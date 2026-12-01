@@ -1,0 +1,463 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+
+import {
+  Button,
+  ConfirmAction,
+  Hint,
+  KeyValueRow,
+  Mono,
+  Pane,
+  Row,
+  Stack,
+  Status,
+  TextLink,
+} from "@/components/ui";
+import type { OperatorAgentDto } from "@/lib/core/agents";
+import type { ConsultationGrantDto } from "@/lib/core/consultation";
+
+import { effectiveLevel } from "../detail/consultation-logic";
+import { AgentReachSummary } from "../shared/agent-reach";
+import type {
+  AgentData,
+  CanvasEdgeSpec,
+  CanvasGraph,
+  CanvasNodeSpec,
+  ChannelData,
+  SystemData,
+} from "./canvas-model";
+import { channelTypeLabel } from "./canvas-nodes";
+
+export type CanvasSelection =
+  | { kind: "node"; node: CanvasNodeSpec }
+  | { kind: "edge"; edge: CanvasEdgeSpec }
+  | null;
+
+export type InspectorActions = {
+  busy: boolean;
+  unbind: (channelType: string, channelKey: string) => void;
+  setGrant: (agentSlug: string, pluginId: string, enabled: boolean) => void;
+  editConsultation: (grant: ConsultationGrantDto) => void;
+  revokeConsultation: (from: string, to: string) => Promise<unknown>;
+};
+
+type Lookup = {
+  graph: CanvasGraph;
+  agents: readonly OperatorAgentDto[];
+  consultations: readonly ConsultationGrantDto[];
+};
+
+const agentHref = (slug: string, tab?: string) =>
+  `/agents/orchestrators/${encodeURIComponent(slug)}${tab ? `?tab=${tab}` : ""}`;
+
+function Rows({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col">{children}</div>;
+}
+
+function Legend() {
+  const t = useTranslations("agent_canvas");
+  return (
+    <Pane pad={16} gap={10} title={t("legend.title")}>
+      <Stack gap={10}>
+        {(["binding", "grant", "consultation", "derived"] as const).map(
+          (key) => (
+            <div key={key} className="flex flex-col gap-2">
+              <span className="text-13 font-medium text-ink">
+                {t(`legend.${key}_title`)}
+              </span>
+              <Hint>{t(`legend.${key}_body`)}</Hint>
+            </div>
+          ),
+        )}
+      </Stack>
+    </Pane>
+  );
+}
+
+function ChannelDetails({ data }: { data: ChannelData }) {
+  const t = useTranslations("agent_canvas");
+  const bound = data.conversations.filter((row) => row.boundSlug !== null);
+  return (
+    <Pane
+      pad={16}
+      gap={12}
+      title={channelTypeLabel(data.channelType)}
+      description={t("node.channel")}
+    >
+      <Rows>
+        <KeyValueRow label={t("inspector.channel_type")}>
+          <Mono size={13}>{data.channelType}</Mono>
+        </KeyValueRow>
+        <KeyValueRow label={t("inspector.plugin")}>
+          {data.pluginId ? <Mono size={13}>{data.pluginId}</Mono> : "–"}
+        </KeyValueRow>
+        <KeyValueRow label={t("inspector.conversations")}>
+          <span className="tabular-nums">{data.conversations.length}</span>
+        </KeyValueRow>
+        <KeyValueRow label={t("inspector.bound")}>
+          <span className="tabular-nums">{bound.length}</span>
+        </KeyValueRow>
+      </Rows>
+      {data.conversations.length === 0 && (
+        <Hint>{t("inspector.channel_empty")}</Hint>
+      )}
+      <TextLink href="/agents/channels" icon="arrow-right">
+        {t("inspector.open_routing")}
+      </TextLink>
+    </Pane>
+  );
+}
+
+function AgentDetails({
+  data,
+  agent,
+}: {
+  data: AgentData;
+  agent: OperatorAgentDto | undefined;
+}) {
+  const t = useTranslations("agent_canvas");
+  return (
+    <Pane
+      pad={16}
+      gap={12}
+      title={data.name}
+      description={t(data.facilitator ? "node.facilitator" : "node.agent")}
+    >
+      <Rows>
+        <KeyValueRow label={t("inspector.slug")}>
+          <Mono size={13}>{data.slug}</Mono>
+        </KeyValueRow>
+        <KeyValueRow label={t("inspector.status")}>
+          <Status tone={data.enabled ? "ok" : "rest"}>
+            {t(data.enabled ? "inspector.enabled" : "node.disabled")}
+          </Status>
+        </KeyValueRow>
+        <KeyValueRow label={t("inspector.model")}>
+          {data.model ? <Mono size={13}>{data.model}</Mono> : "–"}
+        </KeyValueRow>
+        <KeyValueRow label={t("inspector.bindings")}>
+          <span className="tabular-nums">{agent?.bindings.length ?? 0}</span>
+        </KeyValueRow>
+      </Rows>
+      {data.isDefault && <Hint>{t("inspector.default_hint")}</Hint>}
+      {data.facilitator && <Hint>{t("inspector.facilitator_hint")}</Hint>}
+      <AgentReachSummary reach={agent?.reach} />
+      <TextLink href={agentHref(data.slug)} icon="arrow-right">
+        {t("inspector.open_agent")}
+      </TextLink>
+    </Pane>
+  );
+}
+
+function SystemDetails({
+  data,
+  holders,
+}: {
+  data: SystemData;
+  holders: string[];
+}) {
+  const t = useTranslations("agent_canvas");
+  const isServer = data.type === "mcp_server";
+  return (
+    <Pane
+      pad={16}
+      gap={12}
+      title={data.name}
+      description={t(isServer ? "node.mcp_server" : "node.plugin")}
+      tone={data.missing ? "warn" : undefined}
+    >
+      <Rows>
+        <KeyValueRow label={t("inspector.id")}>
+          <Mono size={13}>{data.ref}</Mono>
+        </KeyValueRow>
+        {data.version && (
+          <KeyValueRow label={t("inspector.version")}>
+            <Mono size={13}>{data.version}</Mono>
+          </KeyValueRow>
+        )}
+        <KeyValueRow label={t("inspector.agents")}>
+          {holders.length > 0 ? holders.join(", ") : "–"}
+        </KeyValueRow>
+      </Rows>
+      {data.hosts.length > 0 && (
+        <Stack gap={4}>
+          <Hint>{t("inspector.hosts")}</Hint>
+          {data.hosts.map((host) => (
+            <Mono key={host} size={12} color="text">
+              {host}
+            </Mono>
+          ))}
+        </Stack>
+      )}
+      {data.missing && <Hint>{t("inspector.package_missing")}</Hint>}
+      {isServer && <Hint>{t("inspector.mcp_hint")}</Hint>}
+      <TextLink
+        href={
+          isServer
+            ? `/capabilities/mcp?server=${encodeURIComponent(data.ref)}`
+            : `/capabilities/plugins/${encodeURIComponent(data.ref)}`
+        }
+        icon="arrow-right"
+      >
+        {t(isServer ? "inspector.open_mcp" : "inspector.open_plugin")}
+      </TextLink>
+    </Pane>
+  );
+}
+
+function accessText(
+  t: ReturnType<typeof useTranslations>,
+  read: boolean | undefined,
+  write: boolean | undefined,
+): string {
+  if (read === undefined && write === undefined) return "–";
+  if (read && write) return t("inspector.access_read_write");
+  if (write) return t("inspector.access_write");
+  return read ? t("inspector.access_read") : t("inspector.access_none");
+}
+
+function EdgeDetails({
+  edge,
+  lookup,
+  actions,
+}: {
+  edge: CanvasEdgeSpec;
+  lookup: Lookup;
+  actions: InspectorActions;
+}) {
+  const t = useTranslations("agent_canvas");
+  const td = useTranslations("agent_detail");
+  const { data } = edge;
+  const nameOf = (slug: string) =>
+    lookup.agents.find((agent) => agent.slug === slug)?.name ?? slug;
+  const agentRow = (
+    <KeyValueRow label={t("node.agent")}>{nameOf(data.agentSlug)}</KeyValueRow>
+  );
+
+  if (data.kind === "binding") {
+    const channelType = data.channelType ?? "";
+    const channelKey = data.channelKey ?? "";
+    const channel = lookup.graph.nodes.find(
+      (node) => node.id === edge.source && node.type === "channel",
+    );
+    const row =
+      channel?.type === "channel"
+        ? channel.data.conversations.find((c) => c.key === channelKey)
+        : undefined;
+    return (
+      <Pane pad={16} gap={12} title={t("inspector.binding_title")}>
+        <Rows>
+          <KeyValueRow label={t("node.channel")}>
+            {channelTypeLabel(channelType)}
+          </KeyValueRow>
+          <KeyValueRow label={t("inspector.conversation")}>
+            {row?.label ?? channelKey}
+          </KeyValueRow>
+          {agentRow}
+        </Rows>
+        <Mono size={12} color="meta">
+          {channelKey}
+        </Mono>
+        <Hint>{t("inspector.binding_hint")}</Hint>
+        <Row>
+          <Button
+            size={32}
+            disabled={actions.busy}
+            onClick={() => actions.unbind(channelType, channelKey)}
+          >
+            {t("button.unbind")}
+          </Button>
+        </Row>
+      </Pane>
+    );
+  }
+
+  if (data.kind === "routing") {
+    return (
+      <Pane pad={16} gap={12} title={t("inspector.routing_title")}>
+        <Rows>
+          <KeyValueRow label={t("node.channel")}>
+            {channelTypeLabel(data.channelType ?? "")}
+          </KeyValueRow>
+          {agentRow}
+        </Rows>
+        {data.ownIdentity && <Hint>{t("inspector.own_identity_hint")}</Hint>}
+        {data.isDefault && <Hint>{t("inspector.default_hint")}</Hint>}
+        <TextLink href="/agents/orchestrators" icon="arrow-right">
+          {t("inspector.open_agents")}
+        </TextLink>
+      </Pane>
+    );
+  }
+
+  if (data.kind === "grant") {
+    const pluginId = data.systemRef ?? "";
+    const enabled = data.enabled !== false;
+    return (
+      <Pane pad={16} gap={12} title={t("inspector.grant_title")}>
+        <Rows>
+          {agentRow}
+          <KeyValueRow label={t("node.plugin")}>
+            <Mono size={13}>{pluginId}</Mono>
+          </KeyValueRow>
+          <KeyValueRow label={t("inspector.status")}>
+            <Status tone={enabled ? "ok" : "rest"}>
+              {t(enabled ? "inspector.enabled" : "inspector.grant_off")}
+            </Status>
+          </KeyValueRow>
+          {enabled && (
+            <KeyValueRow label={t("inspector.access")}>
+              {accessText(t, data.read, data.write)}
+            </KeyValueRow>
+          )}
+        </Rows>
+        <Hint>
+          {t(enabled ? "inspector.grant_hint" : "inspector.grant_off_hint")}
+        </Hint>
+        <Row>
+          <Button
+            size={32}
+            disabled={actions.busy}
+            onClick={() => actions.setGrant(data.agentSlug, pluginId, !enabled)}
+          >
+            {t(enabled ? "button.grant_off" : "button.grant_on")}
+          </Button>
+        </Row>
+        <TextLink
+          href={agentHref(data.agentSlug, "plugins")}
+          icon="arrow-right"
+        >
+          {t("inspector.open_agent_plugins")}
+        </TextLink>
+      </Pane>
+    );
+  }
+
+  if (data.kind === "mcp") {
+    const via = data.via ?? [];
+    return (
+      <Pane pad={16} gap={12} title={t("inspector.mcp_title")}>
+        <Rows>
+          {agentRow}
+          <KeyValueRow label={t("inspector.access")}>
+            {accessText(t, data.read, data.write)}
+          </KeyValueRow>
+          <KeyValueRow label={t("inspector.via")}>
+            {via.length > 0 ? (
+              <Mono size={13}>{via.join(", ")}</Mono>
+            ) : (
+              t("inspector.via_grant")
+            )}
+          </KeyValueRow>
+        </Rows>
+        <Hint>{t("inspector.mcp_hint")}</Hint>
+        <TextLink href={agentHref(data.agentSlug, "tools")} icon="arrow-right">
+          {t("inspector.open_agent_tools")}
+        </TextLink>
+      </Pane>
+    );
+  }
+
+  const toSlug = data.toSlug ?? "";
+  const grant = lookup.consultations.find(
+    (entry) => entry.from === data.agentSlug && entry.to === toSlug,
+  );
+  return (
+    <Pane pad={16} gap={12} title={t("inspector.consultation_title")}>
+      <Rows>
+        <KeyValueRow label={t("inspector.asks")}>
+          {nameOf(data.agentSlug)}
+        </KeyValueRow>
+        <KeyValueRow label={t("inspector.asked")}>{nameOf(toSlug)}</KeyValueRow>
+      </Rows>
+      {grant && (
+        <Hint>
+          {td("consultation.summary", {
+            capabilities: grant.allowedCapabilities.length,
+            memory: td(`consultation.memory.${grant.memoryAccess}`),
+            context: td(
+              `consultation.level.${effectiveLevel(grant.disclosure, "context")}`,
+            ),
+            perTurn: grant.maxCallsPerTurn,
+            perDay: grant.maxCallsPerDay,
+          })}
+        </Hint>
+      )}
+      <Hint>{t("inspector.consultation_hint")}</Hint>
+      {grant && (
+        <Row gap={8}>
+          <Button
+            size={32}
+            disabled={actions.busy}
+            onClick={() => actions.editConsultation(grant)}
+          >
+            {td("consultation.edit")}
+          </Button>
+          <ConfirmAction
+            level={1}
+            tone="warn"
+            title={td("consultation.revoke_title", { agent: nameOf(toSlug) })}
+            confirmLabel={td("consultation.revoke")}
+            onConfirm={() => actions.revokeConsultation(data.agentSlug, toSlug)}
+            trigger={({ start }) => (
+              <Button
+                size={32}
+                variant="ghost"
+                disabled={actions.busy}
+                onClick={start}
+              >
+                {td("consultation.revoke")}
+              </Button>
+            )}
+          >
+            {td("consultation.revoke_body", { agent: nameOf(toSlug) })}
+          </ConfirmAction>
+        </Row>
+      )}
+      <TextLink href={agentHref(data.agentSlug, "peers")} icon="arrow-right">
+        {t("inspector.open_agent_peers")}
+      </TextLink>
+    </Pane>
+  );
+}
+
+/** What the selected card or line is, and what can be done with it. */
+export function CanvasInspector({
+  selection,
+  lookup,
+  actions,
+}: {
+  selection: CanvasSelection;
+  lookup: Lookup;
+  actions: InspectorActions;
+}) {
+  if (selection === null) return <Legend />;
+  if (selection.kind === "edge") {
+    return (
+      <EdgeDetails edge={selection.edge} lookup={lookup} actions={actions} />
+    );
+  }
+  const { node } = selection;
+  if (node.type === "channel") return <ChannelDetails data={node.data} />;
+  if (node.type === "agent") {
+    return (
+      <AgentDetails
+        data={node.data}
+        agent={lookup.agents.find((agent) => agent.slug === node.data.slug)}
+      />
+    );
+  }
+  const { ref, type } = node.data;
+  const holders = lookup.agents
+    .filter((agent) =>
+      type === "plugin"
+        ? agent.plugins.some((p) => p.id === ref && p.enabled)
+        : (agent.reach?.systems ?? []).some(
+            (s) => s.type === "mcp_server" && s.ref === ref,
+          ),
+    )
+    .map((agent) => agent.name);
+  return <SystemDetails data={node.data} holders={holders} />;
+}
