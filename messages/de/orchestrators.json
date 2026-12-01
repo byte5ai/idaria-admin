@@ -22,6 +22,7 @@
     "multi_orchestrator_unavailable": "Die Multi-Orchestrator-Runtime ist nicht verfügbar.",
     "not_found": "Diesen Orchestrator gibt es nicht mehr, lad die Seite neu.",
     "plugin_not_assigned": "Dieses Plugin ist dem Orchestrator nicht mehr zugewiesen, lad die Seite neu.",
+    "default_agent_base_only": "Dieser Orchestrator ist der Standard für die ganze Instanz und nutzt nur die Basis-Module. Gib Plugins und Fähigkeiten einem anderen Orchestrator.",
     "model_policy_unavailable": "Der Modell-Katalog ist gerade nicht verfügbar, die Policy kann nicht geprüft werden. Versuch es gleich noch einmal.",
     "unknown": "Request fehlgeschlagen: {detail}"
   },
@@ -1022,6 +1023,8 @@
     "assigned_title": "Zugeordnete Plugins",
     "assigned_hint": "Der Schalter speichert sofort, nur für diesen Orchestrator. Die Konfiguration bleibt.",
     "none_assigned": "Keine Plugins zugeordnet.",
+    "instance_default_title": "Standard für die ganze Instanz",
+    "instance_default_hint": "Dieser Orchestrator antwortet, wenn niemand angesprochen wird, und nutzt deshalb nur die Basis-Module: Gedächtnis, Anhänge, Rückfragen, Konsultation und lesender Wissensgraph. Zugewiesene Plugins und Fähigkeiten wirken hier nicht; gib sie einem anderen Orchestrator.",
     "plugin": "Plugin",
     "active": "Aktiv",
     "drop_attach": "Hier ablegen zum Zuordnen",

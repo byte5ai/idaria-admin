@@ -135,6 +135,7 @@
     "not_a_capability_plugin": "Nur Fähigkeits-Plugins lassen sich einem Orchestrator freigeben.",
     "plugin_not_assigned": "Diese Freigabe gibt es nicht mehr. Lade die Seite neu.",
     "multi_orchestrator_unavailable": "Die Orchestrator-Laufzeit ist nicht verfügbar.",
+    "default_agent_base_only": "Dieser Orchestrator ist der Standard für die ganze Instanz und nutzt nur die Basis-Module. Gib das Plugin einem anderen Orchestrator.",
     "unknown": "Die Änderung ist fehlgeschlagen: {detail}"
   }
 }

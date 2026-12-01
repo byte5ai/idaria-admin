@@ -135,6 +135,7 @@
     "not_a_capability_plugin": "Only capability plugins can be granted to an orchestrator.",
     "plugin_not_assigned": "This grant no longer exists. Reload the page.",
     "multi_orchestrator_unavailable": "The orchestrator runtime is not available.",
+    "default_agent_base_only": "This orchestrator is the instance-wide default and uses the base modules only. Give the plugin to another orchestrator.",
     "unknown": "The change failed: {detail}"
   }
 }

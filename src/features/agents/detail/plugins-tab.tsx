@@ -21,10 +21,12 @@ import {
 import {
   getAgentPlugins,
   listAgentPluginCatalog,
+  listDefaultAgentEntries,
   toggleAgentPlugin,
 } from "@/lib/core/agents";
 import { useResource } from "@/lib/use-resource";
 
+import { isInstanceEntry } from "../orchestrators/default-agents";
 import { useErrorText } from "../shared/use-error-text";
 import { PluginAssignment } from "./plugin-assignment";
 
@@ -33,6 +35,12 @@ export function PluginsTab({ slug }: { slug: string }) {
   const errorText = useErrorText();
   const plugins = useResource(() => getAgentPlugins(slug), [slug]);
   const catalog = useResource(() => listAgentPluginCatalog(), []);
+  // ADR-0366 — the instance default holds the base modules only. A failed
+  // read shows no notice: the table below stays the source of truth.
+  const defaults = useResource(() => listDefaultAgentEntries(), []);
+  const isInstanceDefault = (defaults.data ?? []).some(
+    (entry) => isInstanceEntry(entry) && entry.agent_slug === slug,
+  );
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -66,6 +74,11 @@ export function PluginsTab({ slug }: { slug: string }) {
 
   return (
     <Stack gap={16}>
+      {isInstanceDefault && (
+        <InlineNotice tone="info" title={t("plugin.instance_default_title")}>
+          {t("plugin.instance_default_hint")}
+        </InlineNotice>
+      )}
       {error && <ErrorBlock what={error} />}
       <Pane
         flush
