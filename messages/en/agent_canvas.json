@@ -1,0 +1,140 @@
+{
+  "page": {
+    "title": "Canvas",
+    "agents": "Agents",
+    "description": "Channels, orchestrators and connected systems in one picture. Drawing a line connects: bind a conversation to an orchestrator, grant an orchestrator a plugin, or allow a consultation between two orchestrators.",
+    "canvas_label": "Connections between channels, orchestrators and systems",
+    "awaiting_runtime": "The orchestrator runtime is still starting. The canvas appears as soon as it is ready.",
+    "load_error": "The orchestrators could not be loaded",
+    "empty_heading": "Nothing to connect yet",
+    "empty_hint": "As soon as there is an orchestrator, a channel or a plugin, it appears here."
+  },
+  "situation": {
+    "count": "{agents, plural, one {# orchestrator} other {# orchestrators}}, {channels, plural, one {# channel} other {# channels}}, {systems, plural, one {# system} other {# systems}}."
+  },
+  "column": {
+    "channels": "Channels",
+    "agents": "Orchestrators",
+    "systems": "Systems through plugins"
+  },
+  "node": {
+    "channel": "Channel",
+    "agent": "Orchestrator",
+    "facilitator": "Facilitator",
+    "plugin": "Plugin",
+    "mcp_server": "MCP server",
+    "default": "Default",
+    "disabled": "disabled",
+    "stale": "stale",
+    "unavailable": "target missing",
+    "package_missing": "package missing",
+    "conversations": "{count, plural, =0 {no conversations} one {# conversation} other {# conversations}}",
+    "agents": "{count, plural, =0 {not granted} one {# orchestrator} other {# orchestrators}}",
+    "show_more": "Show {count} more",
+    "show_less": "Show fewer"
+  },
+  "plugin_kind": {
+    "integration": "Integration",
+    "tool": "Tool",
+    "skill": "Skill"
+  },
+  "edge": {
+    "default": "Default",
+    "own_identity": "own identity",
+    "off": "off",
+    "consultation": "Consultation"
+  },
+  "legend": {
+    "title": "Connecting",
+    "binding_title": "Conversation → orchestrator",
+    "binding_body": "Drag from the ring of a conversation to an orchestrator: the conversation is bound to it. Takes effect immediately.",
+    "grant_title": "Orchestrator → system",
+    "grant_body": "Drag from the right ring of an orchestrator to a plugin: the orchestrator reaches the system behind it.",
+    "consultation_title": "Orchestrator → orchestrator",
+    "consultation_body": "Drag from the bottom ring to the top ring of another one: the first may consult the second. A form sets the limits.",
+    "derived_title": "Dashed lines",
+    "derived_body": "They follow from the setup and cannot be drawn here: the default for unbound traffic, an orchestrator's own identity in a channel, MCP servers and grants that are switched off."
+  },
+  "inspector": {
+    "channel_type": "Channel type",
+    "plugin": "Plugin",
+    "conversations": "Conversations",
+    "conversation": "Conversation",
+    "bound": "Bound",
+    "channel_empty": "No conversation is known for this channel yet. Conversations appear as soon as the channel reports them.",
+    "open_routing": "Open channel routing",
+    "slug": "Slug",
+    "status": "Status",
+    "enabled": "active",
+    "model": "Model",
+    "bindings": "Bindings",
+    "default_hint": "Default: answers channel traffic without a binding.",
+    "facilitator_hint": "A facilitator is not reached through bindings and holds no plugins.",
+    "open_agent": "Open orchestrator",
+    "open_agents": "Open orchestrators",
+    "id": "ID",
+    "version": "Version",
+    "agents": "Granted to",
+    "hosts": "Reaches these hosts",
+    "package_missing": "No package store holds this plugin. It runs nowhere, even where a grant exists.",
+    "mcp_hint": "MCP servers are reached through tool grants on the orchestrator or through a plugin, not through a line.",
+    "open_plugin": "Open plugin",
+    "open_mcp": "Open MCP server",
+    "binding_title": "Binding",
+    "binding_hint": "Without a binding the conversation reaches the default.",
+    "routing_title": "Without a binding",
+    "own_identity_hint": "The orchestrator has its own identity in this channel. Whoever writes to it reaches it directly.",
+    "grant_title": "Grant",
+    "grant_off": "switched off",
+    "grant_hint": "Switching off keeps the plugin's configuration for this orchestrator.",
+    "grant_off_hint": "The grant is switched off, its configuration is still there.",
+    "access": "Access",
+    "access_read": "read",
+    "access_write": "write",
+    "access_read_write": "read and write",
+    "access_none": "none",
+    "open_agent_plugins": "Plugins of the orchestrator",
+    "mcp_title": "MCP server",
+    "via": "Through",
+    "via_grant": "Tool grant",
+    "open_agent_tools": "Tools of the orchestrator",
+    "consultation_title": "Consultation",
+    "asks": "Asks",
+    "asked": "Is asked",
+    "consultation_hint": "A consultation only takes effect when the asking orchestrator may consult and the asked one is consultable. Both switches are on the respective orchestrator.",
+    "open_agent_peers": "Consultations of the orchestrator"
+  },
+  "button": {
+    "reload": "Reload",
+    "reset_layout": "Reset arrangement",
+    "unbind": "Remove binding",
+    "grant_off": "Switch grant off",
+    "grant_on": "Switch grant on"
+  },
+  "refusal": {
+    "facilitator_binding": "A facilitator is not reached through bindings.",
+    "facilitator_grant": "A facilitator holds no plugins.",
+    "facilitator_consultation": "A facilitator takes no part in consultations.",
+    "mcp_grant": "MCP servers are connected through tool grants on the orchestrator, not through a line.",
+    "plugin_missing": "This plugin has no package and cannot be granted.",
+    "self": "An orchestrator does not consult itself.",
+    "agent_disabled": "Consultations exist only between active orchestrators.",
+    "exists": "This connection already exists."
+  },
+  "source": {
+    "degraded_title": "The picture is incomplete",
+    "degraded_body": "Status not available: {sources}. The rest is correct.",
+    "channels": "channels",
+    "plugins": "plugins",
+    "mcp": "MCP servers",
+    "consultations": "consultations"
+  },
+  "error": {
+    "agent_not_found": "This orchestrator no longer exists. Reload the page.",
+    "channel_owned_by_provisioned_bot": "This key belongs to another orchestrator's own bot. Its identity decides, a binding would never apply.",
+    "not_a_capability_plugin": "Only capability plugins can be granted to an orchestrator.",
+    "plugin_not_assigned": "This grant no longer exists. Reload the page.",
+    "multi_orchestrator_unavailable": "The orchestrator runtime is not available.",
+    "unknown": "The change failed: {detail}"
+  }
+}

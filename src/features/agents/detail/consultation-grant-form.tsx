@@ -44,6 +44,7 @@ export function ConsultationGrantForm({
   self,
   targets,
   editing,
+  initialTo,
   error,
   onSubmit,
   onClose,
@@ -51,12 +52,14 @@ export function ConsultationGrantForm({
   self: OperatorAgentDto;
   targets: readonly OperatorAgentDto[];
   editing: ConsultationGrantDto | null;
+  /** A new grant whose target is already chosen (drawn on the canvas). */
+  initialTo?: string;
   error: string | null;
   onSubmit: (to: string, input: ConsultationGrantInput) => Promise<void>;
   onClose: () => void;
 }) {
   const t = useTranslations("agent_detail");
-  const [to, setTo] = useState(editing?.to ?? "");
+  const [to, setTo] = useState(editing?.to ?? initialTo ?? "");
   const [capabilities, setCapabilities] = useState<string[]>(
     editing ? [...editing.allowedCapabilities] : [],
   );

@@ -33,6 +33,7 @@ export const CORE_GROUPS: readonly NavGroup[] = [
     items: [
       { href: "/agents/orchestrators", labelKey: "orchestrators" },
       { href: "/agents/channels", labelKey: "channels" },
+      { href: "/agents/canvas", labelKey: "canvas" },
     ],
   },
   {

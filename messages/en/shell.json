@@ -36,6 +36,7 @@
     "dashboard": "Dashboard",
     "orchestrators": "Orchestrators",
     "channels": "Channel routing",
+    "canvas": "Canvas",
     "plugins": "Plugins",
     "builder": "Builder",
     "skills": "Skills",

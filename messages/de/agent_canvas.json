@@ -1,0 +1,140 @@
+{
+  "page": {
+    "title": "Canvas",
+    "agents": "Agents",
+    "description": "Kanäle, Orchestratoren und angebundene Systeme in einem Bild. Eine Linie ziehen heißt verbinden: ein Gespräch einem Orchestrator zuordnen, einem Orchestrator ein Plugin freigeben oder eine Rückfrage zwischen zwei Orchestratoren erlauben.",
+    "canvas_label": "Verbindungen zwischen Kanälen, Orchestratoren und Systemen",
+    "awaiting_runtime": "Die Orchestrator-Laufzeit startet noch. Das Canvas erscheint, sobald sie bereit ist.",
+    "load_error": "Die Orchestratoren konnten nicht geladen werden",
+    "empty_heading": "Noch nichts zu verbinden",
+    "empty_hint": "Sobald es einen Orchestrator, einen Kanal oder ein Plugin gibt, erscheinen sie hier."
+  },
+  "situation": {
+    "count": "{agents, plural, one {# Orchestrator} other {# Orchestratoren}}, {channels, plural, one {# Kanal} other {# Kanäle}}, {systems, plural, one {# System} other {# Systeme}}."
+  },
+  "column": {
+    "channels": "Kanäle",
+    "agents": "Orchestratoren",
+    "systems": "Systeme über Plugins"
+  },
+  "node": {
+    "channel": "Kanal",
+    "agent": "Orchestrator",
+    "facilitator": "Facilitator",
+    "plugin": "Plugin",
+    "mcp_server": "MCP-Server",
+    "default": "Standard",
+    "disabled": "deaktiviert",
+    "stale": "veraltet",
+    "unavailable": "Ziel fehlt",
+    "package_missing": "Paket fehlt",
+    "conversations": "{count, plural, =0 {keine Gespräche} one {# Gespräch} other {# Gespräche}}",
+    "agents": "{count, plural, =0 {nicht freigegeben} one {# Orchestrator} other {# Orchestratoren}}",
+    "show_more": "{count} weitere zeigen",
+    "show_less": "Weniger zeigen"
+  },
+  "plugin_kind": {
+    "integration": "Integration",
+    "tool": "Werkzeug",
+    "skill": "Skill"
+  },
+  "edge": {
+    "default": "Standard",
+    "own_identity": "eigene Identität",
+    "off": "aus",
+    "consultation": "Rückfrage"
+  },
+  "legend": {
+    "title": "Verbinden",
+    "binding_title": "Gespräch → Orchestrator",
+    "binding_body": "Vom Ring eines Gesprächs zu einem Orchestrator ziehen: Das Gespräch ist ihm zugeordnet. Wirkt sofort.",
+    "grant_title": "Orchestrator → System",
+    "grant_body": "Vom rechten Ring eines Orchestrators zu einem Plugin ziehen: Der Orchestrator erreicht das System dahinter.",
+    "consultation_title": "Orchestrator → Orchestrator",
+    "consultation_body": "Vom unteren Ring zum oberen Ring eines anderen ziehen: Der erste darf beim zweiten rückfragen. Die Grenzen legt ein Formular fest.",
+    "derived_title": "Gestrichelte Linien",
+    "derived_body": "Ergeben sich aus der Einrichtung und lassen sich hier nicht ziehen: der Standard für ungebundenen Verkehr, die eigene Identität eines Orchestrators in einem Kanal, MCP-Server und ausgeschaltete Freigaben."
+  },
+  "inspector": {
+    "channel_type": "Kanaltyp",
+    "plugin": "Plugin",
+    "conversations": "Gespräche",
+    "conversation": "Gespräch",
+    "bound": "Zugeordnet",
+    "channel_empty": "Für diesen Kanal ist noch kein Gespräch bekannt. Gespräche erscheinen, sobald der Kanal sie meldet.",
+    "open_routing": "Kanal-Routing öffnen",
+    "slug": "Slug",
+    "status": "Status",
+    "enabled": "aktiv",
+    "model": "Modell",
+    "bindings": "Zuordnungen",
+    "default_hint": "Standard: beantwortet Kanalverkehr ohne Zuordnung.",
+    "facilitator_hint": "Ein Facilitator wird nicht über Zuordnungen erreicht und hält keine Plugins.",
+    "open_agent": "Orchestrator öffnen",
+    "open_agents": "Orchestratoren öffnen",
+    "id": "ID",
+    "version": "Version",
+    "agents": "Freigegeben für",
+    "hosts": "Erreicht diese Hosts",
+    "package_missing": "Kein Paketspeicher hält dieses Plugin. Es läuft nirgends, auch wenn eine Freigabe besteht.",
+    "mcp_hint": "MCP-Server werden über Werkzeug-Freigaben am Orchestrator oder über ein Plugin erreicht, nicht über eine Linie.",
+    "open_plugin": "Plugin öffnen",
+    "open_mcp": "MCP-Server öffnen",
+    "binding_title": "Zuordnung",
+    "binding_hint": "Ohne Zuordnung landet das Gespräch beim Standard.",
+    "routing_title": "Ohne Zuordnung",
+    "own_identity_hint": "Der Orchestrator hat in diesem Kanal eine eigene Identität. Wer sie anschreibt, erreicht ihn direkt.",
+    "grant_title": "Freigabe",
+    "grant_off": "ausgeschaltet",
+    "grant_hint": "Ausschalten behält die Konfiguration des Plugins für diesen Orchestrator.",
+    "grant_off_hint": "Die Freigabe ist ausgeschaltet, die Konfiguration ist noch da.",
+    "access": "Zugriff",
+    "access_read": "lesend",
+    "access_write": "schreibend",
+    "access_read_write": "lesend und schreibend",
+    "access_none": "keiner",
+    "open_agent_plugins": "Plugins des Orchestrators",
+    "mcp_title": "MCP-Server",
+    "via": "Über",
+    "via_grant": "Werkzeug-Freigabe",
+    "open_agent_tools": "Werkzeuge des Orchestrators",
+    "consultation_title": "Rückfrage",
+    "asks": "Fragt",
+    "asked": "Wird gefragt",
+    "consultation_hint": "Eine Rückfrage wirkt nur, wenn der fragende Orchestrator rückfragen darf und der gefragte befragbar ist. Beide Schalter stehen beim jeweiligen Orchestrator.",
+    "open_agent_peers": "Rückfragen des Orchestrators"
+  },
+  "button": {
+    "reload": "Neu laden",
+    "reset_layout": "Anordnung zurücksetzen",
+    "unbind": "Zuordnung lösen",
+    "grant_off": "Freigabe ausschalten",
+    "grant_on": "Freigabe einschalten"
+  },
+  "refusal": {
+    "facilitator_binding": "Ein Facilitator wird nicht über Zuordnungen erreicht.",
+    "facilitator_grant": "Ein Facilitator hält keine Plugins.",
+    "facilitator_consultation": "Ein Facilitator nimmt nicht an Rückfragen teil.",
+    "mcp_grant": "MCP-Server werden über Werkzeug-Freigaben am Orchestrator verbunden, nicht über eine Linie.",
+    "plugin_missing": "Dieses Plugin hat kein Paket und lässt sich nicht freigeben.",
+    "self": "Ein Orchestrator fragt nicht bei sich selbst zurück.",
+    "agent_disabled": "Rückfragen gibt es nur zwischen aktiven Orchestratoren.",
+    "exists": "Diese Verbindung gibt es schon."
+  },
+  "source": {
+    "degraded_title": "Das Bild ist unvollständig",
+    "degraded_body": "Status nicht verfügbar: {sources}. Der Rest stimmt.",
+    "channels": "Kanäle",
+    "plugins": "Plugins",
+    "mcp": "MCP-Server",
+    "consultations": "Rückfragen"
+  },
+  "error": {
+    "agent_not_found": "Diesen Orchestrator gibt es nicht mehr. Lade die Seite neu.",
+    "channel_owned_by_provisioned_bot": "Dieser Schlüssel gehört dem eigenen Bot eines anderen Orchestrators. Dessen Identität entscheidet, eine Zuordnung würde nie greifen.",
+    "not_a_capability_plugin": "Nur Fähigkeits-Plugins lassen sich einem Orchestrator freigeben.",
+    "plugin_not_assigned": "Diese Freigabe gibt es nicht mehr. Lade die Seite neu.",
+    "multi_orchestrator_unavailable": "Die Orchestrator-Laufzeit ist nicht verfügbar.",
+    "unknown": "Die Änderung ist fehlgeschlagen: {detail}"
+  }
+}
