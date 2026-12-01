@@ -1,18 +1,51 @@
 # idaria Admin
 
-Das eigenständige Admin-Interface für die idaria Middleware. Next.js 16, React 19, Tailwind 4, next-intl (de/en). Es lebt außerhalb von `idaria-core` und spricht nur über die Admin-API mit der Middleware.
+Die Admin-Oberfläche von [idaria](https://github.com/byte5ai/idaria): Verwaltung, Chat und Builder. Next.js 16, React 19, Tailwind 4, next-intl (de/en).
+
+idaria besteht aus zwei Repos:
+
+| Repo | Inhalt |
+|---|---|
+| [`byte5ai/idaria`](https://github.com/byte5ai/idaria) | Core: Kernel (Middleware), eingebaute Plugins, Desktop-Shell, Deployment, Release-Pipeline |
+| `byte5ai/idaria-admin` (dieses) | die Oberfläche; spricht nur über die Admin-API mit dem Kernel |
+
+Der Core hält in `admin-ui.json` den Commit dieses Repos fest, den er ausliefert. Ein Release des Cores baut daraus das Image `ghcr.io/byte5ai/idaria-web-ui`. Eine Änderung hier erreicht Nutzer also in zwei Schritten: hier mergen, dann im Core den Pin anheben.
 
 ## Starten
 
+Voraussetzungen: Node 22, npm, und ein laufender idaria-Kernel. Den Kernel liefert der Core, am einfachsten per Docker:
+
 ```bash
-cp .env.example .env.local
+git clone https://github.com/byte5ai/idaria.git && cd idaria
+docker compose up -d                                  # Kernel auf http://localhost:8080
+docker compose logs middleware | grep "setup token"   # Token für den ersten Admin
+```
+
+Dann diese App:
+
+```bash
+git clone https://github.com/byte5ai/idaria-admin.git && cd idaria-admin
+cp .env.example .env.local                            # MIDDLEWARE_URL=http://127.0.0.1:8080
 npm install
 npm run dev
 ```
 
-Die App läuft dann auf `http://localhost:3400`. `MIDDLEWARE_URL` in `.env.local` zeigt auf die Middleware, ohne `/api`.
+Die App läuft auf `http://localhost:3400`. `MIDDLEWARE_URL` zeigt auf den Kernel, ohne `/api`. Beim ersten Aufruf führt sie durch die Ersteinrichtung (Setup-Token aus dem Log).
 
-In der Middleware müssen `PUBLIC_BASE_URL`, `AUTH_REDIRECT_URI` und `MCP_OAUTH_REDIRECT_URI` auf diese App zeigen, damit OIDC- und OAuth-Rücksprünge hier landen.
+Für Anmeldung per OIDC und für MCP-OAuth müssen im Kernel `PUBLIC_BASE_URL`, `AUTH_REDIRECT_URI` und `MCP_OAUTH_REDIRECT_URI` auf diese App zeigen, damit die Rücksprünge hier landen. Die Anmeldung mit E-Mail und Passwort braucht das nicht.
+
+## Mit einem Agenten aufsetzen
+
+[AGENTS.md](AGENTS.md) beschreibt Setup, Prüfungen und Grenzen für Coding-Agenten (Claude Code liest zusätzlich [CLAUDE.md](CLAUDE.md)). Repo klonen, im Agenten öffnen und diesen Auftrag geben:
+
+```text
+Lies AGENTS.md, Abschnitt „Setup für Agenten“. Setze die Entwicklungsumgebung auf:
+Kernel aus byte5ai/idaria per Docker starten, diese App dagegen starten, warten bis
+beide /health-Endpunkte antworten. Nenne mir Setup-Token und URLs. Ändere keine
+versionierten Dateien.
+```
+
+Der Agent braucht eine Shell mit Docker, Node 22 und git. Den ersten Admin legst du selbst im Browser an.
 
 ## Betrieb
 
@@ -29,7 +62,7 @@ Regeln, Struktur und Routen stehen in [CLAUDE.md](CLAUDE.md). Der Baukasten ist 
 
 - `design/tokens.json` und `design/design-system.md` kommen aus dem Designsystem. `npm run tokens` erzeugt daraus `src/app/tokens.css`.
 - `design/boards/` enthält jedes Board als statische TSX-Referenz, erzeugt von `scripts/board-to-tsx.py`. Im Dev-Server zeigt `/design-preview/<board>` das Board, `/design-kit/<board>` die Muster aus dem Baukasten nachgestellt.
-- `src/lib/core/` ist aus `idaria-core/web-ui/app/_lib` übernommen: die typisierte API-Schicht. Ändert sich die Admin-API im Core, muss diese Schicht nachgezogen werden.
+- `src/lib/core/` ist die typisierte API-Schicht, übernommen aus der früheren Oberfläche im Core (`web-ui/app/_lib`, dort bis v0.245.1). Ändert sich die Admin-API im Core, muss diese Schicht nachgezogen werden.
 
 ## Prüfen
 
