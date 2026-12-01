@@ -46,7 +46,7 @@ ${block("day")}
 writeFileSync("src/app/tokens.css", css);
 
 /*
- * Host theme for plugin UIs (core ADR 0365). Core serves the plugin
+ * Host theme for plugin UIs (core ADR 0366). Core serves the plugin
  * stylesheet with its own fallback values; this block sets the role
  * variables core lists in `middleware/assets/plugin-ui/host-theme-roles.json`
  * (version 1) from our tokens. The route under
@@ -146,7 +146,7 @@ const fontFaces = tokens.type.fonts
   )
   .join("\n");
 
-const hostTheme = `/* idaria-admin host theme for plugin UIs, roles v${PLUGIN_UI_ROLES_VERSION} (core ADR 0365). Generated from design/tokens.json (npm run tokens). */
+const hostTheme = `/* idaria-admin host theme for plugin UIs, roles v${PLUGIN_UI_ROLES_VERSION} (core ADR 0366). Generated from design/tokens.json (npm run tokens). */
 ${fontFaces}
 :root,
 :root[data-palette] {
