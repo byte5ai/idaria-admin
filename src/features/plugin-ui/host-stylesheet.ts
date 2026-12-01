@@ -3,7 +3,7 @@ import { join, trimEnd } from "lodash";
 import { PLUGIN_UI_HOST_THEME } from "./host-theme.generated";
 
 /**
- * The plugin UI stylesheet as this host serves it (core ADR 0366): core's
+ * The plugin UI stylesheet as this host serves it (core ADR 0367): core's
  * sheet with vocabulary and fallback values, then our host theme, which sets
  * the role variables from design/tokens.json. Plugins keep linking
  * `/bot-api/_harness/plugin-ui.css`; only this host answers it differently.

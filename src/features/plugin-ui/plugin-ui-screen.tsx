@@ -38,7 +38,7 @@ function isReady(data: unknown) {
 
 /**
  * The frame is same-origin, so the shell sets the appearance on the plugin's
- * document itself (core ADR 0366). A plugin that never reads `?theme=` still
+ * document itself (core ADR 0367). A plugin that never reads `?theme=` still
  * follows day and night, and the theme's `light-dark()` values resolve from
  * this `data-theme`.
  */
