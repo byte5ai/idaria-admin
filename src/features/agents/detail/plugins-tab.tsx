@@ -35,7 +35,7 @@ export function PluginsTab({ slug }: { slug: string }) {
   const errorText = useErrorText();
   const plugins = useResource(() => getAgentPlugins(slug), [slug]);
   const catalog = useResource(() => listAgentPluginCatalog(), []);
-  // ADR-0365 — the instance default holds the base modules only. A failed
+  // ADR-0366 — the instance default holds the base modules only. A failed
   // read shows no notice: the table below stays the source of truth.
   const defaults = useResource(() => listDefaultAgentEntries(), []);
   const isInstanceDefault = (defaults.data ?? []).some(

@@ -48,7 +48,7 @@ describe("defaultEntryRefusalOf", () => {
     expect(defaultEntryRefusalOf(refusal("agent_disabled"))).toBe(
       "agent_disabled",
     );
-    // ADR-0365 — an agent with grants cannot become the instance default.
+    // ADR-0366 — an agent with grants cannot become the instance default.
     expect(defaultEntryRefusalOf(refusal("default_agent_base_only"))).toBe(
       "default_agent_base_only",
     );
