@@ -119,7 +119,7 @@ function PluginFrame({ pluginId, name }: { pluginId: string; name: string }) {
       title={t("plugin_ui.frame_title", { name })}
       sandbox="allow-same-origin allow-scripts allow-forms"
       referrerPolicy="no-referrer"
-      className="box-content h-[calc(100dvh-220px)] min-h-480 w-full rounded-panel border border-line bg-lit"
+      className="box-content h-[calc(100dvh-220px)] min-h-480 w-full rounded-panel border border-line bg-surface"
     />
   );
 }
