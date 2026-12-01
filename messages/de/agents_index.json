@@ -32,7 +32,8 @@
       "agent_not_available_in_every_channel": "Dieser Orchestrator ist nicht in jedem Kanal verfügbar. Wähle einen Kanal oder ändere seine Verfügbarkeit.",
       "agent_not_available_in_channel": "Dieser Orchestrator ist in diesem Kanal nicht verfügbar.",
       "agent_not_available_to_everyone": "Dieser Orchestrator ist nicht für alle verfügbar. Nenne eine Person oder ändere seine Verfügbarkeit.",
-      "agent_not_available_to_user": "Dieser Orchestrator ist für diese Person nicht verfügbar."
+      "agent_not_available_to_user": "Dieser Orchestrator ist für diese Person nicht verfügbar.",
+      "default_agent_base_only": "Der Standard für die ganze Instanz nutzt nur die Basis-Module. Dieser Orchestrator hat zugewiesene Plugins, Fähigkeiten oder MCP-Tools; nimm sie ihm zuerst weg oder wähle einen ohne."
     }
   },
   "execution": {

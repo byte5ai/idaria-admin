@@ -22,6 +22,7 @@
     "multi_orchestrator_unavailable": "The multi-orchestrator runtime is not available.",
     "not_found": "This orchestrator does not exist anymore, reload the page.",
     "plugin_not_assigned": "This plugin is not assigned to the orchestrator anymore, reload the page.",
+    "default_agent_base_only": "This orchestrator is the instance-wide default and uses the base modules only. Give plugins and capabilities to another orchestrator.",
     "model_policy_unavailable": "The model catalogue is not available right now, the policy cannot be validated. Try again in a moment.",
     "unknown": "Request failed: {detail}"
   },
@@ -1022,6 +1023,8 @@
     "assigned_title": "Assigned plugins",
     "assigned_hint": "The switch saves at once, for this orchestrator only. The configuration stays.",
     "none_assigned": "No plugins assigned.",
+    "instance_default_title": "Instance-wide default",
+    "instance_default_hint": "This orchestrator answers when nobody is addressed and therefore uses the base modules only: memory, attachments, follow-up questions, consultation and the knowledge graph, read only. Assigned plugins and capabilities have no effect here; give them to another orchestrator.",
     "plugin": "Plugin",
     "active": "Active",
     "drop_attach": "Drop here to assign",

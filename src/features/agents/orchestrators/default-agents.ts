@@ -10,6 +10,8 @@ export const DEFAULT_ENTRY_REFUSALS = [
   "agent_not_available_in_channel",
   "agent_not_available_to_everyone",
   "agent_not_available_to_user",
+  // ADR-0365 — the instance default holds the base modules only.
+  "default_agent_base_only",
 ] as const;
 export type DefaultEntryRefusal = (typeof DEFAULT_ENTRY_REFUSALS)[number];
 

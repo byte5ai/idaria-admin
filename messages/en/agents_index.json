@@ -32,7 +32,8 @@
       "agent_not_available_in_every_channel": "This orchestrator is not available in every channel. Pick a channel or change its availability.",
       "agent_not_available_in_channel": "This orchestrator is not available in that channel.",
       "agent_not_available_to_everyone": "This orchestrator is not available to everyone. Name a person or change its availability.",
-      "agent_not_available_to_user": "This orchestrator is not available to that person."
+      "agent_not_available_to_user": "This orchestrator is not available to that person.",
+      "default_agent_base_only": "The instance-wide default uses the base modules only. This orchestrator has assigned plugins, capabilities or MCP tools; remove them first or pick one without."
     }
   },
   "execution": {
