@@ -13,6 +13,7 @@ import {
 } from "./canvas-activity";
 import {
   allFolds,
+  countInternalSystems,
   externalName,
   externalUrl,
   foldCanvas,
@@ -20,6 +21,7 @@ import {
   NO_FOLDS_OPEN,
   stackNodeId,
   UNLINKED,
+  withoutInternalSystems,
 } from "./canvas-fold";
 import type {
   CanvasEdgeSpec,
@@ -164,6 +166,25 @@ describe("foldCanvas", () => {
     expect(foldCanvas(graph, NO_FOLDS_OPEN).nodes).not.toContainEqual(
       expect.objectContaining({ type: "external" }),
     );
+  });
+});
+
+describe("withoutInternalSystems", () => {
+  it("leaves out systems that reach no third-party system, with their lines", () => {
+    expect(countInternalSystems(graph)).toBe(1);
+    const inner: CanvasGraph = {
+      nodes: [...graph.nodes, system("calendar")],
+      edges: [...graph.edges, grant("a", "calendar")],
+    };
+    const pictured = withoutInternalSystems(inner);
+    expect(ids(pictured.nodes)).not.toContain("plugin:calendar");
+    expect(ids(pictured.nodes)).not.toContain("plugin:loose");
+    expect(ids(pictured.nodes)).toContain("plugin:odoo");
+    expect(ids(pictured.edges)).not.toContain("grant:a:calendar");
+    const stack = foldCanvas(pictured, NO_FOLDS_OPEN).nodes.find(
+      (node) => node.id === stackNodeId("systems", "a"),
+    );
+    expect(stack?.type === "stack" && stack.data.count).toBe(2);
   });
 });
 

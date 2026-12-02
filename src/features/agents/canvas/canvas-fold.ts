@@ -282,6 +282,31 @@ export function foldCanvas(
   };
 }
 
+/** A system that reaches nothing outside the instance: a built-in tool. */
+function isInternal(node: CanvasNodeSpec): boolean {
+  return node.type === "system" && node.data.hosts.length === 0;
+}
+
+/** How many systems reach no third-party system. */
+export function countInternalSystems(graph: CanvasGraph): number {
+  return graph.nodes.filter(isInternal).length;
+}
+
+/**
+ * The graph without the systems that reach no third-party system, and
+ * without their lines: what the canvas draws until somebody asks for all.
+ */
+export function withoutInternalSystems(graph: CanvasGraph): CanvasGraph {
+  const hidden = new Set(graph.nodes.filter(isInternal).map((node) => node.id));
+  if (hidden.size === 0) return graph;
+  return {
+    nodes: graph.nodes.filter((node) => !hidden.has(node.id)),
+    edges: graph.edges.filter(
+      (edge) => !hidden.has(edge.source) && !hidden.has(edge.target),
+    ),
+  };
+}
+
 /** How many systems of the full graph reach outside at all. */
 export function countExternals(graph: CanvasGraph): number {
   const hosts = new Set<string>();
