@@ -2,12 +2,12 @@
   "page": {
     "title": "Canvas",
     "agents": "Agents",
-    "description": "Channels, orchestrators and connected systems in one picture. Drawing a line connects: bind a conversation to an orchestrator, grant an orchestrator a plugin, or allow a consultation between two orchestrators.",
+    "description": "Channels, orchestrators and connected systems in one picture. Drawing a line connects: bind a conversation to an orchestrator, grant an orchestrator a plugin, or allow a consultation between two orchestrators. The plus at each column does the same through a dialog, and adds what is new.",
     "canvas_label": "Connections between channels, orchestrators and systems",
     "awaiting_runtime": "The orchestrator runtime is still starting. The canvas appears as soon as it is ready.",
     "load_error": "The orchestrators could not be loaded",
     "empty_heading": "Nothing to connect yet",
-    "empty_hint": "As soon as there is an orchestrator, a channel or a plugin, it appears here."
+    "empty_hint": "Create the first orchestrator. Channels and plugins appear here as soon as they exist."
   },
   "situation": {
     "count": "{agents, plural, one {# orchestrator} other {# orchestrators}}, {channels, plural, one {# channel} other {# channels}}, {systems, plural, one {# system} other {# systems}}."
@@ -53,7 +53,9 @@
     "consultation_title": "Orchestrator → orchestrator",
     "consultation_body": "Drag from the bottom ring to the top ring of another one: the first may consult the second. A form sets the limits.",
     "derived_title": "Dashed lines",
-    "derived_body": "They follow from the setup and cannot be drawn here: the default for unbound traffic, an orchestrator's own identity in a channel, MCP servers and grants that are switched off."
+    "derived_body": "They follow from the setup and cannot be drawn here: the default for unbound traffic, an orchestrator's own identity in a channel, MCP servers and grants that are switched off.",
+    "colors_title": "Colours",
+    "colors_body": "Each line wears the colour of what it attaches to an orchestrator. Consultations between orchestrators wear theirs."
   },
   "inspector": {
     "channel_type": "Channel type",
@@ -102,7 +104,11 @@
     "asks": "Asks",
     "asked": "Is asked",
     "consultation_hint": "A consultation only takes effect when the asking orchestrator may consult and the asked one is consultable. Both switches are on the respective orchestrator.",
-    "open_agent_peers": "Consultations of the orchestrator"
+    "open_agent_peers": "Consultations of the orchestrator",
+    "add_binding": "Bind a conversation",
+    "add_grant": "Grant a system",
+    "add_consultation": "Allow a consultation",
+    "add_holder": "Grant to an orchestrator"
   },
   "button": {
     "reload": "Reload",
@@ -136,6 +142,56 @@
     "plugin_not_assigned": "This grant no longer exists. Reload the page.",
     "multi_orchestrator_unavailable": "The orchestrator runtime is not available.",
     "default_agent_base_only": "This orchestrator is the instance-wide default and uses the base modules only. Give the plugin to another orchestrator.",
-    "unknown": "The change failed: {detail}"
+    "unknown": "The change failed: {detail}",
+    "agent_not_available_in_channel": "This orchestrator is not available in this channel. Its availability is set on its page."
+  },
+  "add": {
+    "channels": "Binding",
+    "agents": "Orchestrator",
+    "systems": "System",
+    "agent_button": "Create orchestrator"
+  },
+  "dialog": {
+    "agent_placeholder": "Choose an orchestrator",
+    "agent_none": "No orchestrator yet"
+  },
+  "bind": {
+    "title": "Bind a conversation",
+    "description": "Binds a conversation to an orchestrator. Takes effect at once, like a drawn line.",
+    "channel": "Channel",
+    "conversation": "Conversation",
+    "conversation_placeholder": "Choose a conversation",
+    "bound_to": "bound: {agent}",
+    "unbound": "not bound",
+    "other": "Another key",
+    "other_hint": "A conversation the channel has not reported yet",
+    "key": "Channel key",
+    "key_hint": "The key under which the channel holds the conversation.",
+    "key_hint_empty": "No conversation is known for this channel yet. The key under which the channel holds the conversation is enough.",
+    "rebind_title": "This conversation is currently bound to {agent}",
+    "rebind_body": "Binding moves it. Each conversation has exactly one binding.",
+    "submit": "Bind"
+  },
+  "system": {
+    "title": "Connect a system",
+    "description": "Grants an orchestrator a plugin: it reaches the system behind it. Takes effect at once, like a drawn line.",
+    "system": "System",
+    "placeholder": "Choose a plugin",
+    "none": "No plugin installed yet",
+    "held": "The orchestrator already has this plugin.",
+    "held_option": "already granted",
+    "submit": "Grant",
+    "new_title": "Connect a new system",
+    "new_hint": "A system arrives through a plugin from the store or through an MCP server. An MCP server appears here once it is created; you grant its tools at the orchestrator.",
+    "add_server": "Add MCP server",
+    "install_plugin": "Install a plugin"
+  },
+  "created": {
+    "agent_title": "Orchestrator {name} is created",
+    "agent_body": "It is on the canvas now. Character, model and availability are set on its page.",
+    "agent_open": "Open orchestrator",
+    "server_title": "MCP server {name} is created",
+    "server_body": "Connection, sign-in and tools are set up under MCP servers.",
+    "server_open": "Open MCP server"
   }
 }

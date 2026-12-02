@@ -73,10 +73,13 @@ function detailHref(slug: string) {
  */
 export function CreateOrchestratorModal({
   archetype,
+  onCreated,
   onClose,
 }: {
   /** Absent: a standard orchestrator. */
   archetype?: { id: string; name: string };
+  /** Absent: the new agent's page opens. */
+  onCreated?: (slug: string) => void;
   onClose: () => void;
 }) {
   const t = useTranslations("orchestrators");
@@ -109,6 +112,8 @@ export function CreateOrchestratorModal({
     cause: unknown;
   } | null>(null);
   const lastError = useRef<unknown>(undefined);
+  const finish = (created: string) =>
+    onCreated ? onCreated(created) : router.push(detailHref(created));
 
   const trimmedSlug = slug.trim();
   const slugInvalid =
@@ -211,7 +216,7 @@ export function CreateOrchestratorModal({
       deps,
     );
     if (outcome.ok) {
-      router.push(detailHref(outcome.slug));
+      finish(outcome.slug);
       return;
     }
     // Nothing exists yet: the form stays, with the reason at the field.
@@ -229,7 +234,7 @@ export function CreateOrchestratorModal({
       ...(description.trim() ? { description: description.trim() } : {}),
       archetype: id,
     })
-      .then((created) => router.push(detailHref(created.slug)))
+      .then((created) => finish(created.slug))
       .catch((cause: unknown) => setError(cause));
   }
 

@@ -19,7 +19,9 @@ import {
   Page,
   PageHeader,
   Skeleton,
+  TextLink,
 } from "@/components/ui";
+import { AddServerModal } from "@/features/mcp/add-server-modal";
 import {
   listAgentPluginCatalog,
   listOperatorAgents,
@@ -43,14 +45,22 @@ import { useResource } from "@/lib/use-resource";
 
 import { ConsultationGrantForm } from "../detail/consultation-grant-form";
 import { grantTargets } from "../detail/consultation-logic";
+import { CreateOrchestratorModal } from "../orchestrators/create-orchestrator-modal";
 import { useBroadReachConfirm } from "../shared/broad-reach";
 import { useErrorText } from "../shared/use-error-text";
 import { listCanvasMcpServers, loadCanvasConsultations } from "./canvas-api";
+import { type BindPrefill, CanvasBindModal } from "./canvas-bind-modal";
+import {
+  channelTypesOf,
+  grantablePlugins,
+  linkableAgents,
+} from "./canvas-dialogs";
 import { CanvasInspector, type CanvasSelection } from "./canvas-inspector";
 import {
   buildCanvasGraph,
   type CanvasGraph,
   classifyConnection,
+  COLUMN_X,
   type ConnectionRefusal,
   layoutCanvas,
   type Point,
@@ -62,14 +72,29 @@ import {
   type HeadingColumn,
 } from "./canvas-nodes";
 import { readStoredPositions, writeStoredPositions } from "./canvas-positions";
+import { CanvasSystemModal, type SystemPrefill } from "./canvas-system-modal";
 import { AgentCanvas, type CanvasEdge, toFlowEdge } from "./canvas-view";
 
-const HEADING_Y = -36;
-const HEADINGS: readonly (readonly [HeadingColumn, CanvasNode["type"]])[] = [
+const HEADING_Y = -40;
+const HEADINGS: readonly (readonly [
+  HeadingColumn,
+  "channel" | "agent" | "system",
+])[] = [
   ["channels", "channel"],
   ["agents", "agent"],
   ["systems", "system"],
-];
+] as const;
+
+/** What the operator adds or links through a dialog instead of a line. */
+type Dialog =
+  | { kind: "agent" }
+  | { kind: "bind"; prefill: BindPrefill }
+  | { kind: "system"; prefill: SystemPrefill }
+  | { kind: "server" }
+  | null;
+
+/** What a dialog just created, with the way to it. */
+type Created = { kind: "agent" | "server"; name: string; href: string } | null;
 
 type ConsultationForm =
   | { kind: "new"; from: string; to: string }
@@ -99,23 +124,19 @@ function flowNodes(
       position: moved.get(spec.id) ?? layout.get(spec.id) ?? { x: 0, y: 0 },
     } as CanvasNode;
   });
-  const headings = HEADINGS.flatMap(([column, type]) => {
-    const first = graph.nodes.find((node) => node.type === type);
-    const x = first ? layout.get(first.id)?.x : undefined;
-    if (x === undefined) return [];
+  // Every column has its heading, also an empty one: it carries „add“.
+  const headings = HEADINGS.map(([column, type]) => {
     const id = `heading:${column}`;
-    return [
-      {
-        ...previous.get(id),
-        id,
-        type: "heading",
-        data: { column },
-        position: { x, y: HEADING_Y },
-        draggable: false,
-        selectable: false,
-        focusable: false,
-      } as CanvasNode,
-    ];
+    return {
+      ...previous.get(id),
+      id,
+      type: "heading",
+      data: { column },
+      position: { x: COLUMN_X[type], y: HEADING_Y },
+      draggable: false,
+      selectable: false,
+      focusable: false,
+    } as CanvasNode;
   });
   return [...headings, ...placed];
 }
@@ -147,6 +168,8 @@ function CanvasBoard() {
   const [refusal, setRefusal] = useState<ConnectionRefusal | null>(null);
   const [form, setForm] = useState<ConsultationForm>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [created, setCreated] = useState<Created>(null);
 
   const graph = useMemo(
     () =>
@@ -241,6 +264,39 @@ function CanvasBoard() {
     setBusy(false);
   }
 
+  /** A dialog's write: its failure stays in the dialog, success closes it. */
+  async function runDialog(op: () => Promise<unknown>) {
+    setBusy(true);
+    setWriteError(null);
+    setRefusal(null);
+    const failure = await op()
+      .then(() => null)
+      .catch((cause: unknown) => ({ cause }));
+    if (!failure) setDialog(null);
+    await reloadAll();
+    setBusy(false);
+    if (failure) throw failure.cause;
+  }
+
+  function openDialog(next: Dialog) {
+    setCreated(null);
+    setRefusal(null);
+    setDialog(next);
+  }
+
+  function openConsultation(from: string) {
+    setRefusal(null);
+    setFormError(null);
+    setForm({ kind: "new", from, to: "" });
+  }
+
+  /** After something new appeared: show all of it. */
+  function fitSoon() {
+    requestAnimationFrame(
+      () => void flow.fitView({ padding: 0.12, maxZoom: 1, duration: 300 }),
+    );
+  }
+
   const agentName = (slug: string) =>
     agentList?.find((agent) => agent.slug === slug)?.name ?? slug;
 
@@ -320,6 +376,17 @@ function CanvasBoard() {
           if (!next.delete(nodeId)) next.add(nodeId);
           return next;
         }),
+      add: (column) => {
+        setCreated(null);
+        setRefusal(null);
+        setDialog(
+          column === "agents"
+            ? { kind: "agent" }
+            : column === "channels"
+              ? { kind: "bind", prefill: {} }
+              : { kind: "system", prefill: {} },
+        );
+      },
     }),
     [expanded, busy],
   );
@@ -395,6 +462,20 @@ function CanvasBoard() {
           onDismiss={() => setRefusal(null)}
         />
       )}
+      {created && (
+        <InlineNotice
+          tone="info"
+          title={t(`created.${created.kind}_title`, { name: created.name })}
+          onDismiss={() => setCreated(null)}
+          actions={
+            <TextLink href={created.href} icon="arrow-right">
+              {t(`created.${created.kind}_open`)}
+            </TextLink>
+          }
+        >
+          {t(`created.${created.kind}_body`)}
+        </InlineNotice>
+      )}
       {degraded.length > 0 && (
         <InlineNotice tone="warn" title={t("source.degraded_title")}>
           {t("source.degraded_body", { sources: degraded.join(", ") })}
@@ -415,8 +496,12 @@ function CanvasBoard() {
           message={t("page.empty_heading")}
           hint={t("page.empty_hint")}
           action={
-            <Button href="/agents/orchestrators" icon="arrow-right">
-              {t("inspector.open_agents")}
+            <Button
+              variant="primary"
+              icon="plus"
+              onClick={() => openDialog({ kind: "agent" })}
+            >
+              {t("add.agent_button")}
             </Button>
           }
         />
@@ -454,6 +539,9 @@ function CanvasBoard() {
                 deleteConsultationGrant(from, to).then(() =>
                   consultations.reload(),
                 ),
+              bind: (prefill) => openDialog({ kind: "bind", prefill }),
+              grant: (prefill) => openDialog({ kind: "system", prefill }),
+              consult: openConsultation,
             }}
           />
         </div>
@@ -472,6 +560,71 @@ function CanvasBoard() {
           error={formError}
           onSubmit={(to, input) => saveConsultation(formSelf.slug, to, input)}
           onClose={() => setForm(null)}
+        />
+      )}
+      {dialog?.kind === "agent" && (
+        <CreateOrchestratorModal
+          onClose={() => setDialog(null)}
+          onCreated={(slug) => {
+            setDialog(null);
+            void reloadAll().then(() => {
+              setCreated({
+                kind: "agent",
+                name: slug,
+                href: `/agents/orchestrators/${encodeURIComponent(slug)}`,
+              });
+              fitSoon();
+            });
+          }}
+        />
+      )}
+      {dialog?.kind === "bind" && (
+        <CanvasBindModal
+          channels={channels.data}
+          channelTypes={channelTypesOf(graph)}
+          agents={linkableAgents(agentList ?? [])}
+          prefill={dialog.prefill}
+          errorText={errorText}
+          onSubmit={(channelType, channelKey, agentSlug) =>
+            runDialog(() =>
+              setChannelBinding(channelType, channelKey, agentSlug),
+            )
+          }
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog?.kind === "system" && (
+        <CanvasSystemModal
+          agents={linkableAgents(agentList ?? [])}
+          plugins={grantablePlugins(graph)}
+          prefill={dialog.prefill}
+          errorText={errorText}
+          onSubmit={(agentSlug, pluginId) =>
+            runDialog(() =>
+              broadReach.guard(agentName(agentSlug), (confirm) =>
+                toggleAgentPlugin(agentSlug, pluginId, true, {
+                  confirmBroadReach: confirm,
+                }),
+              ),
+            )
+          }
+          onAddServer={() => setDialog({ kind: "server" })}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog?.kind === "server" && (
+        <AddServerModal
+          onClose={() => setDialog(null)}
+          onCreated={async (server) => {
+            setDialog(null);
+            await reloadAll();
+            setCreated({
+              kind: "server",
+              name: server.name,
+              href: `/capabilities/mcp?server=${encodeURIComponent(server.id)}`,
+            });
+            fitSoon();
+          }}
         />
       )}
       {broadReach.dialog}

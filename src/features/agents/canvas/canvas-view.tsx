@@ -22,6 +22,15 @@ export type CanvasEdge = Edge<CanvasEdgeData, "link">;
 
 const DASH = "5 5";
 
+/** A line wears the colour of what it attaches to an agent. */
+const KIND_COLOR: Record<CanvasEdgeData["kind"], string> = {
+  binding: "var(--category-channel)",
+  routing: "var(--category-channel)",
+  grant: "var(--category-system)",
+  mcp: "var(--category-system)",
+  consultation: "var(--category-agent)",
+};
+
 /** Lines the instance derives, or a grant that is switched off. */
 function isDashed(data: CanvasEdgeData): boolean {
   return (
@@ -78,8 +87,13 @@ function LinkEdge({
         path={path}
         markerEnd={markerEnd}
         style={{
-          stroke: selected ? "var(--ink)" : "var(--line-strong)",
-          strokeWidth: 1.5,
+          stroke: selected
+            ? "var(--ink)"
+            : data
+              ? KIND_COLOR[data.kind]
+              : "var(--line-strong)",
+          strokeWidth: selected ? 2 : 1.5,
+          strokeOpacity: selected ? 1 : 0.8,
           strokeDasharray: data && isDashed(data) ? DASH : undefined,
         }}
       />
@@ -107,7 +121,7 @@ const EDGE_TYPES = { link: LinkEdge };
 
 const ARROW = {
   type: MarkerType.ArrowClosed,
-  color: "var(--line-strong)",
+  color: KIND_COLOR.consultation,
   width: 14,
   height: 14,
 };

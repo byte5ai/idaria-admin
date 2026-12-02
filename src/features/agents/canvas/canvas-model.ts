@@ -554,7 +554,7 @@ export function classifyConnection(
 
 export type Point = { x: number; y: number };
 
-const COLUMN_X = { channel: 0, agent: 350, system: 700 } as const;
+export const COLUMN_X = { channel: 0, agent: 350, system: 700 } as const;
 const COLUMN_TOP = 0;
 const NODE_GAP = 20;
 const CARD_HEIGHT = 72;

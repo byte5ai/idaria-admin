@@ -32,6 +32,8 @@ Es gibt keine Akzentfarbe. Hervorhebung ist Licht. Farbe tragen nur drei Status:
 
 Status ist **Text**, nicht Badge: ein kurzes Wort, davor ein 6-px-Zeichen in der Statusfarbe. Neutral und Info haben kein Zeichen.
 
+Einzige Ausnahme sind Zeichnungen (Canvas der Agents): Dort trägt jede Kategorie eine eigene Farbe, `category-channel` (Grün), `category-agent` (Violett) und `category-system` (Pink). Sie färbt nur Kante, Zeichen, Ring und Linie einer Karte, nie eine Fläche und nie einen Status.
+
 ### Lichttemperatur
 Statt Paletten gibt es drei Lichttemperaturen: `light-warm` (2700 K, Solutions, Entscheider), `light-neutral` (4500 K, Standard), `light-cool` (6500 K, Platform, Developers). In der App wählt der Nutzer sie wie einen Systemakzent. Sie färbt nur das Licht (Kegel, Lichtkanten), nie Text, Flächen oder Status.
 
