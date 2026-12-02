@@ -7,7 +7,7 @@ import {
   channelNodeId,
 } from "./canvas-model";
 
-export type ActivityKind = "process" | "discussion" | "routine";
+export type ActivityKind = "process" | "discussion" | "routine" | "turn";
 
 /** Something an agent is doing right now, as far as the instance tells. */
 export type CanvasActivity = {
@@ -17,7 +17,67 @@ export type CanvasActivity = {
   /** Where it runs, when the instance knows. */
   channelType: string | null;
   channelKey: string | null;
+  /** turn: the agent whose turn asked for this one (a consultation). */
+  askedBy?: string | null;
+  /** turn: plugins whose tools it has called so far. */
+  pluginIds?: readonly string[];
 };
+
+/** One turn as `GET /v1/operator/turns` lists it. */
+export type LiveTurnDto = {
+  id: string;
+  agent_slug: string;
+  channel_type: string | null;
+  conversation_id: string | null;
+  asked_by: string | null;
+  started_at: string;
+  ended_at: string | null;
+  tools: Array<{ name: string; plugin_id: string | null }>;
+  tools_used: Array<{ name: string; plugin_id: string | null }>;
+};
+
+export type LiveTurnsDto = {
+  running: LiveTurnDto[];
+  recent: LiveTurnDto[];
+  linger_ms: number;
+  generated_at: string;
+};
+
+/**
+ * How long a turn that has ended still counts as running here: a little more
+ * than one poll, so a turn shorter than the interval is seen once.
+ */
+export const TURN_AFTERGLOW_MS = 4000;
+
+/**
+ * The turns orchestrators work on now, and the ones that ended a moment ago
+ * by the instance's own clock.
+ */
+export function turnActivitiesOf(
+  turns: LiveTurnsDto | undefined,
+): CanvasActivity[] {
+  if (!turns) return [];
+  const asOf = Date.parse(turns.generated_at);
+  const justEnded = turns.recent.filter((turn) => {
+    const ended = turn.ended_at === null ? NaN : Date.parse(turn.ended_at);
+    return asOf - ended <= TURN_AFTERGLOW_MS;
+  });
+  return [...turns.running, ...justEnded].map((turn) => ({
+    id: `turn:${turn.id}`,
+    kind: "turn" as const,
+    agentSlug: turn.agent_slug,
+    channelType: turn.channel_type,
+    channelKey: turn.conversation_id,
+    askedBy: turn.asked_by,
+    pluginIds: [
+      ...new Set(
+        [...turn.tools, ...turn.tools_used].flatMap((tool) =>
+          tool.plugin_id === null ? [] : [tool.plugin_id],
+        ),
+      ),
+    ],
+  }));
+}
 
 export type RunningRoutine = {
   id: string;
@@ -26,8 +86,8 @@ export type RunningRoutine = {
 };
 
 /**
- * What runs now, read from the execution overview and the routines. Ordinary
- * inbound turns are not in it: the kernel lists none while they run.
+ * What runs now besides turns, read from the execution overview and the
+ * routines.
  */
 export function activitiesOf(
   execution: ExecutionOverviewDto | undefined,
@@ -82,35 +142,76 @@ export function busyAgentsOf(
   return new Set(activities.map((activity) => activity.agentSlug));
 }
 
+/** The line from the channel a turn or process came through. */
+function channelLine(
+  edges: readonly CanvasEdgeSpec[],
+  activity: CanvasActivity,
+): CanvasEdgeSpec | undefined {
+  if (activity.channelType === null) return undefined;
+  const agent = agentNodeId(activity.agentSlug);
+  const channel = channelNodeId(activity.channelType);
+  const toAgent = edges.filter((edge) => edge.target === agent);
+  return (
+    toAgent.find(
+      (edge) =>
+        edge.data.kind === "binding" &&
+        edge.source === channel &&
+        edge.data.channelKey === activity.channelKey,
+    ) ??
+    toAgent.find(
+      (edge) => edge.data.kind === "routing" && edge.source === channel,
+    ) ??
+    toAgent.find((edge) => edge.source === channel) ??
+    toAgent.find(
+      (edge) => edge.source === stackNodeId("channels", activity.agentSlug),
+    )
+  );
+}
+
+/** The line from an agent to a plugin whose tool its turn called. */
+function systemLine(
+  edges: readonly CanvasEdgeSpec[],
+  agentSlug: string,
+  pluginId: string,
+): CanvasEdgeSpec | undefined {
+  const fromAgent = edges.filter(
+    (edge) => edge.source === agentNodeId(agentSlug),
+  );
+  return (
+    fromAgent.find(
+      (edge) => edge.data.kind === "grant" && edge.data.systemRef === pluginId,
+    ) ??
+    fromAgent.find(
+      (edge) => edge.data.kind === "mcp" && edge.data.via?.includes(pluginId),
+    ) ??
+    fromAgent.find((edge) => edge.target === stackNodeId("systems", agentSlug))
+  );
+}
+
 /**
- * The drawn lines an activity travels: the conversation's own line when it
- * is drawn, else the channel's line to the agent, else the folded stack.
+ * The drawn lines an activity travels. From the channel: the conversation's
+ * own line when it is drawn, else the channel's line to the agent, else the
+ * folded stack. A consulted agent's turn travels the consultation's line
+ * instead: the message reached the asking agent. A turn also travels to every
+ * system whose tool it called.
  */
 export function activeEdgeIds(
   edges: readonly CanvasEdgeSpec[],
   activities: readonly CanvasActivity[],
 ): Set<string> {
-  const active = new Set<string>();
-  for (const activity of activities) {
-    if (activity.channelType === null) continue;
-    const agent = agentNodeId(activity.agentSlug);
-    const channel = channelNodeId(activity.channelType);
-    const toAgent = edges.filter((edge) => edge.target === agent);
-    const line =
-      toAgent.find(
-        (edge) =>
-          edge.data.kind === "binding" &&
-          edge.source === channel &&
-          edge.data.channelKey === activity.channelKey,
-      ) ??
-      toAgent.find(
-        (edge) => edge.data.kind === "routing" && edge.source === channel,
-      ) ??
-      toAgent.find((edge) => edge.source === channel) ??
-      toAgent.find(
-        (edge) => edge.source === stackNodeId("channels", activity.agentSlug),
-      );
-    if (line) active.add(line.id);
-  }
-  return active;
+  const lines = activities.flatMap((activity) => {
+    const inbound = activity.askedBy
+      ? edges.find(
+          (edge) =>
+            edge.data.kind === "consultation" &&
+            edge.data.agentSlug === activity.askedBy &&
+            edge.data.toSlug === activity.agentSlug,
+        )
+      : channelLine(edges, activity);
+    const outbound = (activity.pluginIds ?? []).map((pluginId) =>
+      systemLine(edges, activity.agentSlug, pluginId),
+    );
+    return [inbound, ...outbound];
+  });
+  return new Set(lines.flatMap((line) => (line ? [line.id] : [])));
 }

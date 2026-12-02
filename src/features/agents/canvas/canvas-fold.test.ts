@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import type { ExecutionOverviewDto } from "@/lib/core/agents";
 
-import { activeEdgeIds, activitiesOf, busyAgentsOf } from "./canvas-activity";
+import {
+  activeEdgeIds,
+  activitiesOf,
+  busyAgentsOf,
+  type LiveTurnDto,
+  TURN_AFTERGLOW_MS,
+  turnActivitiesOf,
+} from "./canvas-activity";
 import {
   allFolds,
   externalName,
@@ -224,5 +231,88 @@ describe("activity", () => {
     expect([...activeEdgeIds(open.edges, activities)]).toEqual([
       "routing:teams:a",
     ]);
+  });
+
+  const turn = (over: Partial<LiveTurnDto>): LiveTurnDto => ({
+    id: "turn-1",
+    agent_slug: "a",
+    channel_type: "teams",
+    conversation_id: "19:x",
+    asked_by: null,
+    started_at: "2026-12-02T10:00:00.000Z",
+    ended_at: null,
+    tools: [],
+    tools_used: [],
+    ...over,
+  });
+  const at = (ms: number) =>
+    new Date(Date.UTC(2026, 11, 2, 10) + ms).toISOString();
+
+  it("lists running turns and the ones that ended a moment ago", () => {
+    const activities = turnActivitiesOf({
+      running: [turn({})],
+      recent: [
+        turn({
+          id: "turn-2",
+          agent_slug: "b",
+          ended_at: at(10_000 - TURN_AFTERGLOW_MS),
+        }),
+        turn({ id: "turn-3", ended_at: at(10_000 - TURN_AFTERGLOW_MS - 1) }),
+      ],
+      linger_ms: 15_000,
+      generated_at: at(10_000),
+    });
+    expect(activities.map((entry) => entry.id)).toEqual([
+      "turn:turn-1",
+      "turn:turn-2",
+    ]);
+    expect(turnActivitiesOf(undefined)).toEqual([]);
+  });
+
+  it("lights a turn's way from the channel to the systems whose tools it called", () => {
+    const activities = turnActivitiesOf({
+      running: [
+        turn({
+          tools: [{ name: "odoo_search", plugin_id: "odoo" }],
+          tools_used: [
+            { name: "odoo_search", plugin_id: "odoo" },
+            { name: "remember", plugin_id: null },
+            { name: "unknown_tool", plugin_id: "not-drawn" },
+          ],
+        }),
+      ],
+      recent: [],
+      linger_ms: 15_000,
+      generated_at: at(0),
+    });
+    const open = foldCanvas(graph, allFolds(graph));
+    expect([...activeEdgeIds(open.edges, activities)]).toEqual([
+      "routing:teams:a",
+      "grant:a:odoo",
+    ]);
+    const folded = foldCanvas(graph, NO_FOLDS_OPEN);
+    expect([...activeEdgeIds(folded.edges, activities)]).toEqual([
+      "stack:channels:a",
+      "stack:systems:a",
+    ]);
+  });
+
+  it("a consulted orchestrator's turn travels the consultation, not the channel", () => {
+    const consultation: CanvasEdgeSpec = {
+      id: "consultation:a:b",
+      source: "agent:a",
+      sourceHandle: "consult-out",
+      target: "agent:b",
+      targetHandle: "consult-in",
+      data: { kind: "consultation", agentSlug: "a", toSlug: "b" },
+    };
+    const edges = [...graph.edges, routing("teams", "b"), consultation];
+    const activities = turnActivitiesOf({
+      running: [turn({ agent_slug: "b", asked_by: "a" })],
+      recent: [],
+      linger_ms: 15_000,
+      generated_at: at(0),
+    });
+    expect([...activeEdgeIds(edges, activities)]).toEqual(["consultation:a:b"]);
   });
 });

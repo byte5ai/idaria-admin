@@ -71,7 +71,12 @@ function LinkActions({ children }: { children: ReactNode }) {
   return <div className="flex flex-col items-start gap-8">{children}</div>;
 }
 
-export type CanvasActivityState = { count: number; available: boolean };
+export type CanvasActivityState = {
+  count: number;
+  available: boolean;
+  /** `false` = the instance lists no single turns. */
+  turns: boolean;
+};
 
 function Legend({ activity }: { activity: CanvasActivityState }) {
   const t = useTranslations("agent_canvas");
@@ -88,6 +93,9 @@ function Legend({ activity }: { activity: CanvasActivityState }) {
               : t("legend.activity_unavailable")}
           </span>
           <Hint>{t("legend.activity_body")}</Hint>
+          {activity.available && !activity.turns && (
+            <Hint>{t("legend.activity_no_turns")}</Hint>
+          )}
         </div>
         <div className="flex flex-col gap-6">
           <span className="text-13 font-medium text-ink">
