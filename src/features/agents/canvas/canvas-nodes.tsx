@@ -490,7 +490,9 @@ function StackNodeView({ data }: NodeProps<StackNode>) {
         className={cn(
           CARD,
           CATEGORY[category].bar,
-          "nodrag nopan flex h-60 cursor-pointer flex-col justify-center gap-4 border px-12",
+          // The node is neither selectable nor draggable, so React Flow takes
+          // the pointer from it: the switch takes it back.
+          "nodrag nopan pointer-events-auto flex h-60 cursor-pointer flex-col justify-center gap-4 border px-12",
           data.open
             ? "border-dashed border-line-strong bg-transparent shadow-none"
             : "border-line-strong bg-surface after:absolute after:inset-x-8 after:-bottom-5 after:h-5 after:rounded-b-control after:border after:border-t-0 after:border-line-strong after:bg-surface after:content-[''] hover:bg-lit",
