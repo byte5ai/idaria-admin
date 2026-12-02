@@ -49,7 +49,11 @@ import { grantTargets } from "../detail/consultation-logic";
 import { CreateOrchestratorModal } from "../orchestrators/create-orchestrator-modal";
 import { useBroadReachConfirm } from "../shared/broad-reach";
 import { useErrorText } from "../shared/use-error-text";
-import { activeEdgeIds, busyAgentsOf } from "./canvas-activity";
+import {
+  activeEdgeIds,
+  busyAgentsOf,
+  revealedEdgeIds,
+} from "./canvas-activity";
 import { listCanvasMcpServers, loadCanvasConsultations } from "./canvas-api";
 import { type BindPrefill, CanvasBindModal } from "./canvas-bind-modal";
 import { chatActivities, type RunningChat } from "./canvas-chat-activity";
@@ -64,10 +68,12 @@ import {
   type CanvasFolds,
   type CanvasViewGraph,
   countExternals,
+  countInternalSystems,
   EXTERNAL_X,
   foldCanvas,
   layoutFolded,
   NO_FOLDS_OPEN,
+  withoutInternalSystems,
 } from "./canvas-fold";
 import { CanvasInspector, type CanvasSelection } from "./canvas-inspector";
 import {
@@ -229,9 +235,48 @@ function CanvasBoard() {
     ],
   );
 
+  // Systems that reach no third-party system are built-in tools: left out
+  // of the picture until somebody asks for all of them.
+  const [allSystems, setAllSystems] = useState(false);
+  const pictured = useMemo(
+    () => (allSystems ? graph : withoutInternalSystems(graph)),
+    [graph, allSystems],
+  );
+  const internalSystems = useMemo(() => countInternalSystems(graph), [graph]);
+
+  // What the instance reports, and the test chats of this page: their
+  // stream is known here before any poll could tell.
+  const activity = useMemo(
+    () => ({
+      ...polled,
+      activities: [
+        ...polled.activities,
+        ...chatActivities(chatting, polled.activities),
+      ],
+    }),
+    [polled, chatting],
+  );
+  // A system whose tool is being called comes out of its folded stack and
+  // goes back in when the turn is over. Keyed by content: a poll that
+  // reports the same lines must not redraw the canvas.
+  const revealKey = useMemo(
+    () =>
+      [...revealedEdgeIds(pictured.edges, activity.activities)]
+        .sort()
+        .join("\n"),
+    [pictured, activity.activities],
+  );
+  const revealed = useMemo(
+    () => new Set(revealKey === "" ? [] : revealKey.split("\n")),
+    [revealKey],
+  );
+
   // Derived from the graph during render: an effect would paint the old nodes once.
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
-  const drawn = useMemo(() => foldCanvas(graph, folds), [graph, folds]);
+  const drawn = useMemo(
+    () => foldCanvas(pictured, folds, revealed),
+    [pictured, folds, revealed],
+  );
   const [shown, setShown] = useState<{
     drawn: CanvasViewGraph;
     expanded: ReadonlySet<string>;
@@ -244,18 +289,6 @@ function CanvasBoard() {
   const edges = useMemo(
     () => drawn.edges.map((spec) => toFlowEdge(spec, selectedEdge)),
     [drawn, selectedEdge],
-  );
-  // What the instance reports, and the test chats of this page: their
-  // stream is known here before any poll could tell.
-  const activity = useMemo(
-    () => ({
-      ...polled,
-      activities: [
-        ...polled.activities,
-        ...chatActivities(chatting, polled.activities),
-      ],
-    }),
-    [polled, chatting],
   );
   const activeEdges = useMemo(
     () => activeEdgeIds(drawn.edges, activity.activities),
@@ -375,7 +408,7 @@ function CanvasBoard() {
   }, []);
 
   function foldAll(open: boolean) {
-    setFolds(open ? allFolds(graph) : NO_FOLDS_OPEN);
+    setFolds(open ? allFolds(pictured) : NO_FOLDS_OPEN);
     fitSoon();
   }
 
@@ -556,6 +589,24 @@ function CanvasBoard() {
             >
               {t(anyFoldOpen ? "button.collapse_all" : "button.expand_all")}
             </Button>
+            {internalSystems > 0 && (
+              <Button
+                variant="ghost"
+                icon={allSystems ? "chevron-right" : "chevron-down"}
+                aria-pressed={allSystems}
+                onClick={() => {
+                  setAllSystems((current) => !current);
+                  fitSoon();
+                }}
+              >
+                {t(
+                  allSystems
+                    ? "button.hide_internal_systems"
+                    : "button.show_all_systems",
+                  { count: internalSystems },
+                )}
+              </Button>
+            )}
             <Button variant="ghost" icon="undo" onClick={resetLayout}>
               {t("button.reset_layout")}
             </Button>

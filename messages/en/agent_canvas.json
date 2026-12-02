@@ -132,6 +132,8 @@
     "grant_on": "Switch grant on",
     "expand_all": "Expand all",
     "collapse_all": "Collapse all",
+    "show_all_systems": "Show all systems ({count} hidden)",
+    "hide_internal_systems": "Only systems with a third-party system",
     "save": "Save",
     "close": "Close"
   },

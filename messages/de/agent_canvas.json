@@ -132,6 +132,8 @@
     "grant_on": "Freigabe einschalten",
     "expand_all": "Alle aufklappen",
     "collapse_all": "Alle einklappen",
+    "show_all_systems": "Alle Systeme zeigen ({count} ausgeblendet)",
+    "hide_internal_systems": "Nur Systeme mit Drittsystem",
     "save": "Speichern",
     "close": "Schließen"
   },

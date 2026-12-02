@@ -45,8 +45,8 @@ export type LiveTurnsDto = {
 };
 
 /**
- * How long a turn that has ended still counts as running here: a little more
- * than one poll, so a turn shorter than the interval is seen once.
+ * How long a turn that has ended still counts as running here: a few polls,
+ * so a short turn is seen and its lines do not flicker away at once.
  */
 export const TURN_AFTERGLOW_MS = 4000;
 
@@ -169,8 +169,8 @@ function channelLine(
   );
 }
 
-/** The line from an agent to a plugin whose tool its turn called. */
-function systemLine(
+/** The line that links an agent to a plugin, when one is among `edges`. */
+function pluginLine(
   edges: readonly CanvasEdgeSpec[],
   agentSlug: string,
   pluginId: string,
@@ -184,9 +184,41 @@ function systemLine(
     ) ??
     fromAgent.find(
       (edge) => edge.data.kind === "mcp" && edge.data.via?.includes(pluginId),
-    ) ??
-    fromAgent.find((edge) => edge.target === stackNodeId("systems", agentSlug))
+    )
   );
+}
+
+/** The line from an agent to a plugin whose tool its turn called. */
+function systemLine(
+  edges: readonly CanvasEdgeSpec[],
+  agentSlug: string,
+  pluginId: string,
+): CanvasEdgeSpec | undefined {
+  return (
+    pluginLine(edges, agentSlug, pluginId) ??
+    edges.find(
+      (edge) =>
+        edge.source === agentNodeId(agentSlug) &&
+        edge.target === stackNodeId("systems", agentSlug),
+    )
+  );
+}
+
+/**
+ * Lines of the full graph to draw although their stack is folded: the ones
+ * to the systems whose tools something calls right now. The card comes out
+ * of its stack for as long as that lasts and goes back in afterwards.
+ */
+export function revealedEdgeIds(
+  edges: readonly CanvasEdgeSpec[],
+  activities: readonly CanvasActivity[],
+): Set<string> {
+  const lines = activities.flatMap((activity) =>
+    (activity.pluginIds ?? []).map((pluginId) =>
+      pluginLine(edges, activity.agentSlug, pluginId),
+    ),
+  );
+  return new Set(lines.flatMap((line) => (line ? [line.id] : [])));
 }
 
 /**
