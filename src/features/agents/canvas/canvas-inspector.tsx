@@ -71,11 +71,24 @@ function LinkActions({ children }: { children: ReactNode }) {
   return <div className="flex flex-col items-start gap-8">{children}</div>;
 }
 
-function Legend() {
+export type CanvasActivityState = { count: number; available: boolean };
+
+function Legend({ activity }: { activity: CanvasActivityState }) {
   const t = useTranslations("agent_canvas");
   return (
     <Pane pad={16} gap={10} title={t("legend.title")}>
       <Stack gap={10}>
+        <div className="flex flex-col gap-2">
+          <span className="text-13 font-medium text-ink">
+            {t("legend.activity_title")}
+          </span>
+          <span className="text-13 text-text tabular-nums">
+            {activity.available
+              ? t("legend.activity_count", { count: activity.count })
+              : t("legend.activity_unavailable")}
+          </span>
+          <Hint>{t("legend.activity_body")}</Hint>
+        </div>
         <div className="flex flex-col gap-6">
           <span className="text-13 font-medium text-ink">
             {t("legend.colors_title")}
@@ -94,16 +107,16 @@ function Legend() {
           ))}
           <Hint>{t("legend.colors_body")}</Hint>
         </div>
-        {(["binding", "grant", "consultation", "derived"] as const).map(
-          (key) => (
-            <div key={key} className="flex flex-col gap-2">
-              <span className="text-13 font-medium text-ink">
-                {t(`legend.${key}_title`)}
-              </span>
-              <Hint>{t(`legend.${key}_body`)}</Hint>
-            </div>
-          ),
-        )}
+        {(
+          ["binding", "grant", "consultation", "derived", "stack"] as const
+        ).map((key) => (
+          <div key={key} className="flex flex-col gap-2">
+            <span className="text-13 font-medium text-ink">
+              {t(`legend.${key}_title`)}
+            </span>
+            <Hint>{t(`legend.${key}_body`)}</Hint>
+          </div>
+        ))}
       </Stack>
     </Pane>
   );
@@ -524,12 +537,14 @@ export function CanvasInspector({
   selection,
   lookup,
   actions,
+  activity,
 }: {
+  activity: CanvasActivityState;
   selection: CanvasSelection;
   lookup: Lookup;
   actions: InspectorActions;
 }) {
-  if (selection === null) return <Legend />;
+  if (selection === null) return <Legend activity={activity} />;
   if (selection.kind === "edge") {
     return (
       <EdgeDetails edge={selection.edge} lookup={lookup} actions={actions} />

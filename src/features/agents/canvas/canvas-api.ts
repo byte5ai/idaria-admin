@@ -13,7 +13,12 @@ import type { McpServerInfo } from "./canvas-model";
 /** Every registered MCP server, as far as the canvas shows it. */
 export async function listCanvasMcpServers(): Promise<McpServerInfo[]> {
   const { servers } = await callJson<{
-    servers?: Array<{ id?: unknown; name?: unknown; status?: unknown }>;
+    servers?: Array<{
+      id?: unknown;
+      name?: unknown;
+      status?: unknown;
+      endpoint?: unknown;
+    }>;
   }>("/v1/operator/mcp-servers");
   return (servers ?? []).flatMap((server) =>
     typeof server.id === "string" && typeof server.name === "string"
@@ -22,6 +27,8 @@ export async function listCanvasMcpServers(): Promise<McpServerInfo[]> {
             id: server.id,
             name: server.name,
             status: typeof server.status === "string" ? server.status : "",
+            endpoint:
+              typeof server.endpoint === "string" ? server.endpoint : null,
           },
         ]
       : [],

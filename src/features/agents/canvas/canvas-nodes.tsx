@@ -20,6 +20,14 @@ import { Icon, type IconName, Status, TextLink } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 import {
+  EXTERNAL_IN,
+  EXTERNAL_OUT,
+  type ExternalData,
+  type StackData,
+  type StackSide,
+  UNLINKED,
+} from "./canvas-fold";
+import {
   AGENT_IN,
   AGENT_OUT,
   type AgentData,
@@ -35,10 +43,13 @@ import {
 export type ChannelNode = Node<ChannelData, "channel">;
 export type AgentNode = Node<AgentData, "agent">;
 export type SystemNode = Node<SystemData, "system">;
+export type StackNode = Node<StackData, "stack">;
+export type ExternalNode = Node<ExternalData, "external">;
 export type HeadingNode = Node<{ column: HeadingColumn }, "heading">;
-export type CanvasNode = ChannelNode | AgentNode | SystemNode | HeadingNode;
+export type CanvasNode =
+  ChannelNode | AgentNode | SystemNode | StackNode | ExternalNode | HeadingNode;
 
-export type HeadingColumn = "channels" | "agents" | "systems";
+export type HeadingColumn = "channels" | "agents" | "systems" | "externals";
 
 export type CanvasView = {
   /** Channel nodes that list every conversation. */
@@ -48,9 +59,17 @@ export type CanvasView = {
   locked: boolean;
   /** Opens the dialog that adds to a column. */
   add: (column: HeadingColumn) => void;
+  /** Opens or closes an agent's folded channels or systems. */
+  toggleFold: (side: StackSide, key: string) => void;
+  /** Opens the settings of a card. */
+  openSettings: (nodeId: string) => void;
+  /** Starts a debug chat with an agent. */
+  testChat: (slug: string) => void;
+  /** Agents with something running right now. */
+  busyAgents: ReadonlySet<string>;
 };
 
-export type Category = "channel" | "agent" | "system";
+export type Category = "channel" | "agent" | "system" | "external";
 
 /** One colour per kind of card: its edge, its sign, its rings and its lines. */
 export const CATEGORY: Record<
@@ -75,12 +94,20 @@ export const CATEGORY: Record<
     ring: "!border-category-system",
     mark: "bg-category-system",
   },
+  // Derived and read-only: it wears no colour of its own.
+  external: {
+    text: "text-meta",
+    bar: "before:bg-line-strong",
+    ring: "!border-line-strong",
+    mark: "bg-line-strong",
+  },
 };
 
 const COLUMN_CATEGORY: Record<HeadingColumn, Category> = {
   channels: "channel",
   agents: "agent",
   systems: "system",
+  externals: "external",
 };
 
 export const CanvasViewContext = createContext<CanvasView>({
@@ -88,6 +115,10 @@ export const CanvasViewContext = createContext<CanvasView>({
   toggleExpanded: () => undefined,
   locked: false,
   add: () => undefined,
+  toggleFold: () => undefined,
+  openSettings: () => undefined,
+  testChat: () => undefined,
+  busyAgents: new Set(),
 });
 
 /** Channel types are lower-case keys; people read them as names. */
@@ -135,6 +166,33 @@ function CardHead({
   );
 }
 
+/** A small sign on a card that does something: never part of the drag. */
+function CardAction({
+  icon,
+  label,
+  onClick,
+}: {
+  icon: IconName;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      className="nodrag nopan -my-3 inline-flex h-20 w-20 shrink-0 cursor-pointer items-center justify-center rounded-small text-meta hover:bg-lit hover:text-ink"
+      onClick={(event) => {
+        event.stopPropagation();
+        onClick();
+      }}
+      onDoubleClick={(event) => event.stopPropagation()}
+    >
+      <Icon name={icon} size={13} />
+    </button>
+  );
+}
+
 function CardTitle({ children }: { children: ReactNode }) {
   return (
     <span className="overflow-hidden text-14 font-medium text-ellipsis whitespace-nowrap text-ink">
@@ -153,7 +211,8 @@ function CardDetail({ children }: { children: ReactNode }) {
 
 function ChannelNodeView({ id, data, selected }: NodeProps<ChannelNode>) {
   const t = useTranslations("agent_canvas");
-  const { expanded, toggleExpanded, locked } = useContext(CanvasViewContext);
+  const { expanded, toggleExpanded, locked, openSettings } =
+    useContext(CanvasViewContext);
   const open = expanded.has(id);
   const rows = visibleConversations(data.conversations, open);
   const hidden = data.conversations.length - rows.length;
@@ -183,9 +242,16 @@ function ChannelNodeView({ id, data, selected }: NodeProps<ChannelNode>) {
           category="channel"
           kind={t("node.channel")}
           aside={
-            <span className="text-11 text-meta tabular-nums">
-              {t("node.conversations", { count: data.conversations.length })}
-            </span>
+            <>
+              <span className="text-11 text-meta tabular-nums">
+                {t("node.conversations", { count: data.conversations.length })}
+              </span>
+              <CardAction
+                icon="dots"
+                label={t("node.settings")}
+                onClick={() => openSettings(id)}
+              />
+            </>
           }
         />
         <CardTitle>{channelTypeLabel(data.channelType)}</CardTitle>
@@ -238,9 +304,11 @@ function ChannelNodeView({ id, data, selected }: NodeProps<ChannelNode>) {
   );
 }
 
-function AgentNodeView({ data, selected }: NodeProps<AgentNode>) {
+function AgentNodeView({ id, data, selected }: NodeProps<AgentNode>) {
   const t = useTranslations("agent_canvas");
-  const { locked } = useContext(CanvasViewContext);
+  const { locked, openSettings, testChat, busyAgents } =
+    useContext(CanvasViewContext);
+  const busy = busyAgents.has(data.slug);
   // A facilitator keeps its rings: a line to it is refused with the reason.
   const drawable = !locked;
   return (
@@ -273,13 +341,31 @@ function AgentNodeView({ data, selected }: NodeProps<AgentNode>) {
           category="agent"
           kind={t(data.facilitator ? "node.facilitator" : "node.agent")}
           aside={
-            !data.enabled ? (
-              <Status tone="rest" size={12}>
-                {t("node.disabled")}
-              </Status>
-            ) : data.isDefault ? (
-              <span className="text-11 text-meta">{t("node.default")}</span>
-            ) : null
+            <>
+              {busy ? (
+                <span className="animate-halo text-11 font-medium text-ink">
+                  {t("node.working")}
+                </span>
+              ) : !data.enabled ? (
+                <Status tone="rest" size={12}>
+                  {t("node.disabled")}
+                </Status>
+              ) : data.isDefault ? (
+                <span className="text-11 text-meta">{t("node.default")}</span>
+              ) : null}
+              {data.enabled && !data.facilitator && (
+                <CardAction
+                  icon="play"
+                  label={t("node.test_chat")}
+                  onClick={() => testChat(data.slug)}
+                />
+              )}
+              <CardAction
+                icon="dots"
+                label={t("node.settings")}
+                onClick={() => openSettings(id)}
+              />
+            </>
           }
         />
         <CardTitle>{data.name}</CardTitle>
@@ -305,9 +391,9 @@ function AgentNodeView({ data, selected }: NodeProps<AgentNode>) {
   );
 }
 
-function SystemNodeView({ data, selected }: NodeProps<SystemNode>) {
+function SystemNodeView({ id, data, selected }: NodeProps<SystemNode>) {
   const t = useTranslations("agent_canvas");
-  const { locked } = useContext(CanvasViewContext);
+  const { locked, openSettings } = useContext(CanvasViewContext);
   const isServer = data.type === "mcp_server";
   const kind = isServer
     ? t("node.mcp_server")
@@ -346,9 +432,16 @@ function SystemNodeView({ data, selected }: NodeProps<SystemNode>) {
                 {t("node.disabled")}
               </Status>
             ) : (
-              <span className="text-11 text-meta tabular-nums">
-                {t("node.agents", { count: data.agents })}
-              </span>
+              <>
+                <span className="text-11 text-meta tabular-nums">
+                  {t("node.agents", { count: data.agents })}
+                </span>
+                <CardAction
+                  icon="dots"
+                  label={t("node.settings")}
+                  onClick={() => openSettings(id)}
+                />
+              </>
             )
           }
         />
@@ -356,6 +449,128 @@ function SystemNodeView({ data, selected }: NodeProps<SystemNode>) {
         <CardDetail>
           {[data.ref, data.version].filter(Boolean).join(" · ")}
         </CardDetail>
+      </div>
+      <Handle
+        id={EXTERNAL_OUT}
+        type="source"
+        position={Position.Right}
+        isConnectable={false}
+        className={HIDDEN_HANDLE}
+      />
+    </>
+  );
+}
+
+/** An agent's channels or systems, folded into one card with a count. */
+function StackNodeView({ data }: NodeProps<StackNode>) {
+  const t = useTranslations("agent_canvas");
+  const { toggleFold } = useContext(CanvasViewContext);
+  const category: Category = data.side === "channels" ? "channel" : "system";
+  const rest = data.count - data.names.length;
+  const preview = [
+    ...data.names.map((name) =>
+      data.side === "channels" ? channelTypeLabel(name) : name,
+    ),
+    ...(rest > 0 ? [t("stack.more", { count: rest })] : []),
+  ].join(", ");
+  return (
+    <>
+      {data.side === "systems" && (
+        <Handle
+          id={AGENT_IN}
+          type="target"
+          position={Position.Left}
+          isConnectable={false}
+          className={HIDDEN_HANDLE}
+        />
+      )}
+      <button
+        type="button"
+        aria-expanded={data.open}
+        className={cn(
+          CARD,
+          CATEGORY[category].bar,
+          "nodrag nopan flex h-60 cursor-pointer flex-col justify-center gap-4 border px-12",
+          data.open
+            ? "border-dashed border-line-strong bg-transparent shadow-none"
+            : "border-line-strong bg-surface after:absolute after:inset-x-8 after:-bottom-5 after:h-5 after:rounded-b-control after:border after:border-t-0 after:border-line-strong after:bg-surface after:content-[''] hover:bg-lit",
+        )}
+        onClick={() => toggleFold(data.side, data.agentSlug ?? UNLINKED)}
+      >
+        <span className="flex items-center gap-6">
+          <Icon
+            name={data.open ? "chevron-down" : "chevron-right"}
+            size={13}
+            className={CATEGORY[category].text}
+          />
+          <span className={cn("text-11 font-medium", CATEGORY[category].text)}>
+            {t(`stack.${data.side}`, { count: data.count })}
+          </span>
+          <span className="flex-1" />
+          <span className="text-11 text-meta">
+            {t(data.open ? "stack.collapse" : "stack.expand")}
+          </span>
+        </span>
+        <span className="overflow-hidden text-12 text-ellipsis whitespace-nowrap text-text">
+          {data.open
+            ? (data.agentName ?? t(`stack.unlinked_${data.side}`))
+            : data.agentName === null
+              ? `${t(`stack.unlinked_${data.side}`)}: ${preview}`
+              : preview}
+        </span>
+      </button>
+      {data.side === "channels" && (
+        <Handle
+          id={CHANNEL_HEAD}
+          type="source"
+          position={Position.Right}
+          isConnectable={false}
+          className={HIDDEN_HANDLE}
+        />
+      )}
+    </>
+  );
+}
+
+/** What a system reaches outside: read from the plugin, never maintained. */
+function ExternalNodeView({ data }: NodeProps<ExternalNode>) {
+  const t = useTranslations("agent_canvas");
+  return (
+    <>
+      <Handle
+        id={EXTERNAL_IN}
+        type="target"
+        position={Position.Left}
+        isConnectable={false}
+        className={HIDDEN_HANDLE}
+      />
+      <div
+        title={t("node.external_via", { systems: data.via.join(", ") })}
+        className={cn(
+          CARD,
+          CATEGORY.external.bar,
+          "flex flex-col gap-4 border border-dashed border-line-strong bg-surface px-12 py-10 shadow-none",
+        )}
+      >
+        <CardHead
+          icon="external"
+          category="external"
+          kind={t("node.external")}
+          aside={<span className="text-11 text-meta">{t("node.derived")}</span>}
+        />
+        <CardTitle>{data.name}</CardTitle>
+        {data.url ? (
+          <a
+            href={data.url}
+            target="_blank"
+            rel="noreferrer"
+            className="nodrag nopan overflow-hidden font-mono text-11 text-ellipsis whitespace-nowrap text-meta underline-offset-2 hover:text-ink hover:underline"
+          >
+            {data.url}
+          </a>
+        ) : (
+          <CardDetail>{data.host}</CardDetail>
+        )}
       </div>
     </>
   );
@@ -375,13 +590,17 @@ function HeadingNodeView({ data }: NodeProps<HeadingNode>) {
       />
       <span className="flex-1">{t(`column.${data.column}`)}</span>
       {/* The heading itself takes no pointer: only its link does. */}
-      <TextLink
-        icon="plus"
-        className="nodrag nopan pointer-events-auto"
-        onClick={locked ? undefined : () => add(data.column)}
-      >
-        {t(`add.${data.column}`)}
-      </TextLink>
+      {data.column === "externals" ? (
+        <span>{t("node.derived")}</span>
+      ) : (
+        <TextLink
+          icon="plus"
+          className="nodrag nopan pointer-events-auto"
+          onClick={locked ? undefined : () => add(data.column)}
+        >
+          {t(`add.${data.column}`)}
+        </TextLink>
+      )}
     </span>
   );
 }
@@ -390,5 +609,7 @@ export const NODE_TYPES = {
   channel: ChannelNodeView,
   agent: AgentNodeView,
   system: SystemNodeView,
+  stack: StackNodeView,
+  external: ExternalNodeView,
   heading: HeadingNodeView,
 };

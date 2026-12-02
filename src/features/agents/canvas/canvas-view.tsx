@@ -14,6 +14,7 @@ import {
   type ReactFlowProps,
 } from "@xyflow/react";
 import { useTranslations } from "next-intl";
+import { createContext, useContext } from "react";
 
 import type { CanvasEdgeData, CanvasEdgeSpec } from "./canvas-model";
 import { type CanvasNode, NODE_TYPES } from "./canvas-nodes";
@@ -29,13 +30,24 @@ const KIND_COLOR: Record<CanvasEdgeData["kind"], string> = {
   grant: "var(--category-system)",
   mcp: "var(--category-system)",
   consultation: "var(--category-agent)",
+  stack: "var(--line-strong)",
+  external: "var(--line-strong)",
 };
+
+function colorOf(data: CanvasEdgeData): string {
+  if (data.kind !== "stack") return KIND_COLOR[data.kind];
+  return data.stackSide === "channels" ? KIND_COLOR.binding : KIND_COLOR.grant;
+}
+
+/** Ids of the lines something travels on right now. */
+export const ActiveEdgesContext = createContext<ReadonlySet<string>>(new Set());
 
 /** Lines the instance derives, or a grant that is switched off. */
 function isDashed(data: CanvasEdgeData): boolean {
   return (
     data.kind === "routing" ||
     data.kind === "mcp" ||
+    data.kind === "external" ||
     (data.kind === "grant" && data.enabled === false)
   );
 }
@@ -53,6 +65,7 @@ function LinkEdge({
   data,
 }: EdgeProps<CanvasEdge>) {
   const t = useTranslations("agent_canvas");
+  const active = useContext(ActiveEdgesContext).has(id);
   const ends = {
     sourceX,
     sourceY,
@@ -90,13 +103,29 @@ function LinkEdge({
           stroke: selected
             ? "var(--ink)"
             : data
-              ? KIND_COLOR[data.kind]
+              ? colorOf(data)
               : "var(--line-strong)",
           strokeWidth: selected ? 2 : 1.5,
           strokeOpacity: selected ? 1 : 0.8,
           strokeDasharray: data && isDashed(data) ? DASH : undefined,
         }}
       />
+      {active && (
+        // A light that travels the line: something runs here right now.
+        <path
+          d={path}
+          fill="none"
+          pathLength={100}
+          className="animate-line-flow"
+          style={{
+            stroke: "var(--ink)",
+            strokeWidth: 2.5,
+            strokeLinecap: "round",
+            strokeDasharray: "10 90",
+            pointerEvents: "none",
+          }}
+        />
+      )}
       {label && (
         <EdgeLabelRenderer>
           <span
@@ -140,6 +169,10 @@ export function toFlowEdge(
     targetHandle: spec.targetHandle,
     data: spec.data,
     selected: spec.id === selectedId,
+    // Lines of the view say nothing a person could act on.
+    ...(spec.data.kind === "stack" || spec.data.kind === "external"
+      ? { selectable: false, focusable: false }
+      : {}),
     // Who asks whom has a direction; every other line is a plain link.
     ...(spec.data.kind === "consultation" ? { markerEnd: ARROW } : {}),
   };
@@ -156,6 +189,7 @@ export function AgentCanvas(props: ReactFlowProps<CanvasNode, CanvasEdge>) {
         minZoom={0.3}
         maxZoom={1.5}
         deleteKeyCode={null}
+        zoomOnDoubleClick={false}
         multiSelectionKeyCode={null}
         selectionKeyCode={null}
         fitView

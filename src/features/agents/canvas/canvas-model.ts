@@ -25,7 +25,13 @@ const CAPABILITY_KINDS: readonly PluginKind[] = [
   "skill",
 ];
 
-export type McpServerInfo = { id: string; name: string; status: string };
+export type McpServerInfo = {
+  id: string;
+  name: string;
+  status: string;
+  /** Where a remote server is reached; `null` for a local one. */
+  endpoint?: string | null;
+};
 
 export type CanvasSources = {
   agents: readonly OperatorAgentDto[];
@@ -80,7 +86,14 @@ export type SystemData = {
 };
 
 export type CanvasEdgeKind =
-  "binding" | "routing" | "grant" | "mcp" | "consultation";
+  | "binding"
+  | "routing"
+  | "grant"
+  | "mcp"
+  | "consultation"
+  /** View only: an agent's folded cards, and what a system reaches outside. */
+  | "stack"
+  | "external";
 
 export type CanvasEdgeData = {
   kind: CanvasEdgeKind;
@@ -104,6 +117,8 @@ export type CanvasEdgeData = {
   write?: boolean;
   /** consultation: slug of the asked agent. */
   toSlug?: string;
+  /** stack: the column the folded cards stand in. */
+  stackSide?: "channels" | "systems";
 };
 
 export type CanvasNodeSpec =
@@ -134,6 +149,19 @@ export const conversationHandle = (key: string) => `conversation:${key}`;
 function compare(a: string, b: string): number {
   if (a < b) return -1;
   return a > b ? 1 : 0;
+}
+
+/** The host of an http(s) endpoint; a placeholder or a command has none. */
+function hostsOfEndpoint(endpoint: string | null | undefined): string[] {
+  if (!endpoint || endpoint.includes("{")) return [];
+  try {
+    const url = new URL(endpoint);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? [url.host]
+      : [];
+  } catch {
+    return [];
+  }
 }
 
 function isCapability(entry: PluginCatalogEntryDto): boolean {
@@ -249,20 +277,25 @@ function systemNodes(sources: CanvasSources): CanvasNodeSpec[] {
   }
 
   const servers = new Map<string, SystemData>();
-  const server = (ref: string, name: string, disabled: boolean) =>
+  const server = (
+    ref: string,
+    name: string,
+    disabled: boolean,
+    endpoint?: string | null,
+  ) =>
     servers.set(ref, {
       type: "mcp_server",
       ref,
       name,
       pluginKind: null,
       version: null,
-      hosts: [],
+      hosts: hostsOfEndpoint(endpoint),
       missing: false,
       disabled,
       agents: holders(ref, "mcp_server"),
     });
   for (const item of sources.mcpServers ?? []) {
-    server(item.id, item.name, item.status !== "enabled");
+    server(item.id, item.name, item.status !== "enabled", item.endpoint);
   }
   for (const agent of agents) {
     for (const system of agent.reach?.systems ?? []) {
@@ -555,15 +588,15 @@ export function classifyConnection(
 export type Point = { x: number; y: number };
 
 export const COLUMN_X = { channel: 0, agent: 350, system: 700 } as const;
-const COLUMN_TOP = 0;
-const NODE_GAP = 20;
-const CARD_HEIGHT = 72;
+export const COLUMN_TOP = 0;
+export const NODE_GAP = 20;
+export const CARD_HEIGHT = 72;
 const CHANNEL_HEAD_HEIGHT = 54;
 const CONVERSATION_HEIGHT = 30;
 /** Agents stand apart: the consultation lines run between them. */
-const AGENT_GAP = 52;
+export const AGENT_GAP = 52;
 
-function nodeHeight(
+export function nodeHeight(
   node: CanvasNodeSpec,
   expanded: ReadonlySet<string>,
 ): number {

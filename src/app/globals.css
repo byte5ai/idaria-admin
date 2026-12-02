@@ -107,6 +107,7 @@
   --animate-halo: halo 1.8s var(--ease-light) infinite alternate;
   --animate-condense: condense 450ms var(--ease-light) both;
   --animate-skeleton: skeleton 1.6s var(--ease-light) infinite alternate;
+  --animate-line-flow: line-flow 1.8s linear infinite;
 
   @keyframes beam-sweep {
     from {
@@ -130,6 +131,16 @@
   @keyframes condense {
     from {
       color: var(--dim);
+    }
+  }
+
+  /* A light travels a line of the canvas; the path is 100 units long. */
+  @keyframes line-flow {
+    from {
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: 0;
     }
   }
 
