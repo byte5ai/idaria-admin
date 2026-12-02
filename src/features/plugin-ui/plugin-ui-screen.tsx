@@ -36,7 +36,25 @@ function isReady(data: unknown) {
   );
 }
 
+/**
+ * The frame is same-origin, so the shell sets the appearance on the plugin's
+ * document itself (core ADR 0367). A plugin that never reads `?theme=` still
+ * follows day and night, and the theme's `light-dark()` values resolve from
+ * this `data-theme`.
+ */
+function applyToDocument(
+  frame: HTMLIFrameElement | null,
+  appearance: Appearance,
+) {
+  const root = frame?.contentDocument?.documentElement;
+  if (!root) return;
+  root.setAttribute("data-theme", appearance.theme);
+  root.setAttribute("data-palette", appearance.palette);
+  root.setAttribute("lang", appearance.locale);
+}
+
 function post(frame: HTMLIFrameElement | null, appearance: Appearance) {
+  applyToDocument(frame, appearance);
   frame?.contentWindow?.postMessage(
     { type: APPEARANCE_MESSAGE, ...appearance },
     window.location.origin,
@@ -103,7 +121,9 @@ function PluginFrame({ pluginId, name }: { pluginId: string; name: string }) {
 
   useEffect(() => {
     appearanceRef.current = appearance;
-    if (live.current && appearance) post(frameRef.current, appearance);
+    if (!appearance) return;
+    if (live.current) post(frameRef.current, appearance);
+    else applyToDocument(frameRef.current, appearance);
   }, [appearance]);
 
   // One load in the right appearance instead of two.
@@ -115,11 +135,16 @@ function PluginFrame({ pluginId, name }: { pluginId: string; name: string }) {
   return (
     <iframe
       ref={frameRef}
+      onLoad={() => {
+        if (appearanceRef.current) {
+          applyToDocument(frameRef.current, appearanceRef.current);
+        }
+      }}
       src={liveSrc ?? src}
       title={t("plugin_ui.frame_title", { name })}
       sandbox="allow-same-origin allow-scripts allow-forms"
       referrerPolicy="no-referrer"
-      className="box-content h-[calc(100dvh-220px)] min-h-480 w-full rounded-panel border border-line bg-lit"
+      className="box-content h-[calc(100dvh-220px)] min-h-480 w-full rounded-panel border border-line bg-surface"
     />
   );
 }
@@ -134,7 +159,14 @@ export function PluginUiScreen({
   const t = useTranslations("shell");
   return (
     <Page>
-      <PageHeader title={name} description={t("plugin_ui.disclosure")} />
+      <PageHeader
+        title={name}
+        breadcrumbs={[
+          { label: t("group.plugins") },
+          { label: name, href: `/plugin-ui/${encodeURIComponent(pluginId)}` },
+        ]}
+        description={t("plugin_ui.disclosure")}
+      />
       <PluginFrame pluginId={pluginId} name={name} />
     </Page>
   );
