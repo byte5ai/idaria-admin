@@ -10,12 +10,13 @@
     "empty_hint": "Lege den ersten Orchestrator an. Kanäle und Plugins erscheinen hier, sobald es sie gibt."
   },
   "situation": {
-    "count": "{agents, plural, one {# Orchestrator} other {# Orchestratoren}}, {channels, plural, one {# Kanal} other {# Kanäle}}, {systems, plural, one {# System} other {# Systeme}}."
+    "count": "{agents, plural, one {# Orchestrator} other {# Orchestratoren}}, {channels, plural, one {# Kanal} other {# Kanäle}}, {systems, plural, one {# System} other {# Systeme}}, {externals, plural, one {# Drittsystem} other {# Drittsysteme}}."
   },
   "column": {
     "channels": "Kanäle",
     "agents": "Orchestratoren",
-    "systems": "Systeme über Plugins"
+    "systems": "Systeme über Plugins",
+    "externals": "Drittsysteme"
   },
   "node": {
     "channel": "Kanal",
@@ -31,7 +32,13 @@
     "conversations": "{count, plural, =0 {keine Gespräche} one {# Gespräch} other {# Gespräche}}",
     "agents": "{count, plural, =0 {nicht freigegeben} one {# Orchestrator} other {# Orchestratoren}}",
     "show_more": "{count} weitere zeigen",
-    "show_less": "Weniger zeigen"
+    "show_less": "Weniger zeigen",
+    "settings": "Einstellungen",
+    "test_chat": "Testchat starten",
+    "working": "arbeitet",
+    "external": "Drittsystem",
+    "derived": "abgeleitet",
+    "external_via": "Erreicht über: {systems}"
   },
   "plugin_kind": {
     "integration": "Integration",
@@ -55,7 +62,13 @@
     "derived_title": "Gestrichelte Linien",
     "derived_body": "Ergeben sich aus der Einrichtung und lassen sich hier nicht ziehen: der Standard für ungebundenen Verkehr, die eigene Identität eines Orchestrators in einem Kanal, MCP-Server und ausgeschaltete Freigaben.",
     "colors_title": "Farben",
-    "colors_body": "Jede Linie trägt die Farbe dessen, was sie an einen Orchestrator bindet. Rückfragen zwischen Orchestratoren tragen deren Farbe."
+    "colors_body": "Jede Linie trägt die Farbe dessen, was sie an einen Orchestrator bindet. Rückfragen zwischen Orchestratoren tragen deren Farbe.",
+    "stack_title": "Stapel",
+    "stack_body": "Kanäle und Systeme stehen je Orchestrator eingeklappt als Stapel. Ein Klick klappt ihn auf; Linien zieht man zwischen aufgeklappten Karten. Doppelklick auf eine Karte öffnet ihre Einstellungen.",
+    "activity_title": "Jetzt aktiv",
+    "activity_count": "{count, plural, =0 {Nichts läuft} one {# Vorgang läuft} other {# Vorgänge laufen}}",
+    "activity_unavailable": "Status nicht verfügbar",
+    "activity_body": "Ein Licht läuft die Linie vom Kanal zum Orchestrator entlang, solange dort ein Prozess, eine Diskussion oder eine Routine läuft. Einzelne eingehende Nachrichten meldet die Instanz noch nicht live."
   },
   "inspector": {
     "channel_type": "Kanaltyp",
@@ -115,7 +128,11 @@
     "reset_layout": "Anordnung zurücksetzen",
     "unbind": "Zuordnung lösen",
     "grant_off": "Freigabe ausschalten",
-    "grant_on": "Freigabe einschalten"
+    "grant_on": "Freigabe einschalten",
+    "expand_all": "Alle aufklappen",
+    "collapse_all": "Alle einklappen",
+    "save": "Speichern",
+    "close": "Schließen"
   },
   "refusal": {
     "facilitator_binding": "Ein Facilitator wird nicht über Zuordnungen erreicht.",
@@ -193,5 +210,39 @@
     "server_title": "MCP-Server {name} ist angelegt",
     "server_body": "Verbindung, Anmeldung und Werkzeuge richtest du unter MCP-Server ein.",
     "server_open": "MCP-Server öffnen"
+  },
+  "stack": {
+    "channels": "{count, plural, one {# Kanal} other {# Kanäle}}",
+    "systems": "{count, plural, one {# System} other {# Systeme}}",
+    "more": "+{count}",
+    "expand": "aufklappen",
+    "collapse": "einklappen",
+    "unlinked_channels": "Ohne Orchestrator",
+    "unlinked_systems": "Nicht freigegeben"
+  },
+  "settings": {
+    "name": "Name",
+    "description": "Beschreibung",
+    "plugins": "Freigegebene Plugins",
+    "more_title": "Alle Einstellungen",
+    "more_hint": "Charakter, Modell, Verfügbarkeit, Plugins und Werkzeuge stellst du auf der Seite des Orchestrators ein. Dort schaltest du ihn auch ein und aus.",
+    "page": {
+      "identity": "Charakter",
+      "model": "Modell",
+      "availability": "Verfügbarkeit",
+      "plugins": "Plugins",
+      "tools": "Werkzeuge",
+      "engine": "Engine",
+      "moderation": "Moderation"
+    },
+    "externals_title": "Drittsysteme",
+    "externals_none": "Dieses System nennt keine Adresse außerhalb der Instanz.",
+    "externals_hint": "Abgeleitet aus den Hosts, die das Plugin erreichen darf, oder aus dem Endpunkt des MCP-Servers. Der Name ist aus der Adresse gelesen.",
+    "grants_title": "Freigaben",
+    "grants_hint": "Jeder Schalter wirkt sofort. Ausschalten behält die Konfiguration des Plugins für diesen Orchestrator.",
+    "conversations_title": "Gespräche und ihre Zuordnung",
+    "conversations_hint": "Jede Auswahl wirkt sofort. Ohne Zuordnung landet ein Gespräch beim Standard.",
+    "no_binding": "Ohne Zuordnung",
+    "binding_of": "Zuordnung von {name}"
   }
 }

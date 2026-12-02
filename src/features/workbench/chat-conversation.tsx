@@ -188,7 +188,20 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
     mutateById,
     refreshProactive,
   } = chat;
-  const [selectedSlug, setSelectedSlug] = useState<string>();
+  // `?agent=` names who a fresh chat addresses (a test chat from the canvas).
+  const [asked] = useState(() =>
+    typeof window === "undefined"
+      ? undefined
+      : (new URLSearchParams(window.location.search).get("agent") ?? undefined),
+  );
+  const [selectedSlug, setSelectedSlug] = useState<string | undefined>(asked);
+  // The pick only counts in a chat without turns: open one if needed.
+  const freshened = useRef(false);
+  useEffect(() => {
+    if (!asked || chat.hydrating || freshened.current) return;
+    freshened.current = true;
+    if (!hasNoTurns(chat.activeSession.messages)) chat.createSession();
+  }, [asked, chat]);
   // #2336 — the composer's files, bound to the chat they were attached in.
   const uploads = useComposerUploads(activeId);
   const [resetResult, setResetResult] = useState<ResetResult | null>(null);

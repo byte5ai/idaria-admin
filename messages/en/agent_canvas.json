@@ -10,12 +10,13 @@
     "empty_hint": "Create the first orchestrator. Channels and plugins appear here as soon as they exist."
   },
   "situation": {
-    "count": "{agents, plural, one {# orchestrator} other {# orchestrators}}, {channels, plural, one {# channel} other {# channels}}, {systems, plural, one {# system} other {# systems}}."
+    "count": "{agents, plural, one {# orchestrator} other {# orchestrators}}, {channels, plural, one {# channel} other {# channels}}, {systems, plural, one {# system} other {# systems}}, {externals, plural, one {# third-party system} other {# third-party systems}}."
   },
   "column": {
     "channels": "Channels",
     "agents": "Orchestrators",
-    "systems": "Systems through plugins"
+    "systems": "Systems through plugins",
+    "externals": "Third-party systems"
   },
   "node": {
     "channel": "Channel",
@@ -31,7 +32,13 @@
     "conversations": "{count, plural, =0 {no conversations} one {# conversation} other {# conversations}}",
     "agents": "{count, plural, =0 {not granted} one {# orchestrator} other {# orchestrators}}",
     "show_more": "Show {count} more",
-    "show_less": "Show fewer"
+    "show_less": "Show fewer",
+    "settings": "Settings",
+    "test_chat": "Start a test chat",
+    "working": "working",
+    "external": "Third-party system",
+    "derived": "derived",
+    "external_via": "Reached through: {systems}"
   },
   "plugin_kind": {
     "integration": "Integration",
@@ -55,7 +62,13 @@
     "derived_title": "Dashed lines",
     "derived_body": "They follow from the setup and cannot be drawn here: the default for unbound traffic, an orchestrator's own identity in a channel, MCP servers and grants that are switched off.",
     "colors_title": "Colours",
-    "colors_body": "Each line wears the colour of what it attaches to an orchestrator. Consultations between orchestrators wear theirs."
+    "colors_body": "Each line wears the colour of what it attaches to an orchestrator. Consultations between orchestrators wear theirs.",
+    "stack_title": "Stacks",
+    "stack_body": "Channels and systems stand folded per orchestrator, as a stack. A click opens it; lines are drawn between open cards. A double click on a card opens its settings.",
+    "activity_title": "Active now",
+    "activity_count": "{count, plural, =0 {Nothing is running} one {# run in progress} other {# runs in progress}}",
+    "activity_unavailable": "Status not available",
+    "activity_body": "A light travels the line from the channel to the orchestrator while a process, a discussion or a routine runs there. The instance does not report single inbound messages live yet."
   },
   "inspector": {
     "channel_type": "Channel type",
@@ -115,7 +128,11 @@
     "reset_layout": "Reset arrangement",
     "unbind": "Remove binding",
     "grant_off": "Switch grant off",
-    "grant_on": "Switch grant on"
+    "grant_on": "Switch grant on",
+    "expand_all": "Expand all",
+    "collapse_all": "Collapse all",
+    "save": "Save",
+    "close": "Close"
   },
   "refusal": {
     "facilitator_binding": "A facilitator is not reached through bindings.",
@@ -193,5 +210,39 @@
     "server_title": "MCP server {name} is created",
     "server_body": "Connection, sign-in and tools are set up under MCP servers.",
     "server_open": "Open MCP server"
+  },
+  "stack": {
+    "channels": "{count, plural, one {# channel} other {# channels}}",
+    "systems": "{count, plural, one {# system} other {# systems}}",
+    "more": "+{count}",
+    "expand": "expand",
+    "collapse": "collapse",
+    "unlinked_channels": "No orchestrator",
+    "unlinked_systems": "Not granted"
+  },
+  "settings": {
+    "name": "Name",
+    "description": "Description",
+    "plugins": "Granted plugins",
+    "more_title": "All settings",
+    "more_hint": "Character, model, availability, plugins and tools are set on the orchestrator's page. It is switched on and off there as well.",
+    "page": {
+      "identity": "Character",
+      "model": "Model",
+      "availability": "Availability",
+      "plugins": "Plugins",
+      "tools": "Tools",
+      "engine": "Engine",
+      "moderation": "Moderation"
+    },
+    "externals_title": "Third-party systems",
+    "externals_none": "This system names no address outside the instance.",
+    "externals_hint": "Derived from the hosts the plugin may reach, or from the MCP server's endpoint. The name is read from the address.",
+    "grants_title": "Grants",
+    "grants_hint": "Each switch takes effect at once. Switching off keeps the plugin's configuration for this orchestrator.",
+    "conversations_title": "Conversations and their binding",
+    "conversations_hint": "Each choice takes effect at once. Without a binding a conversation goes to the default.",
+    "no_binding": "No binding",
+    "binding_of": "Binding of {name}"
   }
 }
