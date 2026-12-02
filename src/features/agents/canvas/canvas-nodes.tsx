@@ -16,7 +16,7 @@ import {
   useRef,
 } from "react";
 
-import { Icon, type IconName, Status } from "@/components/ui";
+import { Icon, type IconName, Status, TextLink } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 import {
@@ -46,12 +46,48 @@ export type CanvasView = {
   toggleExpanded: (nodeId: string) => void;
   /** Writes are running: nothing can be drawn. */
   locked: boolean;
+  /** Opens the dialog that adds to a column. */
+  add: (column: HeadingColumn) => void;
+};
+
+export type Category = "channel" | "agent" | "system";
+
+/** One colour per kind of card: its edge, its sign, its rings and its lines. */
+export const CATEGORY: Record<
+  Category,
+  { text: string; bar: string; ring: string; mark: string }
+> = {
+  channel: {
+    text: "text-category-channel",
+    bar: "before:bg-category-channel",
+    ring: "!border-category-channel",
+    mark: "bg-category-channel",
+  },
+  agent: {
+    text: "text-category-agent",
+    bar: "before:bg-category-agent",
+    ring: "!border-category-agent",
+    mark: "bg-category-agent",
+  },
+  system: {
+    text: "text-category-system",
+    bar: "before:bg-category-system",
+    ring: "!border-category-system",
+    mark: "bg-category-system",
+  },
+};
+
+const COLUMN_CATEGORY: Record<HeadingColumn, Category> = {
+  channels: "channel",
+  agents: "agent",
+  systems: "system",
 };
 
 export const CanvasViewContext = createContext<CanvasView>({
   expanded: new Set(),
   toggleExpanded: () => undefined,
   locked: false,
+  add: () => undefined,
 });
 
 /** Channel types are lower-case keys; people read them as names. */
@@ -61,12 +97,14 @@ export function channelTypeLabel(type: string): string {
 
 // A ring, not a dot: a filled dot belongs to the agent.
 const HANDLE =
-  "!h-11 !min-h-0 !w-11 !min-w-0 !rounded-pill !border-2 !border-solid !border-meta !bg-ground after:absolute after:-inset-7 after:content-[''] hover:!border-ink";
+  "!h-11 !min-h-0 !w-11 !min-w-0 !rounded-pill !border-2 !border-solid !bg-ground after:absolute after:-inset-7 after:content-[''] hover:!border-ink";
 
 // End of a line nobody draws: only the line itself shows it.
 const HIDDEN_HANDLE = "!h-8 !w-8 !min-w-0 !border-0 !opacity-0";
 
-const CARD = "w-260 rounded-control text-left shadow-lit";
+// The coloured edge is a stripe inside the card: rings sit on the frame.
+const CARD =
+  "relative w-260 rounded-control text-left shadow-lit before:absolute before:top-10 before:bottom-10 before:left-0 before:w-3 before:rounded-pill before:content-['']";
 
 function cardFrame(selected: boolean | undefined) {
   return selected
@@ -77,16 +115,20 @@ function cardFrame(selected: boolean | undefined) {
 function CardHead({
   icon,
   kind,
+  category,
   aside,
 }: {
   icon: IconName;
   kind: string;
+  category: Category;
   aside?: ReactNode;
 }) {
   return (
     <span className="flex items-center gap-6">
-      <Icon name={icon} size={13} className="text-meta" />
-      <span className="text-11 text-meta">{kind}</span>
+      <Icon name={icon} size={13} className={CATEGORY[category].text} />
+      <span className={cn("text-11 font-medium", CATEGORY[category].text)}>
+        {kind}
+      </span>
       <span className="flex-1" />
       {aside}
     </span>
@@ -127,10 +169,18 @@ function ChannelNodeView({ id, data, selected }: NodeProps<ChannelNode>) {
     updateNodeInternals(id);
   }, [id, rowKeys, updateNodeInternals]);
   return (
-    <div className={cn(CARD, "flex flex-col", cardFrame(selected))}>
+    <div
+      className={cn(
+        CARD,
+        CATEGORY.channel.bar,
+        "flex flex-col",
+        cardFrame(selected),
+      )}
+    >
       <div className="relative flex flex-col gap-4 px-12 py-10">
         <CardHead
           icon="chat"
+          category="channel"
           kind={t("node.channel")}
           aside={
             <span className="text-11 text-meta tabular-nums">
@@ -171,7 +221,7 @@ function ChannelNodeView({ id, data, selected }: NodeProps<ChannelNode>) {
             type="source"
             position={Position.Right}
             isConnectable={!locked && !row.stale}
-            className={HANDLE}
+            className={cn(HANDLE, CATEGORY.channel.ring)}
           />
         </div>
       ))}
@@ -200,18 +250,19 @@ function AgentNodeView({ data, selected }: NodeProps<AgentNode>) {
         type="target"
         position={Position.Top}
         isConnectable={drawable}
-        className={HANDLE}
+        className={cn(HANDLE, CATEGORY.agent.ring)}
       />
       <Handle
         id={AGENT_IN}
         type="target"
         position={Position.Left}
         isConnectable={drawable}
-        className={HANDLE}
+        className={cn(HANDLE, CATEGORY.agent.ring)}
       />
       <div
         className={cn(
           CARD,
+          CATEGORY.agent.bar,
           "flex flex-col gap-4 px-12 py-10",
           cardFrame(selected),
           !data.enabled && "opacity-[.55]",
@@ -219,6 +270,7 @@ function AgentNodeView({ data, selected }: NodeProps<AgentNode>) {
       >
         <CardHead
           icon="target"
+          category="agent"
           kind={t(data.facilitator ? "node.facilitator" : "node.agent")}
           aside={
             !data.enabled ? (
@@ -240,14 +292,14 @@ function AgentNodeView({ data, selected }: NodeProps<AgentNode>) {
         type="source"
         position={Position.Right}
         isConnectable={drawable}
-        className={HANDLE}
+        className={cn(HANDLE, CATEGORY.agent.ring)}
       />
       <Handle
         id={CONSULT_OUT}
         type="source"
         position={Position.Bottom}
         isConnectable={drawable}
-        className={HANDLE}
+        className={cn(HANDLE, CATEGORY.agent.ring)}
       />
     </>
   );
@@ -269,11 +321,12 @@ function SystemNodeView({ data, selected }: NodeProps<SystemNode>) {
         type="target"
         position={Position.Left}
         isConnectable={!locked}
-        className={HANDLE}
+        className={cn(HANDLE, CATEGORY.system.ring)}
       />
       <div
         className={cn(
           CARD,
+          CATEGORY.system.bar,
           "flex flex-col gap-4 px-12 py-10",
           cardFrame(selected),
           data.disabled && "opacity-[.55]",
@@ -281,6 +334,7 @@ function SystemNodeView({ data, selected }: NodeProps<SystemNode>) {
       >
         <CardHead
           icon={isServer ? "plug" : "puzzle"}
+          category="system"
           kind={kind}
           aside={
             data.missing ? (
@@ -309,9 +363,25 @@ function SystemNodeView({ data, selected }: NodeProps<SystemNode>) {
 
 function HeadingNodeView({ data }: NodeProps<HeadingNode>) {
   const t = useTranslations("agent_canvas");
+  const { add, locked } = useContext(CanvasViewContext);
   return (
-    <span className="block w-260 text-12 text-meta">
-      {t(`column.${data.column}`)}
+    <span className="flex w-260 items-center gap-8 text-12 text-meta">
+      <span
+        aria-hidden
+        className={cn(
+          "h-8 w-8 shrink-0 rounded-editor",
+          CATEGORY[COLUMN_CATEGORY[data.column]].mark,
+        )}
+      />
+      <span className="flex-1">{t(`column.${data.column}`)}</span>
+      {/* The heading itself takes no pointer: only its link does. */}
+      <TextLink
+        icon="plus"
+        className="nodrag nopan pointer-events-auto"
+        onClick={locked ? undefined : () => add(data.column)}
+      >
+        {t(`add.${data.column}`)}
+      </TextLink>
     </span>
   );
 }

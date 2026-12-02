@@ -2,12 +2,12 @@
   "page": {
     "title": "Canvas",
     "agents": "Agents",
-    "description": "Kanäle, Orchestratoren und angebundene Systeme in einem Bild. Eine Linie ziehen heißt verbinden: ein Gespräch einem Orchestrator zuordnen, einem Orchestrator ein Plugin freigeben oder eine Rückfrage zwischen zwei Orchestratoren erlauben.",
+    "description": "Kanäle, Orchestratoren und angebundene Systeme in einem Bild. Eine Linie ziehen heißt verbinden: ein Gespräch einem Orchestrator zuordnen, einem Orchestrator ein Plugin freigeben oder eine Rückfrage zwischen zwei Orchestratoren erlauben. Über das Plus an jeder Spalte geht dasselbe per Dialog, dort legst du auch Neues an.",
     "canvas_label": "Verbindungen zwischen Kanälen, Orchestratoren und Systemen",
     "awaiting_runtime": "Die Orchestrator-Laufzeit startet noch. Das Canvas erscheint, sobald sie bereit ist.",
     "load_error": "Die Orchestratoren konnten nicht geladen werden",
     "empty_heading": "Noch nichts zu verbinden",
-    "empty_hint": "Sobald es einen Orchestrator, einen Kanal oder ein Plugin gibt, erscheinen sie hier."
+    "empty_hint": "Lege den ersten Orchestrator an. Kanäle und Plugins erscheinen hier, sobald es sie gibt."
   },
   "situation": {
     "count": "{agents, plural, one {# Orchestrator} other {# Orchestratoren}}, {channels, plural, one {# Kanal} other {# Kanäle}}, {systems, plural, one {# System} other {# Systeme}}."
@@ -53,7 +53,9 @@
     "consultation_title": "Orchestrator → Orchestrator",
     "consultation_body": "Vom unteren Ring zum oberen Ring eines anderen ziehen: Der erste darf beim zweiten rückfragen. Die Grenzen legt ein Formular fest.",
     "derived_title": "Gestrichelte Linien",
-    "derived_body": "Ergeben sich aus der Einrichtung und lassen sich hier nicht ziehen: der Standard für ungebundenen Verkehr, die eigene Identität eines Orchestrators in einem Kanal, MCP-Server und ausgeschaltete Freigaben."
+    "derived_body": "Ergeben sich aus der Einrichtung und lassen sich hier nicht ziehen: der Standard für ungebundenen Verkehr, die eigene Identität eines Orchestrators in einem Kanal, MCP-Server und ausgeschaltete Freigaben.",
+    "colors_title": "Farben",
+    "colors_body": "Jede Linie trägt die Farbe dessen, was sie an einen Orchestrator bindet. Rückfragen zwischen Orchestratoren tragen deren Farbe."
   },
   "inspector": {
     "channel_type": "Kanaltyp",
@@ -102,7 +104,11 @@
     "asks": "Fragt",
     "asked": "Wird gefragt",
     "consultation_hint": "Eine Rückfrage wirkt nur, wenn der fragende Orchestrator rückfragen darf und der gefragte befragbar ist. Beide Schalter stehen beim jeweiligen Orchestrator.",
-    "open_agent_peers": "Rückfragen des Orchestrators"
+    "open_agent_peers": "Rückfragen des Orchestrators",
+    "add_binding": "Gespräch zuordnen",
+    "add_grant": "System freigeben",
+    "add_consultation": "Rückfrage erlauben",
+    "add_holder": "Orchestrator freigeben"
   },
   "button": {
     "reload": "Neu laden",
@@ -136,6 +142,56 @@
     "plugin_not_assigned": "Diese Freigabe gibt es nicht mehr. Lade die Seite neu.",
     "multi_orchestrator_unavailable": "Die Orchestrator-Laufzeit ist nicht verfügbar.",
     "default_agent_base_only": "Dieser Orchestrator ist der Standard für die ganze Instanz und nutzt nur die Basis-Module. Gib das Plugin einem anderen Orchestrator.",
-    "unknown": "Die Änderung ist fehlgeschlagen: {detail}"
+    "unknown": "Die Änderung ist fehlgeschlagen: {detail}",
+    "agent_not_available_in_channel": "Dieser Orchestrator ist in diesem Kanal nicht verfügbar. Seine Verfügbarkeit stellst du auf seiner Seite ein."
+  },
+  "add": {
+    "channels": "Zuordnung",
+    "agents": "Orchestrator",
+    "systems": "System",
+    "agent_button": "Orchestrator anlegen"
+  },
+  "dialog": {
+    "agent_placeholder": "Orchestrator wählen",
+    "agent_none": "Noch kein Orchestrator vorhanden"
+  },
+  "bind": {
+    "title": "Gespräch zuordnen",
+    "description": "Ordnet ein Gespräch einem Orchestrator zu. Wirkt sofort, wie eine gezogene Linie.",
+    "channel": "Kanal",
+    "conversation": "Gespräch",
+    "conversation_placeholder": "Gespräch wählen",
+    "bound_to": "zugeordnet: {agent}",
+    "unbound": "ohne Zuordnung",
+    "other": "Anderer Schlüssel",
+    "other_hint": "Ein Gespräch, das der Kanal noch nicht gemeldet hat",
+    "key": "Kanalschlüssel",
+    "key_hint": "Der Schlüssel, unter dem der Kanal das Gespräch führt.",
+    "key_hint_empty": "Für diesen Kanal ist noch kein Gespräch bekannt. Der Schlüssel, unter dem der Kanal das Gespräch führt, reicht.",
+    "rebind_title": "Dieses Gespräch ist derzeit {agent} zugeordnet",
+    "rebind_body": "Zuordnen hängt es um. Es gibt je Gespräch genau eine Zuordnung.",
+    "submit": "Zuordnen"
+  },
+  "system": {
+    "title": "System verbinden",
+    "description": "Gibt einem Orchestrator ein Plugin frei: Er erreicht das System dahinter. Wirkt sofort, wie eine gezogene Linie.",
+    "system": "System",
+    "placeholder": "Plugin wählen",
+    "none": "Noch kein Plugin installiert",
+    "held": "Der Orchestrator hat dieses Plugin schon.",
+    "held_option": "bereits freigegeben",
+    "submit": "Freigeben",
+    "new_title": "Neues System anbinden",
+    "new_hint": "Ein System kommt über ein Plugin aus dem Store oder über einen MCP-Server dazu. Ein MCP-Server erscheint hier, sobald er angelegt ist; seine Werkzeuge gibst du am Orchestrator frei.",
+    "add_server": "MCP-Server anlegen",
+    "install_plugin": "Plugin installieren"
+  },
+  "created": {
+    "agent_title": "Orchestrator {name} ist angelegt",
+    "agent_body": "Er steht jetzt im Canvas. Charakter, Modell und Verfügbarkeit stellst du auf seiner Seite ein.",
+    "agent_open": "Orchestrator öffnen",
+    "server_title": "MCP-Server {name} ist angelegt",
+    "server_body": "Verbindung, Anmeldung und Werkzeuge richtest du unter MCP-Server ein.",
+    "server_open": "MCP-Server öffnen"
   }
 }

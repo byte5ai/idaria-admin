@@ -17,6 +17,9 @@
   --status-success: #3FC1EE;
   --status-warning: #FFB547;
   --status-danger: #FF6A55;
+  --category-channel: #5FD39A;
+  --category-agent: #A996FF;
+  --category-system: #F291C7;
   --focus-ring: rgba(243,239,230,0.14);
   --keycap: #1D1D21;
   --light-warm: #FFE3C2;
@@ -53,6 +56,9 @@
     --status-success: #0A6F92;
     --status-warning: #8F5408;
     --status-danger: #B3311C;
+    --category-channel: #1B7A4E;
+    --category-agent: #5B3FD1;
+    --category-system: #A8327A;
     --focus-ring: rgba(20,20,22,0.10);
     --keycap: #F4F4F1;
     --light-warm: #FFE3C2;
@@ -89,6 +95,9 @@
   --status-success: #0A6F92;
   --status-warning: #8F5408;
   --status-danger: #B3311C;
+  --category-channel: #1B7A4E;
+  --category-agent: #5B3FD1;
+  --category-system: #A8327A;
   --focus-ring: rgba(20,20,22,0.10);
   --keycap: #F4F4F1;
   --light-warm: #FFE3C2;

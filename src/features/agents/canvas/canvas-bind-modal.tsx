@@ -1,0 +1,222 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+
+import {
+  Button,
+  ErrorBlock,
+  Field,
+  InlineNotice,
+  Modal,
+  Select,
+  Stack,
+  TextInput,
+} from "@/components/ui";
+import type { OperatorAgentDto } from "@/lib/core/agents";
+import type { ChannelsListDto } from "@/lib/core/channels";
+
+import {
+  bindingInput,
+  CHANNEL_KEY_MAX,
+  CHANNEL_TYPE_MAX,
+  conversationChoices,
+  OTHER_KEY,
+} from "./canvas-dialogs";
+import { channelTypeLabel } from "./canvas-nodes";
+
+export type BindPrefill = {
+  channelType?: string;
+  channelKey?: string;
+  agentSlug?: string;
+};
+
+/**
+ * Binds a conversation to an orchestrator without drawing: also one the
+ * channel has not reported yet, by its key.
+ */
+export function CanvasBindModal({
+  channels,
+  channelTypes,
+  agents,
+  prefill,
+  errorText,
+  onSubmit,
+  onClose,
+}: {
+  channels: ChannelsListDto | undefined;
+  channelTypes: readonly string[];
+  /** Agents a binding can name. */
+  agents: readonly OperatorAgentDto[];
+  prefill: BindPrefill;
+  errorText: (cause: unknown) => string;
+  /** Rejects with the cause when the write fails. */
+  onSubmit: (
+    channelType: string,
+    channelKey: string,
+    agentSlug: string,
+  ) => Promise<void>;
+  onClose: () => void;
+}) {
+  const t = useTranslations("agent_canvas");
+  const tGlobal = useTranslations("global");
+  const [channelType, setChannelType] = useState(
+    prefill.channelType ?? channelTypes[0] ?? "",
+  );
+  const [conversation, setConversation] = useState(prefill.channelKey ?? "");
+  const [otherKey, setOtherKey] = useState("");
+  const [agentSlug, setAgentSlug] = useState(prefill.agentSlug ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const choices = conversationChoices(channels, channelType);
+  const typed = choices.length === 0 || conversation === OTHER_KEY;
+  const input = bindingInput({
+    channelType,
+    conversation: choices.length === 0 ? OTHER_KEY : conversation,
+    otherKey,
+    agentSlug,
+  });
+  const current = choices.find((choice) => choice.key === input?.channelKey);
+  const rebinds =
+    current?.boundSlug != null && current.boundSlug !== input?.agentSlug;
+
+  async function submit() {
+    if (!input) return;
+    setBusy(true);
+    setError(null);
+    await onSubmit(input.channelType, input.channelKey, input.agentSlug).catch(
+      (cause: unknown) => setError(errorText(cause)),
+    );
+    setBusy(false);
+  }
+
+  return (
+    <Modal
+      open
+      width={520}
+      onClose={busy ? undefined : onClose}
+      title={t("bind.title")}
+      description={t("bind.description")}
+      footer={
+        <>
+          <Button variant="ghost" disabled={busy} onClick={onClose}>
+            {tGlobal("button.cancel")}
+          </Button>
+          <Button
+            variant="primary"
+            disabled={!input}
+            loading={busy}
+            onClick={() => void submit()}
+          >
+            {t("bind.submit")}
+          </Button>
+        </>
+      }
+    >
+      <Stack gap={16}>
+        <Field label={t("bind.channel")} required>
+          {channelTypes.length > 0 ? (
+            <Select
+              value={channelType}
+              disabled={busy}
+              options={channelTypes.map((value) => ({
+                value,
+                label: channelTypeLabel(value),
+                description: value,
+              }))}
+              onChange={(next) => {
+                setChannelType(next);
+                setConversation("");
+                setOtherKey("");
+              }}
+            />
+          ) : (
+            <TextInput
+              mono
+              value={channelType}
+              maxLength={CHANNEL_TYPE_MAX}
+              disabled={busy}
+              onChange={(event) => setChannelType(event.target.value)}
+            />
+          )}
+        </Field>
+        {choices.length > 0 && (
+          <Field label={t("bind.conversation")} required>
+            <Select
+              searchable
+              value={conversation}
+              disabled={busy}
+              placeholder={t("bind.conversation_placeholder")}
+              options={[
+                ...choices.map((choice) => ({
+                  value: choice.key,
+                  label: choice.label,
+                  text: choice.label,
+                  description: choice.boundName
+                    ? t("bind.bound_to", { agent: choice.boundName })
+                    : t("bind.unbound"),
+                })),
+                {
+                  value: OTHER_KEY,
+                  label: t("bind.other"),
+                  text: t("bind.other"),
+                  description: t("bind.other_hint"),
+                },
+              ]}
+              onChange={setConversation}
+            />
+          </Field>
+        )}
+        {typed && (
+          <Field
+            label={t("bind.key")}
+            required
+            hint={t(
+              choices.length === 0 ? "bind.key_hint_empty" : "bind.key_hint",
+            )}
+          >
+            <TextInput
+              mono
+              value={otherKey}
+              maxLength={CHANNEL_KEY_MAX}
+              disabled={busy}
+              onChange={(event) => setOtherKey(event.target.value)}
+            />
+          </Field>
+        )}
+        <Field label={t("node.agent")} required>
+          <Select
+            searchable
+            value={agentSlug}
+            disabled={busy}
+            placeholder={
+              agents.length === 0
+                ? t("dialog.agent_none")
+                : t("dialog.agent_placeholder")
+            }
+            options={agents.map((agent) => ({
+              value: agent.slug,
+              label: agent.name,
+              text: agent.name,
+              description:
+                agent.status === "enabled"
+                  ? agent.slug
+                  : `${agent.slug} · ${t("node.disabled")}`,
+            }))}
+            onChange={setAgentSlug}
+          />
+        </Field>
+        {rebinds && current?.boundName && (
+          <InlineNotice
+            tone="info"
+            title={t("bind.rebind_title", { agent: current.boundName })}
+          >
+            {t("bind.rebind_body")}
+          </InlineNotice>
+        )}
+        {error && <ErrorBlock what={error} />}
+      </Stack>
+    </Modal>
+  );
+}

@@ -28,7 +28,7 @@ import type {
   ChannelData,
   SystemData,
 } from "./canvas-model";
-import { channelTypeLabel } from "./canvas-nodes";
+import { CATEGORY, type Category, channelTypeLabel } from "./canvas-nodes";
 
 export type CanvasSelection =
   | { kind: "node"; node: CanvasNodeSpec }
@@ -41,6 +41,10 @@ export type InspectorActions = {
   setGrant: (agentSlug: string, pluginId: string, enabled: boolean) => void;
   editConsultation: (grant: ConsultationGrantDto) => void;
   revokeConsultation: (from: string, to: string) => Promise<unknown>;
+  /** Open the dialogs that link without a line, with what is known. */
+  bind: (prefill: { channelType?: string; agentSlug?: string }) => void;
+  grant: (prefill: { agentSlug?: string; pluginId?: string }) => void;
+  consult: (from: string) => void;
 };
 
 type Lookup = {
@@ -56,11 +60,40 @@ function Rows({ children }: { children: ReactNode }) {
   return <div className="flex flex-col">{children}</div>;
 }
 
+const CATEGORIES: readonly (readonly [Category, string])[] = [
+  ["channel", "column.channels"],
+  ["agent", "column.agents"],
+  ["system", "column.systems"],
+];
+
+/** The links that open a dialog for the selected card. */
+function LinkActions({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col items-start gap-8">{children}</div>;
+}
+
 function Legend() {
   const t = useTranslations("agent_canvas");
   return (
     <Pane pad={16} gap={10} title={t("legend.title")}>
       <Stack gap={10}>
+        <div className="flex flex-col gap-6">
+          <span className="text-13 font-medium text-ink">
+            {t("legend.colors_title")}
+          </span>
+          {CATEGORIES.map(([category, key]) => (
+            <span
+              key={category}
+              className="flex items-center gap-8 text-13 text-text"
+            >
+              <span
+                aria-hidden
+                className={`h-8 w-8 shrink-0 rounded-editor ${CATEGORY[category].mark}`}
+              />
+              {t(key)}
+            </span>
+          ))}
+          <Hint>{t("legend.colors_body")}</Hint>
+        </div>
         {(["binding", "grant", "consultation", "derived"] as const).map(
           (key) => (
             <div key={key} className="flex flex-col gap-2">
@@ -76,7 +109,13 @@ function Legend() {
   );
 }
 
-function ChannelDetails({ data }: { data: ChannelData }) {
+function ChannelDetails({
+  data,
+  actions,
+}: {
+  data: ChannelData;
+  actions: InspectorActions;
+}) {
   const t = useTranslations("agent_canvas");
   const bound = data.conversations.filter((row) => row.boundSlug !== null);
   return (
@@ -103,9 +142,21 @@ function ChannelDetails({ data }: { data: ChannelData }) {
       {data.conversations.length === 0 && (
         <Hint>{t("inspector.channel_empty")}</Hint>
       )}
-      <TextLink href="/agents/channels" icon="arrow-right">
-        {t("inspector.open_routing")}
-      </TextLink>
+      <LinkActions>
+        <TextLink
+          icon="plus"
+          onClick={
+            actions.busy
+              ? undefined
+              : () => actions.bind({ channelType: data.channelType })
+          }
+        >
+          {t("inspector.add_binding")}
+        </TextLink>
+        <TextLink href="/agents/channels" icon="arrow-right">
+          {t("inspector.open_routing")}
+        </TextLink>
+      </LinkActions>
     </Pane>
   );
 }
@@ -113,10 +164,13 @@ function ChannelDetails({ data }: { data: ChannelData }) {
 function AgentDetails({
   data,
   agent,
+  actions,
 }: {
   data: AgentData;
   agent: OperatorAgentDto | undefined;
+  actions: InspectorActions;
 }) {
+  const link = (open: () => void) => (actions.busy ? undefined : open);
   const t = useTranslations("agent_canvas");
   return (
     <Pane
@@ -144,9 +198,35 @@ function AgentDetails({
       {data.isDefault && <Hint>{t("inspector.default_hint")}</Hint>}
       {data.facilitator && <Hint>{t("inspector.facilitator_hint")}</Hint>}
       <AgentReachSummary reach={agent?.reach} />
-      <TextLink href={agentHref(data.slug)} icon="arrow-right">
-        {t("inspector.open_agent")}
-      </TextLink>
+      <LinkActions>
+        {!data.facilitator && (
+          <>
+            <TextLink
+              icon="plus"
+              onClick={link(() => actions.bind({ agentSlug: data.slug }))}
+            >
+              {t("inspector.add_binding")}
+            </TextLink>
+            <TextLink
+              icon="plus"
+              onClick={link(() => actions.grant({ agentSlug: data.slug }))}
+            >
+              {t("inspector.add_grant")}
+            </TextLink>
+            {data.enabled && (
+              <TextLink
+                icon="plus"
+                onClick={link(() => actions.consult(data.slug))}
+              >
+                {t("inspector.add_consultation")}
+              </TextLink>
+            )}
+          </>
+        )}
+        <TextLink href={agentHref(data.slug)} icon="arrow-right">
+          {t("inspector.open_agent")}
+        </TextLink>
+      </LinkActions>
     </Pane>
   );
 }
@@ -154,9 +234,11 @@ function AgentDetails({
 function SystemDetails({
   data,
   holders,
+  actions,
 }: {
   data: SystemData;
   holders: string[];
+  actions: InspectorActions;
 }) {
   const t = useTranslations("agent_canvas");
   const isServer = data.type === "mcp_server";
@@ -193,16 +275,30 @@ function SystemDetails({
       )}
       {data.missing && <Hint>{t("inspector.package_missing")}</Hint>}
       {isServer && <Hint>{t("inspector.mcp_hint")}</Hint>}
-      <TextLink
-        href={
-          isServer
-            ? `/capabilities/mcp?server=${encodeURIComponent(data.ref)}`
-            : `/capabilities/plugins/${encodeURIComponent(data.ref)}`
-        }
-        icon="arrow-right"
-      >
-        {t(isServer ? "inspector.open_mcp" : "inspector.open_plugin")}
-      </TextLink>
+      <LinkActions>
+        {!isServer && !data.missing && (
+          <TextLink
+            icon="plus"
+            onClick={
+              actions.busy
+                ? undefined
+                : () => actions.grant({ pluginId: data.ref })
+            }
+          >
+            {t("inspector.add_holder")}
+          </TextLink>
+        )}
+        <TextLink
+          href={
+            isServer
+              ? `/capabilities/mcp?server=${encodeURIComponent(data.ref)}`
+              : `/capabilities/plugins/${encodeURIComponent(data.ref)}`
+          }
+          icon="arrow-right"
+        >
+          {t(isServer ? "inspector.open_mcp" : "inspector.open_plugin")}
+        </TextLink>
+      </LinkActions>
     </Pane>
   );
 }
@@ -440,12 +536,15 @@ export function CanvasInspector({
     );
   }
   const { node } = selection;
-  if (node.type === "channel") return <ChannelDetails data={node.data} />;
+  if (node.type === "channel") {
+    return <ChannelDetails data={node.data} actions={actions} />;
+  }
   if (node.type === "agent") {
     return (
       <AgentDetails
         data={node.data}
         agent={lookup.agents.find((agent) => agent.slug === node.data.slug)}
+        actions={actions}
       />
     );
   }
@@ -459,5 +558,5 @@ export function CanvasInspector({
           ),
     )
     .map((agent) => agent.name);
-  return <SystemDetails data={node.data} holders={holders} />;
+  return <SystemDetails data={node.data} holders={holders} actions={actions} />;
 }

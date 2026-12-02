@@ -56,6 +56,9 @@
   --color-status-success: var(--status-success);
   --color-status-warning: var(--status-warning);
   --color-status-danger: var(--status-danger);
+  --color-category-channel: var(--category-channel);
+  --color-category-agent: var(--category-agent);
+  --color-category-system: var(--category-system);
   --color-focus-ring: var(--focus-ring);
   --color-keycap: var(--keycap);
   --color-web-card: var(--web-card);
