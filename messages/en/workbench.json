@@ -72,7 +72,8 @@
     "send": "Send",
     "steer": "Steer",
     "keys": "Enter sends · Shift+Enter new line",
-    "reset": "⌘⇧K reset chat"
+    "reset": "⌘⇧K reset chat",
+    "reset_plain": "Reset chat"
   },
   "steer": {
     "hint": "Typing steers this turn, the message applies at the next step. Or stop it.",

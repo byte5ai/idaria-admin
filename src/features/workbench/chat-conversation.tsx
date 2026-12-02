@@ -103,10 +103,13 @@ function ResetControl({
   start,
   canReset,
   onEmpty,
+  shortcut,
 }: {
   start: () => void;
   canReset: boolean;
   onEmpty: () => void;
+  /** ⌘⇧K resets this chat: only where one chat is on the page. */
+  shortcut: boolean;
 }) {
   const t = useTranslations("workbench");
   const request = useCallback(() => {
@@ -115,6 +118,7 @@ function ResetControl({
   }, [canReset, onEmpty, start]);
 
   useEffect(() => {
+    if (!shortcut) return undefined;
     const onKey = (event: KeyboardEvent) => {
       const combo = (event.metaKey || event.ctrlKey) && event.shiftKey;
       if (!combo || event.key.toLowerCase() !== "k") return;
@@ -125,7 +129,7 @@ function ResetControl({
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [request]);
+  }, [request, shortcut]);
 
   return (
     <button
@@ -133,7 +137,7 @@ function ResetControl({
       onClick={request}
       className="cursor-pointer border-0 bg-transparent p-0 text-12 text-meta hover:text-ink"
     >
-      {t("composer.reset")}
+      {t(shortcut ? "composer.reset" : "composer.reset_plain")}
     </button>
   );
 }
@@ -168,9 +172,21 @@ function usePinnedSnapshot(
 
 /**
  * The conversation itself: header, messages, composer. The full page frames it
- * with sessions and insights, the popover shows it alone.
+ * with sessions and insights, the popover shows it alone. With `sessionId` it
+ * shows that chat instead of the active one, so several stand side by side;
+ * the frame around it then names the orchestrator, and no header is drawn.
  */
-export function ChatConversation({ compact = false }: { compact?: boolean }) {
+export function ChatConversation({
+  compact = false,
+  sessionId,
+  agentSlug,
+}: {
+  compact?: boolean;
+  /** A fixed chat instead of the active one. */
+  sessionId?: string;
+  /** Who a fixed chat without turns addresses. */
+  agentSlug?: string;
+}) {
   const t = useTranslations("workbench");
   const sessionTitle = useSessionTitle();
   const chat = useLiveChatSessions();
@@ -179,9 +195,13 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
     () => fetchAvailableAgents({ channel: "web" }),
     [],
   );
+  const fixed = sessionId !== undefined;
+  const fixedSession = fixed
+    ? chat.sessions.find((session) => session.id === sessionId)
+    : undefined;
+  const activeSession = fixedSession ?? chat.activeSession;
+  const activeId = activeSession.id;
   const {
-    activeId,
-    activeSession,
     hydrating,
     deleteSession,
     clearMessages,
@@ -190,11 +210,13 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
   } = chat;
   // `?agent=` names who a fresh chat addresses (a test chat from the canvas).
   const [asked] = useState(() =>
-    typeof window === "undefined"
+    fixed || typeof window === "undefined"
       ? undefined
       : (new URLSearchParams(window.location.search).get("agent") ?? undefined),
   );
-  const [selectedSlug, setSelectedSlug] = useState<string | undefined>(asked);
+  const [selectedSlug, setSelectedSlug] = useState<string | undefined>(
+    agentSlug ?? asked,
+  );
   // The pick only counts in a chat without turns: open one if needed.
   const freshened = useRef(false);
   useEffect(() => {
@@ -352,17 +374,22 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
       ? (record?.agentUnavailableSlug ?? "")
       : undefined;
 
+  // A fixed chat that is gone (deleted elsewhere) shows nothing of another.
+  if (fixed && !fixedSession) return null;
+
   return (
     <>
-      <ChatHeader
-        compact={compact}
-        title={sessionTitle(activeSession.title)}
-        pinned={pinned}
-        bound={!noTurns}
-        agents={agents}
-        selected={selected}
-        onSelect={setSelectedSlug}
-      />
+      {!fixed && (
+        <ChatHeader
+          compact={compact}
+          title={sessionTitle(activeSession.title)}
+          pinned={pinned}
+          bound={!noTurns}
+          agents={agents}
+          selected={selected}
+          onSelect={setSelectedSlug}
+        />
+      )}
       {noOrchestrator && <NoOrchestrator />}
       {unavailable !== undefined && (
         <AgentRecovery
@@ -442,6 +469,7 @@ export function ChatConversation({ compact = false }: { compact?: boolean }) {
                 start={start}
                 canReset={!hydrating && messages.length > 0}
                 onEmpty={noteEmpty}
+                shortcut={!fixed}
               />
             )}
           >

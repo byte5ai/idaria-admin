@@ -7,7 +7,8 @@ import {
   channelNodeId,
 } from "./canvas-model";
 
-export type ActivityKind = "process" | "discussion" | "routine" | "turn";
+export type ActivityKind =
+  "process" | "discussion" | "routine" | "turn" | "chat";
 
 /** Something an agent is doing right now, as far as the instance tells. */
 export type CanvasActivity = {

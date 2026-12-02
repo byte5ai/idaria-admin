@@ -8,7 +8,6 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from "@xyflow/react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 
@@ -23,6 +22,7 @@ import {
   TextLink,
 } from "@/components/ui";
 import { AddServerModal } from "@/features/mcp/add-server-modal";
+import { useChatActivation } from "@/features/workbench/chat-runtime";
 import {
   listAgentPluginCatalog,
   listOperatorAgents,
@@ -52,6 +52,8 @@ import { useErrorText } from "../shared/use-error-text";
 import { activeEdgeIds, busyAgentsOf } from "./canvas-activity";
 import { listCanvasMcpServers, loadCanvasConsultations } from "./canvas-api";
 import { type BindPrefill, CanvasBindModal } from "./canvas-bind-modal";
+import { chatActivities, type RunningChat } from "./canvas-chat-activity";
+import { CanvasChatDock, DOCK_GAP, DOCK_HEIGHT } from "./canvas-chat-dock";
 import {
   channelTypesOf,
   grantablePlugins,
@@ -175,8 +177,12 @@ function CanvasBoard() {
   const td = useTranslations("agent_detail");
   const errorText = useErrorText("error", "agent_canvas");
   const flow = useReactFlow<CanvasNode, CanvasEdge>();
-  const router = useRouter();
-  const activity = useCanvasActivity();
+  const polled = useCanvasActivity();
+  const { activate: startChat } = useChatActivation();
+  // Test chats docked under the canvas, by orchestrator, in opening order.
+  const [docked, setDocked] = useState<readonly string[]>([]);
+  const [dockFolded, setDockFolded] = useState(false);
+  const [chatting, setChatting] = useState<readonly RunningChat[]>([]);
   const broadReach = useBroadReachConfirm();
 
   const agents = useResource(() => listOperatorAgents());
@@ -238,6 +244,18 @@ function CanvasBoard() {
   const edges = useMemo(
     () => drawn.edges.map((spec) => toFlowEdge(spec, selectedEdge)),
     [drawn, selectedEdge],
+  );
+  // What the instance reports, and the test chats of this page: their
+  // stream is known here before any poll could tell.
+  const activity = useMemo(
+    () => ({
+      ...polled,
+      activities: [
+        ...polled.activities,
+        ...chatActivities(chatting, polled.activities),
+      ],
+    }),
+    [polled, chatting],
   );
   const activeEdges = useMemo(
     () => activeEdgeIds(drawn.edges, activity.activities),
@@ -338,9 +356,23 @@ function CanvasBoard() {
     );
   }
 
+  /** Docks a test chat under the canvas; the drawing makes room for it. */
   function testChat(slug: string) {
-    router.push(`/workbench/chat?agent=${encodeURIComponent(slug)}`);
+    // Opening a test chat is what starts the chat (sessions, deliveries).
+    startChat();
+    setDocked((current) =>
+      current.includes(slug) ? current : [...current, slug],
+    );
+    setDockFolded(false);
+    fitSoon();
   }
+
+  const closeChat = useCallback((slug: string) => {
+    setDocked((current) => current.filter((entry) => entry !== slug));
+    fitSoon();
+    // fitSoon only reads the flow instance, which is stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function foldAll(open: boolean) {
     setFolds(open ? allFolds(graph) : NO_FOLDS_OPEN);
@@ -449,13 +481,12 @@ function CanvasBoard() {
         setRefusal(null);
         setDialog({ kind: "settings", nodeId });
       },
-      testChat: (slug) =>
-        router.push(`/workbench/chat?agent=${encodeURIComponent(slug)}`),
+      testChat,
       busyAgents,
     }),
-    // fitSoon only reads the flow instance, which is stable.
+    // fitSoon only reads the flow instance, and starting the chat is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [expanded, busy, busyAgents, router],
+    [expanded, busy, busyAgents],
   );
 
   const settingsNode =
@@ -463,6 +494,10 @@ function CanvasBoard() {
       ? graph.nodes.find((node) => node.id === dialog.nodeId)
       : undefined;
   const anyFoldOpen = folds.channels.size > 0 || folds.systems.size > 0;
+  const dockReserve =
+    docked.length === 0
+      ? 0
+      : DOCK_GAP + (dockFolded ? DOCK_HEIGHT.folded : DOCK_HEIGHT.open);
 
   const formFrom = form
     ? form.kind === "new"
@@ -588,29 +623,43 @@ function CanvasBoard() {
         />
       ) : (
         <div className="grid items-start gap-16 min-[1100px]:grid-cols-[minmax(0,1fr)_340px]">
-          <CanvasViewContext.Provider value={view}>
-            <ActiveEdgesContext.Provider value={activeEdges}>
-              <AgentCanvas
-                nodes={nodes}
-                edges={edges}
-                onNodesChange={onNodesChange}
-                onEdgesChange={onEdgesChange}
-                onNodeDragStop={onNodeDragStop}
-                onConnect={onConnect}
-                onNodeDoubleClick={(_event, node) => {
-                  if (
-                    node.type === "agent" ||
-                    node.type === "channel" ||
-                    node.type === "system"
-                  ) {
-                    view.openSettings(node.id);
-                  }
-                }}
-                nodesConnectable={!busy}
-                aria-label={t("page.canvas_label")}
-              />
-            </ActiveEdgesContext.Provider>
-          </CanvasViewContext.Provider>
+          <div className="flex min-w-0 flex-col" style={{ gap: DOCK_GAP }}>
+            <CanvasViewContext.Provider value={view}>
+              <ActiveEdgesContext.Provider value={activeEdges}>
+                <AgentCanvas
+                  reserve={dockReserve}
+                  nodes={nodes}
+                  edges={edges}
+                  onNodesChange={onNodesChange}
+                  onEdgesChange={onEdgesChange}
+                  onNodeDragStop={onNodeDragStop}
+                  onConnect={onConnect}
+                  onNodeDoubleClick={(_event, node) => {
+                    if (
+                      node.type === "agent" ||
+                      node.type === "channel" ||
+                      node.type === "system"
+                    ) {
+                      view.openSettings(node.id);
+                    }
+                  }}
+                  nodesConnectable={!busy}
+                  aria-label={t("page.canvas_label")}
+                />
+              </ActiveEdgesContext.Provider>
+            </CanvasViewContext.Provider>
+            <CanvasChatDock
+              slugs={docked}
+              folded={dockFolded}
+              agentName={agentName}
+              onFold={() => {
+                setDockFolded((value) => !value);
+                fitSoon();
+              }}
+              onClose={closeChat}
+              onRunning={setChatting}
+            />
+          </div>
           <CanvasInspector
             selection={selection}
             activity={{
@@ -732,7 +781,10 @@ function CanvasBoard() {
           )}
           errorText={errorText}
           onSaved={reloadAll}
-          onTestChat={() => testChat(settingsNode.data.slug)}
+          onTestChat={() => {
+            setDialog(null);
+            testChat(settingsNode.data.slug);
+          }}
           onClose={() => setDialog(null)}
         />
       )}

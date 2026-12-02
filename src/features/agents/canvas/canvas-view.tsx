@@ -16,6 +16,8 @@ import {
 import { useTranslations } from "next-intl";
 import { createContext, useContext } from "react";
 
+import { cn } from "@/lib/cn";
+
 import type { CanvasEdgeData, CanvasEdgeSpec } from "./canvas-model";
 import { type CanvasNode, NODE_TYPES } from "./canvas-nodes";
 
@@ -178,10 +180,29 @@ export function toFlowEdge(
   };
 }
 
+/** What stands above and below the canvas on the page, in px. */
+const PAGE_CHROME = 320;
+
 /** The dotted canvas of the workflow designer, here for the agents' links. */
-export function AgentCanvas(props: ReactFlowProps<CanvasNode, CanvasEdge>) {
+export function AgentCanvas({
+  reserve = 0,
+  ...props
+}: ReactFlowProps<CanvasNode, CanvasEdge> & {
+  /** Height in px something below the canvas takes from it. */
+  reserve?: number;
+}) {
   return (
-    <div className="relative box-content h-[calc(100vh-320px)] min-h-520 overflow-hidden rounded-panel border border-line bg-ground [background-image:radial-gradient(var(--line)_1px,_transparent_1px)] [background-size:20px_20px]">
+    <div
+      style={
+        reserve > 0
+          ? { height: `calc(100vh - ${PAGE_CHROME + reserve}px)` }
+          : undefined
+      }
+      className={cn(
+        "relative box-content h-[calc(100vh-320px)] overflow-hidden rounded-panel border border-line bg-ground [background-image:radial-gradient(var(--line)_1px,_transparent_1px)] [background-size:20px_20px]",
+        reserve > 0 ? "min-h-280" : "min-h-520",
+      )}
+    >
       <ReactFlow<CanvasNode, CanvasEdge>
         nodeTypes={NODE_TYPES}
         edgeTypes={EDGE_TYPES}
