@@ -7,6 +7,7 @@ import {
   Button,
   ErrorBlock,
   Field,
+  Hint,
   InlineNotice,
   Modal,
   Select,
@@ -22,8 +23,12 @@ import {
   CHANNEL_TYPE_MAX,
   conversationChoices,
   OTHER_KEY,
+  type PickedConversation,
+  TEAMS_CHANNEL_TYPE,
+  withPickedConversations,
 } from "./canvas-dialogs";
 import { channelTypeLabel } from "./canvas-nodes";
+import { CanvasTeamsSearch } from "./canvas-teams-search";
 
 export type BindPrefill = {
   channelType?: string;
@@ -65,11 +70,21 @@ export function CanvasBindModal({
   );
   const [conversation, setConversation] = useState(prefill.channelKey ?? "");
   const [otherKey, setOtherKey] = useState("");
+  const [picked, setPicked] = useState<readonly PickedConversation[]>([]);
   const [agentSlug, setAgentSlug] = useState(prefill.agentSlug ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const choices = conversationChoices(channels, channelType);
+  const reported = conversationChoices(channels, channelType);
+  const choices = withPickedConversations(
+    reported,
+    picked,
+    channels,
+    channelType,
+  );
+  // The directory is the tenant's; the route only needs an agent that exists.
+  const searchSlug =
+    channelType === TEAMS_CHANNEL_TYPE ? agents[0]?.slug : undefined;
   const typed = choices.length === 0 || conversation === OTHER_KEY;
   const input = bindingInput({
     channelType,
@@ -77,9 +92,15 @@ export function CanvasBindModal({
     otherKey,
     agentSlug,
   });
-  const current = choices.find((choice) => choice.key === input?.channelKey);
+  // Known before an orchestrator is chosen: the hint under the field needs it.
+  const current = choices.find((choice) => choice.key === conversation);
   const rebinds =
     current?.boundSlug != null && current.boundSlug !== input?.agentSlug;
+
+  function pick(chat: PickedConversation) {
+    setPicked((before) => [...before, chat]);
+    setConversation(chat.key);
+  }
 
   async function submit() {
     if (!input) return;
@@ -129,6 +150,7 @@ export function CanvasBindModal({
                 setChannelType(next);
                 setConversation("");
                 setOtherKey("");
+                setPicked([]);
               }}
             />
           ) : (
@@ -155,7 +177,9 @@ export function CanvasBindModal({
                   text: choice.label,
                   description: choice.boundName
                     ? t("bind.bound_to", { agent: choice.boundName })
-                    : t("bind.unbound"),
+                    : choice.source === "reported"
+                      ? t("bind.unbound")
+                      : t(`teams_search.source.${choice.source}`),
                 })),
                 {
                   value: OTHER_KEY,
@@ -166,7 +190,18 @@ export function CanvasBindModal({
               ]}
               onChange={setConversation}
             />
+            {current?.source === "found" && (
+              <Hint>{t("teams_search.takes_effect")}</Hint>
+            )}
           </Field>
+        )}
+        {searchSlug && (
+          <CanvasTeamsSearch
+            slug={searchSlug}
+            reportedKeys={choices.map((choice) => choice.key)}
+            disabled={busy}
+            onPick={pick}
+          />
         )}
         {typed && (
           <Field

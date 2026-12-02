@@ -9,9 +9,26 @@ export const OTHER_KEY = "\u0000other";
 export const CHANNEL_KEY_MAX = 500;
 export const CHANNEL_TYPE_MAX = 64;
 
+/** Channel type whose chats the tenant search finds. */
+export const TEAMS_CHANNEL_TYPE = "teams";
+
+/**
+ * Where a conversation comes from: the channel reported it, a bot of the
+ * instance holds a reference in it, or the tenant search found it.
+ */
+export type ConversationSource = "reported" | "known" | "found";
+
+/** A Teams chat picked outside the channel's own list. */
+export type PickedConversation = {
+  key: string;
+  label: string;
+  source: Exclude<ConversationSource, "reported">;
+};
+
 export type ConversationChoice = {
   key: string;
   label: string;
+  source: ConversationSource;
   /** Slug the conversation is bound to today. */
   boundSlug: string | null;
   boundName: string | null;
@@ -41,10 +58,42 @@ export function conversationChoices(
     .map((channel) => ({
       key: channel.channel_key,
       label: channel.label || channel.channel_key,
+      source: "reported" as const,
       boundSlug: channel.bound_agent_slug,
       boundName: channel.bound_agent_name ?? channel.bound_agent_slug,
     }))
     .sort((a, b) => a.label.localeCompare(b.label));
+}
+
+/**
+ * The channel's conversations plus the picked chats it has not reported. A
+ * picked chat can carry a binding all the same: one the channel stopped
+ * reporting keeps its row.
+ */
+export function withPickedConversations(
+  reported: readonly ConversationChoice[],
+  picked: readonly PickedConversation[],
+  channels: ChannelsListDto | undefined,
+  channelType: string,
+): ConversationChoice[] {
+  const taken = new Set(reported.map((choice) => choice.key));
+  const extra = picked.flatMap((chat) => {
+    if (taken.has(chat.key)) return [];
+    taken.add(chat.key);
+    const row = channels?.channels.find(
+      (channel) =>
+        channel.channel_type === channelType &&
+        channel.channel_key === chat.key,
+    );
+    return [
+      {
+        ...chat,
+        boundSlug: row?.bound_agent_slug ?? null,
+        boundName: row?.bound_agent_name ?? row?.bound_agent_slug ?? null,
+      },
+    ];
+  });
+  return [...reported, ...extra];
 }
 
 /** Plugins that can be granted: a plugin without a package runs nowhere. */

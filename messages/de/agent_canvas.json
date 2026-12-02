@@ -190,6 +190,35 @@
     "rebind_body": "Zuordnen hängt es um. Es gibt je Gespräch genau eine Zuordnung.",
     "submit": "Zuordnen"
   },
+  "teams_search": {
+    "label": "Teams-Chat suchen",
+    "hint": "Findet Chats des Tenants, auch solche, die der Kanal noch nicht gemeldet hat. Mindestens zwei Zeichen; gelesen wird nur, wenn du suchst. Kanäle eines Teams findet die Suche nicht.",
+    "searching": "Suche nach „{query}“. Die erste Suche in einem großen Tenant kann eine Minute dauern, weitere gehen sofort.",
+    "results": "Chats passend zu „{query}“",
+    "results_placeholder": "Chat wählen",
+    "none": "Kein Chat heißt „{query}“. Chats ohne Namen werden nur über ihre Mitglieder gefunden. Mit „Anderer Schlüssel“ lässt sich der Schlüssel von Hand eintragen.",
+    "known_label": "Chats, in denen deine Bots bereits sind",
+    "takes_effect": "Die Zuordnung wirkt, sobald der Teams-Bot des Kanals in diesem Chat ist.",
+    "sign_in_link": "Zur Teams-Anmeldung",
+    "source": {
+      "known": "ein Bot ist im Chat, vom Kanal noch nicht gemeldet",
+      "found": "über die Suche gefunden, vom Kanal noch nicht gemeldet"
+    },
+    "chat_type": {
+      "group": "Gruppenchat",
+      "one_on_one": "1:1-Chat",
+      "meeting": "Besprechungschat"
+    },
+    "unavailable": {
+      "connector_unavailable": "Ohne aktiven M365-Connector gibt es keine Chat-Suche. Mit „Anderer Schlüssel“ lässt sich der Schlüssel von Hand eintragen.",
+      "connector_unsupported": "Der installierte Connector kann keine Chats auflisten. Mit „Anderer Schlüssel“ lässt sich der Schlüssel von Hand eintragen.",
+      "sign_in_required": "Chats lassen sich nur mit einer Tenant-Anmeldung durchsuchen. Melde dich einmal an oder trage den Schlüssel über „Anderer Schlüssel“ ein.",
+      "sign_in_expired": "Die Tenant-Anmeldung ist abgelaufen und ließ sich nicht automatisch erneuern. Melde dich einmal neu an oder trage den Schlüssel über „Anderer Schlüssel“ ein.",
+      "scope_missing": "Die gespeicherte Anmeldung kennt die Berechtigung {scope} noch nicht. Eine neue Anmeldung schaltet die Suche frei; bis dahin hilft „Anderer Schlüssel“.",
+      "consent_required": "Dem Tenant fehlt die Zustimmung zum Auflisten von Chats. Bis dahin hilft „Anderer Schlüssel“.",
+      "lookup_failed": "Die Suche hat gerade nicht geklappt. Versuch es noch einmal oder trage den Schlüssel über „Anderer Schlüssel“ ein."
+    }
+  },
   "system": {
     "title": "System verbinden",
     "description": "Gibt einem Orchestrator ein Plugin frei: Er erreicht das System dahinter. Wirkt sofort, wie eine gezogene Linie.",

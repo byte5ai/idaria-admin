@@ -190,6 +190,35 @@
     "rebind_body": "Binding moves it. Each conversation has exactly one binding.",
     "submit": "Bind"
   },
+  "teams_search": {
+    "label": "Search Teams chats",
+    "hint": "Finds chats of the tenant, including ones the channel has not reported yet. At least two characters; chats are read only when you search. Channels of a team are not found.",
+    "searching": "Searching for “{query}”. The first search in a large tenant can take a minute, later ones are immediate.",
+    "results": "Chats matching “{query}”",
+    "results_placeholder": "Choose a chat",
+    "none": "No chat is called “{query}”. Chats without a name are found only through their members. “Another key” lets you type the key by hand.",
+    "known_label": "Chats your bots are already in",
+    "takes_effect": "The binding takes effect as soon as the channel's Teams bot is in this chat.",
+    "sign_in_link": "Go to the Teams sign-in",
+    "source": {
+      "known": "a bot is in the chat, not reported by the channel yet",
+      "found": "found by search, not reported by the channel yet"
+    },
+    "chat_type": {
+      "group": "Group chat",
+      "one_on_one": "1:1 chat",
+      "meeting": "Meeting chat"
+    },
+    "unavailable": {
+      "connector_unavailable": "Without an active M365 connector there is no chat search. “Another key” lets you type the key by hand.",
+      "connector_unsupported": "The installed connector cannot list chats. “Another key” lets you type the key by hand.",
+      "sign_in_required": "Chats can be searched only with a tenant sign-in. Sign in once or type the key under “Another key”.",
+      "sign_in_expired": "The tenant sign-in has expired and could not be renewed automatically. Sign in again or type the key under “Another key”.",
+      "scope_missing": "The stored sign-in does not know the permission {scope} yet. A new sign-in unlocks the search; until then use “Another key”.",
+      "consent_required": "The tenant has not consented to listing chats. Until then use “Another key”.",
+      "lookup_failed": "The search did not work just now. Try again or type the key under “Another key”."
+    }
+  },
   "system": {
     "title": "Connect a system",
     "description": "Grants an orchestrator a plugin: it reaches the system behind it. Takes effect at once, like a drawn line.",

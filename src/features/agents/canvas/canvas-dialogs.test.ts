@@ -9,6 +9,7 @@ import {
   holdsPlugin,
   linkableAgents,
   OTHER_KEY,
+  withPickedConversations,
 } from "./canvas-dialogs";
 
 const agent = (
@@ -76,10 +77,17 @@ const channels: ChannelsListDto = {
 describe("conversationChoices", () => {
   it("lists the live conversations of one type, by label", () => {
     expect(conversationChoices(channels, "teams")).toEqual([
-      { key: "19:a", label: "19:a", boundSlug: null, boundName: null },
+      {
+        key: "19:a",
+        label: "19:a",
+        source: "reported",
+        boundSlug: null,
+        boundName: null,
+      },
       {
         key: "19:b",
         label: "Vertrieb",
+        source: "reported",
         boundSlug: "sales",
         boundName: "Sales",
       },
@@ -88,6 +96,71 @@ describe("conversationChoices", () => {
 
   it("is empty while the channels are unknown", () => {
     expect(conversationChoices(undefined, "teams")).toEqual([]);
+  });
+});
+
+describe("withPickedConversations", () => {
+  const reported = conversationChoices(channels, "teams");
+
+  it("appends a found chat the channel has not reported", () => {
+    const all = withPickedConversations(
+      reported,
+      [{ key: "19:new@thread.v2", label: "Projekt", source: "found" }],
+      channels,
+      "teams",
+    );
+    expect(all.map((choice) => choice.key)).toEqual([
+      "19:a",
+      "19:b",
+      "19:new@thread.v2",
+    ]);
+    expect(all[2]).toEqual({
+      key: "19:new@thread.v2",
+      label: "Projekt",
+      source: "found",
+      boundSlug: null,
+      boundName: null,
+    });
+  });
+
+  it("keeps the channel's own row and lists a picked chat once", () => {
+    const all = withPickedConversations(
+      reported,
+      [
+        { key: "19:b", label: "Vertrieb (Suche)", source: "found" },
+        { key: "19:x", label: "X", source: "known" },
+        { key: "19:x", label: "X", source: "found" },
+      ],
+      channels,
+      "teams",
+    );
+    expect(all.map((choice) => [choice.key, choice.source])).toEqual([
+      ["19:a", "reported"],
+      ["19:b", "reported"],
+      ["19:x", "known"],
+    ]);
+  });
+
+  it("carries the binding of a chat the channel stopped reporting", () => {
+    const stale: ChannelsListDto = {
+      ...channels,
+      channels: channels.channels.map((channel) =>
+        channel.channel_key === "19:old"
+          ? {
+              ...channel,
+              bound_agent_slug: "sales",
+              bound_agent_name: "Sales",
+            }
+          : channel,
+      ),
+    };
+    const [old] = withPickedConversations(
+      [],
+      [{ key: "19:old", label: "Alt", source: "found" }],
+      stale,
+      "teams",
+    );
+    expect(old).toMatchObject({ boundSlug: "sales", boundName: "Sales" });
   });
 });
 
