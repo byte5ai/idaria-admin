@@ -14,7 +14,7 @@ import {
 
 const POLL_MS = 5000;
 /** Turns are short: asked more often than what runs for minutes. */
-const TURN_POLL_MS = 2000;
+const TURN_POLL_MS = 1000;
 
 /** Asks again on a fixed beat while the page is visible. */
 function usePolled<T>(read: () => Promise<T>, everyMs: number, initial: T): T {

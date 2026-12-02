@@ -71,6 +71,8 @@ export const NO_FOLDS_OPEN: CanvasFolds = {
   systems: new Set(),
 };
 
+const NOTHING_REVEALED: ReadonlySet<string> = new Set();
+
 export const stackNodeId = (side: StackSide, key: string) =>
   `stack:${side}:${key}`;
 export const externalNodeId = (host: string) => `external:${host}`;
@@ -160,13 +162,28 @@ function groupsOf(graph: CanvasGraph, side: StackSide): Group[] {
  * one stack with a count, until somebody opens it. A card several agents
  * share appears once, under the first open group that holds it. What a
  * visible system reaches outside follows in a fourth column.
+ *
+ * `revealed` names lines of the full graph that are drawn although their
+ * group is folded: the card at their end stands under its closed stack for
+ * as long as something travels there.
  */
 export function foldCanvas(
   graph: CanvasGraph,
   folds: CanvasFolds,
+  revealed: ReadonlySet<string> = NOTHING_REVEALED,
 ): CanvasViewGraph {
   const byId = new Map(graph.nodes.map((node) => [node.id, node]));
   const visible = new Set<string>();
+  // Per folded group: the cards a revealed line ends at.
+  const revealedCards = new Map<string, Set<string>>();
+  for (const edge of graph.edges) {
+    const side = SIDE_OF[edge.data.kind];
+    if (side === undefined || !revealed.has(edge.id)) continue;
+    const key = stackNodeId(side, edge.data.agentSlug);
+    const cards = revealedCards.get(key) ?? new Set<string>();
+    cards.add(side === "channels" ? edge.source : edge.target);
+    revealedCards.set(key, cards);
+  }
   const column = (side: StackSide): ViewNodeSpec[] => {
     const nodes: ViewNodeSpec[] = [];
     for (const group of groupsOf(graph, side)) {
@@ -186,8 +203,12 @@ export function foldCanvas(
           }),
         },
       });
-      if (!open) continue;
-      for (const id of group.cards) {
+      const shown = open
+        ? group.cards
+        : group.cards.filter((id) =>
+            revealedCards.get(stackNodeId(side, group.key))?.has(id),
+          );
+      for (const id of shown) {
         const node = byId.get(id);
         if (!node || visible.has(id)) continue;
         visible.add(id);
@@ -202,7 +223,11 @@ export function foldCanvas(
 
   const edges: CanvasEdgeSpec[] = graph.edges.filter((edge) => {
     const side = SIDE_OF[edge.data.kind];
-    return side === undefined || folds[side].has(edge.data.agentSlug);
+    return (
+      side === undefined ||
+      folds[side].has(edge.data.agentSlug) ||
+      revealed.has(edge.id)
+    );
   });
   for (const node of [...channels, ...systems]) {
     if (node.type !== "stack" || node.data.open) continue;

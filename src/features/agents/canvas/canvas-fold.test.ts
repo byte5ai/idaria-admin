@@ -7,6 +7,7 @@ import {
   activitiesOf,
   busyAgentsOf,
   type LiveTurnDto,
+  revealedEdgeIds,
   TURN_AFTERGLOW_MS,
   turnActivitiesOf,
 } from "./canvas-activity";
@@ -295,6 +296,49 @@ describe("activity", () => {
       "stack:channels:a",
       "stack:systems:a",
     ]);
+  });
+
+  it("takes a system out of its folded stack while its tool is called", () => {
+    const activities = turnActivitiesOf({
+      running: [
+        turn({
+          tools_used: [
+            { name: "odoo_search", plugin_id: "odoo" },
+            { name: "remember", plugin_id: null },
+            { name: "unknown_tool", plugin_id: "not-drawn" },
+          ],
+        }),
+      ],
+      recent: [],
+      linger_ms: 15_000,
+      generated_at: at(0),
+    });
+    const revealed = revealedEdgeIds(graph.edges, activities);
+    expect([...revealed]).toEqual(["grant:a:odoo"]);
+    const view = foldCanvas(graph, NO_FOLDS_OPEN, revealed);
+    // The stack stays folded and keeps its count; only the card in use shows.
+    const stack = view.nodes.find(
+      (node) => node.id === stackNodeId("systems", "a"),
+    );
+    expect(stack?.type === "stack" && stack.data).toMatchObject({
+      count: 2,
+      open: false,
+    });
+    expect(ids(view.nodes)).toContain("plugin:odoo");
+    expect(ids(view.nodes)).not.toContain("plugin:jira");
+    expect(ids(view.nodes)).toContain("external:byte5.odoo.com");
+    expect(ids(view.edges)).toContain("grant:a:odoo");
+    expect(ids(view.edges)).not.toContain("grant:b:odoo");
+    // A tool of a plugin that is not drawn still lights the stack.
+    expect([...activeEdgeIds(view.edges, activities)]).toEqual([
+      "stack:channels:a",
+      "grant:a:odoo",
+      "stack:systems:a",
+    ]);
+    // Nothing runs any more: the card is back in its stack.
+    expect(ids(foldCanvas(graph, NO_FOLDS_OPEN).nodes)).not.toContain(
+      "plugin:odoo",
+    );
   });
 
   it("a consulted orchestrator's turn travels the consultation, not the channel", () => {

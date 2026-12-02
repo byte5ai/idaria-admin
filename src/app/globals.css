@@ -107,7 +107,7 @@
   --animate-halo: halo 1.8s var(--ease-light) infinite alternate;
   --animate-condense: condense 450ms var(--ease-light) both;
   --animate-skeleton: skeleton 1.6s var(--ease-light) infinite alternate;
-  --animate-line-flow: line-flow 1.8s linear infinite;
+  --animate-line-flow: line-flow 1.4s linear infinite;
 
   @keyframes beam-sweep {
     from {

@@ -49,7 +49,11 @@ import { grantTargets } from "../detail/consultation-logic";
 import { CreateOrchestratorModal } from "../orchestrators/create-orchestrator-modal";
 import { useBroadReachConfirm } from "../shared/broad-reach";
 import { useErrorText } from "../shared/use-error-text";
-import { activeEdgeIds, busyAgentsOf } from "./canvas-activity";
+import {
+  activeEdgeIds,
+  busyAgentsOf,
+  revealedEdgeIds,
+} from "./canvas-activity";
 import { listCanvasMcpServers, loadCanvasConsultations } from "./canvas-api";
 import { type BindPrefill, CanvasBindModal } from "./canvas-bind-modal";
 import { chatActivities, type RunningChat } from "./canvas-chat-activity";
@@ -229,9 +233,37 @@ function CanvasBoard() {
     ],
   );
 
+  // What the instance reports, and the test chats of this page: their
+  // stream is known here before any poll could tell.
+  const activity = useMemo(
+    () => ({
+      ...polled,
+      activities: [
+        ...polled.activities,
+        ...chatActivities(chatting, polled.activities),
+      ],
+    }),
+    [polled, chatting],
+  );
+  // A system whose tool is being called comes out of its folded stack and
+  // goes back in when the turn is over. Keyed by content: a poll that
+  // reports the same lines must not redraw the canvas.
+  const revealKey = useMemo(
+    () =>
+      [...revealedEdgeIds(graph.edges, activity.activities)].sort().join("\n"),
+    [graph, activity.activities],
+  );
+  const revealed = useMemo(
+    () => new Set(revealKey === "" ? [] : revealKey.split("\n")),
+    [revealKey],
+  );
+
   // Derived from the graph during render: an effect would paint the old nodes once.
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
-  const drawn = useMemo(() => foldCanvas(graph, folds), [graph, folds]);
+  const drawn = useMemo(
+    () => foldCanvas(graph, folds, revealed),
+    [graph, folds, revealed],
+  );
   const [shown, setShown] = useState<{
     drawn: CanvasViewGraph;
     expanded: ReadonlySet<string>;
@@ -244,18 +276,6 @@ function CanvasBoard() {
   const edges = useMemo(
     () => drawn.edges.map((spec) => toFlowEdge(spec, selectedEdge)),
     [drawn, selectedEdge],
-  );
-  // What the instance reports, and the test chats of this page: their
-  // stream is known here before any poll could tell.
-  const activity = useMemo(
-    () => ({
-      ...polled,
-      activities: [
-        ...polled.activities,
-        ...chatActivities(chatting, polled.activities),
-      ],
-    }),
-    [polled, chatting],
   );
   const activeEdges = useMemo(
     () => activeEdgeIds(drawn.edges, activity.activities),

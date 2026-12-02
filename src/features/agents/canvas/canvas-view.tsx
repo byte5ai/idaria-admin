@@ -24,6 +24,8 @@ import { type CanvasNode, NODE_TYPES } from "./canvas-nodes";
 export type CanvasEdge = Edge<CanvasEdgeData, "link">;
 
 const DASH = "5 5";
+/** Three short beads on a path that is 100 units long. */
+const ACTIVE_BEADS = "5 28.33";
 
 /** A line wears the colour of what it attaches to an agent. */
 const KIND_COLOR: Record<CanvasEdgeData["kind"], string> = {
@@ -95,35 +97,52 @@ function LinkEdge({
         : data.kind === "consultation"
           ? t("edge.consultation")
           : null;
+  const color = selected
+    ? "var(--ink)"
+    : data
+      ? colorOf(data)
+      : "var(--line-strong)";
   return (
     <>
+      {active && (
+        // The line glows in its own colour while something travels it.
+        <path
+          d={path}
+          fill="none"
+          className="animate-halo"
+          style={{
+            stroke: color,
+            strokeWidth: 9,
+            strokeOpacity: 0.22,
+            strokeLinecap: "round",
+            pointerEvents: "none",
+          }}
+        />
+      )}
       <BaseEdge
         id={id}
         path={path}
         markerEnd={markerEnd}
         style={{
-          stroke: selected
-            ? "var(--ink)"
-            : data
-              ? colorOf(data)
-              : "var(--line-strong)",
-          strokeWidth: selected ? 2 : 1.5,
-          strokeOpacity: selected ? 1 : 0.8,
-          strokeDasharray: data && isDashed(data) ? DASH : undefined,
+          stroke: color,
+          strokeWidth: active ? 3 : selected ? 2 : 1.5,
+          strokeOpacity: active || selected ? 1 : 0.8,
+          // A line in use reads as one solid lane, derived or not.
+          strokeDasharray: !active && data && isDashed(data) ? DASH : undefined,
         }}
       />
       {active && (
-        // A light that travels the line: something runs here right now.
+        // Beads of light run inside the lane, in the direction of travel.
         <path
           d={path}
           fill="none"
           pathLength={100}
           className="animate-line-flow"
           style={{
-            stroke: "var(--ink)",
-            strokeWidth: 2.5,
+            stroke: "var(--ground)",
+            strokeWidth: 1.5,
             strokeLinecap: "round",
-            strokeDasharray: "10 90",
+            strokeDasharray: ACTIVE_BEADS,
             pointerEvents: "none",
           }}
         />
