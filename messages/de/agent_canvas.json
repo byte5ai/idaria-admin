@@ -68,7 +68,8 @@
     "activity_title": "Jetzt aktiv",
     "activity_count": "{count, plural, =0 {Nichts läuft} one {# Vorgang läuft} other {# Vorgänge laufen}}",
     "activity_unavailable": "Status nicht verfügbar",
-    "activity_body": "Ein Licht läuft die Linie vom Kanal zum Orchestrator entlang, solange dort ein Prozess, eine Diskussion oder eine Routine läuft. Einzelne eingehende Nachrichten meldet die Instanz noch nicht live."
+    "activity_body": "Ein Licht läuft die Linie vom Kanal zum Orchestrator entlang, solange er dort eine Nachricht bearbeitet oder ein Prozess, eine Diskussion oder eine Routine läuft. Ruft er dabei ein Werkzeug auf, läuft das Licht weiter zum System; fragt er einen anderen Orchestrator, entlang der Konsultation. Inhalte zeigt die Zeichnung nie.",
+    "activity_no_turns": "Diese Instanz meldet einzelne Nachrichten nicht live. Sichtbar sind Prozesse, Diskussionen und Routinen."
   },
   "inspector": {
     "channel_type": "Kanaltyp",

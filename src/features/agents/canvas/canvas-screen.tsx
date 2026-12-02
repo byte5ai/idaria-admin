@@ -616,6 +616,7 @@ function CanvasBoard() {
             activity={{
               count: activity.activities.length,
               available: activity.available,
+              turns: activity.turnsAvailable,
             }}
             lookup={{
               graph,

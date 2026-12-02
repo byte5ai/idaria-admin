@@ -68,7 +68,8 @@
     "activity_title": "Active now",
     "activity_count": "{count, plural, =0 {Nothing is running} one {# run in progress} other {# runs in progress}}",
     "activity_unavailable": "Status not available",
-    "activity_body": "A light travels the line from the channel to the orchestrator while a process, a discussion or a routine runs there. The instance does not report single inbound messages live yet."
+    "activity_body": "A light travels the line from the channel to the orchestrator while it works on a message there, or while a process, a discussion or a routine runs. When it calls a tool, the light travels on to the system; when it asks another orchestrator, along the consultation. The drawing never shows content.",
+    "activity_no_turns": "This instance does not report single messages live. Processes, discussions and routines are shown."
   },
   "inspector": {
     "channel_type": "Channel type",
