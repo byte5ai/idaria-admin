@@ -245,5 +245,14 @@
     "conversations_hint": "Jede Auswahl wirkt sofort. Ohne Zuordnung landet ein Gespräch beim Standard.",
     "no_binding": "Ohne Zuordnung",
     "binding_of": "Zuordnung von {name}"
+  },
+  "dock": {
+    "label": "Testchats",
+    "window": "Testchat mit {name}",
+    "fold": "Testchats einklappen",
+    "unfold": "Testchats aufklappen",
+    "restart": "Neuer Chat",
+    "maximize": "Im Debug-Chat öffnen",
+    "close": "Testchat schließen"
   }
 }

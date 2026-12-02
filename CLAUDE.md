@@ -66,7 +66,7 @@ Dateien und Ordner kebab-case. Komponenten PascalCase, benannte Exporte; nur `pa
 | Dashboard | `/` | dashboard |
 | Orchestratoren | `/agents/orchestrators`, `/agents/orchestrators/[slug]` | orchestratoren, orchestrator-charakter, orchestrator-teams, orchestrator-werkzeuge |
 | Kanal-Routing | `/agents/channels` (`/agents/teams` leitet auf `/access/auth#teams`) | kanal-routing |
-| Canvas (Kanäle, Orchestratoren und Systeme als Zeichnung; Linien ziehen verbindet) | `/agents/canvas` | – (abgeleitet aus workflow-designer) |
+| Canvas (Kanäle, Orchestratoren und Systeme als Zeichnung; Linien ziehen verbindet; Testchats docken unten an, je Orchestrator ein Fenster) | `/agents/canvas` | – (abgeleitet aus workflow-designer) |
 | Plugins | `/capabilities/plugins`, `/capabilities/plugins/[id]`, `/capabilities/plugins/[id]/install` | plugins, plugin-detail, plugin-installation |
 | Builder | `/capabilities/builder`, `/capabilities/builder/[id]` | builder, builder-erweitert |
 | Skills (Ansichten Bibliothek und `?view=lifecycle`), MCP-Server | `/capabilities/skills`, `/capabilities/mcp` | skills, mcp-server |

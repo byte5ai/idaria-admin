@@ -245,5 +245,14 @@
     "conversations_hint": "Each choice takes effect at once. Without a binding a conversation goes to the default.",
     "no_binding": "No binding",
     "binding_of": "Binding of {name}"
+  },
+  "dock": {
+    "label": "Test chats",
+    "window": "Test chat with {name}",
+    "fold": "Fold test chats",
+    "unfold": "Unfold test chats",
+    "restart": "New chat",
+    "maximize": "Open in the debug chat",
+    "close": "Close test chat"
   }
 }

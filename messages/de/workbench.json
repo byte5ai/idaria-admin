@@ -72,7 +72,8 @@
     "send": "Senden",
     "steer": "Lenken",
     "keys": "Enter sendet · Shift+Enter neue Zeile",
-    "reset": "⌘⇧K Chat zurücksetzen"
+    "reset": "⌘⇧K Chat zurücksetzen",
+    "reset_plain": "Chat zurücksetzen"
   },
   "steer": {
     "hint": "Tippen lenkt diesen Turn, die Nachricht greift beim nächsten Schritt. Oder stoppen.",
