@@ -2,12 +2,10 @@
 
 import {
   addEdge,
-  applyEdgeChanges,
-  applyNodeChanges,
   type Connection,
   type Edge,
-  type EdgeChange,
-  type NodeChange,
+  EdgeChangeset,
+  type NodeChangeset,
   ReactFlowProvider,
 } from "@xyflow/react";
 import { useRouter } from "next/navigation";
@@ -257,19 +255,17 @@ function Designer({ id }: { id: string }) {
     ];
   }, [edges, selection.edge, stepNodes, t]);
 
-  const onNodesChange = useCallback((changes: NodeChange<CanvasNode>[]) => {
-    setNodes((current) => applyNodeChanges(changes, current));
+  const onNodesChange = useCallback((changes: NodeChangeset<CanvasNode>) => {
+    setNodes((current) => changes.applyTo(current));
   }, []);
 
-  const onEdgesChange = useCallback((changes: EdgeChange[]) => {
-    setEdges((current) =>
-      applyEdgeChanges(
-        changes.filter(
-          (change) => change.type === "add" || change.id !== "__entry",
-        ),
-        current,
-      ),
+  const onEdgesChange = useCallback((changes: EdgeChangeset) => {
+    const kept = new EdgeChangeset(
+      changes
+        .toArray()
+        .filter((change) => change.type === "add" || change.id !== "__entry"),
     );
+    setEdges((current) => kept.applyTo(current));
   }, []);
 
   const onConnect = useCallback((connection: Connection) => {
