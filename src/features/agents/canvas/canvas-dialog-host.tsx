@@ -219,6 +219,7 @@ export function CanvasDialogHost({
       {dialogAgent && dialog?.kind === "permissions" && (
         <CanvasPermissionsModal
           agent={dialogAgent}
+          errorText={errorText}
           onSaved={actions.reloadAll}
           onClose={() => {
             actions.close();
