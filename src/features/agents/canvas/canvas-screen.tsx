@@ -1,10 +1,9 @@
 "use client";
 
 import {
-  applyNodeChanges,
   type Connection,
-  type EdgeChange,
-  type NodeChange,
+  type EdgeChangeset,
+  type NodeChangeset,
   ReactFlowProvider,
   useReactFlow,
 } from "@xyflow/react";
@@ -100,6 +99,7 @@ import {
   ActiveEdgesContext,
   AgentCanvas,
   type CanvasEdge,
+  FIT_VIEW_PADDING,
   toFlowEdge,
 } from "./canvas-view";
 import { useCanvasActivity } from "./use-canvas-activity";
@@ -300,13 +300,13 @@ function CanvasBoard() {
   );
 
   const onNodesChange = useCallback(
-    (changes: NodeChange<CanvasNode>[]) =>
-      setNodes((current) => applyNodeChanges(changes, current)),
+    (changes: NodeChangeset<CanvasNode>) =>
+      setNodes((current) => changes.applyTo(current)),
     [],
   );
 
-  const onEdgesChange = useCallback((changes: EdgeChange<CanvasEdge>[]) => {
-    for (const change of changes) {
+  const onEdgesChange = useCallback((changes: EdgeChangeset<CanvasEdge>) => {
+    for (const change of changes.toArray()) {
       if (change.type !== "select") continue;
       setSelectedEdge((current) =>
         change.selected ? change.id : current === change.id ? null : current,
@@ -333,7 +333,7 @@ function CanvasBoard() {
     setNodes((current) => flowNodes(drawn, current, none, expanded));
     // After the nodes moved: fit what is there now.
     requestAnimationFrame(
-      () => void flow.fitView({ padding: 0.12, maxZoom: 1 }),
+      () => void flow.fitView({ padding: FIT_VIEW_PADDING, maxZoom: 1 }),
     );
   }
 
@@ -385,7 +385,12 @@ function CanvasBoard() {
   /** After something new appeared: show all of it. */
   function fitSoon() {
     requestAnimationFrame(
-      () => void flow.fitView({ padding: 0.12, maxZoom: 1, duration: 300 }),
+      () =>
+        void flow.fitView({
+          padding: FIT_VIEW_PADDING,
+          maxZoom: 1,
+          duration: 300,
+        }),
     );
   }
 

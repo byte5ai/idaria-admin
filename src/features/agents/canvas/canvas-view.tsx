@@ -169,6 +169,12 @@ function LinkEdge({
 
 const EDGE_TYPES = { link: LinkEdge };
 
+/**
+ * Room around the graph when it is fitted into view. xyflow 13 reads a bare
+ * number as pixels; 5% is what the old `0.12` (legacy units) amounted to.
+ */
+export const FIT_VIEW_PADDING = "5%";
+
 const ARROW = {
   type: MarkerType.ArrowClosed,
   color: KIND_COLOR.consultation,
@@ -226,6 +232,9 @@ export function AgentCanvas({
         nodeTypes={NODE_TYPES}
         edgeTypes={EDGE_TYPES}
         proOptions={{ hideAttribution: true }}
+        // xyflow 13 follows the OS colour scheme by default and would paint
+        // its dark background over ours; the app themes the canvas itself.
+        forceColorMode="light"
         minZoom={0.3}
         maxZoom={1.5}
         deleteKeyCode={null}
@@ -233,7 +242,7 @@ export function AgentCanvas({
         multiSelectionKeyCode={null}
         selectionKeyCode={null}
         fitView
-        fitViewOptions={{ padding: 0.12, maxZoom: 1 }}
+        fitViewOptions={{ padding: FIT_VIEW_PADDING, maxZoom: 1 }}
         {...props}
       />
     </div>

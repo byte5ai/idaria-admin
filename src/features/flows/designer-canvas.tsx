@@ -270,6 +270,9 @@ export function WorkflowCanvas(
           nodeTypes={NODE_TYPES}
           edgeTypes={EDGE_TYPES}
           proOptions={{ hideAttribution: true }}
+          // xyflow 13 follows the OS colour scheme by default and would paint
+          // its dark background over ours; the app themes the canvas itself.
+          forceColorMode="light"
           minZoom={0.4}
           maxZoom={1.5}
           deleteKeyCode={null}
