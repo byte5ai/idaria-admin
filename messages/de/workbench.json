@@ -31,37 +31,37 @@
     "announce_failed": "{title}: Antwort fehlgeschlagen"
   },
   "orchestrator": {
-    "label": "Orchestrator für den ersten Turn",
+    "label": "Agent für den ersten Turn",
     "pinned": "angeheftet an",
-    "pinned_hint": "Die Sitzung ist angeheftet. Umhängen geht über Orchestrator, Drain.",
+    "pinned_hint": "Die Sitzung ist angeheftet. Umhängen geht über „Sitzungen leeren“ beim Agenten.",
     "default": "Standard",
-    "unavailable": "Orchestrator-Liste nicht verfügbar.",
-    "only": "Orchestrator",
-    "only_hint": "Das ist der einzige Orchestrator, der dir hier zur Verfügung steht.",
-    "choose": "Orchestrator wählen",
-    "none": "Hier steht dir kein Orchestrator zur Verfügung.",
-    "open_list": "Orchestratoren öffnen",
+    "unavailable": "Agentenliste nicht verfügbar.",
+    "only": "Agent",
+    "only_hint": "Das ist der einzige Agent, der dir hier zur Verfügung steht.",
+    "choose": "Agent wählen",
+    "none": "Hier steht dir kein Agent zur Verfügung.",
+    "open_list": "Agenten öffnen",
     "notice": {
-      "no_agent": "Hier ist dir kein Orchestrator zugeordnet. Bitte einen Admin, einen freizugeben.",
-      "agent_not_available": "Der Standard-Orchestrator steht dir hier nicht zur Verfügung.",
-      "agent_disabled": "Der Standard-Orchestrator ist ausgeschaltet.",
-      "agent_deleted": "Der Standard-Orchestrator existiert nicht mehr.",
-      "generic": "Hier gibt es keinen Standard-Orchestrator. Wähle einen, um zu starten."
+      "no_agent": "Hier ist dir kein Agent zugeordnet. Bitte einen Admin, einen freizugeben.",
+      "agent_not_available": "Der Standard-Ansprechpartner steht dir hier nicht zur Verfügung.",
+      "agent_disabled": "Der Standard-Ansprechpartner ist ausgeschaltet.",
+      "agent_deleted": "Der Standard-Ansprechpartner existiert nicht mehr.",
+      "generic": "Hier gibt es keinen Standard-Ansprechpartner. Wähle einen, um zu starten."
     },
-    "pinned_unknown": "Der Orchestrator dieser Sitzung ist noch nicht bekannt; er erscheint mit der nächsten Antwort."
+    "pinned_unknown": "Der Agent dieser Sitzung ist noch nicht bekannt; er erscheint mit der nächsten Antwort."
   },
   "recovery": {
-    "none_title": "Es läuft kein Orchestrator",
-    "none_body": "Noch ist keinem Orchestrator ein LLM-Anbieter zugeordnet, daher kann kein Agent antworten.",
+    "none_title": "Es läuft kein Agent",
+    "none_body": "Noch ist der Agentenlaufzeit kein LLM-Anbieter zugeordnet, daher kann kein Agent antworten.",
     "open_llm": "LLM-Zugang öffnen",
-    "unavailable_title": "Der Orchestrator dieser Sitzung ist nicht mehr verfügbar",
+    "unavailable_title": "Der Agent dieser Sitzung ist nicht mehr verfügbar",
     "unavailable_body": "<slug></slug> wurde gelöscht oder deaktiviert. Wie soll diese Sitzung weiterlaufen?",
     "rebind": "An Standard neu binden",
     "delete_body": "Die Sitzung wird gelöscht. Das lässt sich nicht rückgängig machen.",
-    "replaced_body": "<slug></slug> ist jetzt ein anderer Orchestrator. Der, mit dem diese Sitzung begonnen wurde, wurde gelöscht, deshalb erreicht sie ihn nicht mehr. Neu binden oder löschen."
+    "replaced_body": "<slug></slug> ist jetzt ein anderer Agent. Der, mit dem diese Sitzung begonnen wurde, wurde gelöscht, deshalb erreicht sie ihn nicht mehr. Neu binden oder löschen."
   },
   "empty": {
-    "title": "Stell dem Orchestrator eine Frage. Die Antwort kommt live, mit allen Tool-Aufrufen.",
+    "title": "Stell dem Agenten eine Frage. Die Antwort kommt live, mit allen Tool-Aufrufen.",
     "hint": "Enter sendet, Shift+Enter macht eine neue Zeile."
   },
   "composer": {
@@ -99,8 +99,8 @@
     "aborted": "Abgebrochen.",
     "proxy": "Proxy-Fehler (HTTP {status}). Prüf die Middleware-Logs.",
     "upstream_page": "Der Server hat statt einer Antwort eine Fehlerseite geliefert (HTTP 500). Der Fehler liegt serverseitig, prüf die Middleware-Logs.",
-    "agent_unavailable": "Der Orchestrator dieser Sitzung ist nicht mehr aktiv.",
-    "no_agents_active": "Es läuft noch kein Orchestrator. Ordne unter LLM-Zugang einen Anbieter zu und versuche es erneut.",
+    "agent_unavailable": "Der Agent dieser Sitzung ist nicht mehr aktiv.",
+    "no_agents_active": "Es läuft noch kein Agent. Ordne unter LLM-Zugang einen Anbieter zu und versuche es erneut.",
     "provider_generic": "Beim Zugriff auf den KI-Anbieter ist etwas schiefgelaufen. Bitte versuch es erneut.",
     "provider_auth": "Der KI-Anbieter hat den hinterlegten API-Schlüssel abgelehnt. Prüfe ihn unter LLM-Zugang und hinterlege gegebenenfalls einen neuen.",
     "provider_rate_limit": "Der KI-Anbieter bremst gerade die Anfragen. Kurz warten und erneut versuchen, an den Einstellungen muss nichts geändert werden.",

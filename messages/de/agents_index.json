@@ -7,11 +7,11 @@
   },
   "default_entry": {
     "title": "Standard pro Person und Kanal",
-    "help": "Wer welchen Orchestrator erreicht, wenn er keinen anspricht. Die genaueste Zeile gewinnt: Person und Kanal, dann Person, dann Kanal, dann die ganze Instanz. Eingetragen werden kann nur, wer dort verfügbar ist; „aus“ antwortet stattdessen mit einem Systemhinweis. Die Instanz-Zeile setzt der Standard oben, sie wird nie entfernt.",
+    "help": "Wer welchen Agenten erreicht, wenn er keinen anspricht. Die genaueste Zeile gewinnt: Person und Kanal, dann Person, dann Kanal, dann die ganze Instanz. Eingetragen werden kann nur, wer dort verfügbar ist; „aus“ antwortet stattdessen mit einem Systemhinweis. Die Instanz-Zeile setzt der Standard oben, sie wird nie entfernt.",
     "load_error": "Die Standard-Tabelle konnte nicht geladen werden.",
     "col_who": "Wer",
     "col_channel": "Kanal",
-    "col_agent": "Orchestrator",
+    "col_agent": "Agent",
     "everyone": "Alle",
     "every_channel": "Jeder Kanal",
     "off": "aus (Systemhinweis)",
@@ -22,18 +22,18 @@
     "remove_body": "Danach gilt für diese Nachrichten die nächstallgemeinere Zeile.",
     "field_who": "Person (E-Mail)",
     "field_channel": "Kanal",
-    "field_agent": "Orchestrator",
+    "field_agent": "Agent",
     "save": "Zeile speichern",
-    "instance_refused": "Dieser Orchestrator kann nicht Standard sein: Er muss aktiv und für alle in jedem Kanal verfügbar sein.",
+    "instance_refused": "Dieser Agent kann nicht Standard sein: Er muss aktiv und für alle in jedem Kanal verfügbar sein.",
     "refusal": {
-      "agent_deleted": "Dieser Orchestrator wurde gelöscht.",
-      "agent_disabled": "Dieser Orchestrator ist deaktiviert.",
+      "agent_deleted": "Dieser Agent wurde gelöscht.",
+      "agent_disabled": "Dieser Agent ist deaktiviert.",
       "archetype_not_default": "Diese Art von Agent kann nie Standard sein.",
-      "agent_not_available_in_every_channel": "Dieser Orchestrator ist nicht in jedem Kanal verfügbar. Wähle einen Kanal oder ändere seine Verfügbarkeit.",
-      "agent_not_available_in_channel": "Dieser Orchestrator ist in diesem Kanal nicht verfügbar.",
-      "agent_not_available_to_everyone": "Dieser Orchestrator ist nicht für alle verfügbar. Nenne eine Person oder ändere seine Verfügbarkeit.",
-      "agent_not_available_to_user": "Dieser Orchestrator ist für diese Person nicht verfügbar.",
-      "default_agent_base_only": "Der Standard für die ganze Instanz nutzt nur die Basis-Module. Dieser Orchestrator hat zugewiesene Plugins, Fähigkeiten oder MCP-Tools; nimm sie ihm zuerst weg oder wähle einen ohne."
+      "agent_not_available_in_every_channel": "Dieser Agent ist nicht in jedem Kanal verfügbar. Wähle einen Kanal oder ändere seine Verfügbarkeit.",
+      "agent_not_available_in_channel": "Dieser Agent ist in diesem Kanal nicht verfügbar.",
+      "agent_not_available_to_everyone": "Dieser Agent ist nicht für alle verfügbar. Nenne eine Person oder ändere seine Verfügbarkeit.",
+      "agent_not_available_to_user": "Dieser Agent ist für diese Person nicht verfügbar.",
+      "default_agent_base_only": "Der Standard für die ganze Instanz nutzt nur die Basis-Module. Dieser Agent hat zugewiesene Plugins, Fähigkeiten oder MCP-Tools; nimm sie ihm zuerst weg oder wähle einen ohne."
     }
   },
   "execution": {
@@ -120,15 +120,15 @@
     "bots_not_released": "Entfernt. Seine eigenen Bots ({bots}) wurden nicht angehalten, weil ihr Kanal-Plugin nicht aktiv ist. Es hat ihre Tokens womöglich noch: Widerrufe sie auf der Plattform."
   },
   "first_run": {
-    "title": "Richte deinen ersten Orchestrator ein",
+    "title": "Richte deinen ersten Agenten ein",
     "body": "Gib ihm einen Namen und wähle die Fähigkeiten, die er bekommt. Nichts ist vorausgewählt, und keine zu wählen ist in Ordnung. Fähigkeiten kannst du später freigeben.",
     "load_error": "Die Ersteinrichtung konnte nicht geladen werden",
     "name": "Name",
     "description": "Beschreibung",
     "capabilities": "Fähigkeiten",
-    "capabilities_hint": "Jede Fähigkeit gibt dem Orchestrator Zugriff auf ein System oder Werkzeug. Gib nur frei, was er braucht.",
+    "capabilities_hint": "Jede Fähigkeit gibt dem Agenten Zugriff auf ein System oder Werkzeug. Gib nur frei, was er braucht.",
     "capabilities_empty": "Es ist noch kein Fähigkeits-Plugin installiert. Installiere eines unter Plugins und gib es danach frei.",
-    "submit": "Orchestrator anlegen",
+    "submit": "Agent anlegen",
     "rename_hint": "Der Slug wird aus dem Namen gebildet, ein anderer Name ergibt also einen anderen Slug."
   },
   "archetype": {
@@ -190,7 +190,7 @@
     "engine_link": "Beheben"
   },
   "availability": {
-    "legend": "Wer diesen Orchestrator erreichen kann",
+    "legend": "Wer diesen Agenten erreichen kann",
     "everyone": "Alle",
     "principals_hint": "Oder nur diese Personen und Rollen:",
     "principal": "Person oder Rolle",
@@ -201,7 +201,7 @@
     "restrict_channels": "Nur in bestimmten Kanälen",
     "channels": "Kanäle, durch Komma getrennt",
     "channels_placeholder": "teams, web",
-    "reaches_nobody": "So erreicht niemand diesen Orchestrator."
+    "reaches_nobody": "So erreicht niemand diesen Agenten."
   },
   "template": {
     "source": "Ausgangspunkt",
@@ -230,7 +230,7 @@
     "step": {
       "create": "Entwurf anlegen",
       "identity": "Identität",
-      "availability": "Erreichbarkeit",
+      "availability": "Verfügbarkeit",
       "grants": "Fähigkeiten",
       "enable": "Aktivieren"
     },
@@ -241,7 +241,7 @@
     "open_draft": "Entwurf öffnen",
     "delete_draft": "Entwurf löschen",
     "delete_draft_title": "Entwurf „{slug}“ löschen?",
-    "delete_draft_body": "Der halb angelegte Orchestrator geht außer Dienst und landet unter „Gelöschte Agenten“.",
+    "delete_draft_body": "Der halb angelegte Agent geht außer Dienst und landet unter „Gelöschte Agenten“.",
     "close": "Schließen"
   }
 }

@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "LLM-Zugang",
-    "description": "Gib Orchestrator und Plugins ein Modell: per API-Key mit Zuordnung pro Plugin oder per Hersteller-Abo.",
+    "description": "Gib den Agenten und Plugins ein Modell: per API-Key mit Zuordnung pro Plugin oder per Hersteller-Abo.",
     "tab_keys": "API-Keys",
     "tab_subscriptions": "Abonnements"
   },
@@ -42,7 +42,7 @@
     "tool_less": "ohne Tools",
     "reason": "Grund: <code>{reason}</code>",
     "cooldown": "Fallback aktiv, erneuter Versuch {time}",
-    "cooldown_reason": "Der Provider ist gerade ausgefallen ({reason}). Agents mit Fallback überspringen ihn bis dahin.",
+    "cooldown_reason": "Der Provider ist gerade ausgefallen ({reason}). Agenten mit Fallback überspringen ihn bis dahin.",
     "help": "Was bedeutet das?",
     "unverified_forbidden": "Der Provider hat abgelehnt (HTTP 403), meist eine Regions- oder Org-Sperre, kein falscher Key.",
     "unverified_non_json_response": "Kein JSON vom Provider, oft eine Proxy- oder Portalseite statt der API.",
@@ -67,7 +67,7 @@
     "change_key": "Key ändern",
     "remove_key": "Key entfernen",
     "remove_title": "Key für {provider} entfernen?",
-    "remove_body": "Zugeordnete Agents funktionieren erst mit einem neuen Key wieder.",
+    "remove_body": "Zugeordnete Agenten funktionieren erst mit einem neuen Key wieder.",
     "key_actions": "Key ändern oder entfernen",
     "more_actions": "Weitere Aktionen",
     "key_label": "API-Key für {provider}",
@@ -135,7 +135,7 @@
     "explainer_body": "Ein API-Key rechnet pro Token ab. Eine Abo-CLI läuft über deinen bestehenden Tarif: Du meldest dich einmal mit dem offiziellen Tool an, idaria nutzt diese Sitzung weiter.",
     "explainer_single": "Abo-Guthaben gehört einem einzelnen Operator und lässt sich nicht teilen. Für ein geteiltes Gateway nimm einen API-Key.",
     "explainer_verifier": "Auf dem Abo-Pfad prüft der Antwort-Verifier nicht. Alles andere funktioniert wie gewohnt.",
-    "assign_link": "Nach der Anmeldung den Orchestrator unter API-Keys zuordnen. Automatisch, wenn kein anderer Provider konfiguriert ist",
+    "assign_link": "Nach der Anmeldung die Agentenlaufzeit unter API-Keys zuordnen. Automatisch, wenn kein anderer Provider konfiguriert ist",
     "pane": "Erkannte CLIs",
     "recheck": "Erneut prüfen",
     "rechecking": "Prüft",

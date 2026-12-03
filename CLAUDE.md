@@ -56,7 +56,7 @@ Dateien und Ordner kebab-case. Komponenten PascalCase, benannte Exporte; nur `pa
 - Ein Namespace pro Datei: `messages/de/plugins.json` und `messages/en/plugins.json`, immer beide. `useTranslations("plugins")`.
 - Schlüssel: `kategorie.inhalt` in snake_case, Kategorie im Singular (`button.save`, `title.privacy_shield`, `status.not_configured`). Generisches kommt in den Namespace `global`.
 - Englisch: sinngemäß, gleicher Ton. Bei Fachbegriffen hilft `web-ui/messages/en.json` aus dem Core bis Tag `v0.245.1`.
-- Die neue Benennung aus dem Design gilt (Orchestrator, Nachweise, Pflege, Freigaben …).
+- Begriffe nach `docs/terminology.md` im Core; die Terminologie geht vor Board-Text (Agent statt Orchestrator, Standard-Ansprechpartner, Agentenlaufzeit, Verfügbarkeit …). Sonst gilt die neue Benennung aus dem Design (Nachweise, Pflege, Freigaben …).
 
 ## Routen
 
@@ -64,9 +64,9 @@ Dateien und Ordner kebab-case. Komponenten PascalCase, benannte Exporte; nur `pa
 |---|---|---|
 | Anmelden / Ersteinrichtung | `/login`, `/setup` | login, setup |
 | Dashboard | `/` | dashboard |
-| Orchestratoren | `/agents/orchestrators`, `/agents/orchestrators/[slug]` | orchestratoren, orchestrator-charakter, orchestrator-teams, orchestrator-werkzeuge |
+| Alle Agenten | `/agents/orchestrators`, `/agents/orchestrators/[slug]` | orchestratoren, orchestrator-charakter, orchestrator-teams, orchestrator-werkzeuge |
 | Kanal-Routing | `/agents/channels` (`/agents/teams` leitet auf `/access/auth#teams`) | kanal-routing |
-| Canvas (Kanäle, Orchestratoren und Systeme als Zeichnung; Linien ziehen verbindet; Testchats docken unten an, je Orchestrator ein Fenster) | `/agents/canvas` | – (abgeleitet aus workflow-designer) |
+| Canvas (Kanäle, Agenten und Systeme als Zeichnung; Linien ziehen verbindet; Testchats docken unten an, je Agent ein Fenster) | `/agents/canvas` | – (abgeleitet aus workflow-designer) |
 | Plugins | `/capabilities/plugins`, `/capabilities/plugins/[id]`, `/capabilities/plugins/[id]/install` | plugins, plugin-detail, plugin-installation |
 | Builder | `/capabilities/builder`, `/capabilities/builder/[id]` | builder, builder-erweitert |
 | Skills (Ansichten Bibliothek und `?view=lifecycle`), MCP-Server | `/capabilities/skills`, `/capabilities/mcp` | skills, mcp-server |

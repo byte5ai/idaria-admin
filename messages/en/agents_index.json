@@ -7,11 +7,11 @@
   },
   "default_entry": {
     "title": "Default per person and channel",
-    "help": "Who reaches which orchestrator when they address none. The most specific row wins: person and channel, then person, then channel, then the whole instance. Only an orchestrator available there can be named; “off” answers with a system notice instead. The instance row is set by the default above and is never removed.",
+    "help": "Who reaches which agent when they address none. The most specific row wins: person and channel, then person, then channel, then the whole instance. Only an agent available there can be named; “off” answers with a system notice instead. The instance row is set by the default above and is never removed.",
     "load_error": "The default table could not be loaded.",
     "col_who": "Who",
     "col_channel": "Channel",
-    "col_agent": "Orchestrator",
+    "col_agent": "Agent",
     "everyone": "Everyone",
     "every_channel": "Every channel",
     "off": "off (system notice)",
@@ -22,18 +22,18 @@
     "remove_body": "These messages then follow the next more general row.",
     "field_who": "Person (e-mail)",
     "field_channel": "Channel",
-    "field_agent": "Orchestrator",
+    "field_agent": "Agent",
     "save": "Save row",
-    "instance_refused": "This orchestrator cannot be the default: it must be enabled and available to everyone in every channel.",
+    "instance_refused": "This agent cannot be the default: it must be enabled and available to everyone in every channel.",
     "refusal": {
-      "agent_deleted": "This orchestrator was deleted.",
-      "agent_disabled": "This orchestrator is disabled.",
+      "agent_deleted": "This agent was deleted.",
+      "agent_disabled": "This agent is disabled.",
       "archetype_not_default": "This kind of agent can never be the default.",
-      "agent_not_available_in_every_channel": "This orchestrator is not available in every channel. Pick a channel or change its availability.",
-      "agent_not_available_in_channel": "This orchestrator is not available in that channel.",
-      "agent_not_available_to_everyone": "This orchestrator is not available to everyone. Name a person or change its availability.",
-      "agent_not_available_to_user": "This orchestrator is not available to that person.",
-      "default_agent_base_only": "The instance-wide default uses the base modules only. This orchestrator has assigned plugins, capabilities or MCP tools; remove them first or pick one without."
+      "agent_not_available_in_every_channel": "This agent is not available in every channel. Pick a channel or change its availability.",
+      "agent_not_available_in_channel": "This agent is not available in that channel.",
+      "agent_not_available_to_everyone": "This agent is not available to everyone. Name a person or change its availability.",
+      "agent_not_available_to_user": "This agent is not available to that person.",
+      "default_agent_base_only": "The instance-wide default uses the base modules only. This agent has assigned plugins, capabilities or MCP tools; remove them first or pick one without."
     }
   },
   "execution": {
@@ -120,15 +120,15 @@
     "bots_not_released": "Removed. Its own bots ({bots}) were not stopped because their channel plugin is not active. It may still hold their tokens: revoke them on the platform."
   },
   "first_run": {
-    "title": "Set up your first orchestrator",
+    "title": "Set up your first agent",
     "body": "Give it a name and choose the capabilities it gets. Nothing is preselected, and choosing none is fine. You can grant capabilities later.",
     "load_error": "The first-run setup could not be loaded",
     "name": "Name",
     "description": "Description",
     "capabilities": "Capabilities",
-    "capabilities_hint": "Each capability gives the orchestrator access to one system or tool. Grant only what it needs.",
+    "capabilities_hint": "Each capability gives the agent access to one system or tool. Grant only what it needs.",
     "capabilities_empty": "No capability plugin is installed yet. Install one under Plugins and grant it afterwards.",
-    "submit": "Create orchestrator",
+    "submit": "Create agent",
     "rename_hint": "The slug is derived from the name, so a different name gives a different slug."
   },
   "archetype": {
@@ -190,7 +190,7 @@
     "engine_link": "Repair"
   },
   "availability": {
-    "legend": "Who can reach this orchestrator",
+    "legend": "Who can reach this agent",
     "everyone": "Everyone",
     "principals_hint": "Or only these people and roles:",
     "principal": "Person or role",
@@ -201,7 +201,7 @@
     "restrict_channels": "Only in some channels",
     "channels": "Channels, comma-separated",
     "channels_placeholder": "teams, web",
-    "reaches_nobody": "Nobody can reach this orchestrator like this."
+    "reaches_nobody": "Nobody can reach this agent like this."
   },
   "template": {
     "source": "Start from",
@@ -241,7 +241,7 @@
     "open_draft": "Open draft",
     "delete_draft": "Delete draft",
     "delete_draft_title": "Delete the draft “{slug}”?",
-    "delete_draft_body": "The half-created orchestrator goes out of service and moves to “Deleted agents”.",
+    "delete_draft_body": "The half-created agent goes out of service and moves to “Deleted agents”.",
     "close": "Close"
   }
 }

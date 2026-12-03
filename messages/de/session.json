@@ -26,27 +26,27 @@
   },
   "readiness": {
     "no_llm_access": {
-      "title": "Orchestratoren antworten gerade nicht.",
+      "title": "Agenten antworten gerade nicht.",
       "body": "Kein LLM-Zugang eingerichtet. Chats und Routinen laufen erst, wenn ein Provider verbunden ist.",
       "action": "LLM-Zugang einrichten"
     },
     "no_assignment": {
-      "title": "Orchestratoren antworten gerade nicht.",
-      "body": "Zugang da, aber der Orchestrator ist keinem Provider zugeordnet.",
+      "title": "Agenten antworten gerade nicht.",
+      "body": "Zugang da, aber die Agentenlaufzeit ist keinem Provider zugeordnet.",
       "action": "LLM-Zugang öffnen"
     },
     "unknown": {
-      "title": "Orchestratoren antworten gerade nicht.",
+      "title": "Agenten antworten gerade nicht.",
       "body": "Zugang und Zuordnung stehen, die Laufzeit antwortet trotzdem nicht.",
       "action": "LLM-Zugang öffnen"
     },
     "unreachable": {
-      "title": "Orchestratoren antworten gerade nicht.",
+      "title": "Agenten antworten gerade nicht.",
       "body": "Die Middleware ist nicht erreichbar.",
       "action": "Update öffnen"
     },
     "database_unavailable": {
-      "title": "Orchestratoren antworten gerade nicht.",
+      "title": "Agenten antworten gerade nicht.",
       "body": "Die Datenbank ist nicht erreichbar.",
       "action": "Plattform öffnen"
     }

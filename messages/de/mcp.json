@@ -224,7 +224,7 @@
   "grant": {
     "title": "Tools freigeben",
     "description": "Ohne Freigabe ist ein Server nicht nutzbar.",
-    "orchestrator": "Orchestrator",
+    "orchestrator": "Agent",
     "pick_server": "Aktivierten Server wählen",
     "pick_hint": "Wähle einen Server, um seine Tools freizugeben.",
     "no_tools": "Dieser Server hat noch keine Tools. Führe zuerst Discover aus.",
@@ -236,7 +236,7 @@
     "receipt_skipped": "{count, plural, one {# Tool übersprungen} other {# Tools übersprungen}}",
     "receipt_failed": "{count, plural, one {# Tool fehlgeschlagen} other {# Tools fehlgeschlagen}}",
     "matrix_title": "Freigabe-Matrix",
-    "kind_agent": "Orchestrator",
+    "kind_agent": "Agent",
     "kind_subagent": "Sub-Agent",
     "kind_skill": "Skill",
     "kind_plugin": "Plugin",
@@ -286,7 +286,7 @@
     "failed": "fehlgeschlagen",
     "unresolved": "nicht aufgelöst",
     "duration_value": "{ms} ms",
-    "kind_agent": "Orchestrator",
+    "kind_agent": "Agent",
     "kind_subagent": "Sub-Agent",
     "kind_skill": "Skill",
     "kind_plugin": "Plugin",
@@ -297,7 +297,7 @@
     "unmask_title": "{name} unmaskiert schalten?",
     "unmask_text": "Tool-Ergebnisse umgehen dann den Privacy Shield, personenbezogene Daten sind sichtbar.",
     "delete_title": "{name} löschen?",
-    "delete_text": "Server und alle Freigaben löschen? Agents verlieren die Tools sofort.",
+    "delete_text": "Server und alle Freigaben löschen? Agenten verlieren die Tools sofort.",
     "delete_acknowledge": "Ich verstehe, dass sich das nicht rückgängig machen lässt.",
     "remove_registry_title": "Registry {name} entfernen?",
     "remove_registry_text": "Bereits importierte Server bleiben bestehen.",
@@ -316,7 +316,7 @@
     "auth_status_failed": "Der Autorisierungsstatus ist nicht verfügbar.",
     "config_failed": "Die Konfiguration ist nicht verfügbar.",
     "registries_failed": "Die Registries sind nicht verfügbar.",
-    "orchestrators_failed": "Die Orchestrator-Liste ist nicht verfügbar.",
+    "orchestrators_failed": "Die Agentenliste ist nicht verfügbar.",
     "grants_failed": "Die Freigaben sind nicht verfügbar.",
     "plugins_failed": "Der Plugin-Zugriff ist nicht verfügbar.",
     "bindings_failed": "Die Bindungen sind nicht verfügbar.",
@@ -324,7 +324,7 @@
   },
   "error_code": {
     "multi_orchestrator_unavailable": {
-      "what": "MCP-Server sind gerade nicht verfügbar, weil kein Orchestrator läuft.",
+      "what": "MCP-Server sind gerade nicht verfügbar, weil die Agentenlaufzeit nicht läuft.",
       "next": "Richte den LLM-Zugang ein. Danach steht dieser Bereich wieder bereit.",
       "action": "LLM-Zugang einrichten"
     },
@@ -361,7 +361,7 @@
       "next": "Führe Discover erneut aus."
     },
     "orchestrator_not_found": {
-      "what": "Diesen Orchestrator gibt es nicht mehr.",
+      "what": "Diesen Agenten gibt es nicht mehr.",
       "next": "Lade die Seite neu."
     },
     "grant_not_found": {

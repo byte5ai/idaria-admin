@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Nutzung und Kosten",
-    "description": "Tokens und Kosten aller LLM-Aufrufe: Orchestrator, Sub-Agents, Builder, Plugins und Hintergrundaufgaben. Das Hauptbuch führt USD; die Euro-Ansicht rechnet zum EZB-Kurs um.",
+    "description": "Tokens und Kosten aller LLM-Aufrufe: Agenten, Sub-Agents, Builder, Plugins und Hintergrundaufgaben. Das Hauptbuch führt USD; die Euro-Ansicht rechnet zum EZB-Kurs um.",
     "range": "Zeitraum"
   },
   "situation": {

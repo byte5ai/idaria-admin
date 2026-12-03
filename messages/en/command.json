@@ -6,14 +6,14 @@
   },
   "section": {
     "destinations": "Destinations",
-    "orchestrators": "Orchestrators",
+    "orchestrators": "Agents",
     "plugins": "Plugins",
     "flows": "Workflows and routines",
     "actions": "Actions"
   },
   "kind": {
     "destination": "Destination",
-    "orchestrator": "Orchestrator",
+    "orchestrator": "Agent",
     "plugin": "Plugin",
     "workflow": "Workflow",
     "routine": "Routine",
@@ -25,8 +25,8 @@
     "installed": "installed"
   },
   "action": {
-    "create_orchestrator": "Create orchestrator",
-    "test_routing": "Test routing: which orchestrator gets …"
+    "create_orchestrator": "Create agent",
+    "test_routing": "Test routing: which agent gets …"
   },
   "source_unavailable": "Status not available",
   "empty": "Nothing found for “{query}”.",

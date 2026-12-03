@@ -102,7 +102,7 @@
     "add_agent": "Agent step",
     "add_human": "Human step",
     "agent": "Agent",
-    "agent_hint": "The orchestrator that runs this step.",
+    "agent_hint": "The agent that runs this step.",
     "agent_pick": "Choose agent",
     "channel": "Channel",
     "deadline": "Deadline",

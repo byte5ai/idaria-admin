@@ -2,7 +2,7 @@
   "page": {
     "section": "Abläufe",
     "title": "Trigger",
-    "description": "Jeder Hook, Weckruf und Timer jedes Agents, Routinen, Zeitpläne aus dem Agent Builder und Batch-Jobs, jeweils mit Zweck, Frist und bisherigen Kosten. Pausiere, setze fort oder beende jeden einzeln; der Ausführungs-Notschalter stoppt alle auf einmal."
+    "description": "Jeder Hook, Weckruf und Timer jedes Agenten, Routinen, Zeitpläne aus dem Agent Builder und Batch-Jobs, jeweils mit Zweck, Frist und bisherigen Kosten. Pausiere, setze fort oder beende jeden einzeln; der Ausführungs-Notschalter stoppt alle auf einmal."
   },
   "situation": {
     "count": "{count, plural, =0 {Kein Trigger aktiv.} one {# Trigger.} other {# Trigger.}}",
@@ -19,7 +19,7 @@
     "caps": "Obergrenzen: {agent} pro Agent und Monat, {trigger} pro Trigger, {firing} pro Auslösung."
   },
   "table": {
-    "title": "Was Agents ungefragt tun",
+    "title": "Was Agenten ungefragt tun",
     "agent": "Agent",
     "purpose": "Zweck",
     "when": "Wann",

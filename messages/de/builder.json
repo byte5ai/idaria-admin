@@ -9,7 +9,7 @@
   },
   "list": {
     "title": "Builder",
-    "description": "Eigene Agents und Plugins ohne Code bauen. Entwürfe bleiben in deinem Arbeitsbereich, bis du sie veröffentlichst.",
+    "description": "Eigene Agenten und Plugins ohne Code bauen. Entwürfe bleiben in deinem Arbeitsbereich, bis du sie veröffentlichst.",
     "scope_label": "Sicht",
     "quota_blocked": "Entwurfs-Kontingent erschöpft. Lösche einen Entwurf, bevor du einen neuen anlegst.",
     "footer": "Sortiert wie vom Server geliefert · Kein endgültiges Löschen",
