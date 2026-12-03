@@ -14,6 +14,7 @@
     "members_line": "Members: {names}",
     "members_more": "{count, plural, one {+# more} other {+# more}}",
     "stale_badge": "stale",
+    "quiet_note": "No message since the channel started. The binding applies.",
     "routes_to": "→ Orchestrator:",
     "routes_to_fallback": "(standard · {fallback})",
     "clear_stale": "Clear binding",

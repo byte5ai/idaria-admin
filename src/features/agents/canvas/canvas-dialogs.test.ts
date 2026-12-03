@@ -97,6 +97,13 @@ describe("conversationChoices", () => {
   it("is empty while the channels are unknown", () => {
     expect(conversationChoices(undefined, "teams")).toEqual([]);
   });
+
+  it("offers a conversation the running channel has not listed yet", () => {
+    const running = { ...channels, directory_types: ["teams"] };
+    expect(
+      conversationChoices(running, "teams").map((choice) => choice.key),
+    ).toEqual(["19:a", "19:old", "19:b"]);
+  });
 });
 
 describe("withPickedConversations", () => {

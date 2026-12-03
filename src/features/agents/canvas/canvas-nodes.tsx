@@ -282,6 +282,11 @@ function ChannelNodeView({ id, data, selected }: NodeProps<ChannelNode>) {
               {t(row.stale ? "node.stale" : "node.unavailable")}
             </Status>
           )}
+          {row.quiet && !row.unavailable && (
+            <Status tone="rest" size={12}>
+              {t("node.quiet")}
+            </Status>
+          )}
           <Handle
             id={conversationHandle(row.key)}
             type="source"

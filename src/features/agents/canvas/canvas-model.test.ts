@@ -338,6 +338,7 @@ describe("visibleConversations", () => {
     boundSlug: index >= CONVERSATION_LIMIT ? "mira" : null,
     unavailable: false,
     stale: false,
+    quiet: false,
   }));
 
   it("never hides a bound conversation behind the limit", () => {

@@ -8,6 +8,11 @@ import type { ChannelsListDto, OperatorChannelDto } from "@/lib/core/channels";
 import type { ConsultationGrantDto } from "@/lib/core/consultation";
 import type { PluginKind } from "@/lib/core/store-types";
 
+import {
+  isQuietConversation,
+  isStaleBinding,
+} from "../channels/conversation-state";
+
 /** Conversations a channel shows before „alle zeigen“. */
 export const CONVERSATION_LIMIT = 6;
 
@@ -50,7 +55,10 @@ export type ConversationRow = {
   boundSlug: string | null;
   /** The binding names an agent that can no longer answer. */
   unavailable: boolean;
+  /** Nothing serves the channel type any more. */
   stale: boolean;
+  /** The channel runs and has had no message in this conversation yet. */
+  quiet: boolean;
 };
 
 export type ChannelData = {
@@ -168,7 +176,10 @@ function isCapability(entry: PluginCatalogEntryDto): boolean {
   return entry.capability ?? CAPABILITY_KINDS.includes(entry.kind);
 }
 
-function conversationRow(channel: OperatorChannelDto): ConversationRow {
+function conversationRow(
+  channel: OperatorChannelDto,
+  list: ChannelsListDto | undefined,
+): ConversationRow {
   return {
     key: channel.channel_key,
     label: channel.label || channel.channel_key,
@@ -176,7 +187,8 @@ function conversationRow(channel: OperatorChannelDto): ConversationRow {
     unavailable:
       channel.bound_agent_status === "disabled" ||
       channel.bound_agent_status === "deleted",
-    stale: channel.stale,
+    stale: isStaleBinding(channel, list),
+    quiet: isQuietConversation(channel, list),
   };
 }
 
@@ -203,7 +215,7 @@ function channelNodes(sources: CanvasSources): CanvasNodeSpec[] {
         pluginId: plugin?.id ?? rows[0]?.origin_plugin_id ?? null,
         // Bound conversations first: they carry the edges.
         conversations: rows
-          .map(conversationRow)
+          .map((channel) => conversationRow(channel, sources.channels))
           .sort(
             (a, b) =>
               Number(b.boundSlug !== null) - Number(a.boundSlug !== null) ||

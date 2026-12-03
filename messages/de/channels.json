@@ -14,6 +14,7 @@
     "members_line": "Mitglieder: {names}",
     "members_more": "{count, plural, one {+# weiteres} other {+# weitere}}",
     "stale_badge": "veraltet",
+    "quiet_note": "Noch keine Nachricht seit dem Start des Kanals. Die Zuordnung gilt.",
     "routes_to": "→ Orchestrator:",
     "routes_to_fallback": "(Standard · {fallback})",
     "clear_stale": "Binding entfernen",

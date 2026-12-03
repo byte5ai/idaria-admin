@@ -1,6 +1,7 @@
 import { isFacilitatorAgent, type OperatorAgentDto } from "@/lib/core/agents";
 import type { ChannelsListDto } from "@/lib/core/channels";
 
+import { isStaleBinding } from "../channels/conversation-state";
 import type { CanvasGraph, SystemData } from "./canvas-model";
 
 /** Select value of „a key the channel has not reported yet“. */
@@ -48,13 +49,20 @@ export function channelTypesOf(graph: CanvasGraph): string[] {
   );
 }
 
-/** The live conversations of a channel type; a stale one cannot be bound. */
+/**
+ * The conversations of a channel type a binding can name: the ones the
+ * channel lists and the quiet ones. A stale binding cannot be bound again.
+ */
 export function conversationChoices(
   channels: ChannelsListDto | undefined,
   channelType: string,
 ): ConversationChoice[] {
   return (channels?.channels ?? [])
-    .filter((channel) => channel.channel_type === channelType && !channel.stale)
+    .filter(
+      (channel) =>
+        channel.channel_type === channelType &&
+        !isStaleBinding(channel, channels),
+    )
     .map((channel) => ({
       key: channel.channel_key,
       label: channel.label || channel.channel_key,

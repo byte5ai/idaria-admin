@@ -27,6 +27,7 @@
     "default": "Standard",
     "disabled": "deaktiviert",
     "stale": "veraltet",
+    "quiet": "noch keine Nachricht",
     "unavailable": "Ziel fehlt",
     "package_missing": "Paket fehlt",
     "conversations": "{count, plural, =0 {keine Gespräche} one {# Gespräch} other {# Gespräche}}",
