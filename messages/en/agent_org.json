@@ -93,8 +93,38 @@
     "peers_title": "No supervisors",
     "peers_body": "Agents are peers. Areas order the workforce; they grant no rights and give no orders. The management layer decides who answers, never another agent.",
     "permissions_title": "Permissions",
-    "permissions_body": "The key sign on an agent opens what it may do and for whom: availability, consultation, systems. The card shows briefly who may use it in which channels; dotted lines mean „may use“.",
+    "permissions_body": "The key sign on an agent opens what it may do and for whom: availability, consultation, systems. The card shows briefly who may use it in which channels; dotted lines mean „may use“. Templates (Basic, Department, Confidential) fill these layers in one step, with a preview of every change.",
     "entries_title": "Triggers and routines",
     "entries_body": "What starts an agent without anybody writing. They stand on top with the channels and are kept on their own pages."
+  },
+  "template": {
+    "title": "Template",
+    "matches": "Matches „{name}“ today.",
+    "preview": "This would change:",
+    "apply": "Apply „{name}“",
+    "applied": "„{name}“ applied.",
+    "nothing": "This template changes nothing: the agent already matches it.",
+    "unavailable": "Templates are unavailable right now: the consultation settings could not be read.",
+    "no_channel": "no channel",
+    "yes": "yes",
+    "no": "no",
+    "nobody_title": "Afterwards nobody may use this agent",
+    "nobody_body": "The template opens it only to the people and roles named for it, and none is named yet. Add them under „Availability“.",
+    "name": {
+      "basic": "Basic",
+      "department": "Department",
+      "confidential": "Confidential"
+    },
+    "about": {
+      "basic": "Everyone may use it, in every channel. It may ask colleagues and be asked by them.",
+      "department": "Only the people and roles named for it may use it, in the channels set for it. It may ask colleagues and be asked by them.",
+      "confidential": "Only the people and roles named for it may use it, in the channels set for it. It may ask colleagues but no colleague may ask it, so it passes nothing on to them."
+    },
+    "change": {
+      "everyone": "Everyone may use it: {from} → {to}",
+      "channels": "Channels: {from} → {to}",
+      "consultable": "Colleagues may ask it: {from} → {to}",
+      "may_consult": "It may ask colleagues: {from} → {to}"
+    }
   }
 }

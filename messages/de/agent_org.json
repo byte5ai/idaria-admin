@@ -93,8 +93,38 @@
     "peers_title": "Keine Vorgesetzten",
     "peers_body": "Agenten sind gleichrangige Kollegen. Bereiche ordnen die Belegschaft, sie geben keine Rechte und keine Weisungen. Wer antwortet, entscheidet die Verwaltungsebene, nie ein anderer Agent.",
     "permissions_title": "Berechtigungen",
-    "permissions_body": "Das Schlüssel-Zeichen auf einem Agenten öffnet, was er darf und für wen: Verfügbarkeit, Rückfragen, Systeme. Die Karte zeigt kurz, wer ihn in welchen Kanälen nutzen darf; gepunktete Linien heißen „darf nutzen“.",
+    "permissions_body": "Das Schlüssel-Zeichen auf einem Agenten öffnet, was er darf und für wen: Verfügbarkeit, Rückfragen, Systeme. Die Karte zeigt kurz, wer ihn in welchen Kanälen nutzen darf; gepunktete Linien heißen „darf nutzen“. Vorlagen (Basis, Fachbereich, Vertraulich) belegen diese Schichten in einem Schritt vor, mit Vorschau jeder Änderung.",
     "entries_title": "Trigger und Routinen",
     "entries_body": "Was einen Agenten startet, ohne dass jemand schreibt. Sie stehen oben bei den Kanälen und werden auf ihren eigenen Seiten gepflegt."
+  },
+  "template": {
+    "title": "Vorlage",
+    "matches": "Entspricht heute „{name}“.",
+    "preview": "Das würde sich ändern:",
+    "apply": "„{name}“ anwenden",
+    "applied": "„{name}“ angewendet.",
+    "nothing": "Diese Vorlage ändert nichts: Der Agent entspricht ihr schon.",
+    "unavailable": "Vorlagen sind gerade nicht verfügbar: Die Rückfrage-Einstellungen ließen sich nicht lesen.",
+    "no_channel": "kein Kanal",
+    "yes": "ja",
+    "no": "nein",
+    "nobody_title": "Danach darf niemand diesen Agenten nutzen",
+    "nobody_body": "Die Vorlage gibt ihn nur den genannten Personen und Rollen, und es ist noch keine genannt. Trag sie unter „Verfügbarkeit“ ein.",
+    "name": {
+      "basic": "Basis",
+      "department": "Fachbereich",
+      "confidential": "Vertraulich"
+    },
+    "about": {
+      "basic": "Alle dürfen ihn nutzen, in jedem Kanal. Er darf Kollegen fragen und von ihnen gefragt werden.",
+      "department": "Nur die genannten Personen und Rollen dürfen ihn nutzen, in den für ihn eingestellten Kanälen. Er darf Kollegen fragen und von ihnen gefragt werden.",
+      "confidential": "Nur die genannten Personen und Rollen dürfen ihn nutzen, in den für ihn eingestellten Kanälen. Er darf Kollegen fragen, wird aber selbst von keinem Kollegen gefragt und gibt so nichts an sie weiter."
+    },
+    "change": {
+      "everyone": "Alle dürfen ihn nutzen: {from} → {to}",
+      "channels": "Kanäle: {from} → {to}",
+      "consultable": "Kollegen dürfen ihn fragen: {from} → {to}",
+      "may_consult": "Er darf Kollegen fragen: {from} → {to}"
+    }
   }
 }

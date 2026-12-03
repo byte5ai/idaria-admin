@@ -8,6 +8,7 @@ import type { OperatorAgentDto } from "@/lib/core/agents";
 
 import { AvailabilityTab } from "../detail/availability-tab";
 import { ConsultationPane } from "../detail/consultation-pane";
+import { CanvasPermissionTemplatePane } from "./canvas-permission-template-pane";
 
 export type PermissionsTab = "availability" | "consultation" | "systems";
 
@@ -31,17 +32,21 @@ export const agentPage = (slug: string, tab?: string) =>
 export function CanvasPermissionsModal({
   agent,
   initialTab = "availability",
+  errorText,
   onSaved,
   onClose,
 }: {
   agent: OperatorAgentDto;
   initialTab?: PermissionsTab;
+  errorText: (cause: unknown) => string;
   /** After a write: the canvas reads everything again. */
   onSaved: () => Promise<void>;
   onClose: () => void;
 }) {
   const t = useTranslations("agent_org");
   const [tab, setTab] = useState<PermissionsTab>(initialTab);
+  // A template rewrites what the panes below read: they load afresh.
+  const [generation, setGeneration] = useState(0);
   const systems = agent.reach?.systems ?? [];
 
   return (
@@ -64,6 +69,14 @@ export function CanvasPermissionsModal({
       }
     >
       <Stack gap={16}>
+        <CanvasPermissionTemplatePane
+          agent={agent}
+          errorText={errorText}
+          onApplied={async () => {
+            await onSaved();
+            setGeneration((value) => value + 1);
+          }}
+        />
         <Tabs
           items={TABS.map((value) => ({
             value,
@@ -79,7 +92,9 @@ export function CanvasPermissionsModal({
             reloadAgent={onSaved}
           />
         )}
-        {tab === "consultation" && <ConsultationPane slug={agent.slug} />}
+        {tab === "consultation" && (
+          <ConsultationPane key={generation} slug={agent.slug} />
+        )}
         {tab === "systems" && (
           <Stack gap={8}>
             {systems.length === 0 ? (
