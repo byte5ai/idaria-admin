@@ -28,7 +28,12 @@ import type {
   ChannelData,
   SystemData,
 } from "./canvas-model";
-import { CATEGORY, type Category, channelTypeLabel } from "./canvas-nodes";
+import {
+  type CanvasLayout,
+  CATEGORY,
+  type Category,
+  channelTypeLabel,
+} from "./canvas-nodes";
 
 export type CanvasSelection =
   | { kind: "node"; node: CanvasNodeSpec }
@@ -78,8 +83,26 @@ export type CanvasActivityState = {
   turns: boolean;
 };
 
-function Legend({ activity }: { activity: CanvasActivityState }) {
+/** How lines are drawn in the org chart, where the rings sit elsewhere. */
+const ORG_LEGEND = [
+  "channel",
+  "binding",
+  "grant",
+  "consultation",
+  "peers",
+  "permissions",
+  "entries",
+] as const;
+
+function Legend({
+  activity,
+  layout,
+}: {
+  activity: CanvasActivityState;
+  layout: CanvasLayout;
+}) {
   const t = useTranslations("agent_canvas");
+  const to = useTranslations("agent_org");
   return (
     <Pane pad={16} gap={10} title={t("legend.title")}>
       <Stack gap={10}>
@@ -115,16 +138,25 @@ function Legend({ activity }: { activity: CanvasActivityState }) {
           ))}
           <Hint>{t("legend.colors_body")}</Hint>
         </div>
-        {(
-          ["binding", "grant", "consultation", "derived", "stack"] as const
-        ).map((key) => (
-          <div key={key} className="flex flex-col gap-2">
-            <span className="text-13 font-medium text-ink">
-              {t(`legend.${key}_title`)}
-            </span>
-            <Hint>{t(`legend.${key}_body`)}</Hint>
-          </div>
-        ))}
+        {layout === "org"
+          ? ORG_LEGEND.map((key) => (
+              <div key={key} className="flex flex-col gap-2">
+                <span className="text-13 font-medium text-ink">
+                  {to(`legend.${key}_title`)}
+                </span>
+                <Hint>{to(`legend.${key}_body`)}</Hint>
+              </div>
+            ))
+          : (
+              ["binding", "grant", "consultation", "derived", "stack"] as const
+            ).map((key) => (
+              <div key={key} className="flex flex-col gap-2">
+                <span className="text-13 font-medium text-ink">
+                  {t(`legend.${key}_title`)}
+                </span>
+                <Hint>{t(`legend.${key}_body`)}</Hint>
+              </div>
+            ))}
       </Stack>
     </Pane>
   );
@@ -546,13 +578,17 @@ export function CanvasInspector({
   lookup,
   actions,
   activity,
+  layout = "columns",
 }: {
   activity: CanvasActivityState;
+  layout?: CanvasLayout;
   selection: CanvasSelection;
   lookup: Lookup;
   actions: InspectorActions;
 }) {
-  if (selection === null) return <Legend activity={activity} />;
+  if (selection === null) {
+    return <Legend activity={activity} layout={layout} />;
+  }
   if (selection.kind === "edge") {
     return (
       <EdgeDetails edge={selection.edge} lookup={lookup} actions={actions} />

@@ -22,7 +22,28 @@ export type CanvasActivity = {
   askedBy?: string | null;
   /** turn: plugins whose tools it has called so far. */
   pluginIds?: readonly string[];
+  /** turn: what started it, when the instance says (a newer kernel). */
+  origin?: TurnOriginKind | null;
 };
+
+export type TurnOriginKind =
+  | "channel"
+  | "web"
+  | "consultation"
+  | "routine"
+  | "trigger"
+  | "workflow"
+  | "discussion";
+
+const ORIGIN_KINDS: ReadonlySet<string> = new Set<TurnOriginKind>([
+  "channel",
+  "web",
+  "consultation",
+  "routine",
+  "trigger",
+  "workflow",
+  "discussion",
+]);
 
 /** One turn as `GET /v1/operator/turns` lists it. */
 export type LiveTurnDto = {
@@ -35,7 +56,18 @@ export type LiveTurnDto = {
   ended_at: string | null;
   tools: Array<{ name: string; plugin_id: string | null }>;
   tools_used: Array<{ name: string; plugin_id: string | null }>;
+  /** What started the turn; absent on an older kernel. */
+  origin?: { kind: string; ref: string | null } | null;
+  /** Live id of the turn that asked for this one; absent on an older kernel. */
+  asked_by_turn?: string | null;
 };
+
+function originKindOf(turn: LiveTurnDto): TurnOriginKind | null {
+  const kind = turn.origin?.kind;
+  return typeof kind === "string" && ORIGIN_KINDS.has(kind)
+    ? (kind as TurnOriginKind)
+    : null;
+}
 
 export type LiveTurnsDto = {
   running: LiveTurnDto[];
@@ -51,7 +83,7 @@ export type LiveTurnsDto = {
 export const TURN_AFTERGLOW_MS = 4000;
 
 /**
- * The turns orchestrators work on now, and the ones that ended a moment ago
+ * The turns agents work on now, and the ones that ended a moment ago
  * by the instance's own clock.
  */
 export function turnActivitiesOf(
@@ -70,6 +102,7 @@ export function turnActivitiesOf(
     channelType: turn.channel_type,
     channelKey: turn.conversation_id,
     askedBy: turn.asked_by,
+    origin: originKindOf(turn),
     pluginIds: [
       ...new Set(
         [...turn.tools, ...turn.tools_used].flatMap((tool) =>
@@ -169,6 +202,30 @@ function channelLine(
   );
 }
 
+/**
+ * The line from the trigger or routine card that started an activity: a
+ * running routine, or a turn whose origin the instance names. Only the org
+ * chart draws these lines.
+ */
+function entryLine(
+  edges: readonly CanvasEdgeSpec[],
+  activity: CanvasActivity,
+): CanvasEdgeSpec | undefined {
+  const kind =
+    activity.kind === "routine"
+      ? "routine"
+      : activity.origin === "routine" || activity.origin === "trigger"
+        ? activity.origin
+        : null;
+  if (kind === null) return undefined;
+  return edges.find(
+    (edge) =>
+      edge.data.kind === "entry" &&
+      edge.data.entryKind === kind &&
+      edge.data.agentSlug === activity.agentSlug,
+  );
+}
+
 /** The line that links an agent to a plugin, when one is among `edges`. */
 function pluginLine(
   edges: readonly CanvasEdgeSpec[],
@@ -240,7 +297,7 @@ export function activeEdgeIds(
             edge.data.agentSlug === activity.askedBy &&
             edge.data.toSlug === activity.agentSlug,
         )
-      : channelLine(edges, activity);
+      : (entryLine(edges, activity) ?? channelLine(edges, activity));
     const outbound = (activity.pluginIds ?? []).map((pluginId) =>
       systemLine(edges, activity.agentSlug, pluginId),
     );

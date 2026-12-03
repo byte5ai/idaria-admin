@@ -20,10 +20,13 @@ import { cn } from "@/lib/cn";
 
 import type { CanvasEdgeData, CanvasEdgeSpec } from "./canvas-model";
 import { type CanvasNode, NODE_TYPES } from "./canvas-nodes";
+import { ORG_NODE_TYPES } from "./canvas-org-nodes";
 
 export type CanvasEdge = Edge<CanvasEdgeData, "link">;
 
 const DASH = "5 5";
+/** „May use“: a permission, not a route; dotted so it never reads as one. */
+const DOTS = "1.5 5";
 /** Three short beads on a path that is 100 units long. */
 const ACTIVE_BEADS = "5 28.33";
 
@@ -36,6 +39,8 @@ const KIND_COLOR: Record<CanvasEdgeData["kind"], string> = {
   consultation: "var(--category-agent)",
   stack: "var(--line-strong)",
   external: "var(--line-strong)",
+  access: "var(--category-channel)",
+  entry: "var(--category-channel)",
 };
 
 function colorOf(data: CanvasEdgeData): string {
@@ -69,6 +74,7 @@ function LinkEdge({
   data,
 }: EdgeProps<CanvasEdge>) {
   const t = useTranslations("agent_canvas");
+  const to = useTranslations("agent_org");
   const active = useContext(ActiveEdgesContext).has(id);
   const ends = {
     sourceX,
@@ -96,7 +102,9 @@ function LinkEdge({
         ? t("edge.off")
         : data.kind === "consultation"
           ? t("edge.consultation")
-          : null;
+          : data.kind === "access"
+            ? to("edge.may_use")
+            : null;
   const color = selected
     ? "var(--ink)"
     : data
@@ -128,7 +136,12 @@ function LinkEdge({
           strokeWidth: active ? 3 : selected ? 2 : 1.5,
           strokeOpacity: active || selected ? 1 : 0.8,
           // A line in use reads as one solid lane, derived or not.
-          strokeDasharray: !active && data && isDashed(data) ? DASH : undefined,
+          strokeDasharray:
+            !active && data?.kind === "access"
+              ? DOTS
+              : !active && data && isDashed(data)
+                ? DASH
+                : undefined,
         }}
       />
       {active && (
@@ -168,6 +181,7 @@ function LinkEdge({
 }
 
 const EDGE_TYPES = { link: LinkEdge };
+const ALL_NODE_TYPES = { ...NODE_TYPES, ...ORG_NODE_TYPES };
 
 /**
  * Room around the graph when it is fitted into view. xyflow 13 reads a bare
@@ -197,7 +211,11 @@ export function toFlowEdge(
     data: spec.data,
     selected: spec.id === selectedId,
     // Lines of the view say nothing a person could act on.
-    ...(spec.data.kind === "stack" || spec.data.kind === "external"
+    // „May use“ is changed under Permissions, where the layers stay apart.
+    ...(spec.data.kind === "stack" ||
+    spec.data.kind === "external" ||
+    spec.data.kind === "entry" ||
+    spec.data.kind === "access"
       ? { selectable: false, focusable: false }
       : {}),
     // Who asks whom has a direction; every other line is a plain link.
@@ -229,7 +247,7 @@ export function AgentCanvas({
       )}
     >
       <ReactFlow<CanvasNode, CanvasEdge>
-        nodeTypes={NODE_TYPES}
+        nodeTypes={ALL_NODE_TYPES}
         edgeTypes={EDGE_TYPES}
         proOptions={{ hideAttribution: true }}
         // xyflow 13 follows the OS colour scheme by default and would paint
