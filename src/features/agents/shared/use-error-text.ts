@@ -10,10 +10,7 @@ import { serverErrorMessage } from "@/lib/core/api-error-message";
  * Maps a failed call to a localized sentence. Known machine codes win, the
  * server's explanation comes next, the raw body never reaches the headline.
  */
-export function useErrorText(
-  prefix = "detail_error",
-  namespace = "orchestrators",
-) {
+export function useErrorText(prefix = "detail_error", namespace = "agents") {
   const t = useTranslations(namespace);
   return useCallback(
     (error: unknown): string => {

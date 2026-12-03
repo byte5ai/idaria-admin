@@ -71,7 +71,7 @@ export function ContractIssuesNotice({
   title: string;
   issues: readonly FacilitatorContractIssue[];
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const tDetail = useTranslations("agent_detail");
   const issueText = useFacilitatorIssueText();
   return (

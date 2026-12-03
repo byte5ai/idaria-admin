@@ -39,7 +39,7 @@
   },
   "error": {
     "agent_unavailable": "No agent can run this routine: its agent is disabled, deleted or replaced. Details are on the routine.",
-    "chat_unavailable": "No orchestrator can run this routine: the orchestrator, a default or an LLM key is missing.",
+    "chat_unavailable": "No agent can run this routine: the agent, a default agent or an LLM key is missing.",
     "not_active": "This routine is paused, also automatically when its web chat was deleted. Resume it first, then trigger.",
     "open_llm": "Open LLM access",
     "run_in_progress": "A run of this routine is active right now. Wait until it has finished.",
@@ -84,7 +84,7 @@
     "title": "Routine run",
     "trace": "Run trace",
     "trace_empty": "No trace: the run failed before it started or is older than trace storage.",
-    "trace_hint": "Iterations, orchestrator tool calls and sub-agent calls.",
+    "trace_hint": "Iterations, agent tool calls and sub-agent calls.",
     "trigger": "Trigger"
   },
   "run_status": {
@@ -167,7 +167,7 @@
     "iterations": "{count, plural, one {# iteration} other {# iterations}}",
     "less": "less",
     "more": "more ({count} characters)",
-    "orchestrator": "Orchestrator",
+    "agent": "Agent",
     "raw": "Raw data",
     "sub_iterations": "{count, plural, one {# iteration} other {# iterations}} · {tools, plural, one {# tool} other {# tools}}"
   },

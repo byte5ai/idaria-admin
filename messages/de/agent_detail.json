@@ -1,6 +1,6 @@
 {
   "tab": {
-    "availability": "Erreichbarkeit",
+    "availability": "Verfügbarkeit",
     "teams": "Kanäle",
     "work": "Arbeitsweise",
     "engine": "Moderation",
@@ -41,11 +41,11 @@
   },
   "availability": {
     "title": "Wer diesen Agenten erreicht",
-    "hint": "Ein neuer Agent ist für niemanden erreichbar, bis du hier festlegst, wer ihn nutzen darf und in welchen Kanälen.",
+    "hint": "Ein neuer Agent ist für niemanden verfügbar, bis du hier festlegst, wer ihn nutzen darf und in welchen Kanälen.",
     "everyone": "Alle",
     "everyone_hint": "Jede Person kann diesen Agenten erreichen.",
     "principals_label": "Bestimmte Personen und Rollen",
-    "principals_hint": "Zusätzlich zu „Alle“ oder stattdessen: user:<ID> für eine Person, role:<Name> für eine Rolle.",
+    "principals_hint": "Zusätzlich zu „Alle“ oder stattdessen: user:'<ID>' für eine Person, role:'<Name>' für eine Rolle.",
     "principal_placeholder": "user:… oder role:…",
     "principal_invalid": "Gib „user:“ mit einer Personen-ID oder „role:“ mit einem Rollennamen ein.",
     "add_principal": "Hinzufügen",
@@ -58,9 +58,9 @@
     "reaches_nobody": "Mit diesen Einstellungen erreicht niemand diesen Agenten.",
     "reaches_nobody_body": "Wähle „Alle“ oder trage mindestens eine Person oder Rolle ein. Ist die Kanalliste eingeschaltet, braucht sie mindestens einen Kanal.",
     "not_reported": "Diese Middleware meldet noch nicht, wer diesen Agenten erreichen darf.",
-    "save": "Erreichbarkeit speichern",
-    "header_nobody": "für niemanden erreichbar",
-    "header_fix": "Erreichbarkeit festlegen"
+    "save": "Verfügbarkeit speichern",
+    "header_nobody": "für niemanden verfügbar",
+    "header_fix": "Verfügbarkeit festlegen"
   },
   "fast_lane": {
     "title": "Schnellspur",
@@ -330,7 +330,7 @@
   "template": {
     "action": "Als Vorlage exportieren",
     "title": "Als Vorlage exportieren",
-    "hint": "Name, Beschreibungen, Anweisungen, Sprache, Persona, Qualität und freigegebene Fähigkeiten des Agenten als ein agent_templates-Eintrag. Nie Geheimnisse, Gedächtnis, Kanalbindungen oder Erreichbarkeit.",
+    "hint": "Name, Beschreibungen, Anweisungen, Sprache, Persona, Qualität und freigegebene Fähigkeiten des Agenten als ein agent_templates-Eintrag. Nie Geheimnisse, Gedächtnis, Kanalbindungen oder Verfügbarkeit.",
     "json_label": "Vorschau als JSON",
     "copy_json": "JSON kopieren",
     "download": "YAML herunterladen"

@@ -2,7 +2,7 @@
   "sign_in": {
     "meta_title": "Teams sign-in",
     "heading": "Teams sign-in for this tenant",
-    "why": "Microsoft only allows uploading a Teams app to the tenant catalogue on behalf of a signed-in person, application permissions are explicitly not supported for it. So a tenant admin signs in once, and every orchestrator provisioned afterwards uses that sign-in automatically.",
+    "why": "Microsoft only allows uploading a Teams app to the tenant catalogue on behalf of a signed-in person, application permissions are explicitly not supported for it. So a tenant admin signs in once, and every agent provisioned afterwards uses that sign-in automatically.",
     "loading": "Loading sign-in status …",
     "refresh": "Refresh",
     "unsupported": "The installed Microsoft 365 connector does not know the delegated sign-in yet. Upgrade it to 0.6.0 or newer, it is already installed.",

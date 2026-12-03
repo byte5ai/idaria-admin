@@ -1,0 +1,100 @@
+{
+  "row": {
+    "entries": "Entry points",
+    "agents": "Agents",
+    "systems": "Systems",
+    "externals": "Third-party systems"
+  },
+  "access": {
+    "line": "{who} · {where}",
+    "everyone": "everyone",
+    "named": "{count, plural, one {# person or role} other {# people or roles}}",
+    "all_channels": "all channels",
+    "nobody": "nobody may use it"
+  },
+  "entry": {
+    "trigger": "{count, plural, one {Trigger} other {# triggers}}",
+    "routine": "{count, plural, one {Routine} other {# routines}}",
+    "paused": "{count} paused",
+    "more": "+{count}"
+  },
+  "area": {
+    "none": "No area",
+    "count": "{count, plural, one {# agent} other {# agents}}",
+    "archetype_standard": "Standard agents",
+    "archetype_facilitator": "Facilitators",
+    "field": "Area",
+    "field_hint": "Files the agent in the org chart, for example „Sales“. An area grants no rights and gives no orders; agents stay peers."
+  },
+  "edge": {
+    "may_use": "may use"
+  },
+  "channel": {
+    "title": "{channel} and {agent}",
+    "description": "A line from a channel can mean three different things. Choose what should apply; nothing is saved without this choice.",
+    "access": "May use {channel}",
+    "access_hint": "Adds {channel} to its availability. Who may use it stays as set.",
+    "conversation": "Answers in a conversation",
+    "conversation_hint": "Binds one conversation in {channel} to it. You pick the conversation in the next step.",
+    "default": "Default agent in {channel}",
+    "default_hint": "Answers messages in {channel} that address nobody.",
+    "allow_first": "First add {channel} to its availability",
+    "allow_first_hint": "Without it idaria refuses the binding: an agent only answers in channels it may use. Saved as a step of its own.",
+    "nobody_title": "Nobody may use this agent",
+    "nobody_body": "A channel alone does not change that. Set who may use it under „Permissions“ or on its page.",
+    "submit": "Save",
+    "submit_conversation": "Continue to the conversation",
+    "reason": {
+      "access_all": "It may already use every channel.",
+      "access_listed": "It may already use this channel.",
+      "access_unknown": "This instance reports no availability.",
+      "facilitator": "A facilitator is never reached through bindings."
+    }
+  },
+  "permissions": {
+    "title": "Permissions of {agent}",
+    "description": "What this agent may do and for whom, layer by layer: who may use it in which channels, whom it may ask and what it discloses, which systems it reads or writes.",
+    "tab": {
+      "availability": "Availability",
+      "consultation": "Consultation",
+      "systems": "Systems"
+    },
+    "all_settings": "All settings of the agent",
+    "close": "Close",
+    "systems_none": "This agent reaches no system.",
+    "systems_hint": "Grant systems on the canvas with a line from the agent to the system, or on its page.",
+    "systems_open": "Open the agent's plugins",
+    "reads": "reads",
+    "writes": "reads and writes",
+    "no_access": "no access",
+    "open": "Permissions"
+  },
+  "page": {
+    "description": "Your workforce as an org chart: on top what reaches the agents, in the middle the agents by area, below them the systems. Agents are peers; a line between two agents means „may ask“, never „reports to“. Draw a line from the foot of a channel to an agent to set what it may do there."
+  },
+  "view": {
+    "label": "View",
+    "org": "Workforce",
+    "connections": "Connections"
+  },
+  "source": {
+    "triggers": "triggers",
+    "routines": "routines"
+  },
+  "legend": {
+    "channel_title": "Channel → agent",
+    "channel_body": "Drag from the ring at the foot of a channel to an agent. A dialog asks what should apply: may use the channel, answers in a conversation, or is the default agent there. Nothing is saved before that.",
+    "binding_title": "Conversation → agent",
+    "binding_body": "Drag from the ring of a conversation to an agent: the conversation is bound to it. Takes effect immediately.",
+    "grant_title": "Agent → system",
+    "grant_body": "Drag from the bottom ring of an agent to a system: the agent reaches the system behind it.",
+    "consultation_title": "Agent → agent",
+    "consultation_body": "Drag from the right ring of an agent to the left ring of another: the first may consult the second. A form sets the limits, including what it learns.",
+    "peers_title": "No supervisors",
+    "peers_body": "Agents are peers. Areas order the workforce; they grant no rights and give no orders. The management layer decides who answers, never another agent.",
+    "permissions_title": "Permissions",
+    "permissions_body": "The key sign on an agent opens what it may do and for whom: availability, consultation, systems. The card shows briefly who may use it in which channels; dotted lines mean „may use“.",
+    "entries_title": "Triggers and routines",
+    "entries_body": "What starts an agent without anybody writing. They stand on top with the channels and are kept on their own pages."
+  }
+}

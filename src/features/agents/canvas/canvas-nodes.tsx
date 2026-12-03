@@ -30,6 +30,7 @@ import {
 import {
   AGENT_IN,
   AGENT_OUT,
+  type AgentAccess,
   type AgentData,
   CHANNEL_HEAD,
   type ChannelData,
@@ -39,19 +40,45 @@ import {
   type SystemData,
   visibleConversations,
 } from "./canvas-model";
+import type { AreaFrame } from "./canvas-org-layout";
+import type { EntryData } from "./canvas-org-model";
 
 export type ChannelNode = Node<ChannelData, "channel">;
 export type AgentNode = Node<AgentData, "agent">;
 export type SystemNode = Node<SystemData, "system">;
 export type StackNode = Node<StackData, "stack">;
 export type ExternalNode = Node<ExternalData, "external">;
-export type HeadingNode = Node<{ column: HeadingColumn }, "heading">;
+export type HeadingNode = Node<
+  {
+    column: HeadingColumn;
+    /** The org chart names its rows itself (`agent_org.row.*`). */
+    row?: "entries" | "agents" | "systems" | "externals";
+  },
+  "heading"
+>;
+export type EntryNode = Node<EntryData, "entry">;
+export type AreaNode = Node<Omit<AreaFrame, "position">, "area">;
 export type CanvasNode =
-  ChannelNode | AgentNode | SystemNode | StackNode | ExternalNode | HeadingNode;
+  | ChannelNode
+  | AgentNode
+  | SystemNode
+  | StackNode
+  | ExternalNode
+  | HeadingNode
+  | EntryNode
+  | AreaNode;
+
+/**
+ * How the canvas is drawn: three columns from left to right (connections),
+ * or the org chart from top to bottom. The cards are the same; only where
+ * their rings sit changes.
+ */
+export type CanvasLayout = "columns" | "org";
 
 export type HeadingColumn = "channels" | "agents" | "systems" | "externals";
 
 export type CanvasView = {
+  layout: CanvasLayout;
   /** Channel nodes that list every conversation. */
   expanded: ReadonlySet<string>;
   toggleExpanded: (nodeId: string) => void;
@@ -63,6 +90,8 @@ export type CanvasView = {
   toggleFold: (side: StackSide, key: string) => void;
   /** Opens the settings of a card. */
   openSettings: (nodeId: string) => void;
+  /** Opens what an agent may do and for whom. */
+  openPermissions: (slug: string) => void;
   /** Starts a debug chat with an agent. */
   testChat: (slug: string) => void;
   /** Agents with something running right now. */
@@ -111,15 +140,26 @@ const COLUMN_CATEGORY: Record<HeadingColumn, Category> = {
 };
 
 export const CanvasViewContext = createContext<CanvasView>({
+  layout: "columns",
   expanded: new Set(),
   toggleExpanded: () => undefined,
   locked: false,
   add: () => undefined,
   toggleFold: () => undefined,
   openSettings: () => undefined,
+  openPermissions: () => undefined,
   testChat: () => undefined,
   busyAgents: new Set(),
 });
+
+/** Where a ring sits: one side in the columns, another in the org chart. */
+export function side(
+  layout: CanvasLayout,
+  columns: Position,
+  org: Position,
+): Position {
+  return layout === "org" ? org : columns;
+}
 
 /** Channel types are lower-case keys; people read them as names. */
 export function channelTypeLabel(type: string): string {
@@ -127,23 +167,23 @@ export function channelTypeLabel(type: string): string {
 }
 
 // A ring, not a dot: a filled dot belongs to the agent.
-const HANDLE =
+export const HANDLE =
   "!h-11 !min-h-0 !w-11 !min-w-0 !rounded-pill !border-2 !border-solid !bg-ground after:absolute after:-inset-7 after:content-[''] hover:!border-ink";
 
 // End of a line nobody draws: only the line itself shows it.
-const HIDDEN_HANDLE = "!h-8 !w-8 !min-w-0 !border-0 !opacity-0";
+export const HIDDEN_HANDLE = "!h-8 !w-8 !min-w-0 !border-0 !opacity-0";
 
 // The coloured edge is a stripe inside the card: rings sit on the frame.
-const CARD =
+export const CARD =
   "relative w-260 rounded-control text-left shadow-lit before:absolute before:top-10 before:bottom-10 before:left-0 before:w-3 before:rounded-pill before:content-['']";
 
-function cardFrame(selected: boolean | undefined) {
+export function cardFrame(selected: boolean | undefined) {
   return selected
     ? "border-[1.5px] border-ink bg-lit"
     : "border border-line-strong bg-surface";
 }
 
-function CardHead({
+export function CardHead({
   icon,
   kind,
   category,
@@ -193,7 +233,7 @@ function CardAction({
   );
 }
 
-function CardTitle({ children }: { children: ReactNode }) {
+export function CardTitle({ children }: { children: ReactNode }) {
   return (
     <span className="overflow-hidden text-14 font-medium text-ellipsis whitespace-nowrap text-ink">
       {children}
@@ -201,7 +241,7 @@ function CardTitle({ children }: { children: ReactNode }) {
   );
 }
 
-function CardDetail({ children }: { children: ReactNode }) {
+export function CardDetail({ children }: { children: ReactNode }) {
   return (
     <span className="overflow-hidden font-mono text-11 text-ellipsis whitespace-nowrap text-meta">
       {children}
@@ -211,7 +251,7 @@ function CardDetail({ children }: { children: ReactNode }) {
 
 function ChannelNodeView({ id, data, selected }: NodeProps<ChannelNode>) {
   const t = useTranslations("agent_canvas");
-  const { expanded, toggleExpanded, locked, openSettings } =
+  const { layout, expanded, toggleExpanded, locked, openSettings } =
     useContext(CanvasViewContext);
   const open = expanded.has(id);
   const rows = visibleConversations(data.conversations, open);
@@ -255,13 +295,15 @@ function ChannelNodeView({ id, data, selected }: NodeProps<ChannelNode>) {
           }
         />
         <CardTitle>{channelTypeLabel(data.channelType)}</CardTitle>
-        <Handle
-          id={CHANNEL_HEAD}
-          type="source"
-          position={Position.Right}
-          isConnectable={false}
-          className={HIDDEN_HANDLE}
-        />
+        {layout === "columns" && (
+          <Handle
+            id={CHANNEL_HEAD}
+            type="source"
+            position={Position.Right}
+            isConnectable={false}
+            className={HIDDEN_HANDLE}
+          />
+        )}
       </div>
       {rows.map((row) => (
         <div
@@ -305,14 +347,33 @@ function ChannelNodeView({ id, data, selected }: NodeProps<ChannelNode>) {
           {open ? t("node.show_less") : t("node.show_more", { count: hidden })}
         </button>
       ) : null}
+      {/* In the org chart the channel itself is drawn to an agent from its
+          foot: a dialog asks whether that means „may use“, a conversation or
+          the default. In the columns only conversations are drawn. */}
+      {layout === "org" && (
+        <Handle
+          id={CHANNEL_HEAD}
+          type="source"
+          position={Position.Bottom}
+          isConnectable={!locked}
+          className={cn(HANDLE, CATEGORY.channel.ring)}
+        />
+      )}
     </div>
   );
 }
 
 function AgentNodeView({ id, data, selected }: NodeProps<AgentNode>) {
   const t = useTranslations("agent_canvas");
-  const { locked, openSettings, testChat, busyAgents } =
-    useContext(CanvasViewContext);
+  const {
+    layout,
+    locked,
+    openSettings,
+    openPermissions,
+    testChat,
+    busyAgents,
+  } = useContext(CanvasViewContext);
+  const to = useTranslations("agent_org");
   const busy = busyAgents.has(data.slug);
   // A facilitator keeps its rings: a line to it is refused with the reason.
   const drawable = !locked;
@@ -321,14 +382,14 @@ function AgentNodeView({ id, data, selected }: NodeProps<AgentNode>) {
       <Handle
         id={CONSULT_IN}
         type="target"
-        position={Position.Top}
+        position={side(layout, Position.Top, Position.Left)}
         isConnectable={drawable}
         className={cn(HANDLE, CATEGORY.agent.ring)}
       />
       <Handle
         id={AGENT_IN}
         type="target"
-        position={Position.Left}
+        position={side(layout, Position.Left, Position.Top)}
         isConnectable={drawable}
         className={cn(HANDLE, CATEGORY.agent.ring)}
       />
@@ -358,6 +419,13 @@ function AgentNodeView({ id, data, selected }: NodeProps<AgentNode>) {
               ) : data.isDefault ? (
                 <span className="text-11 text-meta">{t("node.default")}</span>
               ) : null}
+              {layout === "org" && (
+                <CardAction
+                  icon="key"
+                  label={to("permissions.open")}
+                  onClick={() => openPermissions(data.slug)}
+                />
+              )}
               {data.enabled && !data.facilitator && (
                 <CardAction
                   icon="play"
@@ -377,18 +445,19 @@ function AgentNodeView({ id, data, selected }: NodeProps<AgentNode>) {
         <CardDetail>
           {[data.slug, data.model].filter(Boolean).join(" · ")}
         </CardDetail>
+        {layout === "org" && <AccessLine access={data.access} />}
       </div>
       <Handle
         id={AGENT_OUT}
         type="source"
-        position={Position.Right}
+        position={side(layout, Position.Right, Position.Bottom)}
         isConnectable={drawable}
         className={cn(HANDLE, CATEGORY.agent.ring)}
       />
       <Handle
         id={CONSULT_OUT}
         type="source"
-        position={Position.Bottom}
+        position={side(layout, Position.Bottom, Position.Right)}
         isConnectable={drawable}
         className={cn(HANDLE, CATEGORY.agent.ring)}
       />
@@ -398,7 +467,7 @@ function AgentNodeView({ id, data, selected }: NodeProps<AgentNode>) {
 
 function SystemNodeView({ id, data, selected }: NodeProps<SystemNode>) {
   const t = useTranslations("agent_canvas");
-  const { locked, openSettings } = useContext(CanvasViewContext);
+  const { layout, locked, openSettings } = useContext(CanvasViewContext);
   const isServer = data.type === "mcp_server";
   const kind = isServer
     ? t("node.mcp_server")
@@ -410,7 +479,7 @@ function SystemNodeView({ id, data, selected }: NodeProps<SystemNode>) {
       <Handle
         id={AGENT_IN}
         type="target"
-        position={Position.Left}
+        position={side(layout, Position.Left, Position.Top)}
         isConnectable={!locked}
         className={cn(HANDLE, CATEGORY.system.ring)}
       />
@@ -458,7 +527,7 @@ function SystemNodeView({ id, data, selected }: NodeProps<SystemNode>) {
       <Handle
         id={EXTERNAL_OUT}
         type="source"
-        position={Position.Right}
+        position={side(layout, Position.Right, Position.Bottom)}
         isConnectable={false}
         className={HIDDEN_HANDLE}
       />
@@ -466,10 +535,39 @@ function SystemNodeView({ id, data, selected }: NodeProps<SystemNode>) {
   );
 }
 
+/**
+ * Who may use the agent, in one line: everyone or named people, and in
+ * which channels. „Nobody“ is a warning: such an agent answers no one.
+ */
+function AccessLine({ access }: { access: AgentAccess }) {
+  const t = useTranslations("agent_org");
+  if (access.who === null) return null;
+  if (access.who === "nobody") {
+    return (
+      <Status tone="warn" size={12}>
+        {t("access.nobody")}
+      </Status>
+    );
+  }
+  const who =
+    access.who === "everyone"
+      ? t("access.everyone")
+      : t("access.named", { count: access.named });
+  const where =
+    access.channels === null
+      ? t("access.all_channels")
+      : access.channels.map(channelTypeLabel).join(", ");
+  return (
+    <span className="overflow-hidden text-11 text-ellipsis whitespace-nowrap text-meta">
+      {t("access.line", { who, where })}
+    </span>
+  );
+}
+
 /** An agent's channels or systems, folded into one card with a count. */
 function StackNodeView({ data }: NodeProps<StackNode>) {
   const t = useTranslations("agent_canvas");
-  const { toggleFold } = useContext(CanvasViewContext);
+  const { layout, toggleFold } = useContext(CanvasViewContext);
   const category: Category = data.side === "channels" ? "channel" : "system";
   const rest = data.count - data.names.length;
   const preview = [
@@ -484,7 +582,7 @@ function StackNodeView({ data }: NodeProps<StackNode>) {
         <Handle
           id={AGENT_IN}
           type="target"
-          position={Position.Left}
+          position={side(layout, Position.Left, Position.Top)}
           isConnectable={false}
           className={HIDDEN_HANDLE}
         />
@@ -542,12 +640,13 @@ function StackNodeView({ data }: NodeProps<StackNode>) {
 /** What a system reaches outside: read from the plugin, never maintained. */
 function ExternalNodeView({ data }: NodeProps<ExternalNode>) {
   const t = useTranslations("agent_canvas");
+  const { layout } = useContext(CanvasViewContext);
   return (
     <>
       <Handle
         id={EXTERNAL_IN}
         type="target"
-        position={Position.Left}
+        position={side(layout, Position.Left, Position.Top)}
         isConnectable={false}
         className={HIDDEN_HANDLE}
       />
@@ -585,6 +684,7 @@ function ExternalNodeView({ data }: NodeProps<ExternalNode>) {
 
 function HeadingNodeView({ data }: NodeProps<HeadingNode>) {
   const t = useTranslations("agent_canvas");
+  const to = useTranslations("agent_org");
   const { add, locked } = useContext(CanvasViewContext);
   return (
     <span className="flex w-260 items-center gap-8 text-12 text-meta">
@@ -595,7 +695,9 @@ function HeadingNodeView({ data }: NodeProps<HeadingNode>) {
           CATEGORY[COLUMN_CATEGORY[data.column]].mark,
         )}
       />
-      <span className="flex-1">{t(`column.${data.column}`)}</span>
+      <span className="flex-1">
+        {data.row ? to(`row.${data.row}`) : t(`column.${data.column}`)}
+      </span>
       {/* The heading itself takes no pointer: only its link does. */}
       {data.column === "externals" ? (
         <span>{t("node.derived")}</span>

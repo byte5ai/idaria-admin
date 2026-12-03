@@ -114,7 +114,7 @@ function Axis({
   error?: string;
   onChange: (axis: PersonaAxisKey, value: number) => void;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const tDetail = useTranslations("agent_detail");
   const bound = bounded ? facilitatorAxisBound(axis) : null;
   const flag = error ? (
@@ -174,7 +174,7 @@ export function CharacterEditor({
   onPersona: (next: PersonaConfig) => void;
   onInstructions: (next: string) => void;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const tDetail = useTranslations("agent_detail");
   const [culture, setCulture] = useState("");
   const [fineOpen, setFineOpen] = useState(false);
@@ -418,7 +418,7 @@ export function PersonaOverview({
   persona: PersonaConfig;
   byAxis: ReadonlyMap<PersonaAxisKey, PersonaConflictWarning>;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
 
   function jump(axis: PersonaAxisKey) {
     const target = document.getElementById(`axis-${axis}`);

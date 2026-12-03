@@ -39,7 +39,7 @@ export function McpAuthSection({
   delegation: string;
   manage: ReactNode;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const [status, setStatus] = useState<McpAuthStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(undefined);

@@ -42,7 +42,7 @@ function candidateLabel(candidate: PeerChatCandidateDto): string {
 }
 
 export function PeersTab({ slug }: { slug: string }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const loadErrorText = useErrorText();
   const errorText = useAgentErrorText();
   const [conflict, setConflict] = useState(false);

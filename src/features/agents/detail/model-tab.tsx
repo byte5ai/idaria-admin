@@ -61,7 +61,7 @@ function SlotEditor({
   disabled: boolean;
   onChange: (next: ModelPolicy["fallback"]) => void;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const ref = isModelRef(value) ? value : undefined;
   const mode = ref ? "ref" : value === "none" ? "none" : "auto";
   const group = ref ? providers.find((p) => p.id === ref.provider) : undefined;
@@ -212,7 +212,7 @@ function Form({
   providers: readonly BuilderProviderGroup[];
   reload: () => Promise<void>;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const errorText = useAgentErrorText();
   const [draft, setDraft] = useState(loaded.policy);
   const [revision, setRevision] = useState(loaded.revision);
@@ -368,7 +368,7 @@ export function ModelTab({
    *  shows the model policy only. */
   facilitator?: boolean;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const errorText = useErrorText();
   const policy = useResource(() => getAgentModelPolicy(slug), [slug]);
   const models = useResource(() => listBuilderModels(), []);

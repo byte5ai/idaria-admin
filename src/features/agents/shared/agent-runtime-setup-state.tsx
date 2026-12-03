@@ -6,12 +6,12 @@ import { Button, Cone, Hint } from "@/components/ui";
 import type { RuntimeReadinessCause } from "@/lib/core/runtime-readiness";
 
 /** Empty room of a fresh install: no error, a way to the LLM access. */
-export function OrchestratorSetupState({
+export function AgentRuntimeSetupState({
   cause,
 }: {
   cause: RuntimeReadinessCause;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const variant =
     cause === "no_assignment"
       ? "no_assignment"

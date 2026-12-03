@@ -4,7 +4,7 @@ import { Button, Cone } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 /** What was not found; the generic text fits any route. */
-export type NotFoundSubject = "page" | "orchestrator" | "draft";
+export type NotFoundSubject = "page" | "agent" | "draft";
 
 /** 404 in the empty room. `standalone` fills the page without a shell. */
 export function NotFoundView({

@@ -41,6 +41,8 @@ const agent = (slug: string): CanvasNodeSpec => ({
     model: null,
     systems: null,
     broad: false,
+    area: null,
+    access: { who: null, named: 0, channels: null },
   },
 });
 

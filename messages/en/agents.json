@@ -1,12 +1,12 @@
 {
   "setup": {
     "eyebrow": "First start",
-    "title_no_access": "No orchestrator is running yet",
-    "body_no_access": "Orchestrators and their channel routing appear here once the orchestrator plugin runs. It needs an LLM access: add an API key or connect an existing Claude/Codex subscription under LLM access, then assign the orchestrator to that access.",
-    "title_no_assignment": "Orchestrator not assigned yet",
-    "body_no_assignment": "An LLM access exists, but the orchestrator is not yet assigned to a provider that has access. Under LLM access, in Assignment, pick the connected provider for the orchestrator. The orchestrators appear here afterwards, without a restart.",
-    "title_unknown": "Orchestrator is not running",
-    "body_unknown": "Access and assignment are set, but the orchestrator is still not running. Check the stored access under LLM access.",
+    "title_no_access": "No agent is running yet",
+    "body_no_access": "Agents and their channel routing appear here once the agent runtime runs. It needs an LLM access: add an API key or connect an existing Claude/Codex subscription under LLM access, then assign the agent runtime to that access.",
+    "title_no_assignment": "Agent runtime not assigned yet",
+    "body_no_assignment": "An LLM access exists, but the agent runtime is not yet assigned to a provider that has access. Under LLM access, in Assignment, pick the connected provider for the agent runtime. The agents appear here afterwards, without a restart.",
+    "title_unknown": "Agent runtime is not running",
+    "body_unknown": "Access and assignment are set, but the agent runtime is still not running. Check the stored access under LLM access.",
     "cta": "Open LLM access",
     "cta_no_assignment": "Open assignment"
   },
@@ -15,14 +15,14 @@
     "invalid_avatar": "That image could not be used as an avatar, a PNG, JPEG or WebP of up to 2 MB is expected.",
     "payload_too_large": "The image is too large, 2 MB is the limit.",
     "unsupported_media_type": "That file type does not work here, PNG, JPEG and WebP are accepted.",
-    "agent_graph_store_unavailable": "The orchestrator registry is unavailable right now. Try again in a moment.",
+    "agent_graph_store_unavailable": "The agent registry is unavailable right now. Try again in a moment.",
     "config_validation": "The server rejected the plugin configuration.",
     "invalid_body": "The server rejected the request payload.",
-    "invalid_slug": "This orchestrator slug is not valid.",
-    "multi_orchestrator_unavailable": "The multi-orchestrator runtime is not available.",
-    "not_found": "This orchestrator does not exist anymore, reload the page.",
-    "plugin_not_assigned": "This plugin is not assigned to the orchestrator anymore, reload the page.",
-    "default_agent_base_only": "This orchestrator is the instance-wide default and uses the base modules only. Give plugins and capabilities to another orchestrator.",
+    "invalid_slug": "This agent slug is not valid.",
+    "multi_orchestrator_unavailable": "The agent runtime is not available.",
+    "not_found": "This agent does not exist anymore, reload the page.",
+    "plugin_not_assigned": "This plugin is not assigned to the agent anymore, reload the page.",
+    "default_agent_base_only": "This agent is the instance-wide default and uses the base modules only. Give plugins and capabilities to another agent.",
     "model_policy_unavailable": "The model catalogue is not available right now, the policy cannot be validated. Try again in a moment.",
     "unknown": "Request failed: {detail}"
   },
@@ -31,14 +31,14 @@
     "close": "Close",
     "done": "Done",
     "override_summary": "{set} of {total} overridden",
-    "intro_mixed": "Overridden fields apply to this orchestrator only; every other field keeps the store configuration.",
+    "intro_mixed": "Overridden fields apply to this agent only; every other field keeps the store configuration.",
     "intro_all_from_store": "Nothing is overridden, this plugin runs entirely on the store configuration.",
     "reset_all": "Clear all overrides",
     "filter_placeholder": "Filter fields …",
     "filter_empty": "No field matches that filter.",
     "badge_secret": "Secret · Vault",
     "badge_config": "Config",
-    "badge_secret_title": "Secret, encrypted in the per-orchestrator vault",
+    "badge_secret_title": "Secret, encrypted in the agent's own vault",
     "badge_config_title": "Config, non-sensitive value in the instance configuration",
     "no_password_warning": "No account password belongs here. What is expected is a technical key from the provider console.",
     "status_overridden": "overrides the store configuration",
@@ -50,7 +50,7 @@
   },
   "mcp": {
     "heading": "MCP servers",
-    "hint": "Assign MCP servers to this orchestrator and edit its per-tool allowlist. A tool only becomes callable once it is granted here and has passed the scan gate.",
+    "hint": "Assign MCP servers to this agent and edit its per-tool allowlist. A tool only becomes callable once it is granted here and has passed the scan gate.",
     "loading": "Loading MCP servers…",
     "load_error": "Failed to load MCP servers: {detail}",
     "empty": "No MCP servers available. Register and discover servers in the MCP Control Center first.",
@@ -70,14 +70,14 @@
     "discard_draft": "Discard changes",
     "unassign": "Unassign server",
     "unassign_title": "Unassign MCP server",
-    "unassign_body": "Revoke all {count} tool grants of \"{server}\" for this orchestrator?",
+    "unassign_body": "Revoke all {count} tool grants of \"{server}\" for this agent?",
     "unassign_confirm": "Revoke all",
     "cancel": "Cancel",
     "delegation": {
       "label": "Identity delegation",
       "mode_service": "Service",
       "mode_per_user": "per user",
-      "scope_hint": "Server-wide setting, it applies to every orchestrator using this server, not just this one.",
+      "scope_hint": "Server-wide setting, it applies to every agent using this server, not just this one.",
       "per_user_fail_closed": "Per-user calls act under each user's own identity and fail closed when none can be resolved.",
       "server_settings_link": "Change in MCP server settings"
     },
@@ -86,8 +86,8 @@
       "invalid_delegation": "The server rejected the delegation mode.",
       "invalid_grant": "The server rejected the grant request.",
       "mcp_server_not_found": "This MCP server does not exist anymore, reload the page.",
-      "multi_orchestrator_unavailable": "The multi-orchestrator runtime is not available.",
-      "orchestrator_not_found": "This orchestrator does not exist anymore, reload the page.",
+      "multi_orchestrator_unavailable": "The agent runtime is not available.",
+      "orchestrator_not_found": "This agent does not exist anymore, reload the page.",
       "grant_not_found": "This grant does not exist anymore, reload the page.",
       "invalid_grant_id": "The grant id is not valid.",
       "not_an_mcp_grant": "This grant is not an MCP tool grant.",
@@ -96,36 +96,36 @@
   },
   "grant": {
     "heading": "Tool grants",
-    "hint": "Read-only view of the tools this orchestrator may call and the MCP servers its plugins were granted. Manage grants on the MCP admin page.",
+    "hint": "Read-only view of the tools this agent may call and the MCP servers its plugins were granted. Manage grants on the MCP admin page.",
     "loading": "Loading grants…",
     "refresh": "Refresh",
-    "empty": "This orchestrator holds no tool grants yet.",
+    "empty": "This agent holds no tool grants yet.",
     "epoch_summary": "Grant epoch: {epoch}",
     "epoch_row": "epoch: {epoch}",
     "epoch_never": "never bumped",
     "epoch_unknown": "Grant epoch: unknown",
     "server_removed": "(server removed)",
     "plugin_heading": "Plugin MCP grants",
-    "plugin_empty": "No MCP servers are granted to this orchestrator's plugins.",
+    "plugin_empty": "No MCP servers are granted to this agent's plugins.",
     "granted_meta": "granted by {who} · {date}",
     "kind": {
       "native": "native",
       "mcp": "MCP"
     },
     "errors": {
-      "agent_graph_store_unavailable": "The orchestrator registry is unavailable right now. Try again in a moment.",
+      "agent_graph_store_unavailable": "The agent registry is unavailable right now. Try again in a moment.",
       "config_validation": "The server rejected the request.",
       "invalid_body": "The server rejected the request payload.",
-      "invalid_slug": "This orchestrator slug is not valid.",
-      "multi_orchestrator_unavailable": "The multi-orchestrator runtime is not available.",
-      "not_found": "This orchestrator does not exist anymore, reload the page.",
-      "plugin_not_assigned": "This plugin is not assigned to the orchestrator anymore, reload the page.",
+      "invalid_slug": "This agent slug is not valid.",
+      "multi_orchestrator_unavailable": "The agent runtime is not available.",
+      "not_found": "This agent does not exist anymore, reload the page.",
+      "plugin_not_assigned": "This plugin is not assigned to the agent anymore, reload the page.",
       "unknown": "Loading grants failed: {detail}"
     }
   },
   "model_policy": {
     "heading": "Model",
-    "hint": "Which model answers under this orchestrator's name, and which one steps in when it is unavailable. Everything offered here comes from the providers installed on this host and the keys configured under Providers.",
+    "hint": "Which model answers under this agent's name, and which one steps in when it is unavailable. Everything offered here comes from the providers installed on this host and the keys configured under Providers.",
     "loading": "Loading the model policy…",
     "primary": {
       "label": "Primary"
@@ -165,7 +165,7 @@
   },
   "peer": {
     "heading": "Agent-to-agent conversation",
-    "hint": "Whether this orchestrator may hold a topic discussion with other orchestrators, and in which chats. Both switches must be on: the orchestrator's own, and one per chat. Every participant posts under its own bot; a flip here stops a running discussion at this orchestrator's next turn.",
+    "hint": "Whether this agent may hold a topic discussion with other agents, and in which chats. Both switches must be on: the agent's own, and one per chat. Every participant posts under its own bot; a flip here stops a running discussion at this agent's next turn.",
     "loading": "Loading the peer settings…",
     "state_unknown": "Current: unknown",
     "state_summary": "Current: {mode} · {chats, plural, =0 {no chats enabled} one {# chat enabled} other {# chats enabled}}",
@@ -174,11 +174,11 @@
       "on": "On"
     },
     "mode_hints": {
-      "off": "The orchestrator never talks to other orchestrators. The default.",
-      "on": "The orchestrator may join discussions with other orchestrators, in the chats enabled below."
+      "off": "The agent never talks to other agents. The default.",
+      "on": "The agent may join discussions with other agents, in the chats enabled below."
     },
     "chats_heading": "Enabled chats",
-    "chats_hint": "One row per chat. Only chats this orchestrator's own bot is actually in are offered, add the bot to a Teams group chat first and it appears here. The relay only ever considers bots that are present.",
+    "chats_hint": "One row per chat. Only chats this agent's own bot is actually in are offered, add the bot to a Teams group chat first and it appears here. The relay only ever considers bots that are present.",
     "chats_empty": "No chat enabled yet.",
     "chat_enabled": "enabled",
     "chat_disabled": "disabled",
@@ -190,7 +190,7 @@
     "chat_select_placeholder": "Choose a chat…",
     "chat_select_none": "No chat available",
     "no_known_chats": "This bot is not in any group chat that is not already listed. Add the bot to a Teams group chat; it then shows up here.",
-    "no_bot": "This orchestrator has no bot of its own yet. Provision a Teams identity first, without a bot there is no chat to enable.",
+    "no_bot": "This agent has no bot of its own yet. Provision a Teams identity first, without a bot there is no chat to enable.",
     "chat_option": "{chat} · with {partners}",
     "chat_option_no_partners": "{chat} · no other bot present",
     "chat_partners": "Bots present: {partners}",
@@ -204,7 +204,7 @@
   },
   "context_memory": {
     "heading": "Chat-context memory",
-    "hint": "Controls whether this orchestrator keeps one shared memory tree or a separate tree per chat context (team, channel, direct message). Orchestrators start with “Shared by the people present”. Off is only for orchestrators meant to be shared by everyone, and not available while the orchestrator holds capability grants.",
+    "hint": "Controls whether this agent keeps one shared memory tree or a separate tree per chat context (team, channel, direct message). Agents start with “Shared by the people present”. Off is only for agents meant to be shared by everyone, and not available while the agent holds capability grants.",
     "loading": "Loading the memory setting…",
     "state_summary": "Current: {mode}",
     "state_unknown": "Current: unknown",
@@ -213,38 +213,38 @@
     "unchanged": "No unsaved change.",
     "semantics_heading": "Read this before switching it on",
     "semantics_team": "A turn from a team context writes into its own tier and into the shared team tier, that is the tier teammates read each other in.",
-    "semantics_agent": "The orchestrator's own memory stays readable but becomes read-only for context turns, so “remember this globally” can no longer carry knowledge from one team to another.",
-    "semantics_api": "Turns from the API carry no chat context, so they only ever reach the private memory of the orchestrator itself, never a team or channel tree.",
+    "semantics_agent": "The agent's own memory stays readable but becomes read-only for context turns, so “remember this globally” can no longer carry knowledge from one team to another.",
+    "semantics_api": "Turns from the API carry no chat context, so they only ever reach the private memory of the agent itself, never a team or channel tree.",
     "semantics_members": "With “Shared by the people present”, a group only gets knowledge when the channel reports its complete member list; otherwise it gets none, so nobody can read what was never theirs.",
-    "acknowledge": "I understand how memory will be split for this orchestrator.",
+    "acknowledge": "I understand how memory will be split for this agent.",
     "modes": {
       "off": {
         "label": "Off",
-        "description": "Shared orchestrator: one memory tree for every turn, so every web chat account and every API key reads what the others asked it to remember. Only for orchestrators meant to be shared; not available while it holds capability grants."
+        "description": "Shared agent: one memory tree for every turn, so every web chat account and every API key reads what the others asked it to remember. Only for agents meant to be shared; not available while it holds capability grants."
       },
       "enforce": {
         "label": "Separate per context",
-        "description": "Each chat context gets its own memory tree. The orchestrator's own memory stays readable, so existing knowledge can still be quoted."
+        "description": "Each chat context gets its own memory tree. The agent's own memory stays readable, so existing knowledge can still be quoted."
       },
       "enforce_strict": {
         "label": "Separate and sealed",
-        "description": "Each chat context, also each web chat account and each API key, gets its own memory tree and cannot read the orchestrator's own memory at all. Choose this when contexts must not share anything."
+        "description": "Each chat context, also each web chat account and each API key, gets its own memory tree and cannot read the agent's own memory at all. Choose this when contexts must not share anything."
       },
       "members": {
         "label": "Shared by the people present",
-        "description": "Knowledge belongs to the people present when it came up. Any chat where only those people take part can use it, a direct message, a web chat or an API key's turns included; once someone else is present, it stays out. The default for a new orchestrator."
+        "description": "Knowledge belongs to the people present when it came up. Any chat where only those people take part can use it, a direct message, a web chat or an API key's turns included; once someone else is present, it stays out. The default for a new agent."
       }
     },
     "mode_label": "Mode"
   },
   "teams_install": {
     "heading": "Teams assignment",
-    "hint": "Which Microsoft Teams team this orchestrator's app is installed in, and whether the tenant has consented to the permissions the install needs.",
+    "hint": "Which Microsoft Teams team this agent's app is installed in, and whether the tenant has consented to the permissions the install needs.",
     "loading": "Loading the team assignment…",
     "refresh": "Refresh",
-    "no_identity": "This orchestrator has no Teams identity yet. Create one in the Teams identity section before assigning it to a team.",
+    "no_identity": "This agent has no Teams identity yet. Create one in the Teams identity section before assigning it to a team.",
     "installed_heading": "Installed in",
-    "installed_empty": "This orchestrator's app is not installed in any team yet.",
+    "installed_empty": "This agent's app is not installed in any team yet.",
     "app_id_label": "Teams app: {appId}",
     "app_id_none": "not uploaded yet",
     "installed_at": "recorded {date}",
@@ -274,8 +274,8 @@
     "uninstall": "Uninstall",
     "uninstall_busy": "Uninstalling",
     "uninstall_title": "Remove the app from this team?",
-    "uninstall_body": "The orchestrator's app is removed from team {teamId} and stops answering there.",
-    "uninstall_body_named": "The orchestrator's app is removed from the team “{teamName}” ({teamId}) and stops answering there.",
+    "uninstall_body": "The agent's app is removed from team {teamId} and stops answering there.",
+    "uninstall_body_named": "The agent's app is removed from the team “{teamName}” ({teamId}) and stops answering there.",
     "team_name_unresolved": "Name not resolved, the M365 connector cannot provide it right now.",
     "uninstall_confirm": "Remove",
     "uninstall_already_absent": "The app was not installed in team {teamId}, the assignment has been cleared.",
@@ -285,27 +285,27 @@
       "install": "Installing into a team is not available in this deployment.",
       "uninstall": "Removing the app from a team needs Microsoft 365 connector 0.4.0 or newer. The connector installed here is older and publishes no uninstall, upgrade the plugin, or have a Teams administrator remove the app manually.",
       "enumerate": "The connector cannot list installs, so this view reports what the provisioning record proves rather than what Teams currently holds.",
-      "multi_team": "One orchestrator is tracked in one team. Assigning a second team would leave the first install untracked, so it is refused.",
+      "multi_team": "One agent is tracked in one team. Assigning a second team would leave the first install untracked, so it is refused.",
       "chat_install": "Installing into a chat needs the Microsoft 365 connector 0.7.0 or newer. The connector installed here is older, update the plugin, or choose a team as the target.",
       "chat_uninstall": "Removing the app from a chat needs the Microsoft 365 connector 0.7.0 or newer. The connector installed here is older, update the plugin, or remove the app inside the chat manually."
     },
     "unsupported_technical": "Server reason: {detail}",
     "notice": {
-      "teams_identity_unavailable": "Teams provisioning is not wired in this deployment, the identity store and job runner register once a database is configured and the orchestrator factory booted.",
+      "teams_identity_unavailable": "Teams provisioning is not wired in this deployment, the identity store and job runner register once a database is configured and the agent runtime has started.",
       "teams_provisioner_unavailable": "The Teams provisioner capability is missing, install and activate the Microsoft 365 connector plugin (0.3.1 or newer), then reload this page."
     },
     "errors": {
       "invalid_body": "The server rejected the request payload.",
-      "invalid_slug": "This orchestrator slug is not valid.",
-      "multi_orchestrator_unavailable": "The multi-orchestrator runtime is not available.",
-      "not_found": "This orchestrator does not exist anymore, reload the page.",
-      "team_install_conflict": "This orchestrator is already assigned to another team. Remove that assignment first, one orchestrator is tracked in one team.",
+      "invalid_slug": "This agent slug is not valid.",
+      "multi_orchestrator_unavailable": "The agent runtime is not available.",
+      "not_found": "This agent does not exist anymore, reload the page.",
+      "team_install_conflict": "This agent is already assigned to another team. Remove that assignment first, one agent is tracked in one team.",
       "team_install_not_found": "There is no recorded install in this team, reload the page to see what can be removed.",
-      "teams_app_id_missing": "This orchestrator is recorded as installed but carries no Teams app id, so the install cannot be addressed. Run provisioning again.",
-      "teams_identity_not_found": "This orchestrator has no Teams identity yet.",
+      "teams_app_id_missing": "This agent is recorded as installed but carries no Teams app id, so the install cannot be addressed. Run provisioning again.",
+      "teams_identity_not_found": "This agent has no Teams identity yet.",
       "teams_identity_unavailable": "Teams provisioning is not wired in this deployment.",
       "teams_provisioner_unavailable": "The Teams provisioner capability is missing, install the Microsoft 365 connector plugin.",
-      "teams_provisioning_running": "A provisioning run is still in flight for this orchestrator. Wait for it to finish, then try again.",
+      "teams_provisioning_running": "A provisioning run is still in flight for this agent. Wait for it to finish, then try again.",
       "teams_uninstall_unsupported": "The Microsoft 365 connector installed here is too old to remove an app from a team. Upgrade it to 0.4.0 or newer, or have a Teams administrator remove the app manually.",
       "unknown": "The team assignment request failed: {detail}",
       "teams_target_is_channel": "That is a channel id. A channel is not an install target, use the team's group id, or a group chat id.",
@@ -336,7 +336,7 @@
   },
   "identity": {
     "heading": "Identity",
-    "hint": "This orchestrator's name, description, behaviour, colour and avatar. An empty field inherits what the registry holds. What you put here is what its Teams app package ships.",
+    "hint": "This agent's name, description, behaviour, colour and avatar. An empty field inherits what the registry holds. What you put here is what its Teams app package ships.",
     "loading": "Loading the identity…",
     "save": "Save identity",
     "saving": "Saving…",
@@ -349,16 +349,16 @@
     "avatar_hint": "PNG, JPEG or WebP up to 2 MB. It becomes the 192×192 colour icon of the Teams package; a 32×32 outline icon follows only if the picture has transparent areas, otherwise the default outline stays.",
     "fields": {
       "display_name": "Display name",
-      "display_name_hint": "What the orchestrator is called in Teams, and the name it introduces itself with in chat. Leave it empty to use the registry name.",
+      "display_name_hint": "What the agent is called in Teams, and the name it introduces itself with in chat. Leave it empty to use the registry name.",
       "accent_color": "Accent colour",
       "accent_color_hint": "As #RRGGBB. Colours the Teams app package.",
       "short_description": "Short description",
       "short_description_hint": "At most 80 characters, the limit the Teams manifest itself sets.",
       "long_description": "Full description",
       "instructions": "Behaviour",
-      "instructions_hint": "How this orchestrator should present itself and answer. For this orchestrator it replaces the platform-wide default text, leave it empty to keep the default.",
+      "instructions_hint": "How this agent should present itself and answer. For this agent it replaces the platform-wide default text, leave it empty to keep the default.",
       "verbosity": "Answer size",
-      "verbosity_hint": "How much an answer contains, from the result alone to every intermediate step. Overrides the installation-wide setting of the Chat Orchestrator for this orchestrator. A user asking for \"short\" or \"all details\" still wins for that turn.",
+      "verbosity_hint": "How much an answer contains, from the result alone to every intermediate step. Overrides the installation-wide setting of the agent runtime for this agent. A user asking for \"short\" or \"all details\" still wins for that turn.",
       "verbosity_inherit": "Inherit the installation default",
       "verbosity_levels": {
         "tldr": "TL;DR, 1 to 3 sentences, the result only",
@@ -371,7 +371,7 @@
     "republish": {
       "queued": "Republishing the Teams package.",
       "not_needed": "Nothing changed, so there is nothing to publish.",
-      "no_installed_app": "Saved. This orchestrator has no installed Teams app yet, so nothing was published.",
+      "no_installed_app": "Saved. This agent has no installed Teams app yet, so nothing was published.",
       "provisioner_unavailable": "Saved. The M365 connector is not installed right now, so the Teams package could not be republished."
     },
     "revision": "Revision {revision}",
@@ -382,10 +382,10 @@
       "prompt": "Prompt"
     },
     "prompt": {
-      "hint": "This is the orchestrator's own part of its system prompt, assembled from its behaviour, character axes, limits and anti-flattery guard. In a turn, two blocks can come before it: the conversation's earlier context, and the Quality Guard plugin's rules for whatever this orchestrator does not set itself.",
-      "hint_with_family": "This is the orchestrator's own part of its system prompt. The character axes are computed against the {family} model family's own default, so only deviations from it are written at all. In a turn, two blocks can come before it: the conversation's earlier context, and the Quality Guard plugin's rules for whatever this orchestrator does not set itself.",
+      "hint": "This is the agent's own part of its system prompt, assembled from its behaviour, character axes, limits and anti-flattery guard. In a turn, two blocks can come before it: the conversation's earlier context, and the Quality Guard plugin's rules for whatever this agent does not set itself.",
+      "hint_with_family": "This is the agent's own part of its system prompt. The character axes are computed against the {family} model family's own default, so only deviations from it are written at all. In a turn, two blocks can come before it: the conversation's earlier context, and the Quality Guard plugin's rules for whatever this agent does not set itself.",
       "stale": "Unsaved changes are not in here yet, save to see them.",
-      "empty": "Nothing set yet. This orchestrator uses the platform-wide default text."
+      "empty": "Nothing set yet. This agent uses the platform-wide default text."
     },
     "dropped_presets": "The server does not know these boundary presets: {ids}",
     "persona": {
@@ -421,10 +421,10 @@
         "communication": "Communication"
       },
       "custom_label": "Own prohibitions",
-      "custom_hint": "One rule per line, written as a complete sentence, it reaches the orchestrator exactly as typed.",
+      "custom_hint": "One rule per line, written as a complete sentence, it reaches the agent exactly as typed.",
       "custom_placeholder": "Give no investment advice; refer to independent advisors.",
       "sycophancy_label": "Anti-flattery guard",
-      "sycophancy_hint": "How firmly the orchestrator may disagree instead of telling the user what they want to hear. Not set: the Quality Guard default applies.",
+      "sycophancy_hint": "How firmly the agent may disagree instead of telling the user what they want to hear. Not set: the Quality Guard default applies.",
       "sycophancy_levels": {
         "unset": "Not set",
         "off": "Off",
@@ -440,12 +440,12 @@
   },
   "teams_identity": {
     "heading": "Teams identity",
-    "hint": "Give this orchestrator its own Teams bot identity: a bot slug, a display name and an optional target team. Provisioning registers the Entra app, creates the bot, builds and uploads the Teams app package, and installs it.",
+    "hint": "Give this agent its own Teams bot identity: a bot slug, a display name and an optional target team. Provisioning registers the Entra app, creates the bot, builds and uploads the Teams app package, and installs it.",
     "loading": "Loading the Teams identity…",
     "refresh": "Refresh",
-    "create_hint": "The bot slug and the display name are optional, omit them and the server derives both from the orchestrator. The target team is required: provisioning installs the app into it.",
+    "create_hint": "The bot slug and the display name are optional, omit them and the server derives both from the agent. The target team is required: provisioning installs the app into it.",
     "field_bot_slug": "Bot slug",
-    "field_bot_slug_hint": "Lowercase letters, digits and dashes. Must be unique across orchestrators.",
+    "field_bot_slug_hint": "Lowercase letters, digits and dashes. Must be unique across agents.",
     "field_display_name": "Display name",
     "field_display_name_hint": "The name people see in Teams.",
     "field_team_id": "Target team ID",
@@ -491,7 +491,7 @@
         "bot_handle_unavailable": "the bot name is already taken globally",
         "error": "error",
         "retries_exhausted": "retries exhausted, the progress reached is kept",
-        "team_conflict": "another run is already in flight for this orchestrator",
+        "team_conflict": "another run is already in flight for this agent",
         "stopped": "interrupted by a shutdown",
         "delegated_upload": "Catalogue upload via this tenant's Teams sign-in",
         "delegated_token_refreshed": "Access token renewed automatically",
@@ -524,16 +524,16 @@
       "failed": "failed"
     },
     "notice": {
-      "teams_identity_unavailable": "Teams identity provisioning is not wired in this deployment, the identity store and job runner register once a database is configured and the orchestrator factory booted.",
+      "teams_identity_unavailable": "Teams identity provisioning is not wired in this deployment, the identity store and job runner register once a database is configured and the agent runtime has started.",
       "teams_provisioner_unavailable": "The Teams provisioner capability is missing, install and activate the Microsoft 365 connector plugin (0.3.1 or newer), then reload this page."
     },
     "route_errors": {
-      "bot_slug_taken": "That bot slug already belongs to another orchestrator, pick a different one.",
+      "bot_slug_taken": "That bot slug already belongs to another agent, pick a different one.",
       "invalid_body": "The server rejected the request payload.",
-      "invalid_slug": "This orchestrator slug is not valid.",
-      "multi_orchestrator_unavailable": "The multi-orchestrator runtime is not available.",
-      "not_found": "This orchestrator does not exist anymore, reload the page.",
-      "teams_identity_not_found": "This orchestrator has no Teams identity yet.",
+      "invalid_slug": "This agent slug is not valid.",
+      "multi_orchestrator_unavailable": "The agent runtime is not available.",
+      "not_found": "This agent does not exist anymore, reload the page.",
+      "teams_identity_not_found": "This agent has no Teams identity yet.",
       "teams_identity_unavailable": "Teams identity provisioning is not wired in this deployment.",
       "teams_provisioner_unavailable": "The Teams provisioner capability is missing, install the Microsoft 365 connector plugin.",
       "unknown": "The Teams identity request failed: {detail}"
@@ -550,7 +550,7 @@
         "what": "The Entra app registration was created, but the bot itself needs Azure setup fields that are still empty on the M365 connector.",
         "fields": "Missing setup fields ({count}): {fields}",
         "next": "Fill these fields on the M365 connector, then start provisioning again, it resumes from the app registration.",
-        "keeps_registration": "This is a valid place to stop. The app registration is kept, nothing has to be cleaned up, and the orchestrator is not broken, it simply has no Teams bot yet."
+        "keeps_registration": "This is a valid place to stop. The app registration is kept, nothing has to be cleaned up, and the agent is not broken, it simply has no Teams bot yet."
       },
       "throttled": {
         "what": "Microsoft throttled the provisioning requests, so the run gave up before finishing.",
@@ -568,13 +568,13 @@
       },
       "bot_handle_unavailable": {
         "what": "Microsoft refused the bot name: it is already registered to another bot application.",
-        "next": "Azure bot handles share one global namespace across every Azure customer, like a domain name, not a name inside your tenant. idaria already qualifies the handle automatically with the app registration's id, so this name is taken even in its qualified form. Give the orchestrator a different bot slug and start provisioning again."
+        "next": "Azure bot handles share one global namespace across every Azure customer, like a domain name, not a name inside your tenant. idaria already qualifies the handle automatically with the app registration's id, so this name is taken even in its qualified form. Give the agent a different bot slug and start provisioning again."
       },
       "tenant_sign_in_link": "Go to the Teams sign-in for this tenant",
       "delegated_sign_in_required": {
         "what": "The catalogue upload needs a signed-in tenant admin. Microsoft only allows this step on behalf of a person; application permissions are not enough for it.",
         "scopes": "Required permissions ({count}): {scopes}",
-        "next": "Sign in once under \"Teams sign-in\", then run provisioning again. Every further orchestrator uses that sign-in automatically.",
+        "next": "Sign in once under \"Teams sign-in\", then run provisioning again. Every further agent uses that sign-in automatically.",
         "keeps_progress": "The run did not fail, it is waiting. The Entra app, the Azure bot and the built package are all kept, it continues from exactly this point."
       },
       "delegated_consent_required": {
@@ -595,7 +595,7 @@
         "next": "Check that the Microsoft 365 connector's publisher app allows device-code sign-ins as a public client, and that no Conditional Access policy blocks them. Retrying changes nothing without that adjustment."
       },
       "rsc_permissions_mismatch": {
-        "what": "Microsoft Graph refused the install: this orchestrator’s Teams app package declares resource-specific permissions the installing identity may not consent to. The target id is correct, a role is missing.",
+        "what": "Microsoft Graph refused the install: this agent’s Teams app package declares resource-specific permissions the installing identity may not consent to. The target id is correct, a role is missing.",
         "next": "Grant the M365 connector’s Entra app the role TeamsAppInstallation.ReadWriteAndConsentForTeam.All (team) or …ForChat.All (chat), admin-consent it, then re-run provisioning."
       }
     },
@@ -620,13 +620,13 @@
     },
     "package": {
       "heading": "Download the app package",
-      "hint": "Provisioning uploads this package to the tenant catalogue itself, no manual upload per orchestrator is needed. The download stays as a fallback: for tenants where programmatic catalogue uploads are not allowed, or when you want to inspect the manifest first. It is rendered fresh on every request, so it matches exactly what provisioning would upload.",
+      "hint": "Provisioning uploads this package to the tenant catalogue itself, no manual upload per agent is needed. The download stays as a fallback: for tenants where programmatic catalogue uploads are not allowed, or when you want to inspect the manifest first. It is rendered fresh on every request, so it matches exactly what provisioning would upload.",
       "download": "Download the Teams app package (.zip)"
     },
     "retarget": {
       "heading": "Pick a target and start provisioning",
       "hint": "No target is recorded for this identity, after a reset that is the normal state. The bot slug and the display name are kept; all that is missing is the team or chat the app should be installed into.",
-      "running_hint": "A run is already under way for this orchestrator. Wait for it to finish, the server refuses a second one."
+      "running_hint": "A run is already under way for this agent. Wait for it to finish, the server refuses a second one."
     }
   },
   "teams_target": {
@@ -672,13 +672,13 @@
     "running_hint": "While a provisioning run is in flight the reset is locked, wait for the run to finish.",
     "confirm_heading": "This is deleted for good:",
     "consequence_app": "The Entra app registration and its secret, deleted and purged from the recycle bin, so the name is free again straight away.",
-    "consequence_bot": "This orchestrator's Azure bot service.",
+    "consequence_bot": "This agent's Azure bot service.",
     "consequence_catalog": "The entry in the tenant's Teams app catalog; the app disappears from every team and chat with it.",
     "consequence_installs": "Every team and chat install recorded here.",
     "keeps_hint": "Bot slug and display name are kept, a new run starts from the same answers.",
     "acknowledge": "I understand these Azure objects are deleted and will have to be created again.",
     "busy": "Resetting …",
-    "result_complete": "Reset. The orchestrator can be provisioned again now.",
+    "result_complete": "Reset. The agent can be provisioned again now.",
     "result_incomplete": "Stopped at “{step}”, everything before it is cleared, the rest is still there. Calling it again picks up from that point.",
     "step_line": "{step}: {outcome}",
     "steps": {
@@ -712,17 +712,17 @@
     "open_run": "Reset the run …",
     "open_identity": "Delete the identity …",
     "confirm_heading_identity": "This is deleted for good, the identity itself included:",
-    "consequence_identity": "This orchestrator's Teams identity, bot slug and display name included. Both are freely choosable again afterwards.",
-    "drops_hint": "Bot slug and display name are NOT kept. The orchestrator has no Teams identity afterwards, and creating one starts from an empty form again.",
+    "consequence_identity": "This agent's Teams identity, bot slug and display name included. Both are freely choosable again afterwards.",
+    "drops_hint": "Bot slug and display name are NOT kept. The agent has no Teams identity afterwards, and creating one starts from an empty form again.",
     "acknowledge_identity": "I understand that the identity is removed as well, and that a bot slug and display name have to be chosen again.",
     "confirm_run": "Reset the run",
     "confirm_identity": "Delete the identity for good",
     "slug_confirm_label": "Type the bot slug \"{slug}\" to confirm:",
     "slug_mismatch": "That is not the bot slug of this identity.",
-    "result_complete_identity": "Identity deleted. The orchestrator can be created again with a new bot slug and display name."
+    "result_complete_identity": "Identity deleted. The agent can be created again with a new bot slug and display name."
   },
   "detail_tab": {
-    "aria": "Orchestrator settings",
+    "aria": "Agent settings",
     "identity": "Identity",
     "model": "Model",
     "peers": "Conversations",
@@ -803,7 +803,7 @@
     "gallery": {
       "templates": {
         "customer_service": {
-          "label": "Customer Service Orchestrator",
+          "label": "Customer Service",
           "description": "Professional support with empathy and clear escalation."
         },
         "sales_dev": {
@@ -811,7 +811,7 @@
           "description": "Proactive sales with a personal touch and clear follow-up."
         },
         "content_marketing": {
-          "label": "Content & Marketing Orchestrator",
+          "label": "Content & Marketing",
           "description": "Creative brand voice with strategic thinking."
         },
         "research_analyst": {
@@ -824,7 +824,7 @@
         },
         "team_lead": {
           "label": "Team Lead / Coordinator",
-          "description": "Orchestrator managing delegation, escalation and team structure."
+          "description": "Agent managing delegation, escalation and team structure."
         }
       }
     },
@@ -865,7 +865,7 @@
     "delegation_per_user": "Each user acts as themselves",
     "delegation_service": "One shared service identity",
     "delegation_per_user_why": "Every caller uses their own authorization at this server. A conversation with no mapped user identity is refused rather than falling back to yours.",
-    "delegation_service_why": "All callers share one authorization, yours. Anyone who can reach an orchestrator with this server granted acts with that authority. Only keep this for servers where a shared identity is intended.",
+    "delegation_service_why": "All callers share one authorization, yours. Anyone who can reach an agent with this server granted acts with that authority. Only keep this for servers where a shared identity is intended.",
     "delegation_switch_to_per_user": "Require per-user identity",
     "delegation_switch_to_service": "Use a shared service identity",
     "delegation_identity_missing": "This session has no mapped user identity, so per-user calls to this server fail closed. Nothing is sent to the server.",
@@ -882,10 +882,10 @@
     "manual_is_enterprise_path": "This is the standard enterprise path, not a workaround. Microsoft Entra ID and Okta use pre-registered app registrations by design and will keep using this form."
   },
   "page": {
-    "title": "Orchestrators",
+    "title": "All agents",
     "agents": "Agents",
-    "description": "Each orchestrator answers under its own name, with its own model and its own tools. Channel traffic without a binding goes to the default.",
-    "load_error": "Could not load orchestrators",
+    "description": "Each agent answers under its own name, with its own model and its own tools. Channel traffic without a binding goes to the default.",
+    "load_error": "Could not load agents",
     "catalog_error": "The plugin catalog could not be loaded. Plugin assignment stays unavailable until it reloads.",
     "reload_done": "Registry reloaded, {actions} actions."
   },
@@ -896,7 +896,7 @@
     "kill": "End sessions",
     "delete": "Delete",
     "reload_registry": "Reload registry",
-    "create": "Create orchestrator",
+    "create": "Create agent",
     "reload": "Reload",
     "discard": "Discard",
     "later": "Later",
@@ -907,7 +907,7 @@
     "save": "Save"
   },
   "create": {
-    "title": "Create orchestrator",
+    "title": "Create agent",
     "slug": "Slug",
     "slug_hint": "Lowercase letters, digits and hyphens, at most 64 characters. Cannot be changed later.",
     "slug_invalid": "Starts with a letter or digit, then only lowercase letters, digits and hyphens.",
@@ -923,12 +923,12 @@
   "standard": {
     "title": "Default",
     "none": "None, reject unbound traffic",
-    "label": "Default orchestrator",
+    "label": "Default agent",
     "hint": "Takes effect at once. “None” rejects unbound traffic."
   },
   "routing": {
     "title": "Test routing",
-    "description": "Which orchestrator would receive this message?",
+    "description": "Which agent would receive this message?",
     "channel_type": "Channel type",
     "channel_key": "Channel key",
     "check": "Check",
@@ -950,7 +950,7 @@
     "remove": "Remove binding",
     "add": "Add row",
     "save": "Save bindings",
-    "taken": "Another orchestrator already binds this channel.",
+    "taken": "Another agent already binds this channel.",
     "taken_next": "Remove the binding there, or reassign the channel under Channel routing.",
     "remove_row": "Remove row"
   },
@@ -981,7 +981,7 @@
     "title": "Delete {slug}?",
     "acknowledge": "I understand this cannot be undone.",
     "type_label": "Type the slug “{slug}” to confirm",
-    "body": "The orchestrator is then out of service and answers nowhere. Its record, with identity, grants, bindings and schedules, is kept for the retention period, so a conversation bound to it is not taken over by another agent. You can remove it for good under “Deleted agents” on the orchestrators page."
+    "body": "The agent is then out of service and answers nowhere. Its record, with identity, grants, bindings and schedules, is kept for the retention period, so a conversation bound to it is not taken over by another agent. You can remove it for good under “Deleted agents” on the “All agents” page."
   },
   "table": {
     "model_auto_resolved": "Auto · {model}",
@@ -989,9 +989,9 @@
     "model_fallback": "falls back to {model}",
     "toggle": "Enable or disable {slug}",
     "actions": "Actions for {slug}",
-    "count": "{count, plural, one {# orchestrator} other {# orchestrators}}",
-    "empty": "No orchestrators yet.",
-    "orchestrator": "Orchestrator",
+    "count": "{count, plural, one {# agent} other {# agents}}",
+    "empty": "No agents yet.",
+    "agent": "Agent",
     "status": "Status",
     "runtime": "Runtime",
     "model": "Model",
@@ -1021,10 +1021,10 @@
     "unsaved": "unsaved changes",
     "order_hint": "Assigning also attaches all parents. The order is not stored.",
     "assigned_title": "Assigned plugins",
-    "assigned_hint": "The switch saves at once, for this orchestrator only. The configuration stays.",
+    "assigned_hint": "The switch saves at once, for this agent only. The configuration stays.",
     "none_assigned": "No plugins assigned.",
     "instance_default_title": "Instance-wide default",
-    "instance_default_hint": "This orchestrator answers when nobody is addressed and therefore uses the base modules only: memory, attachments, follow-up questions, consultation and the knowledge graph, read only. Assigned plugins and capabilities have no effect here; give them to another orchestrator.",
+    "instance_default_hint": "This agent answers when nobody is addressed and therefore uses the base modules only: memory, attachments, follow-up questions, consultation and the knowledge graph, read only. Assigned plugins and capabilities have no effect here; give them to another agent.",
     "plugin": "Plugin",
     "active": "Active",
     "drop_attach": "Drop here to assign",
@@ -1277,8 +1277,8 @@
     "seeded_description": "Auto-created on first boot. Receives channel traffic that has no explicit binding, until you configure one."
   },
   "situation": {
-    "count": "{count, plural, one {# orchestrator} other {# orchestrators}}, {active, plural, other {# active}}.",
+    "count": "{count, plural, one {# agent} other {# agents}}, {active, plural, other {# active}}.",
     "failed_turn": "Last turn failed.",
-    "inactive": "{count, plural, one {{name}: runtime inactive.} other {# orchestrators: runtime inactive.}}"
+    "inactive": "{count, plural, one {{name}: runtime inactive.} other {# agents: runtime inactive.}}"
   }
 }

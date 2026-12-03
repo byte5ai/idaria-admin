@@ -67,7 +67,7 @@ export function TeamsTargetField({
   disabled: boolean;
   onChange: (next: TeamsTarget) => void;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const tDetail = useTranslations("agent_detail");
   const unavailable = (
     half: "teams" | "chats",

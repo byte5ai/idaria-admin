@@ -20,7 +20,10 @@ import {
   TextLink,
 } from "@/components/ui";
 import { type OperatorAgentDto, patchOperatorAgent } from "@/lib/core/agents";
+import { useResource } from "@/lib/use-resource";
 
+import { getConfigRevisions } from "../detail/availability-logic";
+import { AREA_MAX, reportsArea, saveAgentArea } from "./canvas-api";
 import { holdsPlugin } from "./canvas-dialogs";
 import { externalName, externalUrl } from "./canvas-fold";
 import type { AgentData, ChannelData, SystemData } from "./canvas-model";
@@ -32,7 +35,7 @@ const DESCRIPTION_MAX = 2000;
 const NO_AGENT = "\u0000none";
 
 const agentHref = (slug: string, tab?: string) =>
-  `/agents/orchestrators/${encodeURIComponent(slug)}${tab ? `?tab=${tab}` : ""}`;
+  `/agents/all/${encodeURIComponent(slug)}${tab ? `?tab=${tab}` : ""}`;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -52,12 +55,14 @@ const AGENT_PAGES = ["identity", "model", "availability", "plugins", "tools"];
 const FACILITATOR_PAGES = ["identity", "model", "engine", "moderation"];
 
 /**
- * The few settings of an orchestrator that fit a dialog: its name and what
- * it is for. Everything else is one step away, and so is a test chat.
+ * The few settings of an agent that fit a dialog: its name, what it is for
+ * and the area it is filed under in the org chart. Everything else is one
+ * step away, and so is a test chat.
  */
 export function AgentSettingsModal({
   data,
   agent,
+  areas = [],
   errorText,
   onSaved,
   onTestChat,
@@ -65,30 +70,56 @@ export function AgentSettingsModal({
 }: {
   data: AgentData;
   agent: OperatorAgentDto | undefined;
+  /** Areas the instance already uses, offered while typing. */
+  areas?: readonly string[];
   errorText: (cause: unknown) => string;
   onSaved: () => Promise<void>;
   onTestChat: () => void;
   onClose: () => void;
 }) {
   const t = useTranslations("agent_canvas");
+  const to = useTranslations("agent_org");
   const tGlobal = useTranslations("global");
   const [name, setName] = useState(data.name);
   const [description, setDescription] = useState(agent?.description ?? "");
+  const [area, setArea] = useState(data.area ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const withArea = reportsArea(agent);
+  // ADR 0277: the area write carries the revision it was read at.
+  const revisions = useResource(
+    () =>
+      withArea
+        ? getConfigRevisions(data.slug)
+        : Promise.resolve<Readonly<Record<string, number>>>({}),
+    [data.slug, withArea],
+  );
 
-  const dirty =
+  const nextArea = area.trim().replace(/\s+/g, " ") || null;
+  const areaChanged = withArea && nextArea !== data.area;
+  const textChanged =
     name.trim() !== data.name ||
     description.trim() !== (agent?.description ?? "").trim();
-  const ready = dirty && name.trim().length > 0;
+  const ready = (textChanged || areaChanged) && name.trim().length > 0;
+
+  async function write() {
+    if (textChanged) {
+      await patchOperatorAgent(data.slug, {
+        name: name.trim(),
+        description: description.trim() || null,
+      });
+    }
+    if (areaChanged) {
+      const revision =
+        revisions.data?.["area"] ?? (revisions.data ? 0 : undefined);
+      await saveAgentArea(data.slug, nextArea, revision);
+    }
+  }
 
   async function save() {
     setBusy(true);
     setError(null);
-    await patchOperatorAgent(data.slug, {
-      name: name.trim(),
-      description: description.trim() || null,
-    })
+    await write()
       .then(async () => {
         await onSaved();
         onClose();
@@ -146,6 +177,23 @@ export function AgentSettingsModal({
             onChange={(event) => setDescription(event.target.value)}
           />
         </Field>
+        {withArea && (
+          <Field label={to("area.field")} hint={to("area.field_hint")}>
+            <TextInput
+              value={area}
+              maxLength={AREA_MAX}
+              disabled={busy}
+              list={`areas-${data.slug}`}
+              placeholder={to("area.none")}
+              onChange={(event) => setArea(event.target.value)}
+            />
+            <datalist id={`areas-${data.slug}`}>
+              {areas.map((entry) => (
+                <option key={entry} value={entry} />
+              ))}
+            </datalist>
+          </Field>
+        )}
         {error && <ErrorBlock what={error} />}
         <Rows>
           <KeyValueRow label={t("inspector.slug")}>

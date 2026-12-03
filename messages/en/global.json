@@ -196,7 +196,7 @@
       },
       "subscription_cli_unsupported": {
         "what": "This plugin cannot run on the subscription CLI: it needs a provider with an API key. With the CLI assigned it would not start — for the answer verifier that means answers go out unchecked.",
-        "next": "Assign this plugin a key-based provider such as Anthropic. The subscription CLI stays available for the orchestrator and the background jobs."
+        "next": "Assign this plugin a key-based provider such as Anthropic. The subscription CLI stays available for the agents and the background jobs."
       },
       "tool_incompatible": {
         "what": "This plugin drives a tool loop and the selected provider cannot do that.",

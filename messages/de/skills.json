@@ -10,7 +10,7 @@
     "capabilities": "Fähigkeiten"
   },
   "text": {
-    "page_description": "Gemeinsame Bibliothek von SKILL.md-Paketen für Agents und Builder."
+    "page_description": "Gemeinsame Bibliothek von SKILL.md-Paketen für Agenten und Builder."
   },
   "button": {
     "import": "Skill importieren",
@@ -52,8 +52,8 @@
   "meta": {
     "imported_from": "importiert aus",
     "forked_from": "Kopie von",
-    "used_by": "genutzt von {count, plural, one {# Agent} other {# Agents}}",
-    "used_as_persona": "Direktantwort-Persona von {count, plural, one {# Agent} other {# Agents}}",
+    "used_by": "genutzt von {count, plural, one {# Agent} other {# Agenten}}",
+    "used_as_persona": "Direktantwort-Persona von {count, plural, one {# Agent} other {# Agenten}}",
     "resources": "{count, plural, one {# gebündelte Ressource:} other {# gebündelte Ressourcen:}}"
   },
   "verdict": {
@@ -92,8 +92,8 @@
   },
   "confirm": {
     "delete_title": "{name} löschen?",
-    "delete_used": "{count, plural, =0 {Dieser Skill wird nicht genutzt. Das Löschen lässt sich nicht rückgängig machen.} one {Von # Agent genutzt, er verliert ihn. Das Löschen lässt sich nicht rückgängig machen.} other {Von # Agents genutzt, sie verlieren ihn. Das Löschen lässt sich nicht rückgängig machen.}}",
-    "delete_unknown": "Die Nutzung ließ sich nicht ermitteln. Agents könnten den Skill verlieren. Das Löschen lässt sich nicht rückgängig machen.",
+    "delete_used": "{count, plural, =0 {Dieser Skill wird nicht genutzt. Das Löschen lässt sich nicht rückgängig machen.} one {Von # Agent genutzt, er verliert ihn. Das Löschen lässt sich nicht rückgängig machen.} other {Von # Agenten genutzt, sie verlieren ihn. Das Löschen lässt sich nicht rückgängig machen.}}",
+    "delete_unknown": "Die Nutzung ließ sich nicht ermitteln. Agenten könnten den Skill verlieren. Das Löschen lässt sich nicht rückgängig machen.",
     "delete_acknowledge": "Ich verstehe, dass der Skill endgültig weg ist.",
     "acknowledge_title": "Urteil quittieren?",
     "acknowledge_text": "Die Quittung gilt nur für den jetzigen Inhalt. Jede Änderung macht sie ungültig.",
@@ -163,7 +163,7 @@
   },
   "error_code": {
     "multi_orchestrator_unavailable": {
-      "what": "Skills sind gerade nicht verfügbar, weil kein Orchestrator läuft.",
+      "what": "Skills sind gerade nicht verfügbar, weil die Agentenlaufzeit nicht läuft.",
       "next": "Richte den LLM-Zugang ein. Danach steht die Bibliothek wieder bereit.",
       "action": "LLM-Zugang einrichten"
     },

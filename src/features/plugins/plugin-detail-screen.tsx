@@ -141,7 +141,7 @@ function NextSteps({
   attachedTo,
 }: {
   plugin: Plugin;
-  /** `null`: the orchestrators could not be read. */
+  /** `null`: the agents could not be read. */
   attachedTo: string[] | null;
 }) {
   const t = useTranslations("plugins");
@@ -189,8 +189,8 @@ function NextSteps({
 
   const links = (
     <>
-      <TextLink href="/agents/orchestrators" icon="arrow-right">
-        {t("next.to_orchestrators")}
+      <TextLink href="/agents/all" icon="arrow-right">
+        {t("next.to_agents")}
       </TextLink>
       <TextLink href="/workbench/chat" icon="arrow-right">
         {t("next.to_chat")}

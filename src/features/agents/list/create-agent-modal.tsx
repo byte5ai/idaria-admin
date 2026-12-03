@@ -63,26 +63,26 @@ const NAME_MAX = 120;
 const DESCRIPTION_MAX = 2000;
 
 function detailHref(slug: string) {
-  return `/agents/orchestrators/${encodeURIComponent(slug)}`;
+  return `/agents/all/${encodeURIComponent(slug)}`;
 }
 
 /**
- * Creates an orchestrator (blank or from an agent template, through
+ * Creates an agent (blank or from an agent template, through
  * `runAgentCreateFlow`) or, with `archetype`, an agent of that archetype.
  * The archetype is fixed for life; its agent page opens next.
  */
-export function CreateOrchestratorModal({
+export function CreateAgentModal({
   archetype,
   onCreated,
   onClose,
 }: {
-  /** Absent: a standard orchestrator. */
+  /** Absent: a standard agent. */
   archetype?: { id: string; name: string };
   /** Absent: the new agent's page opens. */
   onCreated?: (slug: string) => void;
   onClose: () => void;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const ti = useTranslations("agents_index");
   const router = useRouter();
   const errorText = useErrorText();

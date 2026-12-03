@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 
+import { AgentDetail } from "@/features/agents/detail/agent-detail";
 import { parseDetailTab } from "@/features/agents/detail/detail-tabs";
-import { OrchestratorDetail } from "@/features/agents/detail/orchestrator-detail";
 import { middlewareReportsMissing } from "@/lib/middleware-presence";
 
-export default async function OrchestratorPage({
+export default async function AgentPage({
   params,
   searchParams,
 }: {
@@ -19,5 +19,5 @@ export default async function OrchestratorPage({
     ["agent_not_found"],
   );
   if (missing) notFound();
-  return <OrchestratorDetail slug={slug} initialTab={parseDetailTab(tab)} />;
+  return <AgentDetail slug={slug} initialTab={parseDetailTab(tab)} />;
 }

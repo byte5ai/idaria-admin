@@ -279,7 +279,7 @@
     "failed": "The grant to {agent} failed.",
     "hint": "Installing gave {plugin} to no agent. Pick the agents that may use it. None are preselected.",
     "load_failed": "The agents could not be loaded, so this plugin cannot be offered to an agent here.",
-    "load_failed_hint": "It is granted to no agent until you grant it on an orchestrator's page.",
+    "load_failed_hint": "It is granted to no agent until you grant it on an agent's page.",
     "no_agents": "There is no agent yet. Create one on the Agents page, then grant it from there.",
     "submit": "Grant to selected agents",
     "title": "Grant to agents"
@@ -358,10 +358,10 @@
     "version": "Current version"
   },
   "next": {
-    "attach": "“{name}” is running. Attach it to an orchestrator so it gets used.",
+    "attach": "“{name}” is running. Attach it to an agent so it gets used.",
     "attached": "Active on {agents}.",
     "attached_title": "Running and attached",
-    "attached_unknown": "Whether it is attached to orchestrators is unknown right now.",
+    "attached_unknown": "Whether it is attached to agents is unknown right now.",
     "integration": "Dependent agents use it automatically.",
     "llm": "\"{name}\" is installed, but the LLM provider it is assigned to has no verified access yet.",
     "running": "“{name}” is running.",
@@ -369,7 +369,7 @@
     "setup": "“{name}” is installed but needs setup before it can run.",
     "to_chat": "Ask in the debug chat",
     "to_llm": "Set up LLM access",
-    "to_orchestrators": "To the orchestrators",
+    "to_agents": "To the agents",
     "to_setup": "{count, plural, =0 {Finish setup} one {Finish setup (# missing)} other {Finish setup (# missing)}}"
   },
   "oauth": {
@@ -440,8 +440,8 @@
     "apply": "Apply",
     "applying": "Applying the profile",
     "bundled_blank": "Empty profile. Build the stack yourself in the plugin store; upload custom plugins as a ZIP under Plugins's \"Local\" tab.",
-    "bundled_minimal_dev": "Orchestrator stack without the verifier. Embeddings are included because orchestrator-extras needs them. The memory and knowledge-graph backend follows DATABASE_URL and is set up at startup. Add channel plugins from the store afterwards.",
-    "bundled_production": "Full orchestrator stack with the verifier. Set DATABASE_URL so the startup selects the Postgres memory and knowledge-graph backend, and an LLM key, before applying. Install channel plugins (Teams, Telegram, …) from the store afterwards.",
+    "bundled_minimal_dev": "Agent runtime stack without the verifier. Embeddings are included because orchestrator-extras needs them. The memory and knowledge-graph backend follows DATABASE_URL and is set up at startup. Add channel plugins from the store afterwards.",
+    "bundled_production": "Full agent runtime stack with the verifier. Set DATABASE_URL so the startup selects the Postgres memory and knowledge-graph backend, and an LLM key, before applying. Install channel plugins (Teams, Telegram, …) from the store afterwards.",
     "dismiss": "Later",
     "done": "Done",
     "errored": "Failed",
@@ -576,7 +576,7 @@
   },
   "situation": {
     "action_needed": "{count, plural, one {{name} reports a problem.} other {# plugins report a problem.}}",
-    "attached": "{count, plural, =0 {Not attached to any orchestrator.} one {Attached to # orchestrator.} other {Attached to # orchestrators.}}",
+    "attached": "{count, plural, =0 {Not attached to any agent.} one {Attached to # agent.} other {Attached to # agents.}}",
     "awaiting_llm": "{count, plural, one {{name} is waiting for LLM access.} other {# plugins are waiting for LLM access.}}",
     "config_required": "{count, plural, one {{name} still needs setup.} other {# plugins still need setup.}}",
     "connection_failed": "{count, plural, one {{name} cannot reach its target.} other {# plugins cannot reach their target.}}",
@@ -587,7 +587,7 @@
     "migration_needed": "{count, plural, one {{name} needs migrating.} other {# plugins need migrating.}}",
     "not_installed": "Not installed.",
     "running": "Running.",
-    "runs_at": "{count, plural, =0 {Runs on no orchestrator.} one {Runs on # orchestrator.} other {Runs on # orchestrators.}}",
+    "runs_at": "{count, plural, =0 {Runs on no agent.} one {Runs on # agent.} other {Runs on # agents.}}",
     "update": "Version {version} is available."
   },
   "source": {

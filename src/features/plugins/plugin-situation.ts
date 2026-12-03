@@ -62,7 +62,7 @@ export function usePluginSituation(
   };
 }
 
-/** One plugin. `attached` is `undefined` while the orchestrators are unknown. */
+/** One plugin. `attached` is `undefined` while the agents are unknown. */
 export function detailSituation(
   t: Translate,
   {

@@ -67,6 +67,18 @@ export type ChannelData = {
   conversations: ConversationRow[];
 };
 
+/**
+ * Who may use an agent and in which channels (its availability), as a card
+ * shows it. `who: null` = the middleware does not report availability.
+ */
+export type AgentAccess = {
+  who: "everyone" | "named" | "nobody" | null;
+  /** People and roles named besides „everyone“. */
+  named: number;
+  /** Channel types it answers in; `null` = every channel. */
+  channels: string[] | null;
+};
+
 export type AgentData = {
   slug: string;
   name: string;
@@ -76,6 +88,9 @@ export type AgentData = {
   model: string | null;
   systems: number | null;
   broad: boolean;
+  /** The area the agent is filed under in the org chart; ordering only. */
+  area: string | null;
+  access: AgentAccess;
 };
 
 export type SystemData = {
@@ -101,7 +116,11 @@ export type CanvasEdgeKind =
   | "consultation"
   /** View only: an agent's folded cards, and what a system reaches outside. */
   | "stack"
-  | "external";
+  | "external"
+  /** Org chart only: a channel the agent may answer in (its availability). */
+  | "access"
+  /** Org chart only: triggers or routines that start the agent. */
+  | "entry";
 
 export type CanvasEdgeData = {
   kind: CanvasEdgeKind;
@@ -127,6 +146,8 @@ export type CanvasEdgeData = {
   toSlug?: string;
   /** stack: the column the folded cards stand in. */
   stackSide?: "channels" | "systems";
+  /** entry: what starts the agent. */
+  entryKind?: "trigger" | "routine";
 };
 
 export type CanvasNodeSpec =
@@ -226,6 +247,34 @@ function channelNodes(sources: CanvasSources): CanvasNodeSpec[] {
   });
 }
 
+/**
+ * The area an agent is filed under. Read defensively: a middleware that
+ * predates areas does not send the field.
+ */
+export function areaOf(agent: OperatorAgentDto): string | null {
+  const raw = (agent as { area?: unknown }).area;
+  return typeof raw === "string" && raw.trim() !== "" ? raw.trim() : null;
+}
+
+export function accessOf(agent: OperatorAgentDto): AgentAccess {
+  const availability = agent.availability;
+  if (!availability) return { who: null, named: 0, channels: null };
+  const named = availability.principals.length;
+  const nobodyInChannels =
+    availability.channels !== null && availability.channels.length === 0;
+  return {
+    who:
+      nobodyInChannels || (!availability.everyone && named === 0)
+        ? "nobody"
+        : availability.everyone
+          ? "everyone"
+          : "named",
+    named,
+    channels:
+      availability.channels === null ? null : [...availability.channels],
+  };
+}
+
 function agentNodes(sources: CanvasSources): CanvasNodeSpec[] {
   return sources.agents.map((agent) => ({
     id: agentNodeId(agent.slug),
@@ -239,6 +288,8 @@ function agentNodes(sources: CanvasSources): CanvasNodeSpec[] {
       model: agent.effective_model ?? null,
       systems: agent.reach ? agent.reach.systems.length : null,
       broad: agent.reach?.broad ?? false,
+      area: areaOf(agent),
+      access: accessOf(agent),
     },
   }));
 }
@@ -480,6 +531,8 @@ export function visibleConversations(
 
 export type ConnectionIntent =
   | { kind: "bind"; channelType: string; channelKey: string; agentSlug: string }
+  /** From a channel itself, not one conversation: the dialog asks what is meant. */
+  | { kind: "channel"; channelType: string; agentSlug: string }
   | { kind: "grant"; agentSlug: string; pluginId: string }
   | { kind: "consult"; from: string; to: string };
 
@@ -524,6 +577,22 @@ export function classifyConnection(
     kind: CanvasEdgeKind,
     match: (d: CanvasEdgeData) => boolean,
   ) => graph.edges.some((edge) => edge.data.kind === kind && match(edge.data));
+
+  if (
+    source.type === "channel" &&
+    target.type === "agent" &&
+    ends.sourceHandle === CHANNEL_HEAD
+  ) {
+    if (ends.targetHandle !== AGENT_IN) return refuse(null);
+    return {
+      ok: true,
+      intent: {
+        kind: "channel",
+        channelType: source.data.channelType,
+        agentSlug: target.data.slug,
+      },
+    };
+  }
 
   if (source.type === "channel" && target.type === "agent") {
     const key = ends.sourceHandle?.startsWith("conversation:")

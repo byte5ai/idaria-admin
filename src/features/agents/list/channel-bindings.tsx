@@ -55,7 +55,7 @@ export function ChannelBindings({
   locked: boolean;
   onSaved: () => Promise<void>;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const [rows, setRows] = useState<Row[]>(() =>
     bindings.map((binding, id) => ({ ...binding, id })),
   );

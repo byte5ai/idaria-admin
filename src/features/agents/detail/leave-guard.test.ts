@@ -13,7 +13,7 @@ const CLICK = {
 const LINK = { href: "/flows/workflows", target: null, download: false };
 const HERE = {
   origin: "http://localhost:3400",
-  pathname: "/agents/orchestrators/support",
+  pathname: "/agents/all/support",
   search: "?tab=model",
 };
 
@@ -50,7 +50,7 @@ describe("guardedNavigation", () => {
     expect(
       guardedNavigation(
         CLICK,
-        { ...LINK, href: "/agents/orchestrators/support?tab=model#top" },
+        { ...LINK, href: "/agents/all/support?tab=model#top" },
         HERE,
       ),
     ).toBeNull();

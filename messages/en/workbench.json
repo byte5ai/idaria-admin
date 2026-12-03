@@ -30,38 +30,38 @@
     "announce_ready": "{title}: answer ready",
     "announce_failed": "{title}: answer failed"
   },
-  "orchestrator": {
-    "label": "Orchestrator for the first turn",
+  "agent": {
+    "label": "Agent for the first turn",
     "pinned": "pinned to",
-    "pinned_hint": "This session is pinned. To move it, use Orchestrator, Drain.",
+    "pinned_hint": "This session is pinned. To move it, use “Drain sessions” on the agent.",
     "default": "Default",
-    "unavailable": "Orchestrator list not available.",
-    "only": "Orchestrator",
-    "only_hint": "This is the only orchestrator available to you here.",
-    "choose": "Choose an orchestrator",
-    "none": "No orchestrator is available to you here.",
-    "open_list": "Open orchestrators",
+    "unavailable": "Agent list not available.",
+    "only": "Agent",
+    "only_hint": "This is the only agent available to you here.",
+    "choose": "Choose an agent",
+    "none": "No agent is available to you here.",
+    "open_list": "Open agents",
     "notice": {
-      "no_agent": "No orchestrator is set up for you here. Ask an admin to make one available.",
-      "agent_not_available": "The default orchestrator is not available to you here.",
-      "agent_disabled": "The default orchestrator is switched off.",
-      "agent_deleted": "The default orchestrator no longer exists.",
-      "generic": "There is no default orchestrator here. Choose one to start."
+      "no_agent": "No agent is set up for you here. Ask an admin to make one available.",
+      "agent_not_available": "The default agent is not available to you here.",
+      "agent_disabled": "The default agent is switched off.",
+      "agent_deleted": "The default agent no longer exists.",
+      "generic": "There is no default agent here. Choose one to start."
     },
-    "pinned_unknown": "The orchestrator of this session is not known yet; it shows with the next answer."
+    "pinned_unknown": "The agent of this session is not known yet; it shows with the next answer."
   },
   "recovery": {
-    "none_title": "No orchestrator is running",
-    "none_body": "No LLM provider is assigned to an orchestrator yet, so no agent can answer.",
+    "none_title": "No agent is running",
+    "none_body": "No LLM provider is assigned to the agent runtime yet, so no agent can answer.",
     "open_llm": "Open LLM access",
-    "unavailable_title": "This session’s orchestrator is no longer available",
+    "unavailable_title": "This session’s agent is no longer available",
     "unavailable_body": "<slug></slug> was deleted or disabled. How should this session continue?",
     "rebind": "Rebind to default",
     "delete_body": "The session is deleted. This cannot be undone.",
-    "replaced_body": "<slug></slug> is now a different orchestrator. The one this session was opened with was deleted, so it no longer reaches it. Rebind or delete it."
+    "replaced_body": "<slug></slug> is now a different agent. The one this session was opened with was deleted, so it no longer reaches it. Rebind or delete it."
   },
   "empty": {
-    "title": "Ask the orchestrator a question. The answer streams live, with every tool call.",
+    "title": "Ask the agent a question. The answer streams live, with every tool call.",
     "hint": "Enter sends, Shift+Enter adds a line."
   },
   "composer": {
@@ -99,8 +99,8 @@
     "aborted": "Aborted.",
     "proxy": "Proxy error (HTTP {status}). Check the middleware logs.",
     "upstream_page": "The server returned an error page instead of an answer (HTTP 500). The fault is on the server side, check the middleware logs.",
-    "agent_unavailable": "This session’s orchestrator is no longer active.",
-    "no_agents_active": "No orchestrator is running yet. Assign a provider under LLM access and try again.",
+    "agent_unavailable": "This session’s agent is no longer active.",
+    "no_agents_active": "No agent is running yet. Assign a provider under LLM access and try again.",
     "provider_generic": "Something went wrong reaching the AI provider. Please try again.",
     "provider_auth": "The AI provider rejected the stored API key. Check it under LLM access and store a new one if needed.",
     "provider_rate_limit": "The AI provider is throttling requests right now. Wait a moment and try again, no settings need changing.",

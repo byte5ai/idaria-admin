@@ -14,7 +14,7 @@
   },
   "agent": {
     "label": "Agent",
-    "default": "Default orchestrator",
+    "default": "Default agent",
     "other": "Enter another ID",
     "custom_label": "Agent ID",
     "custom_placeholder": "agent-slug",

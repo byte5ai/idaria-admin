@@ -59,7 +59,7 @@ const UNSET = "unset";
 export const COLOR = /^#[0-9a-fA-F]{6}$/;
 
 function Counter({ used, max }: { used: number; max: number }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   return (
     <span className="text-12 text-meta tabular-nums">
       {t("label.counter", { used, max })}
@@ -86,7 +86,7 @@ export function ProfileEditor({
   onUpload: (file: File) => void;
   onRemoveAvatar: () => void;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const input = useRef<HTMLInputElement>(null);
   const preview = avatarPreviewUrl(dto.identity);
   const name = dto.resolved.display_name;
@@ -264,7 +264,7 @@ export function BoundariesEditor({
   onQuality: (next: QualityConfig) => void;
   onCustomText: (next: string) => void;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   // Unset is its own state (the Quality Guard default applies), not "off";
   // a facilitator's guard is never off and its unset shows its default.
   const levels: readonly (SycophancyLevel | typeof UNSET)[] = facilitator
@@ -375,7 +375,7 @@ export function PromptPreview({
   dirty: boolean;
   facilitator?: boolean;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const tDetail = useTranslations("agent_detail");
   return (
     <Pane title={t("identity.tabs.prompt")} pad={20} gap={16}>

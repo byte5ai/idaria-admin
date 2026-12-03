@@ -174,7 +174,7 @@ function AgentsTable({
 }
 
 /**
- * #2066: facilitators beside the orchestrators. A facilitator gets no
+ * #2066: facilitators beside the standard agents. A facilitator gets no
  * plugins, bindings or memory (the kernel refuses them), so its row has
  * none of those columns and the pane says why in one line.
  */

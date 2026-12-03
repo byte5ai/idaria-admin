@@ -40,7 +40,7 @@ function modeKey(mode: string) {
 }
 
 export function MemoryTab({ slug }: { slug: string }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const loadErrorText = useErrorText();
   const errorText = useAgentErrorText();
   const memory = useResource(() => getAgentContextMemory(slug), [slug]);

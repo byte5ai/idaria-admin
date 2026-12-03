@@ -58,7 +58,7 @@ function Control({
   disabled: boolean;
   onChange: (next: ConfigValue) => void;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const locale = useLocale();
   const placeholder = defaultText(field) ?? t("plugin_config.not_set");
 
@@ -146,7 +146,7 @@ function Control({
   }
 }
 
-/** Overrides of one plugin for one orchestrator. Saved with the assignment. */
+/** Overrides of one plugin for one agent. Saved with the assignment. */
 export function PluginConfigModal({
   entry,
   values,
@@ -164,7 +164,7 @@ export function PluginConfigModal({
   onResetAll: () => void;
   onClose: () => void;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const locale = useLocale();
   const [filter, setFilter] = useState("");
   const fields = entry.setup_fields;

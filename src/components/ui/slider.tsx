@@ -152,7 +152,7 @@ export type AxisSliderProps = {
   disabled?: boolean;
 };
 
-/** Character axis of an orchestrator, 0 to 100 with 50 as neutral. */
+/** Character axis of an agent, 0 to 100 with 50 as neutral. */
 export function AxisSlider({
   label,
   low,

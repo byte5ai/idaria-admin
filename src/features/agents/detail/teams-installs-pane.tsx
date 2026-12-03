@@ -57,7 +57,7 @@ export function TeamsInstallsPane({
   /** Bumped by the identity pane so both views re-read together. */
   version: string;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const format = useFormatter();
   const errorText = useErrorText("teams_install.errors");
   const teams = useResource(() => getAgentTeams(slug), [slug, version]);

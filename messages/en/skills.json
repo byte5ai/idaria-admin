@@ -163,7 +163,7 @@
   },
   "error_code": {
     "multi_orchestrator_unavailable": {
-      "what": "Skills are unavailable because no orchestrator is running.",
+      "what": "Skills are unavailable because the agent runtime is not running.",
       "next": "Set up LLM access. The library comes back after that.",
       "action": "Set up LLM access"
     },

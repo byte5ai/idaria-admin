@@ -1,0 +1,232 @@
+"use client";
+
+import { AddServerModal } from "@/features/mcp/add-server-modal";
+import type { OperatorAgentDto } from "@/lib/core/agents";
+import {
+  type ChannelsListDto,
+  clearChannelBinding,
+  setChannelBinding,
+} from "@/lib/core/channels";
+
+import { CreateAgentModal } from "../list/create-agent-modal";
+import { knownAreas } from "./canvas-api";
+import { type BindPrefill, CanvasBindModal } from "./canvas-bind-modal";
+import { CanvasChannelModal } from "./canvas-channel-modal";
+import {
+  channelTypesOf,
+  grantablePlugins,
+  linkableAgents,
+} from "./canvas-dialogs";
+import type { CanvasGraph } from "./canvas-model";
+import { CanvasPermissionsModal } from "./canvas-permissions-modal";
+import {
+  AgentSettingsModal,
+  ChannelSettingsModal,
+  SystemSettingsModal,
+} from "./canvas-settings";
+import { CanvasSystemModal, type SystemPrefill } from "./canvas-system-modal";
+
+/** What the operator adds or links through a dialog instead of a line. */
+export type CanvasDialog =
+  | { kind: "agent" }
+  | { kind: "bind"; prefill: BindPrefill }
+  | { kind: "system"; prefill: SystemPrefill }
+  | { kind: "server" }
+  | { kind: "settings"; nodeId: string }
+  /** A line from a channel itself: what does it mean? */
+  | { kind: "channel"; channelType: string; agentSlug: string }
+  | { kind: "permissions"; slug: string }
+  | null;
+
+/** What a dialog just created, with the way to it. */
+export type CanvasCreated = {
+  kind: "agent" | "server";
+  name: string;
+  href: string;
+};
+
+export type CanvasDialogActions = {
+  close: () => void;
+  open: (next: CanvasDialog) => void;
+  reloadAll: () => Promise<void>;
+  /** One write at a time; its failure shows on the page. */
+  run: (op: () => Promise<unknown>) => Promise<void>;
+  /** A dialog's write: its failure stays in the dialog. */
+  runDialog: (op: () => Promise<unknown>) => Promise<void>;
+  setGrant: (agentSlug: string, pluginId: string, enabled: boolean) => void;
+  /** Grants a plugin, asking first when that makes the reach broad. */
+  grantPlugin: (agentSlug: string, pluginId: string) => Promise<unknown>;
+  created: (created: CanvasCreated) => void;
+  testChat: (slug: string) => void;
+  reloadConsultations: () => void;
+};
+
+/** Every dialog the canvas opens, one at a time. */
+export function CanvasDialogHost({
+  dialog,
+  graph,
+  agents,
+  channels,
+  busy,
+  errorText,
+  actions,
+}: {
+  dialog: CanvasDialog;
+  graph: CanvasGraph;
+  agents: readonly OperatorAgentDto[] | undefined;
+  channels: ChannelsListDto | undefined;
+  busy: boolean;
+  errorText: (cause: unknown) => string;
+  actions: CanvasDialogActions;
+}) {
+  const settingsNode =
+    dialog?.kind === "settings"
+      ? graph.nodes.find((node) => node.id === dialog.nodeId)
+      : undefined;
+  const dialogAgent =
+    dialog?.kind === "channel" || dialog?.kind === "permissions"
+      ? agents?.find(
+          (agent) =>
+            agent.slug ===
+            (dialog.kind === "channel" ? dialog.agentSlug : dialog.slug),
+        )
+      : undefined;
+  return (
+    <>
+      {dialog?.kind === "agent" && (
+        <CreateAgentModal
+          onClose={() => actions.close()}
+          onCreated={(slug) => {
+            actions.close();
+            void actions.reloadAll().then(() =>
+              actions.created({
+                kind: "agent",
+                name: slug,
+                href: `/agents/all/${encodeURIComponent(slug)}`,
+              }),
+            );
+          }}
+        />
+      )}
+      {dialog?.kind === "bind" && (
+        <CanvasBindModal
+          channels={channels}
+          channelTypes={channelTypesOf(graph)}
+          agents={linkableAgents(agents ?? [])}
+          prefill={dialog.prefill}
+          errorText={errorText}
+          onSubmit={(channelType, channelKey, agentSlug) =>
+            actions.runDialog(() =>
+              setChannelBinding(channelType, channelKey, agentSlug),
+            )
+          }
+          onClose={() => actions.close()}
+        />
+      )}
+      {dialog?.kind === "system" && (
+        <CanvasSystemModal
+          agents={linkableAgents(agents ?? [])}
+          plugins={grantablePlugins(graph)}
+          prefill={dialog.prefill}
+          errorText={errorText}
+          onSubmit={(agentSlug, pluginId) =>
+            actions.runDialog(() => actions.grantPlugin(agentSlug, pluginId))
+          }
+          onAddServer={() => actions.open({ kind: "server" })}
+          onClose={() => actions.close()}
+        />
+      )}
+      {dialog?.kind === "server" && (
+        <AddServerModal
+          onClose={() => actions.close()}
+          onCreated={async (server) => {
+            actions.close();
+            await actions.reloadAll();
+            actions.created({
+              kind: "server",
+              name: server.name,
+              href: `/capabilities/mcp?server=${encodeURIComponent(server.id)}`,
+            });
+          }}
+        />
+      )}
+      {settingsNode?.type === "agent" && (
+        <AgentSettingsModal
+          data={settingsNode.data}
+          areas={knownAreas(agents ?? [])}
+          agent={agents?.find((agent) => agent.slug === settingsNode.data.slug)}
+          errorText={errorText}
+          onSaved={actions.reloadAll}
+          onTestChat={() => {
+            actions.close();
+            actions.testChat(settingsNode.data.slug);
+          }}
+          onClose={() => actions.close()}
+        />
+      )}
+      {settingsNode?.type === "system" && (
+        <SystemSettingsModal
+          data={settingsNode.data}
+          agents={linkableAgents(agents ?? [])}
+          busy={busy}
+          onGrant={actions.setGrant}
+          onClose={() => actions.close()}
+        />
+      )}
+      {settingsNode?.type === "channel" && (
+        <ChannelSettingsModal
+          data={settingsNode.data}
+          agents={linkableAgents(agents ?? [])}
+          busy={busy}
+          onBind={(channelKey, agentSlug) =>
+            void actions.run(() =>
+              agentSlug === null
+                ? clearChannelBinding(settingsNode.data.channelType, channelKey)
+                : setChannelBinding(
+                    settingsNode.data.channelType,
+                    channelKey,
+                    agentSlug,
+                  ),
+            )
+          }
+          onAdd={() =>
+            actions.open({
+              kind: "bind",
+              prefill: { channelType: settingsNode.data.channelType },
+            })
+          }
+          onClose={() => actions.close()}
+        />
+      )}
+      {dialogAgent && dialog?.kind === "channel" && (
+        <CanvasChannelModal
+          channelType={dialog.channelType}
+          agent={dialogAgent}
+          errorText={errorText}
+          onSaved={actions.reloadAll}
+          onConversation={() =>
+            actions.open({
+              kind: "bind",
+              prefill: {
+                channelType: dialog.channelType,
+                agentSlug: dialog.agentSlug,
+              },
+            })
+          }
+          onClose={() => actions.close()}
+        />
+      )}
+      {dialogAgent && dialog?.kind === "permissions" && (
+        <CanvasPermissionsModal
+          agent={dialogAgent}
+          onSaved={actions.reloadAll}
+          onClose={() => {
+            actions.close();
+            // Consultation grants changed there are read per agent.
+            actions.reloadConsultations();
+          }}
+        />
+      )}
+    </>
+  );
+}

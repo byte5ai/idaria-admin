@@ -163,7 +163,7 @@ function Editor({
   facilitator: boolean;
   onReload: () => Promise<void>;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const errorText = useAgentErrorText();
   const avatarErrorText = useErrorText();
   const issueText = useFacilitatorIssueText();
@@ -464,7 +464,7 @@ export function IdentityTab({
   /** #2066 — constrain the editor to the neutrality contract. */
   facilitator?: boolean;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const errorText = useErrorText();
   const identity = useResource(() => getAgentIdentity(slug), [slug]);
 

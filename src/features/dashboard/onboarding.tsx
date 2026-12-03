@@ -103,7 +103,7 @@ function useLlmStep(data: DashboardData): {
       meta: t("setup.llm_unassigned"),
       body: (
         <TextLink href="/system/llm" icon="arrow-right">
-          {t("setup.assign_orchestrator")}
+          {t("setup.assign_runtime")}
         </TextLink>
       ),
     };

@@ -1,0 +1,100 @@
+{
+  "row": {
+    "entries": "Eingänge",
+    "agents": "Agenten",
+    "systems": "Systeme",
+    "externals": "Drittsysteme"
+  },
+  "access": {
+    "line": "{who} · {where}",
+    "everyone": "alle",
+    "named": "{count, plural, one {# Person oder Rolle} other {# Personen oder Rollen}}",
+    "all_channels": "alle Kanäle",
+    "nobody": "niemand darf ihn nutzen"
+  },
+  "entry": {
+    "trigger": "{count, plural, one {Trigger} other {# Trigger}}",
+    "routine": "{count, plural, one {Routine} other {# Routinen}}",
+    "paused": "{count} pausiert",
+    "more": "+{count}"
+  },
+  "area": {
+    "none": "Ohne Bereich",
+    "count": "{count, plural, one {# Agent} other {# Agenten}}",
+    "archetype_standard": "Standard-Agenten",
+    "archetype_facilitator": "Facilitatoren",
+    "field": "Bereich",
+    "field_hint": "Ordnet den Agenten im Organigramm ein, zum Beispiel „Vertrieb“. Ein Bereich gibt keine Rechte und keine Weisungen; Agenten bleiben gleichrangig."
+  },
+  "edge": {
+    "may_use": "darf nutzen"
+  },
+  "channel": {
+    "title": "{channel} und {agent}",
+    "description": "Eine Linie vom Kanal kann drei verschiedene Dinge bedeuten. Wähle, was gelten soll; nichts wird ohne diese Wahl gespeichert.",
+    "access": "Darf {channel} nutzen",
+    "access_hint": "Nimmt {channel} in seine Verfügbarkeit auf. Wer ihn nutzen darf, bleibt wie eingestellt.",
+    "conversation": "Antwortet in einem Gespräch",
+    "conversation_hint": "Ordnet ihm ein bestimmtes Gespräch in {channel} zu. Im nächsten Schritt wählst du das Gespräch.",
+    "default": "Standard-Ansprechpartner in {channel}",
+    "default_hint": "Beantwortet Nachrichten in {channel}, die niemanden ansprechen.",
+    "allow_first": "Zuerst {channel} in seine Verfügbarkeit aufnehmen",
+    "allow_first_hint": "Ohne das lehnt idaria die Zuordnung ab: Ein Agent antwortet nur in Kanälen, die er nutzen darf. Wird als eigener Schritt gespeichert.",
+    "nobody_title": "Niemand darf diesen Agenten nutzen",
+    "nobody_body": "Ein Kanal allein ändert daran nichts. Wer ihn nutzen darf, stellst du unter „Berechtigungen“ oder auf seiner Seite ein.",
+    "submit": "Speichern",
+    "submit_conversation": "Weiter zum Gespräch",
+    "reason": {
+      "access_all": "Er darf bereits alle Kanäle nutzen.",
+      "access_listed": "Er darf diesen Kanal bereits nutzen.",
+      "access_unknown": "Diese Instanz meldet keine Verfügbarkeit.",
+      "facilitator": "Ein Facilitator wird nie über Zuordnungen erreicht."
+    }
+  },
+  "permissions": {
+    "title": "Berechtigungen von {agent}",
+    "description": "Was dieser Agent darf und für wen, Schicht für Schicht: wer ihn in welchen Kanälen nutzen darf, wen er fragen darf und was er dabei preisgibt, welche Systeme er liest oder schreibt.",
+    "tab": {
+      "availability": "Verfügbarkeit",
+      "consultation": "Rückfragen",
+      "systems": "Systeme"
+    },
+    "all_settings": "Alle Einstellungen des Agenten",
+    "close": "Schließen",
+    "systems_none": "Dieser Agent erreicht kein System.",
+    "systems_hint": "Systeme gibst du im Canvas mit einer Linie vom Agenten zum System frei, oder auf seiner Seite.",
+    "systems_open": "Plugins des Agenten öffnen",
+    "reads": "liest",
+    "writes": "liest und schreibt",
+    "no_access": "kein Zugriff",
+    "open": "Berechtigungen"
+  },
+  "page": {
+    "description": "Deine Belegschaft als Organigramm: oben, was die Agenten erreicht, in der Mitte die Agenten nach Bereichen, darunter die Systeme. Agenten sind gleichrangige Kollegen; eine Linie zwischen zwei Agenten heißt „darf fragen“, nie „berichtet an“. Zieh eine Linie vom Fuß eines Kanals zu einem Agenten, um festzulegen, was er dort darf."
+  },
+  "view": {
+    "label": "Ansicht",
+    "org": "Belegschaft",
+    "connections": "Verbindungen"
+  },
+  "source": {
+    "triggers": "Trigger",
+    "routines": "Routinen"
+  },
+  "legend": {
+    "channel_title": "Kanal → Agent",
+    "channel_body": "Vom Ring am Fuß eines Kanals zu einem Agenten ziehen. Ein Dialog fragt, was gelten soll: darf den Kanal nutzen, antwortet in einem Gespräch oder ist Standard-Ansprechpartner dort. Gespeichert wird erst danach.",
+    "binding_title": "Gespräch → Agent",
+    "binding_body": "Vom Ring eines Gesprächs zu einem Agenten ziehen: Das Gespräch ist ihm zugeordnet. Wirkt sofort.",
+    "grant_title": "Agent → System",
+    "grant_body": "Vom unteren Ring eines Agenten zu einem System ziehen: Der Agent erreicht das System dahinter.",
+    "consultation_title": "Agent → Agent",
+    "consultation_body": "Vom rechten Ring eines Agenten zum linken eines anderen ziehen: Der erste darf beim zweiten rückfragen. Die Grenzen, auch was er dabei erfährt, legt ein Formular fest.",
+    "peers_title": "Keine Vorgesetzten",
+    "peers_body": "Agenten sind gleichrangige Kollegen. Bereiche ordnen die Belegschaft, sie geben keine Rechte und keine Weisungen. Wer antwortet, entscheidet die Verwaltungsebene, nie ein anderer Agent.",
+    "permissions_title": "Berechtigungen",
+    "permissions_body": "Das Schlüssel-Zeichen auf einem Agenten öffnet, was er darf und für wen: Verfügbarkeit, Rückfragen, Systeme. Die Karte zeigt kurz, wer ihn in welchen Kanälen nutzen darf; gepunktete Linien heißen „darf nutzen“.",
+    "entries_title": "Trigger und Routinen",
+    "entries_body": "Was einen Agenten startet, ohne dass jemand schreibt. Sie stehen oben bei den Kanälen und werden auf ihren eigenen Seiten gepflegt."
+  }
+}

@@ -64,7 +64,7 @@ function EntryAgent({ entry }: { entry: DefaultAgentEntryDto }) {
   );
 }
 
-/** #2055 / #2057: who reaches which orchestrator when they address none. */
+/** #2055 / #2057: who reaches which agent when they address none. */
 export function DefaultAgentsPane({
   agents,
   channelTypes,

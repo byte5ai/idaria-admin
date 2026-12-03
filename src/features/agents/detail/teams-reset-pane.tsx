@@ -29,7 +29,7 @@ const OUTCOME_TONE = {
 } as const;
 
 function ResetReport({ report }: { report: ResetAgentTeamsIdentityResponse }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const complete = report.status === "reset";
   const detailKey = (detail: string) => `teams_reset.details.${detail}`;
   return (
@@ -84,7 +84,7 @@ export function TeamsResetPane({
   running: boolean;
   onDone: () => Promise<void>;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const [report, setReport] = useState<ResetAgentTeamsIdentityResponse | null>(
     null,
   );

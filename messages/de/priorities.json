@@ -14,7 +14,7 @@
   },
   "agent": {
     "label": "Agent",
-    "default": "Standard-Orchestrator",
+    "default": "Standard-Ansprechpartner",
     "other": "Andere ID eingeben",
     "custom_label": "Agent-ID",
     "custom_placeholder": "agent-slug",

@@ -2,20 +2,20 @@
   "routing": {
     "meta_title": "Channels · idaria",
     "title": "Channels",
-    "subtitle": "Eingehende Webhooks pro Channel-Key auf einen Orchestrator routen. Jeder Channel-Plugin meldet seine eigenen Keys, du wählst nur, welcher Orchestrator sie beantwortet.",
+    "subtitle": "Eingehende Webhooks pro Channel-Key auf einen Agenten routen. Jedes Channel-Plugin meldet seine eigenen Keys, du wählst nur, welcher Agent sie beantwortet.",
     "load_error": "Konnte Channels nicht laden",
-    "awaiting_orchestrator": "Das Kanal-Routing steht zur Verfügung, sobald ein Orchestrator läuft.",
+    "awaiting_runtime": "Das Kanal-Routing steht zur Verfügung, sobald die Agentenlaufzeit läuft.",
     "empty_heading": "Noch keine Kanäle bekannt.",
     "empty_explain": "Kanal-Plugins (Teams, Telegram, …) melden ihre Kanäle bei der Aktivierung. Sobald ein Kanal-Plugin installiert und aktiv ist, erscheinen seine Kanäle hier.",
     "empty_directories_known": "Registrierte Channel-Typen: {types}",
-    "fallback_hint": "Channels ohne explizite Zuordnung landen beim Standard-Orchestrator ({fallback}).",
+    "fallback_hint": "Channels ohne explizite Zuordnung landen beim Standard-Ansprechpartner ({fallback}).",
     "fallback_hint_none": "kein Standard gesetzt",
     "origin_label": "via",
     "members_line": "Mitglieder: {names}",
     "members_more": "{count, plural, one {+# weiteres} other {+# weitere}}",
     "stale_badge": "veraltet",
     "quiet_note": "Noch keine Nachricht seit dem Start des Kanals. Die Zuordnung gilt.",
-    "routes_to": "→ Orchestrator:",
+    "routes_to": "→ Agent:",
     "routes_to_fallback": "(Standard · {fallback})",
     "clear_stale": "Binding entfernen",
     "disclosure": {
@@ -44,8 +44,8 @@
   },
   "page": {
     "title": "Kanal-Routing",
-    "agents": "Agents",
-    "description": "Pro eingehendem Kanal festlegen, welcher Orchestrator antwortet. Die Kanäle melden die Kanal-Plugins selbst.",
+    "agents": "Agenten",
+    "description": "Pro eingehendem Kanal festlegen, welcher Agent antwortet. Die Kanäle melden die Kanal-Plugins selbst.",
     "fallback_line": "Ohne Bindung antwortet der Standard, {fallback}.",
     "search": "Kanal oder Schlüssel suchen",
     "disclosure_details": "Details",
@@ -65,14 +65,14 @@
     "channel": "Kanal",
     "members": "Mitglieder",
     "origin": "Gemeldet von",
-    "orchestrator": "Orchestrator"
+    "agent": "Agent"
   },
   "error": {
-    "agent_not_found": "Diesen Orchestrator gibt es nicht mehr. Lade die Seite neu.",
-    "channel_owned_by_provisioned_bot": "Dieser Schlüssel gehört dem eigenen Bot eines anderen Orchestrators. Dessen Identität entscheidet, eine Bindung würde nie greifen.",
+    "agent_not_found": "Diesen Agenten gibt es nicht mehr. Lade die Seite neu.",
+    "channel_owned_by_provisioned_bot": "Dieser Schlüssel gehört dem eigenen Bot eines anderen Agenten. Dessen Identität entscheidet, eine Bindung würde nie greifen.",
     "config_validation": "Der Server hat die Bindung abgelehnt.",
     "invalid_body": "Der Server hat die Anfrage abgelehnt.",
-    "multi_orchestrator_unavailable": "Die Orchestrator-Laufzeit ist nicht verfügbar.",
+    "multi_orchestrator_unavailable": "Die Agentenlaufzeit ist nicht verfügbar.",
     "unknown": "Die Änderung ist fehlgeschlagen: {detail}"
   },
   "situation": {

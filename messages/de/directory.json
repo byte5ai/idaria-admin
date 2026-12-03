@@ -51,7 +51,7 @@
     "unlink_title": "Kanal-Konto von {name} lösen?",
     "unlink_text": "Das Konto ist danach keiner Person mehr zugeordnet. Es lässt sich beim nächsten Abgleich wieder verknüpfen.",
     "revoke_title": "Verbindung zu {server} für {name} widerrufen?",
-    "revoke_text": "Agents können den MCP-Server dann nicht mehr im Namen dieser Person nutzen. Sie muss ihn neu verbinden."
+    "revoke_text": "Agenten können den MCP-Server dann nicht mehr im Namen dieser Person nutzen. Sie muss ihn neu verbinden."
   },
   "empty": {
     "none": "Das Verzeichnis ist leer.",

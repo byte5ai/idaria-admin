@@ -279,7 +279,7 @@
     "failed": "Die Freigabe für {agent} ist fehlgeschlagen.",
     "hint": "Die Installation hat {plugin} keinem Agenten gegeben. Wähle die Agenten, die es nutzen dürfen. Vorausgewählt ist keiner.",
     "load_failed": "Die Agenten konnten nicht geladen werden, deshalb lässt sich dieses Plugin hier keinem Agenten anbieten.",
-    "load_failed_hint": "Es ist keinem Agenten freigegeben, bis du es auf der Seite eines Orchestrators freigibst.",
+    "load_failed_hint": "Es ist keinem Agenten freigegeben, bis du es auf der Seite eines Agenten freigibst.",
     "no_agents": "Es gibt noch keinen Agenten. Lege einen auf der Seite „Agenten“ an und gib es dort frei.",
     "submit": "Für ausgewählte Agenten freigeben",
     "title": "Agenten freigeben"
@@ -358,18 +358,18 @@
     "version": "Aktuelle Version"
   },
   "next": {
-    "attach": "„{name}“ läuft. Häng es an einen Orchestrator an, damit es genutzt wird.",
+    "attach": "„{name}“ läuft. Häng es an einen Agenten an, damit es genutzt wird.",
     "attached": "An {agents} aktiv.",
     "attached_title": "Läuft und ist angehängt",
-    "attached_unknown": "Ob es an Orchestratoren hängt, ist gerade unbekannt.",
-    "integration": "Abhängige Agents nutzen es automatisch.",
+    "attached_unknown": "Ob es an Agenten hängt, ist gerade unbekannt.",
+    "integration": "Abhängige Agenten nutzen es automatisch.",
     "llm": "„{name}“ ist installiert, aber der zugewiesene LLM-Anbieter hat noch keinen geprüften Zugang.",
     "running": "„{name}“ läuft.",
     "running_title": "Läuft",
     "setup": "„{name}“ ist installiert, braucht aber noch Setup, bevor es laufen kann.",
     "to_chat": "Im Debug-Chat fragen",
     "to_llm": "LLM-Zugang einrichten",
-    "to_orchestrators": "Zu den Orchestratoren",
+    "to_agents": "Zu den Agenten",
     "to_setup": "{count, plural, =0 {Einrichtung abschließen} one {Einrichtung abschließen (# fehlt)} other {Einrichtung abschließen (# fehlen)}}"
   },
   "oauth": {
@@ -440,8 +440,8 @@
     "apply": "Anwenden",
     "applying": "Profil wird angewendet",
     "bundled_blank": "Leeres Profil. Stell den Stack selbst unter Plugins zusammen, eigene Plugins lädst du als ZIP im Bereich Lokal hoch.",
-    "bundled_minimal_dev": "Orchestrator-Stack ohne Verifier. Embeddings sind enthalten, weil orchestrator-extras sie braucht. Das Memory- und Knowledge-Graph-Backend richtet sich nach DATABASE_URL und wird beim Start eingerichtet. Channel-Plugins fügst du danach unter Plugins hinzu.",
-    "bundled_production": "Vollständiger Orchestrator-Stack mit Verifier. Setze vor dem Anwenden DATABASE_URL, damit der Start das Postgres-Memory- und Knowledge-Graph-Backend wählt, und einen LLM-Key. Channel-Plugins (Teams, Telegram, …) installierst du danach unter Plugins.",
+    "bundled_minimal_dev": "Stack der Agentenlaufzeit ohne Verifier. Embeddings sind enthalten, weil orchestrator-extras sie braucht. Das Memory- und Knowledge-Graph-Backend richtet sich nach DATABASE_URL und wird beim Start eingerichtet. Channel-Plugins fügst du danach unter Plugins hinzu.",
+    "bundled_production": "Vollständiger Stack der Agentenlaufzeit mit Verifier. Setze vor dem Anwenden DATABASE_URL, damit der Start das Postgres-Memory- und Knowledge-Graph-Backend wählt, und einen LLM-Key. Channel-Plugins (Teams, Telegram, …) installierst du danach unter Plugins.",
     "dismiss": "Später",
     "done": "Fertig",
     "errored": "Fehlgeschlagen",
@@ -576,7 +576,7 @@
   },
   "situation": {
     "action_needed": "{count, plural, one {{name} meldet ein Problem.} other {# Plugins melden ein Problem.}}",
-    "attached": "{count, plural, =0 {An keinem Orchestrator angehängt.} one {An # Orchestrator angehängt.} other {An # Orchestratoren angehängt.}}",
+    "attached": "{count, plural, =0 {An keinem Agenten angehängt.} one {An # Agenten angehängt.} other {An # Agenten angehängt.}}",
     "awaiting_llm": "{count, plural, one {{name} wartet auf LLM-Zugang.} other {# Plugins warten auf LLM-Zugang.}}",
     "config_required": "{count, plural, one {{name} braucht noch Setup.} other {# Plugins brauchen noch Setup.}}",
     "connection_failed": "{count, plural, one {{name} erreicht sein Ziel nicht.} other {# Plugins erreichen ihr Ziel nicht.}}",
@@ -587,7 +587,7 @@
     "migration_needed": "{count, plural, one {{name} muss migriert werden.} other {# Plugins müssen migriert werden.}}",
     "not_installed": "Nicht installiert.",
     "running": "Läuft.",
-    "runs_at": "{count, plural, =0 {Läuft an keinem Orchestrator.} one {Läuft an # Orchestrator.} other {Läuft an # Orchestratoren.}}",
+    "runs_at": "{count, plural, =0 {Läuft an keinem Agenten.} one {Läuft an # Agenten.} other {Läuft an # Agenten.}}",
     "update": "Version {version} ist verfügbar."
   },
   "source": {

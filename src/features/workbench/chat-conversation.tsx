@@ -28,7 +28,7 @@ import { useComposerUploads } from "@/lib/core/use-composer-uploads";
 import { useStickToBottom } from "@/lib/core/use-stick-to-bottom";
 import { useResource } from "@/lib/use-resource";
 
-import { AgentRecovery, NoOrchestrator } from "./agent-recovery";
+import { AgentRecovery, NoAgentRunning } from "./agent-recovery";
 import { AssistantMessage } from "./assistant-message";
 import { fetchSessionSnapshot } from "./chat-api";
 import { ChatHeader } from "./chat-header";
@@ -174,7 +174,7 @@ function usePinnedSnapshot(
  * The conversation itself: header, messages, composer. The full page frames it
  * with sessions and insights, the popover shows it alone. With `sessionId` it
  * shows that chat instead of the active one, so several stand side by side;
- * the frame around it then names the orchestrator, and no header is drawn.
+ * the frame around it then names the agent, and no header is drawn.
  */
 export function ChatConversation({
   compact = false,
@@ -366,7 +366,7 @@ export function ChatConversation({
     agents.data?.agents.find((agent) => agent.slug === addressed)?.name ??
     addressed ??
     t("composer.default_agent");
-  const noOrchestrator = record?.agentUnavailableReason === "no_agents_active";
+  const noAgentRunning = record?.agentUnavailableReason === "no_agents_active";
   const unavailableReason = record?.agentUnavailableReason;
   const unavailable =
     unavailableReason === "agent_unavailable" ||
@@ -390,7 +390,7 @@ export function ChatConversation({
           onSelect={setSelectedSlug}
         />
       )}
-      {noOrchestrator && <NoOrchestrator />}
+      {noAgentRunning && <NoAgentRunning />}
       {unavailable !== undefined && (
         <AgentRecovery
           sessionId={activeId}

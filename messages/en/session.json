@@ -26,27 +26,27 @@
   },
   "readiness": {
     "no_llm_access": {
-      "title": "Orchestrators are not responding right now.",
+      "title": "Agents are not responding right now.",
       "body": "No LLM access set up. Chats and routines only run once a provider is connected.",
       "action": "Set up LLM access"
     },
     "no_assignment": {
-      "title": "Orchestrators are not responding right now.",
-      "body": "Access exists, but the orchestrator is not assigned to a provider.",
+      "title": "Agents are not responding right now.",
+      "body": "Access exists, but the agent runtime is not assigned to a provider.",
       "action": "Open LLM access"
     },
     "unknown": {
-      "title": "Orchestrators are not responding right now.",
+      "title": "Agents are not responding right now.",
       "body": "Access and assignment are in place, the runtime still does not respond.",
       "action": "Open LLM access"
     },
     "unreachable": {
-      "title": "Orchestrators are not responding right now.",
+      "title": "Agents are not responding right now.",
       "body": "The middleware is not reachable.",
       "action": "Open update"
     },
     "database_unavailable": {
-      "title": "Orchestrators are not responding right now.",
+      "title": "Agents are not responding right now.",
       "body": "The database is not reachable.",
       "action": "Open platform"
     }

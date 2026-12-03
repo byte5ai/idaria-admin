@@ -51,7 +51,7 @@
     "range_all": "Alle",
     "scope": "Scope",
     "all_scopes": "Alle Scopes",
-    "retention": "Aufbewahrung begrenzt (<var>RECEIPT_RETENTION_DAYS</var>) · Agents auf Abo-CLI schreiben keine Nachweise"
+    "retention": "Aufbewahrung begrenzt (<var>RECEIPT_RETENTION_DAYS</var>) · Agenten auf Abo-CLI schreiben keine Nachweise"
   },
   "table": {
     "turn": "Turn",

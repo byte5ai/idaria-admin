@@ -70,7 +70,7 @@
     "file": "Tresordatei",
     "not_written": "noch nicht geschrieben",
     "file_meta": "{size} · geändert {when}",
-    "agents": "Agents mit Geheimnissen",
+    "agents": "Agenten mit Geheimnissen",
     "ready_hint": "Produktionsbereit erst, wenn beide Keys aus der Umgebung kommen.",
     "load_failed": "Der Tresor-Status ist nicht lesbar.",
     "load_failed_database": "Die Middleware kann deine Sitzung nicht prüfen, weil ihre Datenbank nicht erreichbar ist.",

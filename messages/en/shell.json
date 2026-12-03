@@ -34,7 +34,7 @@
   "nav": {
     "label": "Main navigation",
     "dashboard": "Dashboard",
-    "orchestrators": "Orchestrators",
+    "agents": "All agents",
     "channels": "Channel routing",
     "canvas": "Canvas",
     "plugins": "Plugins",

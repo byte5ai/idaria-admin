@@ -41,11 +41,11 @@
   },
   "availability": {
     "title": "Who can reach this agent",
-    "hint": "A new agent can be reached by nobody until you decide here who may use it and in which channels.",
+    "hint": "A new agent is available to nobody until you decide here who may use it and in which channels.",
     "everyone": "Everyone",
     "everyone_hint": "Every person can reach this agent.",
     "principals_label": "Specific people and roles",
-    "principals_hint": "In addition to or instead of \"Everyone\": user:<id> for a person, role:<name> for a role.",
+    "principals_hint": "In addition to or instead of \"Everyone\": user:'<id>' for a person, role:'<name>' for a role.",
     "principal_placeholder": "user:… or role:…",
     "principal_invalid": "Enter \"user:\" with a person id or \"role:\" with a role name.",
     "add_principal": "Add",
@@ -59,7 +59,7 @@
     "reaches_nobody_body": "Choose \"Everyone\" or add at least one person or role. When the channel list is on, it needs at least one channel.",
     "not_reported": "This middleware does not report yet who may reach this agent.",
     "save": "Save availability",
-    "header_nobody": "reachable by nobody",
+    "header_nobody": "available to nobody",
     "header_fix": "Set availability"
   },
   "fast_lane": {

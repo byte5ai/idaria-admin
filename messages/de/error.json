@@ -3,7 +3,7 @@
     "meta_title": "Seite nicht gefunden",
     "title": "Diese Seite gibt es nicht.",
     "body_page": "Vielleicht ist die Adresse vertippt, oder was sie zeigte, wurde verschoben oder gelöscht.",
-    "body_orchestrator": "Vielleicht wurde der Orchestrator umbenannt oder gelöscht.",
+    "body_agent": "Vielleicht wurde der Agent umbenannt oder gelöscht.",
     "body_draft": "Vielleicht wurde der Entwurf gelöscht, oder er gehört jemand anderem."
   },
   "page": {

@@ -10,7 +10,7 @@ const SIZE = {
   52: "h-52 w-52 rounded-control border border-line-strong bg-surface text-13",
 };
 
-/** Square with initials for plugins, people and orchestrators. Never a circle. */
+/** Square with initials for plugins, people and agents. Never a circle. */
 export function Monogram({
   size = 40,
   children,

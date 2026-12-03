@@ -7,6 +7,7 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from "@xyflow/react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 
@@ -17,16 +18,17 @@ import {
   InlineNotice,
   Page,
   PageHeader,
+  Segmented,
   Skeleton,
   TextLink,
 } from "@/components/ui";
-import { AddServerModal } from "@/features/mcp/add-server-modal";
 import { useChatActivation } from "@/features/workbench/chat-runtime";
 import {
   listAgentPluginCatalog,
   listOperatorAgents,
   toggleAgentPlugin,
 } from "@/lib/core/agents";
+import { listRoutines } from "@/lib/core/api";
 import { serverErrorMessage } from "@/lib/core/api-error-message";
 import {
   clearChannelBinding,
@@ -41,11 +43,11 @@ import {
   putConsultationGrant,
 } from "@/lib/core/consultation";
 import { runtimeUnavailableCause } from "@/lib/core/runtime-readiness";
+import { getTriggerOverview } from "@/lib/core/triggers";
 import { useResource } from "@/lib/use-resource";
 
 import { ConsultationGrantForm } from "../detail/consultation-grant-form";
 import { grantTargets } from "../detail/consultation-logic";
-import { CreateOrchestratorModal } from "../orchestrators/create-orchestrator-modal";
 import { useBroadReachConfirm } from "../shared/broad-reach";
 import { useErrorText } from "../shared/use-error-text";
 import {
@@ -54,23 +56,19 @@ import {
   revealedEdgeIds,
 } from "./canvas-activity";
 import { listCanvasMcpServers, loadCanvasConsultations } from "./canvas-api";
-import { type BindPrefill, CanvasBindModal } from "./canvas-bind-modal";
 import { chatActivities, type RunningChat } from "./canvas-chat-activity";
 import { CanvasChatDock, DOCK_GAP, DOCK_HEIGHT } from "./canvas-chat-dock";
+import { flowNodes } from "./canvas-columns-flow";
 import {
-  channelTypesOf,
-  grantablePlugins,
-  linkableAgents,
-} from "./canvas-dialogs";
+  type CanvasCreated,
+  type CanvasDialog,
+  CanvasDialogHost,
+} from "./canvas-dialog-host";
 import {
   allFolds,
   type CanvasFolds,
-  type CanvasViewGraph,
   countExternals,
   countInternalSystems,
-  EXTERNAL_X,
-  foldCanvas,
-  layoutFolded,
   NO_FOLDS_OPEN,
   withoutInternalSystems,
 } from "./canvas-fold";
@@ -78,23 +76,17 @@ import { CanvasInspector, type CanvasSelection } from "./canvas-inspector";
 import {
   buildCanvasGraph,
   classifyConnection,
-  COLUMN_X,
   type ConnectionRefusal,
   type Point,
 } from "./canvas-model";
 import {
+  type CanvasLayout,
   type CanvasNode,
   type CanvasView,
   CanvasViewContext,
-  type HeadingColumn,
 } from "./canvas-nodes";
+import { type Drawing, drawingOf, layoutOf, nodesOf } from "./canvas-org-flow";
 import { readStoredPositions, writeStoredPositions } from "./canvas-positions";
-import {
-  AgentSettingsModal,
-  ChannelSettingsModal,
-  SystemSettingsModal,
-} from "./canvas-settings";
-import { CanvasSystemModal, type SystemPrefill } from "./canvas-system-modal";
 import {
   ActiveEdgesContext,
   AgentCanvas,
@@ -104,88 +96,23 @@ import {
 } from "./canvas-view";
 import { useCanvasActivity } from "./use-canvas-activity";
 
-const HEADING_Y = -40;
-const HEADINGS: readonly (readonly [HeadingColumn, number])[] = [
-  ["channels", COLUMN_X.channel],
-  ["agents", COLUMN_X.agent],
-  ["systems", COLUMN_X.system],
-  ["externals", EXTERNAL_X],
-];
-
-/** What the operator adds or links through a dialog instead of a line. */
-type Dialog =
-  | { kind: "agent" }
-  | { kind: "bind"; prefill: BindPrefill }
-  | { kind: "system"; prefill: SystemPrefill }
-  | { kind: "server" }
-  | { kind: "settings"; nodeId: string }
-  | null;
-
-/** What a dialog just created, with the way to it. */
-type Created = { kind: "agent" | "server"; name: string; href: string } | null;
-
 type ConsultationForm =
   | { kind: "new"; from: string; to: string }
   | { kind: "edit"; grant: ConsultationGrantDto }
   | null;
 
-/**
- * The model's nodes as React Flow holds them. A node the operator moved keeps
- * its place, every other one follows the columns; what React Flow measured
- * stays on the node so a reload does not blank the canvas.
- */
-function flowNodes(
-  graph: CanvasViewGraph,
-  current: readonly CanvasNode[],
-  moved: ReadonlyMap<string, Point>,
-  expanded: ReadonlySet<string>,
-): CanvasNode[] {
-  const layout = layoutFolded(graph.nodes, expanded);
-  const previous = new Map(current.map((node) => [node.id, node]));
-  const placed = graph.nodes.map((spec) => {
-    const before = previous.get(spec.id);
-    return {
-      ...before,
-      id: spec.id,
-      type: spec.type,
-      data: spec.data,
-      position: moved.get(spec.id) ?? layout.get(spec.id) ?? { x: 0, y: 0 },
-      // A stack is a switch and what a system reaches is read-only.
-      ...(spec.type === "stack" || spec.type === "external"
-        ? { selectable: false, focusable: false }
-        : {}),
-      ...(spec.type === "stack" ? { draggable: false } : {}),
-    } as CanvasNode;
-  });
-  // Every column has its heading, also an empty one: it carries „add“.
-  // The fourth column only stands while something is in it.
-  const hasExternals = graph.nodes.some((node) => node.type === "external");
-  const headings = HEADINGS.filter(
-    ([column]) => column !== "externals" || hasExternals,
-  ).map(([column, x]) => {
-    const id = `heading:${column}`;
-    return {
-      ...previous.get(id),
-      id,
-      type: "heading",
-      data: { column },
-      position: { x, y: HEADING_Y },
-      draggable: false,
-      selectable: false,
-      focusable: false,
-    } as CanvasNode;
-  });
-  return [...headings, ...placed];
-}
-
 function CanvasBoard() {
   const t = useTranslations("agent_canvas");
+  const to = useTranslations("agent_org");
   const td = useTranslations("agent_detail");
+  const router = useRouter();
+  const pathname = usePathname();
+  const layout = layoutOf(useSearchParams().get("view"));
   const errorText = useErrorText("error", "agent_canvas");
   const flow = useReactFlow<CanvasNode, CanvasEdge>();
   const polled = useCanvasActivity();
   const { activate: startChat } = useChatActivation();
-  // Test chats docked under the canvas, by orchestrator, in opening order.
+  // Test chats docked under the canvas, by agent, in opening order.
   const [docked, setDocked] = useState<readonly string[]>([]);
   const [dockFolded, setDockFolded] = useState(false);
   const [chatting, setChatting] = useState<readonly RunningChat[]>([]);
@@ -195,6 +122,9 @@ function CanvasBoard() {
   const channels = useResource(() => listOperatorChannels());
   const catalog = useResource(() => listAgentPluginCatalog());
   const servers = useResource(() => listCanvasMcpServers());
+  // Only the org chart draws what starts an agent besides a person.
+  const triggers = useResource(() => getTriggerOverview());
+  const routines = useResource(() => listRoutines());
   const agentList = agents.data?.agents;
   const consultations = useResource(
     () => loadCanvasConsultations(agentList ?? []),
@@ -211,8 +141,8 @@ function CanvasBoard() {
   const [refusal, setRefusal] = useState<ConnectionRefusal | null>(null);
   const [form, setForm] = useState<ConsultationForm>(null);
   const [formError, setFormError] = useState<string | null>(null);
-  const [dialog, setDialog] = useState<Dialog>(null);
-  const [created, setCreated] = useState<Created>(null);
+  const [dialog, setDialog] = useState<CanvasDialog>(null);
+  const [created, setCreated] = useState<CanvasCreated | null>(null);
   const [folds, setFolds] = useState<CanvasFolds>(NO_FOLDS_OPEN);
 
   const graph = useMemo(
@@ -273,17 +203,35 @@ function CanvasBoard() {
 
   // Derived from the graph during render: an effect would paint the old nodes once.
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
-  const drawn = useMemo(
-    () => foldCanvas(pictured, folds, revealed),
-    [pictured, folds, revealed],
+  const triggerList = triggers.data?.triggers;
+  const routineList = routines.data?.routines;
+  const drawing = useMemo(
+    () =>
+      drawingOf(layout, pictured, folds, revealed, {
+        triggers: triggerList,
+        routines: routineList,
+      }),
+    [layout, pictured, folds, revealed, triggerList, routineList],
   );
+  const drawn = drawing.graph;
   const [shown, setShown] = useState<{
-    drawn: CanvasViewGraph;
+    drawing: Drawing;
     expanded: ReadonlySet<string>;
   } | null>(null);
-  if (shown?.drawn !== drawn || shown.expanded !== expanded) {
-    setShown({ drawn, expanded });
-    setNodes((current) => flowNodes(drawn, current, moved, expanded));
+  if (shown?.drawing !== drawing || shown.expanded !== expanded) {
+    setShown({ drawing, expanded });
+    setNodes((current) => nodesOf(drawing, current, moved, expanded));
+  }
+
+  function switchLayout(next: CanvasLayout) {
+    const params = new URLSearchParams(window.location.search);
+    if (next === "org") params.delete("view");
+    else params.set("view", "connections");
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
+    fitSoon();
   }
 
   const edges = useMemo(
@@ -330,7 +278,10 @@ function CanvasBoard() {
     const none = new Map<string, Point>();
     writeStoredPositions(none);
     setMoved(none);
-    setNodes((current) => flowNodes(drawn, current, none, expanded));
+    if (drawing.layout === "columns") {
+      const graph = drawing.graph;
+      setNodes((current) => flowNodes(graph, current, none, expanded));
+    }
     // After the nodes moved: fit what is there now.
     requestAnimationFrame(
       () => void flow.fitView({ padding: FIT_VIEW_PADDING, maxZoom: 1 }),
@@ -370,7 +321,7 @@ function CanvasBoard() {
     if (failure) throw failure.cause;
   }
 
-  function openDialog(next: Dialog) {
+  function openDialog(next: CanvasDialog) {
     setCreated(null);
     setRefusal(null);
     setDialog(next);
@@ -437,7 +388,13 @@ function CanvasBoard() {
       return;
     }
     const { intent } = verdict;
-    if (intent.kind === "bind") {
+    if (intent.kind === "channel") {
+      openDialog({
+        kind: "channel",
+        channelType: intent.channelType,
+        agentSlug: intent.agentSlug,
+      });
+    } else if (intent.kind === "bind") {
       void run(() =>
         setChannelBinding(
           intent.channelType,
@@ -488,6 +445,7 @@ function CanvasBoard() {
 
   const view: CanvasView = useMemo(
     () => ({
+      layout,
       expanded,
       locked: busy,
       toggleExpanded: (nodeId) =>
@@ -519,19 +477,21 @@ function CanvasBoard() {
         setRefusal(null);
         setDialog({ kind: "settings", nodeId });
       },
+      openPermissions: (slug) => {
+        setRefusal(null);
+        setDialog({ kind: "permissions", slug });
+      },
       testChat,
       busyAgents,
     }),
     // fitSoon only reads the flow instance, and starting the chat is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [expanded, busy, busyAgents],
+    [layout, expanded, busy, busyAgents],
   );
 
-  const settingsNode =
-    dialog?.kind === "settings"
-      ? graph.nodes.find((node) => node.id === dialog.nodeId)
-      : undefined;
-  const anyFoldOpen = folds.channels.size > 0 || folds.systems.size > 0;
+  // The org chart keeps every channel open: only systems fold there.
+  const anyFoldOpen =
+    folds.systems.size > 0 || (layout === "columns" && folds.channels.size > 0);
   const dockReserve =
     docked.length === 0
       ? 0
@@ -555,6 +515,12 @@ function CanvasBoard() {
     channels.error !== undefined ? t("source.channels") : null,
     catalog.error !== undefined ? t("source.plugins") : null,
     servers.error !== undefined ? t("source.mcp") : null,
+    layout === "org" && triggers.error !== undefined
+      ? to("source.triggers")
+      : null,
+    layout === "org" && routines.error !== undefined
+      ? to("source.routines")
+      : null,
     (consultations.data?.failed.length ?? 0) > 0 ||
     consultations.error !== undefined
       ? t("source.consultations")
@@ -584,9 +550,20 @@ function CanvasBoard() {
           { label: t("page.title"), href: "/agents/canvas" },
         ]}
         situation={situation}
-        description={t("page.description")}
+        description={
+          layout === "org" ? to("page.description") : t("page.description")
+        }
         actions={
           <>
+            <Segmented<CanvasLayout>
+              aria-label={to("view.label")}
+              value={layout}
+              onChange={switchLayout}
+              options={[
+                { value: "org", label: to("view.org") },
+                { value: "columns", label: to("view.connections") },
+              ]}
+            />
             <Button
               variant="ghost"
               icon={anyFoldOpen ? "chevron-right" : "chevron-down"}
@@ -612,9 +589,11 @@ function CanvasBoard() {
                 )}
               </Button>
             )}
-            <Button variant="ghost" icon="undo" onClick={resetLayout}>
-              {t("button.reset_layout")}
-            </Button>
+            {layout === "columns" && (
+              <Button variant="ghost" icon="undo" onClick={resetLayout}>
+                {t("button.reset_layout")}
+              </Button>
+            )}
             <Button
               variant="ghost"
               icon="refresh"
@@ -689,6 +668,7 @@ function CanvasBoard() {
                   onNodesChange={onNodesChange}
                   onEdgesChange={onEdgesChange}
                   onNodeDragStop={onNodeDragStop}
+                  nodesDraggable={layout === "columns"}
                   onConnect={onConnect}
                   onNodeDoubleClick={(_event, node) => {
                     if (
@@ -717,6 +697,7 @@ function CanvasBoard() {
             />
           </div>
           <CanvasInspector
+            layout={layout}
             selection={selection}
             activity={{
               count: activity.activities.length,
@@ -764,120 +745,34 @@ function CanvasBoard() {
           onClose={() => setForm(null)}
         />
       )}
-      {dialog?.kind === "agent" && (
-        <CreateOrchestratorModal
-          onClose={() => setDialog(null)}
-          onCreated={(slug) => {
-            setDialog(null);
-            void reloadAll().then(() => {
-              setCreated({
-                kind: "agent",
-                name: slug,
-                href: `/agents/orchestrators/${encodeURIComponent(slug)}`,
-              });
-              fitSoon();
-            });
-          }}
-        />
-      )}
-      {dialog?.kind === "bind" && (
-        <CanvasBindModal
-          channels={channels.data}
-          channelTypes={channelTypesOf(graph)}
-          agents={linkableAgents(agentList ?? [])}
-          prefill={dialog.prefill}
-          errorText={errorText}
-          onSubmit={(channelType, channelKey, agentSlug) =>
-            runDialog(() =>
-              setChannelBinding(channelType, channelKey, agentSlug),
-            )
-          }
-          onClose={() => setDialog(null)}
-        />
-      )}
-      {dialog?.kind === "system" && (
-        <CanvasSystemModal
-          agents={linkableAgents(agentList ?? [])}
-          plugins={grantablePlugins(graph)}
-          prefill={dialog.prefill}
-          errorText={errorText}
-          onSubmit={(agentSlug, pluginId) =>
-            runDialog(() =>
-              broadReach.guard(agentName(agentSlug), (confirm) =>
-                toggleAgentPlugin(agentSlug, pluginId, true, {
-                  confirmBroadReach: confirm,
-                }),
-              ),
-            )
-          }
-          onAddServer={() => setDialog({ kind: "server" })}
-          onClose={() => setDialog(null)}
-        />
-      )}
-      {dialog?.kind === "server" && (
-        <AddServerModal
-          onClose={() => setDialog(null)}
-          onCreated={async (server) => {
-            setDialog(null);
-            await reloadAll();
-            setCreated({
-              kind: "server",
-              name: server.name,
-              href: `/capabilities/mcp?server=${encodeURIComponent(server.id)}`,
-            });
+      <CanvasDialogHost
+        dialog={dialog}
+        graph={graph}
+        agents={agentList}
+        channels={channels.data}
+        busy={busy}
+        errorText={errorText}
+        actions={{
+          close: () => setDialog(null),
+          open: openDialog,
+          reloadAll,
+          run,
+          runDialog,
+          setGrant,
+          grantPlugin: (agentSlug, pluginId) =>
+            broadReach.guard(agentName(agentSlug), (confirm) =>
+              toggleAgentPlugin(agentSlug, pluginId, true, {
+                confirmBroadReach: confirm,
+              }),
+            ),
+          created: (next) => {
+            setCreated(next);
             fitSoon();
-          }}
-        />
-      )}
-      {settingsNode?.type === "agent" && (
-        <AgentSettingsModal
-          data={settingsNode.data}
-          agent={agentList?.find(
-            (agent) => agent.slug === settingsNode.data.slug,
-          )}
-          errorText={errorText}
-          onSaved={reloadAll}
-          onTestChat={() => {
-            setDialog(null);
-            testChat(settingsNode.data.slug);
-          }}
-          onClose={() => setDialog(null)}
-        />
-      )}
-      {settingsNode?.type === "system" && (
-        <SystemSettingsModal
-          data={settingsNode.data}
-          agents={linkableAgents(agentList ?? [])}
-          busy={busy}
-          onGrant={setGrant}
-          onClose={() => setDialog(null)}
-        />
-      )}
-      {settingsNode?.type === "channel" && (
-        <ChannelSettingsModal
-          data={settingsNode.data}
-          agents={linkableAgents(agentList ?? [])}
-          busy={busy}
-          onBind={(channelKey, agentSlug) =>
-            void run(() =>
-              agentSlug === null
-                ? clearChannelBinding(settingsNode.data.channelType, channelKey)
-                : setChannelBinding(
-                    settingsNode.data.channelType,
-                    channelKey,
-                    agentSlug,
-                  ),
-            )
-          }
-          onAdd={() =>
-            openDialog({
-              kind: "bind",
-              prefill: { channelType: settingsNode.data.channelType },
-            })
-          }
-          onClose={() => setDialog(null)}
-        />
-      )}
+          },
+          testChat,
+          reloadConsultations: () => void consultations.reload(),
+        }}
+      />
       {broadReach.dialog}
     </Page>
   );

@@ -2,6 +2,7 @@ import {
   callJson,
   isFacilitatorAgent,
   type OperatorAgentDto,
+  revisionField,
 } from "@/lib/core/agents";
 import {
   type ConsultationGrantDto,
@@ -63,4 +64,42 @@ export async function loadCanvasConsultations(
       .filter((result) => result.grants === null)
       .map((result) => result.slug),
   };
+}
+
+/** The longest area the kernel takes (codepoints, after trimming). */
+export const AREA_MAX = 60;
+
+/**
+ * Files an agent under an area of the org chart; `null` = no area. Ordering
+ * only: an area grants nothing and routes nothing. Carries the revision it
+ * was read at (ADR 0277); a stale one answers 409.
+ */
+export async function saveAgentArea(
+  slug: string,
+  area: string | null,
+  expectedRevision: number | undefined,
+): Promise<void> {
+  await callJson(`/v1/operator/agents/${encodeURIComponent(slug)}/area`, {
+    method: "PUT",
+    body: JSON.stringify({ area, ...revisionField(expectedRevision) }),
+  });
+}
+
+/** Areas the instance already uses, for picking instead of retyping. */
+export function knownAreas(agents: readonly OperatorAgentDto[]): string[] {
+  return [
+    ...new Set(
+      agents.flatMap((agent) => {
+        const area = (agent as { area?: unknown }).area;
+        return typeof area === "string" && area.trim() !== ""
+          ? [area.trim()]
+          : [];
+      }),
+    ),
+  ].sort((a, b) => a.localeCompare(b));
+}
+
+/** `false` on a kernel that predates areas: it does not send the field. */
+export function reportsArea(agent: OperatorAgentDto | undefined): boolean {
+  return agent !== undefined && "area" in agent;
 }

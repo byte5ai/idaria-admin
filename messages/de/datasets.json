@@ -7,7 +7,7 @@
     "rows": "Zeilenvorschau"
   },
   "description": {
-    "page": "CSV und Excel als strukturierte Datasets, die Agents über das Tool query_dataset abfragen. Du siehst nur Datasets, die du selbst importiert hast."
+    "page": "CSV und Excel als strukturierte Datasets, die Agenten über das Tool query_dataset abfragen. Du siehst nur Datasets, die du selbst importiert hast."
   },
   "button": {
     "reload": "Aktualisieren",

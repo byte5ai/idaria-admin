@@ -39,7 +39,7 @@
   },
   "error": {
     "agent_unavailable": "Kein Agent kann diese Routine ausführen: ihr Agent ist deaktiviert, gelöscht oder ersetzt. Details stehen bei der Routine.",
-    "chat_unavailable": "Kein Orchestrator kann diese Routine ausführen: Es fehlt der Orchestrator, ein Standard oder ein LLM-Key.",
+    "chat_unavailable": "Kein Agent kann diese Routine ausführen: Es fehlt der Agent, ein Standard-Ansprechpartner oder ein LLM-Key.",
     "not_active": "Diese Routine ist pausiert, auch automatisch, wenn ihr Web-Chat gelöscht wurde. Erst fortsetzen, dann auslösen.",
     "open_llm": "LLM-Zugang öffnen",
     "run_in_progress": "Ein Lauf dieser Routine ist gerade aktiv. Warte, bis er fertig ist.",
@@ -84,7 +84,7 @@
     "title": "Routine-Lauf",
     "trace": "Lauf-Trace",
     "trace_empty": "Kein Trace vorhanden: Der Lauf ist vor dem Start gescheitert oder älter als die Trace-Speicherung.",
-    "trace_hint": "Iterationen, Orchestrator-Tool-Aufrufe und Sub-Agent-Aufrufe.",
+    "trace_hint": "Iterationen, Tool-Aufrufe des Agenten und Sub-Agent-Aufrufe.",
     "trigger": "Auslöser"
   },
   "run_status": {
@@ -167,7 +167,7 @@
     "iterations": "{count, plural, one {# Iteration} other {# Iterationen}}",
     "less": "weniger",
     "more": "mehr ({count} Zeichen)",
-    "orchestrator": "Orchestrator",
+    "agent": "Agent",
     "raw": "Rohdaten",
     "sub_iterations": "{count, plural, one {# Iteration} other {# Iterationen}} · {tools, plural, one {# Tool} other {# Tools}}"
   },

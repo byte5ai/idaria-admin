@@ -224,7 +224,7 @@
   "grant": {
     "title": "Release tools",
     "description": "A server is unusable without a release.",
-    "orchestrator": "Orchestrator",
+    "agent": "Agent",
     "pick_server": "Pick an enabled server",
     "pick_hint": "Pick a server to release its tools.",
     "no_tools": "This server has no tools yet. Run Discover first.",
@@ -236,7 +236,7 @@
     "receipt_skipped": "{count, plural, one {# tool skipped} other {# tools skipped}}",
     "receipt_failed": "{count, plural, one {# tool failed} other {# tools failed}}",
     "matrix_title": "Release matrix",
-    "kind_agent": "Orchestrator",
+    "kind_agent": "Agent",
     "kind_subagent": "Sub-agent",
     "kind_skill": "Skill",
     "kind_plugin": "Plugin",
@@ -286,7 +286,7 @@
     "failed": "failed",
     "unresolved": "not resolved",
     "duration_value": "{ms} ms",
-    "kind_agent": "Orchestrator",
+    "kind_agent": "Agent",
     "kind_subagent": "Sub-agent",
     "kind_skill": "Skill",
     "kind_plugin": "Plugin",
@@ -316,7 +316,7 @@
     "auth_status_failed": "The authorization status is not available.",
     "config_failed": "The configuration is not available.",
     "registries_failed": "The registries are not available.",
-    "orchestrators_failed": "The orchestrator list is not available.",
+    "agents_failed": "The agent list is not available.",
     "grants_failed": "The releases are not available.",
     "plugins_failed": "Plugin access is not available.",
     "bindings_failed": "The bindings are not available.",
@@ -324,7 +324,7 @@
   },
   "error_code": {
     "multi_orchestrator_unavailable": {
-      "what": "MCP servers are unavailable because no orchestrator is running.",
+      "what": "MCP servers are unavailable because the agent runtime is not running.",
       "next": "Set up LLM access. This area comes back after that.",
       "action": "Set up LLM access"
     },
@@ -361,7 +361,7 @@
       "next": "Run Discover again."
     },
     "orchestrator_not_found": {
-      "what": "This orchestrator no longer exists.",
+      "what": "This agent no longer exists.",
       "next": "Reload the page."
     },
     "grant_not_found": {
