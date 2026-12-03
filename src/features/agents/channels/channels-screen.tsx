@@ -43,6 +43,7 @@ import { runtimeUnavailableCause } from "@/lib/core/runtime-readiness";
 import { useResource } from "@/lib/use-resource";
 
 import { useErrorText } from "../shared/use-error-text";
+import { isQuietConversation, isStaleBinding } from "./conversation-state";
 
 const DEFAULT_TARGET = "__default";
 /** Select value of a binding to an agent that can no longer answer. */
@@ -130,8 +131,9 @@ function ChannelRow({
     channel.bound_agent_status === "deleted";
   const unavailableName =
     channel.bound_agent_name ?? channel.bound_agent_slug ?? "–";
+  const stale = isStaleBinding(channel, data);
   return (
-    <Tr muted={channel.stale}>
+    <Tr muted={stale}>
       <Td strong>
         <div className="flex flex-col gap-2" title={channel.hint}>
           <span className="text-14 font-medium text-ink">{channel.label}</span>
@@ -149,7 +151,7 @@ function ChannelRow({
         </Mono>
       </Td>
       <Td>
-        {channel.stale ? (
+        {stale ? (
           <>
             <Status tone="warn">{t("routing.stale_badge")}</Status>
             <div className="mt-4">
@@ -201,6 +203,11 @@ function ChannelRow({
                 onBind(value === DEFAULT_TARGET ? null : value);
               }}
             />
+            {isQuietConversation(channel, data) && (
+              <Status tone="rest" size={12}>
+                {t("routing.quiet_note")}
+              </Status>
+            )}
             {unavailable && (
               <Status tone="warn" size={12}>
                 {t("routing.bound_unavailable", {
@@ -276,14 +283,15 @@ export function ChannelsScreen({
         })
       : "");
 
-  const staleCount = data?.channels.filter((c) => c.stale).length ?? 0;
+  const staleCount =
+    data?.channels.filter((c) => isStaleBinding(c, data)).length ?? 0;
   const situation =
     data && channels.error === undefined
       ? {
           context: t("situation.count", {
             count: data.channels.length,
             bound: data.channels.filter(
-              (c) => !c.stale && c.bound_agent_slug !== null,
+              (c) => !isStaleBinding(c, data) && c.bound_agent_slug !== null,
             ).length,
           }),
           attention:

@@ -27,6 +27,7 @@
     "default": "Default",
     "disabled": "disabled",
     "stale": "stale",
+    "quiet": "no message yet",
     "unavailable": "target missing",
     "package_missing": "package missing",
     "conversations": "{count, plural, =0 {no conversations} one {# conversation} other {# conversations}}",
