@@ -45,7 +45,7 @@
     "everyone": "Alle",
     "everyone_hint": "Jede Person kann diesen Agenten erreichen.",
     "principals_label": "Bestimmte Personen und Rollen",
-    "principals_hint": "Zusätzlich zu „Alle“ oder stattdessen: user:<ID> für eine Person, role:<Name> für eine Rolle.",
+    "principals_hint": "Zusätzlich zu „Alle“ oder stattdessen: user:'<ID>' für eine Person, role:'<Name>' für eine Rolle.",
     "principal_placeholder": "user:… oder role:…",
     "principal_invalid": "Gib „user:“ mit einer Personen-ID oder „role:“ mit einem Rollennamen ein.",
     "add_principal": "Hinzufügen",

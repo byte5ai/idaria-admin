@@ -45,7 +45,7 @@
     "everyone": "Everyone",
     "everyone_hint": "Every person can reach this agent.",
     "principals_label": "Specific people and roles",
-    "principals_hint": "In addition to or instead of \"Everyone\": user:<id> for a person, role:<name> for a role.",
+    "principals_hint": "In addition to or instead of \"Everyone\": user:'<id>' for a person, role:'<name>' for a role.",
     "principal_placeholder": "user:… or role:…",
     "principal_invalid": "Enter \"user:\" with a person id or \"role:\" with a role name.",
     "add_principal": "Add",
