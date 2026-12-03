@@ -48,6 +48,32 @@ function fold(events: ChatStreamEvent[]): Message {
 }
 
 describe("speaker per message", () => {
+  it("keeps consulted colleagues' own messages apart from the answer (ADR 0379)", () => {
+    const contribution = {
+      id: "c1",
+      speaker: {
+        kind: "agent",
+        agentId: "id-paul",
+        slug: "paul",
+        displayName: "Paul",
+      },
+      text: "Das Budget reicht.",
+      status: "delivered",
+    } as const;
+    const done = fold([
+      {
+        type: "done",
+        answer: "Mein Teil.",
+        toolCalls: 1,
+        iterations: 2,
+        speaker: mira,
+        contributions: [contribution],
+      },
+    ]);
+    expect(done.content).toBe("Mein Teil.");
+    expect(done.contributions).toEqual([contribution]);
+  });
+
   it("agent_bound names the agent before the answer, done keeps it", () => {
     expect(
       fold([{ type: "agent_bound", slug: "mira", speaker: mira }]).speaker,

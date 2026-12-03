@@ -321,13 +321,19 @@ describe("buildCanvasGraph", () => {
     });
     const graph = buildCanvasGraph(
       sources({
-        agents: [agent("mira"), agent("otto")],
+        agents: [
+          agent("mira"),
+          agent("otto", { own_identity_channels: ["teams"] }),
+        ],
         consultations: [grant("mira", "otto"), grant("mira", "gone")],
       }),
     );
-    expect(graph.edges.map((edge) => edge.id)).toEqual([
-      "consultation:mira:otto",
-    ]);
+    // ADR 0379 — where the asked agent can answer as itself.
+    const lines = graph.edges.filter(
+      (edge) => edge.data.kind === "consultation",
+    );
+    expect(lines.map((edge) => edge.id)).toEqual(["consultation:mira:otto"]);
+    expect(lines[0]?.data.ownChannels).toEqual(["teams"]);
   });
 });
 

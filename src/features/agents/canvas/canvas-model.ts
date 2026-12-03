@@ -144,6 +144,12 @@ export type CanvasEdgeData = {
   write?: boolean;
   /** consultation: slug of the asked agent. */
   toSlug?: string;
+  /**
+   * consultation: channel types the asked agent has its own bot on. Besides
+   * the web chat the line takes effect only there (ADR 0379); absent on an
+   * older middleware.
+   */
+  ownChannels?: readonly string[];
   /** stack: the column the folded cards stand in. */
   stackSide?: "channels" | "systems";
   /** entry: what starts the agent. */
@@ -484,9 +490,9 @@ function systemEdges(
 }
 
 function consultationEdges(sources: CanvasSources): CanvasEdgeSpec[] {
-  const slugs = new Set(sources.agents.map((agent) => agent.slug));
+  const agents = new Map(sources.agents.map((agent) => [agent.slug, agent]));
   return sources.consultations
-    .filter((grant) => slugs.has(grant.from) && slugs.has(grant.to))
+    .filter((grant) => agents.has(grant.from) && agents.has(grant.to))
     .map((grant) => ({
       id: `consultation:${grant.from}:${grant.to}`,
       source: agentNodeId(grant.from),
@@ -497,6 +503,7 @@ function consultationEdges(sources: CanvasSources): CanvasEdgeSpec[] {
         kind: "consultation" as const,
         agentSlug: grant.from,
         toSlug: grant.to,
+        ownChannels: agents.get(grant.to)?.own_identity_channels,
       },
     }));
 }

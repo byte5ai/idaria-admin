@@ -130,6 +130,8 @@
     "target": "Asked agent",
     "target_placeholder": "Choose an agent",
     "target_none": "No other active agent available",
+    "reach_web_only": "Takes effect in the web chat only: {agent} has no bot of its own on any channel and answers only under its own name.",
+    "reach_channels": "Takes effect in the web chat and, on {channels}, in groups and channels that the own bot of {agent} is a member of. {agent} answers there itself. One-to-one chats have no consultations.",
     "capabilities": "Capabilities the asked agent may use",
     "capabilities_hint": "Only plugins both agents hold are offered: a consultation never reaches further than what each of them may do.",
     "capabilities_none": "The two agents share no active plugin. The asked agent can still answer from its instructions.",
@@ -170,6 +172,7 @@
     "intro": "Give this agent a bot of its own in a channel. Whoever writes to that bot talks to this agent, and the agent posts through it under its own name. Without its own bot it is reached through the channel's shared bot with /agent.",
     "no_channels": "No active channel plugin can run a bot per agent.",
     "channel": {
+      "teams": "Teams",
       "telegram": "Telegram",
       "discord": "Discord",
       "slack": "Slack"

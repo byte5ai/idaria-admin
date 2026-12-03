@@ -50,7 +50,8 @@
     "default": "Default",
     "own_identity": "own identity",
     "off": "off",
-    "consultation": "Consultation"
+    "consultation": "Consultation",
+    "consultation_web_only": "Consultation · web chat only"
   },
   "legend": {
     "title": "Connecting",

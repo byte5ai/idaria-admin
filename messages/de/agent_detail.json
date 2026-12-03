@@ -130,6 +130,8 @@
     "target": "Befragter Agent",
     "target_placeholder": "Agent wählen",
     "target_none": "Kein anderer aktiver Agent verfügbar",
+    "reach_web_only": "Wirkt nur im Web-Chat: {agent} hat in keinem Kanal einen eigenen Bot und antwortet nur unter eigenem Namen.",
+    "reach_channels": "Wirkt im Web-Chat und in {channels} in Gruppen und Kanälen, in denen der eigene Bot von {agent} Mitglied ist. {agent} antwortet dort selbst. In 1:1-Chats gibt es keine Rückfrage.",
     "capabilities": "Fähigkeiten, die der befragte Agent nutzen darf",
     "capabilities_hint": "Angeboten werden nur Plugins, die beide Agenten haben: Eine Rückfrage reicht nie weiter als das, was jeder der beiden selbst darf.",
     "capabilities_none": "Die beiden Agenten teilen kein aktives Plugin. Der befragte Agent kann trotzdem aus seinen Anweisungen antworten.",
@@ -170,6 +172,7 @@
     "intro": "Gib diesem Agenten in einem Kanal einen eigenen Bot. Wer diesem Bot schreibt, spricht mit diesem Agenten, und der Agent schreibt unter eigenem Namen darüber. Ohne eigenen Bot erreicht man ihn über den gemeinsamen Bot des Kanals mit /agent.",
     "no_channels": "Kein aktives Kanal-Plugin kann einen Bot pro Agent betreiben.",
     "channel": {
+      "teams": "Teams",
       "telegram": "Telegram",
       "discord": "Discord",
       "slack": "Slack"

@@ -101,7 +101,11 @@ function LinkEdge({
       : data.kind === "grant" && data.enabled === false
         ? t("edge.off")
         : data.kind === "consultation"
-          ? t("edge.consultation")
+          ? // ADR 0379 — without a bot of its own the asked agent answers
+            // in the web chat only.
+            data.ownChannels?.length === 0
+            ? t("edge.consultation_web_only")
+            : t("edge.consultation")
           : data.kind === "access"
             ? to("edge.may_use")
             : null;
