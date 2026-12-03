@@ -22,7 +22,9 @@
     "none": "Ohne Bereich",
     "count": "{count, plural, one {# Agent} other {# Agenten}}",
     "archetype_standard": "Standard-Agenten",
-    "archetype_facilitator": "Facilitatoren"
+    "archetype_facilitator": "Facilitatoren",
+    "field": "Bereich",
+    "field_hint": "Ordnet den Agenten im Organigramm ein, zum Beispiel „Vertrieb“. Ein Bereich gibt keine Rechte und keine Weisungen; Agenten bleiben gleichrangig."
   },
   "edge": {
     "may_use": "darf nutzen"

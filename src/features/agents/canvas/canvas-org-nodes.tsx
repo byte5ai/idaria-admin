@@ -70,7 +70,7 @@ function EntryNodeView({ data, selected }: NodeProps<EntryNode>) {
 
 /**
  * The frame behind the agents of one area. An area orders the workforce; it
- * grants nothing and has no head: agents stay peers (ADR 0013).
+ * grants nothing and has no head: agents stay peers (ADRs 0012, 0013).
  */
 function AreaNodeView({ data }: NodeProps<AreaNode>) {
   const t = useTranslations("agent_org");

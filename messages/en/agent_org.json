@@ -22,7 +22,9 @@
     "none": "No area",
     "count": "{count, plural, one {# agent} other {# agents}}",
     "archetype_standard": "Standard agents",
-    "archetype_facilitator": "Facilitators"
+    "archetype_facilitator": "Facilitators",
+    "field": "Area",
+    "field_hint": "Files the agent in the org chart, for example „Sales“. An area grants no rights and gives no orders; agents stay peers."
   },
   "edge": {
     "may_use": "may use"

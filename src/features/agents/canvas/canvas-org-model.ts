@@ -20,7 +20,7 @@ import {
 /**
  * The org chart of the workforce: what reaches the agents on top, the agents
  * in the middle (filed by area), what they reach below. Agents are peers
- * (ADR 0013): no line between two agents means „reports to“, only „may ask“.
+ * (ADRs 0012, 0013): no line between two agents means „reports to“, only „may ask“.
  */
 
 export type EntryKind = "trigger" | "routine";

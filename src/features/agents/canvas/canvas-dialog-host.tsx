@@ -9,6 +9,7 @@ import {
 } from "@/lib/core/channels";
 
 import { CreateAgentModal } from "../list/create-agent-modal";
+import { knownAreas } from "./canvas-api";
 import { type BindPrefill, CanvasBindModal } from "./canvas-bind-modal";
 import { CanvasChannelModal } from "./canvas-channel-modal";
 import {
@@ -152,6 +153,7 @@ export function CanvasDialogHost({
       {settingsNode?.type === "agent" && (
         <AgentSettingsModal
           data={settingsNode.data}
+          areas={knownAreas(agents ?? [])}
           agent={agents?.find((agent) => agent.slug === settingsNode.data.slug)}
           errorText={errorText}
           onSaved={actions.reloadAll}
