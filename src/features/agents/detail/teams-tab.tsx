@@ -99,7 +99,7 @@ function reachedSteps(
 }
 
 function useLocalized() {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   return useCallback(
     (message: LocalizedMessage) =>
       t(`teams_identity.${snakeKey(message.key)}`, { ...message.values }),
@@ -116,7 +116,7 @@ function LastErrorPane({
   state: TeamsProvisioningState;
   since: string | null;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const localized = useLocalized();
   const [technical, setTechnical] = useState(false);
   const parked = !isTerminalTeamsProvisioningState(state);
@@ -193,7 +193,7 @@ function LastErrorPane({
 }
 
 function ConfigPane({ view }: { view: TeamsIdentityView }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const localized = useLocalized();
   const messages = teamsBotConfigMessages(view);
   const block = view.teamsBot ? formatTeamsBotsConfig([view.teamsBot]) : null;
@@ -236,7 +236,7 @@ function ActivityPane({
   polling: boolean;
   onRefresh: () => void;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const format = useFormatter();
 
   function note(event: TeamsProvisioningEventView): string {
@@ -312,7 +312,7 @@ function Ready({
   dto: TeamsIdentityStatusDto;
   reload: () => Promise<void>;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const format = useFormatter();
   const errorText = useErrorText("teams_identity.route_errors");
   const view = useMemo(() => parseTeamsIdentityEnvelope(dto), [dto]);
@@ -519,7 +519,7 @@ function Ready({
 }
 
 export function TeamsTab({ slug }: { slug: string }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const errorText = useErrorText("teams_identity.route_errors");
   const identity = useResource(() => getAgentTeamsIdentity(slug), [slug]);
   const { data, error, reload } = identity;

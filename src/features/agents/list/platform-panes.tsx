@@ -45,7 +45,7 @@ export function StandardPane({
   ) => Promise<boolean>;
   guard: BroadReachGuard;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const ti = useTranslations("agents_index");
 
   /** The instance entry's 409: a named refusal, or the general sentence. */
@@ -131,7 +131,7 @@ export function RoutingTestPane({
   channelTypes: readonly string[];
   locked: boolean;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const ti = useTranslations("agents_index");
   const [type, setType] = useState("");
   const [key, setKey] = useState("");

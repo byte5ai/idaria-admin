@@ -27,7 +27,7 @@ import {
 import { runtimeUnavailableCause } from "@/lib/core/runtime-readiness";
 import { useResource } from "@/lib/use-resource";
 
-import { OrchestratorSetupState } from "../shared/orchestrator-setup-state";
+import { AgentRuntimeSetupState } from "../shared/agent-runtime-setup-state";
 import { AvailabilityTab } from "./availability-tab";
 import { ChannelsTab } from "./channels-tab";
 import { CredentialGrantsPane } from "./credential-grants-pane";
@@ -93,14 +93,14 @@ function StandardPanel({
   return null;
 }
 
-export function OrchestratorDetail({
+export function AgentDetail({
   slug,
   initialTab,
 }: {
   slug: string;
   initialTab: DetailTab;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const tDetail = useTranslations("agent_detail");
   const agents = useResource(() => listOperatorAgents(), []);
   const grants = useResource(() => getAgentGrants(slug), [slug]);
@@ -113,7 +113,7 @@ export function OrchestratorDetail({
 
   const crumbs = [
     { label: t("page.agents") },
-    { label: t("page.title"), href: "/agents/orchestrators" },
+    { label: t("page.title"), href: "/agents/all" },
     { label: slug },
   ];
 
@@ -124,7 +124,7 @@ export function OrchestratorDetail({
     return (
       <Page>
         <PageHeader title={slug} breadcrumbs={crumbs} />
-        <OrchestratorSetupState cause={setupCause} />
+        <AgentRuntimeSetupState cause={setupCause} />
       </Page>
     );
   }

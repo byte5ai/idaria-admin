@@ -206,14 +206,14 @@ export function FacilitatorReadiness({
 /** `(issue) => sentence` for one finding of a contract refusal. */
 export function useFacilitatorIssueText() {
   const t = useTranslations("agent_detail");
-  const tOrchestrators = useTranslations("orchestrators");
+  const tAgents = useTranslations("agents");
   return useCallback(
     (issue: FacilitatorContractIssue): string => {
       if (!isFacilitatorIssueRule(issue.rule)) {
         return t("facilitator.issue.unknown", { detail: issue.message });
       }
       const axis = issueAxis(issue.path);
-      const axisName = axis ? tOrchestrators(`axis.${axis}.label`) : issue.path;
+      const axisName = axis ? tAgents(`axis.${axis}.label`) : issue.path;
       if (issue.rule === "persona_axis_above_bound") {
         return t("facilitator.issue.persona_axis_above_bound", {
           axis: axisName,
@@ -234,6 +234,6 @@ export function useFacilitatorIssueText() {
           })
         : reason;
     },
-    [t, tOrchestrators],
+    [t, tAgents],
   );
 }

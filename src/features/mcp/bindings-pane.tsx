@@ -188,7 +188,7 @@ export function BindingsPane() {
     () => listPublicMcpKeyBindings().then((r) => r.bindings),
     [],
   );
-  const orchestrators = useResource(
+  const mcpAgents = useResource(
     () => listMcpOrchestrators().then((r) => r.orchestrators),
     [],
   );
@@ -215,7 +215,7 @@ export function BindingsPane() {
     (binding) => binding.keyId === keyId.trim() && !binding.enabled,
   );
   // Freetext only when the list failed. An empty list is no reason to guess.
-  const useSelect = orchestrators.data !== undefined;
+  const useSelect = mcpAgents.data !== undefined;
 
   const edit = (binding: PublicMcpKeyBinding) => {
     setKeyId(binding.keyId);
@@ -293,14 +293,14 @@ export function BindingsPane() {
             <Field
               label={t("binding.agent")}
               required
-              hint={useSelect ? undefined : t("error.orchestrators_failed")}
+              hint={useSelect ? undefined : t("error.agents_failed")}
             >
               {useSelect ? (
                 <Select
                   value={agentId}
                   placeholder={t("binding.agent_placeholder")}
                   onChange={setAgentId}
-                  options={(orchestrators.data ?? []).map((entry) => ({
+                  options={(mcpAgents.data ?? []).map((entry) => ({
                     value: entry.slug,
                     label: entry.name,
                   }))}

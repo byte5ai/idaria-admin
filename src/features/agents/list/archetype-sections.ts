@@ -50,7 +50,7 @@ export function archetypeSections(
     }));
 }
 
-/** The agents the orchestrator table shows: standard agents only. */
+/** The agents the agent table shows: standard agents only. */
 export function standardAgents(
   agents: readonly OperatorAgentDto[],
 ): OperatorAgentDto[] {

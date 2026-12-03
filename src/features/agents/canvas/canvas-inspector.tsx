@@ -54,7 +54,7 @@ type Lookup = {
 };
 
 const agentHref = (slug: string, tab?: string) =>
-  `/agents/orchestrators/${encodeURIComponent(slug)}${tab ? `?tab=${tab}` : ""}`;
+  `/agents/all/${encodeURIComponent(slug)}${tab ? `?tab=${tab}` : ""}`;
 
 function Rows({ children }: { children: ReactNode }) {
   return <div className="flex flex-col">{children}</div>;
@@ -402,7 +402,7 @@ function EdgeDetails({
         </Rows>
         {data.ownIdentity && <Hint>{t("inspector.own_identity_hint")}</Hint>}
         {data.isDefault && <Hint>{t("inspector.default_hint")}</Hint>}
-        <TextLink href="/agents/orchestrators" icon="arrow-right">
+        <TextLink href="/agents/all" icon="arrow-right">
           {t("inspector.open_agents")}
         </TextLink>
       </Pane>

@@ -26,12 +26,12 @@ import {
 } from "@/lib/core/agents";
 import { useResource } from "@/lib/use-resource";
 
-import { isInstanceEntry } from "../orchestrators/default-agents";
+import { isInstanceEntry } from "../list/default-agents";
 import { useErrorText } from "../shared/use-error-text";
 import { PluginAssignment } from "./plugin-assignment";
 
 export function PluginsTab({ slug }: { slug: string }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const errorText = useErrorText();
   const plugins = useResource(() => getAgentPlugins(slug), [slug]);
   const catalog = useResource(() => listAgentPluginCatalog(), []);

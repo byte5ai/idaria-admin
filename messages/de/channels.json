@@ -4,7 +4,7 @@
     "title": "Channels",
     "subtitle": "Eingehende Webhooks pro Channel-Key auf einen Agenten routen. Jedes Channel-Plugin meldet seine eigenen Keys, du wählst nur, welcher Agent sie beantwortet.",
     "load_error": "Konnte Channels nicht laden",
-    "awaiting_orchestrator": "Das Kanal-Routing steht zur Verfügung, sobald die Agentenlaufzeit läuft.",
+    "awaiting_runtime": "Das Kanal-Routing steht zur Verfügung, sobald die Agentenlaufzeit läuft.",
     "empty_heading": "Noch keine Kanäle bekannt.",
     "empty_explain": "Kanal-Plugins (Teams, Telegram, …) melden ihre Kanäle bei der Aktivierung. Sobald ein Kanal-Plugin installiert und aktiv ist, erscheinen seine Kanäle hier.",
     "empty_directories_known": "Registrierte Channel-Typen: {types}",
@@ -65,7 +65,7 @@
     "channel": "Kanal",
     "members": "Mitglieder",
     "origin": "Gemeldet von",
-    "orchestrator": "Agent"
+    "agent": "Agent"
   },
   "error": {
     "agent_not_found": "Diesen Agenten gibt es nicht mehr. Lade die Seite neu.",

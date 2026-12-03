@@ -6,14 +6,14 @@
   },
   "section": {
     "destinations": "Ziele",
-    "orchestrators": "Agenten",
+    "agents": "Agenten",
     "plugins": "Plugins",
     "flows": "Workflows und Routinen",
     "actions": "Aktionen"
   },
   "kind": {
     "destination": "Ziel",
-    "orchestrator": "Agent",
+    "agent": "Agent",
     "plugin": "Plugin",
     "workflow": "Workflow",
     "routine": "Routine",
@@ -25,7 +25,7 @@
     "installed": "installiert"
   },
   "action": {
-    "create_orchestrator": "Agent anlegen",
+    "create_agent": "Agent anlegen",
     "test_routing": "Routing testen: Welcher Agent bekommt …"
   },
   "source_unavailable": "Status nicht verfügbar",

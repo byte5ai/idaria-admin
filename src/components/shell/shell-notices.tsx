@@ -32,7 +32,7 @@ const NOTICE: Record<
   },
 };
 
-/** Answers the question „do orchestrators respond?“, without any redirect. */
+/** Answers the question „do agents respond?“, without any redirect. */
 function useReadiness() {
   const [cause, setCause] = useState<ReadinessCardCause | null>(null);
   const [dismissed, setDismissed] = useState<ReadinessCardCause | null>(null);

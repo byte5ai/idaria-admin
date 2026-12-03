@@ -30,7 +30,7 @@
     "announce_ready": "{title}: Antwort bereit",
     "announce_failed": "{title}: Antwort fehlgeschlagen"
   },
-  "orchestrator": {
+  "agent": {
     "label": "Agent für den ersten Turn",
     "pinned": "angeheftet an",
     "pinned_hint": "Die Sitzung ist angeheftet. Umhängen geht über „Sitzungen leeren“ beim Agenten.",

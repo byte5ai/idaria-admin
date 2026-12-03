@@ -4,7 +4,7 @@
     "title": "Channels",
     "subtitle": "Route inbound webhooks per channel key to an agent. Each channel plugin reports its own keys, you only pick which agent answers them.",
     "load_error": "Failed to load channels",
-    "awaiting_orchestrator": "Channel routing becomes available once the agent runtime is running.",
+    "awaiting_runtime": "Channel routing becomes available once the agent runtime is running.",
     "empty_heading": "No channels known yet.",
     "empty_explain": "Channel plugins (Teams, Telegram, …) report their keys during activation. As soon as a channel plugin is installed and active, its keys appear here.",
     "empty_directories_known": "Registered channel types: {types}",
@@ -65,7 +65,7 @@
     "channel": "Channel",
     "members": "Members",
     "origin": "Reported by",
-    "orchestrator": "Agent"
+    "agent": "Agent"
   },
   "error": {
     "agent_not_found": "This agent no longer exists. Reload the page.",

@@ -224,7 +224,7 @@
   "grant": {
     "title": "Release tools",
     "description": "A server is unusable without a release.",
-    "orchestrator": "Agent",
+    "agent": "Agent",
     "pick_server": "Pick an enabled server",
     "pick_hint": "Pick a server to release its tools.",
     "no_tools": "This server has no tools yet. Run Discover first.",
@@ -316,7 +316,7 @@
     "auth_status_failed": "The authorization status is not available.",
     "config_failed": "The configuration is not available.",
     "registries_failed": "The registries are not available.",
-    "orchestrators_failed": "The agent list is not available.",
+    "agents_failed": "The agent list is not available.",
     "grants_failed": "The releases are not available.",
     "plugins_failed": "Plugin access is not available.",
     "bindings_failed": "The bindings are not available.",

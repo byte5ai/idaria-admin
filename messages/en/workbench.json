@@ -30,7 +30,7 @@
     "announce_ready": "{title}: answer ready",
     "announce_failed": "{title}: answer failed"
   },
-  "orchestrator": {
+  "agent": {
     "label": "Agent for the first turn",
     "pinned": "pinned to",
     "pinned_hint": "This session is pinned. To move it, use “Drain sessions” on the agent.",

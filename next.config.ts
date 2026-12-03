@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+import { AGENT_LIST_REDIRECTS } from "./src/lib/agent-list-redirects";
 import {
   PAIRING_DISCOVERY_HANDLER_PATH,
   PAIRING_DISCOVERY_WELL_KNOWN_PATH,
@@ -42,6 +43,9 @@ const config: NextConfig = {
     // truncates the rest; the 10 MB default broke dataset uploads between 10
     // and 25 MB with a bare 500 (#1846). See `proxy-body-limit.ts`.
     proxyClientMaxBodySize: PROXY_MAX_BODY_BYTES,
+  },
+  async redirects() {
+    return [...AGENT_LIST_REDIRECTS];
   },
   // /bot-api/* and /p/* are route handlers, not rewrites: rewrites are frozen
   // at build time, MIDDLEWARE_URL must stay a runtime setting (ADR-0161).

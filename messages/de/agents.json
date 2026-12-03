@@ -991,7 +991,7 @@
     "actions": "Aktionen für {slug}",
     "count": "{count, plural, one {# Agent} other {# Agenten}}",
     "empty": "Noch keine Agenten.",
-    "orchestrator": "Agent",
+    "agent": "Agent",
     "status": "Status",
     "runtime": "Laufzeit",
     "model": "Modell",

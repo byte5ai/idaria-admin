@@ -44,7 +44,7 @@ export function useFacilitatorRefusalText() {
  */
 export function useAgentErrorText() {
   const t = useTranslations("agent_detail");
-  const tOrchestrators = useTranslations("orchestrators");
+  const tAgents = useTranslations("agents");
   const fallback = useErrorText();
   const refusal = useFacilitatorRefusalText();
   return useCallback(
@@ -53,12 +53,12 @@ export function useAgentErrorText() {
       if (refused !== null) return refused;
       const code = parseOperatorAgentErrorCode(error);
       if (code !== null && t.has(`error.${code}`)) return t(`error.${code}`);
-      if (code !== null && tOrchestrators.has(`detail_error.${code}`)) {
-        return tOrchestrators(`detail_error.${code}`);
+      if (code !== null && tAgents.has(`detail_error.${code}`)) {
+        return tAgents(`detail_error.${code}`);
       }
       return fallback(error);
     },
-    [t, tOrchestrators, fallback, refusal],
+    [t, tAgents, fallback, refusal],
   );
 }
 

@@ -59,7 +59,7 @@ function FixedAgent({
     >
       {label}
       <Link
-        href={`/agents/orchestrators/${encodeURIComponent(agent.slug)}`}
+        href={`/agents/all/${encodeURIComponent(agent.slug)}`}
         className="text-14 text-ink"
       >
         <AgentName agent={agent} />
@@ -86,7 +86,7 @@ function Picker({
   if (agents.error) {
     return (
       <span className="inline-flex items-center gap-8">
-        <Hint>{t("orchestrator.unavailable")}</Hint>
+        <Hint>{t("agent.unavailable")}</Hint>
         <TextLink onClick={() => void agents.reload()}>
           {t("button.reload")}
         </TextLink>
@@ -99,23 +99,21 @@ function Picker({
     return (
       <FixedAgent
         agent={entryFor(pinned, list)}
-        label={t("orchestrator.pinned")}
-        hint={t("orchestrator.pinned_hint")}
+        label={t("agent.pinned")}
+        hint={t("agent.pinned_hint")}
       />
     );
   }
   // After the first turn the pick no longer applies; never show a guess.
-  if (bound) return <Hint>{t("orchestrator.pinned_unknown")}</Hint>;
+  if (bound) return <Hint>{t("agent.pinned_unknown")}</Hint>;
   const notice = agents.data.defaultNotice
-    ? t(`orchestrator.notice.${defaultNoticeKey(agents.data.defaultNotice)}`)
+    ? t(`agent.notice.${defaultNoticeKey(agents.data.defaultNotice)}`)
     : null;
   if (list.length === 0) {
     return (
       <span className="inline-flex flex-wrap items-center gap-8">
-        <Hint>{notice ?? t("orchestrator.none")}</Hint>
-        <TextLink href="/agents/orchestrators">
-          {t("orchestrator.open_list")}
-        </TextLink>
+        <Hint>{notice ?? t("agent.none")}</Hint>
+        <TextLink href="/agents/all">{t("agent.open_list")}</TextLink>
       </span>
     );
   }
@@ -124,18 +122,18 @@ function Picker({
     return (
       <FixedAgent
         agent={only}
-        label={t("orchestrator.only")}
-        hint={t("orchestrator.only_hint")}
+        label={t("agent.only")}
+        hint={t("agent.only_hint")}
       />
     );
   }
   return (
     <span className="inline-flex flex-wrap items-center gap-8">
       <Select
-        aria-label={t("orchestrator.label")}
+        aria-label={t("agent.label")}
         className="w-260"
         value={selected}
-        placeholder={t("orchestrator.choose")}
+        placeholder={t("agent.choose")}
         onChange={onSelect}
         options={list.map((agent) => ({
           value: agent.slug,
@@ -144,7 +142,7 @@ function Picker({
           description:
             [
               agent.shortDescription,
-              agent.isDefault ? t("orchestrator.default") : null,
+              agent.isDefault ? t("agent.default") : null,
             ]
               .filter(Boolean)
               .join(" · ") || undefined,

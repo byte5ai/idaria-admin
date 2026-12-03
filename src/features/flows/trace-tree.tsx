@@ -146,7 +146,7 @@ export function TraceTree({ trace }: { trace: unknown }) {
   return (
     <>
       <TraceRow
-        name={t("trace.orchestrator")}
+        name={t("trace.agent")}
         summary={
           shape.error ??
           t("trace.iterations", {

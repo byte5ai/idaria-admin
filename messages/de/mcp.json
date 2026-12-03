@@ -224,7 +224,7 @@
   "grant": {
     "title": "Tools freigeben",
     "description": "Ohne Freigabe ist ein Server nicht nutzbar.",
-    "orchestrator": "Agent",
+    "agent": "Agent",
     "pick_server": "Aktivierten Server wählen",
     "pick_hint": "Wähle einen Server, um seine Tools freizugeben.",
     "no_tools": "Dieser Server hat noch keine Tools. Führe zuerst Discover aus.",
@@ -316,7 +316,7 @@
     "auth_status_failed": "Der Autorisierungsstatus ist nicht verfügbar.",
     "config_failed": "Die Konfiguration ist nicht verfügbar.",
     "registries_failed": "Die Registries sind nicht verfügbar.",
-    "orchestrators_failed": "Die Agentenliste ist nicht verfügbar.",
+    "agents_failed": "Die Agentenliste ist nicht verfügbar.",
     "grants_failed": "Die Freigaben sind nicht verfügbar.",
     "plugins_failed": "Der Plugin-Zugriff ist nicht verfügbar.",
     "bindings_failed": "Die Bindungen sind nicht verfügbar.",

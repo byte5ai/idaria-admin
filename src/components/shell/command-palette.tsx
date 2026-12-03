@@ -103,7 +103,7 @@ function useSections(groups: readonly NavGroup[]): Section[] {
     },
   ];
 
-  const orchestrators: Command[] = (agents.data?.agents ?? []).map((agent) => ({
+  const agentCommands: Command[] = (agents.data?.agents ?? []).map((agent) => ({
     id: `agent:${agent.id}`,
     icon: "target",
     label: agent.slug,
@@ -111,8 +111,8 @@ function useSections(groups: readonly NavGroup[]): Section[] {
       agent.status === "disabled"
         ? t("note.disabled")
         : (agent.name ?? undefined),
-    kind: t("kind.orchestrator"),
-    href: `/agents/orchestrators/${encodeURIComponent(agent.slug)}`,
+    kind: t("kind.agent"),
+    href: `/agents/all/${encodeURIComponent(agent.slug)}`,
     terms: `${agent.name} ${agent.description ?? ""}`,
   }));
 
@@ -149,11 +149,11 @@ function useSections(groups: readonly NavGroup[]): Section[] {
 
   const actions: Command[] = [
     {
-      id: "action:create-orchestrator",
+      id: "action:create-agent",
       icon: "plus",
-      label: t("action.create_orchestrator"),
+      label: t("action.create_agent"),
       kind: t("kind.action"),
-      href: "/agents/orchestrators",
+      href: "/agents/all",
     },
     {
       id: "action:test-routing",
@@ -174,9 +174,9 @@ function useSections(groups: readonly NavGroup[]): Section[] {
       commands: destinations,
     },
     {
-      key: "orchestrators",
-      title: t("section.orchestrators"),
-      commands: orchestrators,
+      key: "agents",
+      title: t("section.agents"),
+      commands: agentCommands,
       ...sourceState(agents),
     },
     {

@@ -45,7 +45,7 @@ import { useResource } from "@/lib/use-resource";
 
 import { ConsultationGrantForm } from "../detail/consultation-grant-form";
 import { grantTargets } from "../detail/consultation-logic";
-import { CreateOrchestratorModal } from "../orchestrators/create-orchestrator-modal";
+import { CreateAgentModal } from "../list/create-agent-modal";
 import { useBroadReachConfirm } from "../shared/broad-reach";
 import { useErrorText } from "../shared/use-error-text";
 import {
@@ -765,7 +765,7 @@ function CanvasBoard() {
         />
       )}
       {dialog?.kind === "agent" && (
-        <CreateOrchestratorModal
+        <CreateAgentModal
           onClose={() => setDialog(null)}
           onCreated={(slug) => {
             setDialog(null);
@@ -773,7 +773,7 @@ function CanvasBoard() {
               setCreated({
                 kind: "agent",
                 name: slug,
-                href: `/agents/orchestrators/${encodeURIComponent(slug)}`,
+                href: `/agents/all/${encodeURIComponent(slug)}`,
               });
               fitSoon();
             });

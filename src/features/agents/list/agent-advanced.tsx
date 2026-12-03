@@ -20,7 +20,7 @@ import {
 
 import { ChannelBindings } from "./channel-bindings";
 
-export function OrchestratorAdvanced({
+export function AgentAdvanced({
   agent,
   channelTypes,
   locked,
@@ -33,7 +33,7 @@ export function OrchestratorAdvanced({
   run: (op: () => Promise<unknown>) => Promise<boolean>;
   reload: () => Promise<void>;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const description = isSeededAgentDescription(agent.description)
     ? t("overview.seeded_description")
     : agent.description;
@@ -43,7 +43,7 @@ export function OrchestratorAdvanced({
       title={t("advanced.title", { slug: agent.slug })}
       actions={
         <TextLink
-          href={`/agents/orchestrators/${encodeURIComponent(agent.slug)}`}
+          href={`/agents/all/${encodeURIComponent(agent.slug)}`}
           icon="arrow-right"
         >
           {t("button.open_details")}

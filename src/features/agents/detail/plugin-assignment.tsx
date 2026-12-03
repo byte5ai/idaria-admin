@@ -143,7 +143,7 @@ function PluginRow({
   onToggle: (enabled: boolean) => void;
   onConfigure: () => void;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const overrides = selected
     ? countOverrides(entry.setup_fields, selected.config)
     : 0;
@@ -312,7 +312,7 @@ export function PluginAssignment({
   locked: boolean;
   onSaved: () => Promise<void>;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const errorText = useErrorText();
   const broadReach = useBroadReachConfirm();
   const initial = useMemo(

@@ -100,7 +100,7 @@ function ReleaseForm({
   const t = useTranslations("mcp");
   const tr = useTranslations("agent_reach");
   const broadReach = useBroadReachConfirm();
-  const orchestrators = useResource(
+  const mcpAgents = useResource(
     () => listMcpOrchestrators().then((r) => r.orchestrators),
     [],
   );
@@ -110,9 +110,9 @@ function ReleaseForm({
   const [error, setError] = useState<unknown>();
   const [receipt, setReceipt] = useState<GrantReceipt>();
 
-  const agent = pickedAgent || orchestrators.data?.[0]?.slug || "";
+  const agent = pickedAgent || mcpAgents.data?.[0]?.slug || "";
   const agentName =
-    orchestrators.data?.find((entry) => entry.slug === agent)?.name ?? agent;
+    mcpAgents.data?.find((entry) => entry.slug === agent)?.name ?? agent;
   const server = servers.find((entry) => entry.id === serverId);
   const granted = new Set(
     (grants.data ?? [])
@@ -204,20 +204,20 @@ function ReleaseForm({
     <Pane title={t("grant.title")} description={t("grant.description")}>
       {broadReach.dialog}
       <Stack>
-        {Boolean(orchestrators.error) && !orchestrators.data && (
+        {Boolean(mcpAgents.error) && !mcpAgents.data && (
           <DegradedSection
-            title={t("grant.orchestrator")}
-            reason={t("error.orchestrators_failed")}
-            onRetry={() => void orchestrators.reload()}
+            title={t("grant.agent")}
+            reason={t("error.agents_failed")}
+            onRetry={() => void mcpAgents.reload()}
           />
         )}
         <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-12 max-md:grid-cols-1">
-          <Field label={t("grant.orchestrator")}>
+          <Field label={t("grant.agent")}>
             <Select
               value={agent}
-              disabled={!orchestrators.data?.length}
+              disabled={!mcpAgents.data?.length}
               onChange={setPickedAgent}
-              options={(orchestrators.data ?? []).map((entry) => ({
+              options={(mcpAgents.data ?? []).map((entry) => ({
                 value: entry.slug,
                 label: entry.name,
               }))}

@@ -32,7 +32,7 @@ export function RenameModal({
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const [name, setName] = useState(agent.name);
   const [description, setDescription] = useState(agent.description ?? "");
   const [busy, setBusy] = useState(false);
@@ -110,7 +110,7 @@ export function HeaderActions({
   onRename: () => void;
   onExport: () => void;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const tDetail = useTranslations("agent_detail");
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -151,7 +151,7 @@ export function HeaderActions({
             typeLabel={t("delete.type_label", { slug: agent.slug })}
             onConfirm={() =>
               deleteOperatorAgent(agent.slug).then(() =>
-                router.push("/agents/orchestrators"),
+                router.push("/agents/all"),
               )
             }
             trigger={({ start: startDelete }) => (

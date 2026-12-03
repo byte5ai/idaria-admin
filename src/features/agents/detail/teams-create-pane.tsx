@@ -36,7 +36,7 @@ export function TeamsCreatePane({
   running: boolean;
   onStarted: () => Promise<void>;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const errorText = useErrorText("teams_identity.route_errors");
   const targets = useTeamsTargets(slug);
   const [botSlug, setBotSlug] = useState("");

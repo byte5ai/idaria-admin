@@ -244,7 +244,7 @@ export function VerbositySteps({
   );
 }
 
-/** Taken from the run trace, never from what the orchestrator claims. */
+/** Taken from the run trace, never from what the agent claims. */
 export function Consulted({
   agents,
   tools,

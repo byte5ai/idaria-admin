@@ -167,7 +167,7 @@
     "iterations": "{count, plural, one {# Iteration} other {# Iterationen}}",
     "less": "weniger",
     "more": "mehr ({count} Zeichen)",
-    "orchestrator": "Agent",
+    "agent": "Agent",
     "raw": "Rohdaten",
     "sub_iterations": "{count, plural, one {# Iteration} other {# Iterationen}} · {tools, plural, one {# Tool} other {# Tools}}"
   },

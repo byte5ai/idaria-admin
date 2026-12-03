@@ -991,7 +991,7 @@
     "actions": "Actions for {slug}",
     "count": "{count, plural, one {# agent} other {# agents}}",
     "empty": "No agents yet.",
-    "orchestrator": "Agent",
+    "agent": "Agent",
     "status": "Status",
     "runtime": "Runtime",
     "model": "Model",

@@ -50,7 +50,7 @@ export function TeamsChatSearch({
   disabled: boolean;
   onSelect: (id: string, kind: TeamsTargetKind) => void;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const tDetail = useTranslations("agent_detail");
   const [text, setText] = useState("");
   const search = useChatSearch(slug, text);

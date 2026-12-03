@@ -39,11 +39,13 @@ import { useResource } from "@/lib/use-resource";
 import { PluginAssignment } from "../detail/plugin-assignment";
 import { deriveChannelType, isDefaultAgent } from "../shared/agent-format";
 import { AgentReachSummary } from "../shared/agent-reach";
+import { AgentRuntimeSetupState } from "../shared/agent-runtime-setup-state";
 import { useBroadReachConfirm } from "../shared/broad-reach";
-import { OrchestratorSetupState } from "../shared/orchestrator-setup-state";
+import { AgentAdvanced } from "./agent-advanced";
+import { ModelCell, RowActions } from "./agent-row";
 import { ArchetypePane, type PluginNavLink } from "./archetype-pane";
 import { archetypeSections, standardAgents } from "./archetype-sections";
-import { CreateOrchestratorModal } from "./create-orchestrator-modal";
+import { CreateAgentModal } from "./create-agent-modal";
 import { DefaultAgentsPane } from "./default-agents-pane";
 import {
   DeletedAgentsPane,
@@ -52,19 +54,17 @@ import {
 } from "./end-of-service";
 import { ExecutionPane } from "./execution-pane";
 import { FirstAgentPane } from "./first-agent-pane";
-import { OrchestratorAdvanced } from "./orchestrator-advanced";
-import { ModelCell, RowActions } from "./orchestrator-row";
 import { RoutingTestPane, StandardPane } from "./platform-panes";
 
 type Creating = { id: string; name: string } | "standard" | null;
 
-export function OrchestratorsScreen({
+export function AgentListScreen({
   pluginNav = [],
 }: {
   /** Plugin nav entries: the engine's facilitations view links from here. */
   pluginNav?: readonly PluginNavLink[];
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const agents = useResource(() => listOperatorAgents());
   const catalog = useResource(() => listAgentPluginCatalog());
   // Never rejects: `null` = a middleware without the endpoint.
@@ -194,7 +194,7 @@ export function OrchestratorsScreen({
       title={t("page.title")}
       breadcrumbs={[
         { label: t("page.agents") },
-        { label: t("page.title"), href: "/agents/orchestrators" },
+        { label: t("page.title"), href: "/agents/all" },
       ]}
       situation={situation}
       description={t("page.description")}
@@ -232,7 +232,7 @@ export function OrchestratorsScreen({
     return (
       <Page>
         {header}
-        <OrchestratorSetupState cause={setupCause} />
+        <AgentRuntimeSetupState cause={setupCause} />
       </Page>
     );
   }
@@ -318,7 +318,7 @@ export function OrchestratorsScreen({
                 <Table rowHeight={52}>
                   <thead>
                     <tr>
-                      <Th>{t("table.orchestrator")}</Th>
+                      <Th>{t("table.agent")}</Th>
                       <Th className="w-170">{t("table.status")}</Th>
                       <Th className="w-110">{t("table.runtime")}</Th>
                       <Th className="w-230">{t("table.model")}</Th>
@@ -339,7 +339,7 @@ export function OrchestratorsScreen({
                           detail={
                             agent.slug === selectedSlug ? (
                               <Stack gap={20}>
-                                <OrchestratorAdvanced
+                                <AgentAdvanced
                                   key={agent.slug}
                                   agent={agent}
                                   channelTypes={channelTypes}
@@ -454,7 +454,7 @@ export function OrchestratorsScreen({
       <ExecutionPane refreshKey={revision} />
       <DeletedAgentsPane refreshKey={revision} />
       {creating !== null && (
-        <CreateOrchestratorModal
+        <CreateAgentModal
           archetype={creating === "standard" ? undefined : creating}
           onClose={() => {
             setCreating(null);

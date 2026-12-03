@@ -18,7 +18,7 @@ const ORDER = [
   "mcp",
   "plugins",
   "middleware",
-  "orchestrators",
+  "agents",
   "memory",
   "last_turn",
 ];
@@ -199,16 +199,16 @@ export function useHealthRows(data: DashboardData): HealthRow[] {
     };
   };
 
-  const orchestrators = (): HealthRow => {
-    const title = t("title.orchestrators");
-    const href = "/agents/orchestrators";
-    const base = { id: "orchestrators", title, href };
+  const agentsRow = (): HealthRow => {
+    const title = t("title.agents");
+    const href = "/agents/all";
+    const base = { id: "agents", title, href };
     const source = data.agents;
     if (source.loading && source.data === undefined) {
-      return unavailable("orchestrators", title, href, true);
+      return unavailable("agents", title, href, true);
     }
     if (source.data === undefined && data.runtime !== "down") {
-      return unavailable("orchestrators", title, href, false);
+      return unavailable("agents", title, href, false);
     }
     const agents = source.data?.agents ?? [];
     if (agents.length === 0) {
@@ -216,8 +216,8 @@ export function useHealthRows(data: DashboardData): HealthRow[] {
         ...base,
         tone: "warn",
         status: t("status.none_configured"),
-        detail: t("detail.orchestrators_none"),
-        headline: t("headline.no_orchestrator"),
+        detail: t("detail.agents_none"),
+        headline: t("headline.no_agent"),
       };
     }
     const fallback = agents.find(
@@ -228,10 +228,10 @@ export function useHealthRows(data: DashboardData): HealthRow[] {
       tone: turnFailed ? "warn" : "ok",
       status: turnFailed
         ? t("status.turn_failed")
-        : t("status.orchestrators_active", { count: agents.length }),
+        : t("status.agents_active", { count: agents.length }),
       detail: fallback
-        ? t("detail.orchestrators_default", { slug: fallback.slug })
-        : t("detail.orchestrators_available", { count: agents.length }),
+        ? t("detail.agents_default", { slug: fallback.slug })
+        : t("detail.agents_available", { count: agents.length }),
     };
   };
 
@@ -426,7 +426,7 @@ export function useHealthRows(data: DashboardData): HealthRow[] {
     mcp(),
     plugins(),
     middleware(),
-    orchestrators(),
+    agentsRow(),
     memory(),
     lastTurn(),
   ].sort(byAttention);

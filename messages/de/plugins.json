@@ -369,7 +369,7 @@
     "setup": "„{name}“ ist installiert, braucht aber noch Setup, bevor es laufen kann.",
     "to_chat": "Im Debug-Chat fragen",
     "to_llm": "LLM-Zugang einrichten",
-    "to_orchestrators": "Zu den Agenten",
+    "to_agents": "Zu den Agenten",
     "to_setup": "{count, plural, =0 {Einrichtung abschließen} one {Einrichtung abschließen (# fehlt)} other {Einrichtung abschließen (# fehlen)}}"
   },
   "oauth": {

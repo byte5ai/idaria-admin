@@ -55,7 +55,7 @@ describe("classifyStreamRefusal", () => {
     ).toEqual({ kind: "unavailable", reason: "agent_unavailable", slug: "hr" });
   });
 
-  it("knows no orchestrator and a foreign attachment", () => {
+  it("knows no agent and a foreign attachment", () => {
     expect(classifyStreamRefusal(503, { error: "no_agents_active" })).toEqual({
       kind: "no_agents",
     });

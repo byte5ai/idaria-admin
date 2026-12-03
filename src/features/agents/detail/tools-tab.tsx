@@ -53,7 +53,7 @@ function ServerLink({
   active: boolean;
   onSelect: () => void;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const disabled = server.status !== "enabled";
   const delegation = t(
     server.delegation === "per_user"
@@ -108,7 +108,7 @@ function GrantsPane({
   grants: AgentGrantsDto;
   onRefresh: () => void;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const format = useFormatter();
   const when = (value: string) =>
     format.dateTime(new Date(value), {
@@ -213,7 +213,7 @@ function GrantsPane({
 }
 
 export function ToolsTab({ slug }: { slug: string }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const errorText = useErrorText("grant.errors");
   const servers = useResource(() => listMcpServers(), []);
   const grants = useResource(() => getAgentGrants(slug), [slug]);

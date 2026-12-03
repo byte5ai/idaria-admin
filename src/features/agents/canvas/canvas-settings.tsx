@@ -32,7 +32,7 @@ const DESCRIPTION_MAX = 2000;
 const NO_AGENT = "\u0000none";
 
 const agentHref = (slug: string, tab?: string) =>
-  `/agents/orchestrators/${encodeURIComponent(slug)}${tab ? `?tab=${tab}` : ""}`;
+  `/agents/all/${encodeURIComponent(slug)}${tab ? `?tab=${tab}` : ""}`;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

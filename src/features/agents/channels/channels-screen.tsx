@@ -164,7 +164,7 @@ function ChannelRow({
           <Stack gap={4}>
             <Select
               className="w-210"
-              aria-label={t("table.orchestrator")}
+              aria-label={t("table.agent")}
               disabled={busy}
               value={
                 unavailable
@@ -326,7 +326,7 @@ export function ChannelsScreen({
       )}
       {writeError && <ErrorBlock what={writeError} />}
       {awaitingRuntime ? (
-        <InlineNotice tone="info" title={t("routing.awaiting_orchestrator")} />
+        <InlineNotice tone="info" title={t("routing.awaiting_runtime")} />
       ) : channels.error !== undefined && !data ? (
         <ErrorBlock
           title={t("routing.load_error")}
@@ -368,7 +368,7 @@ export function ChannelsScreen({
                     <Th>{t("table.channel")}</Th>
                     <Th className="w-220">{t("table.members")}</Th>
                     <Th className="w-140">{t("table.origin")}</Th>
-                    <Th className="w-230">{t("table.orchestrator")}</Th>
+                    <Th className="w-230">{t("table.agent")}</Th>
                   </tr>
                 </thead>
                 <tbody>

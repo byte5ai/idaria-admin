@@ -14,7 +14,7 @@ import {
 import { fallbackRefOf, refLabel } from "../shared/agent-format";
 
 export function ModelCell({ agent }: { agent: OperatorAgentDto }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const policy = agent.model_policy;
   const fallback = fallbackRefOf(policy);
   return (
@@ -58,7 +58,7 @@ export function RowActions({
   /** Rejects on failure: the dialog keeps the error. */
   onDelete: (agent: OperatorAgentDto) => Promise<AgentChangeResult>;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const enabled = agent.status === "enabled";
 
   return (
@@ -92,7 +92,7 @@ export function RowActions({
                 items={[
                   {
                     label: t("button.open_details"),
-                    href: `/agents/orchestrators/${encodeURIComponent(agent.slug)}`,
+                    href: `/agents/all/${encodeURIComponent(agent.slug)}`,
                   },
                   {
                     label: t("button.drain"),

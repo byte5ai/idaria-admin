@@ -20,7 +20,7 @@ import { useHealthRows } from "./use-health-rows";
 const JUMPS: readonly { key: string; href: string; icon: IconName }[] = [
   { key: "chat", href: "/workbench/chat", icon: "chat" },
   { key: "plugins", href: "/capabilities/plugins", icon: "apps-add" },
-  { key: "orchestrators", href: "/agents/orchestrators", icon: "target" },
+  { key: "agents", href: "/agents/all", icon: "target" },
   { key: "mcp", href: "/capabilities/mcp", icon: "plug" },
   { key: "routines", href: "/flows/routines", icon: "clock" },
   { key: "approvals", href: "/flows/approvals", icon: "inbox" },

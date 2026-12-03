@@ -15,7 +15,7 @@ import {
 import { rebindSession } from "./chat-api";
 import { DeleteSessionBody } from "./session-routines";
 
-export function NoOrchestrator() {
+export function NoAgentRunning() {
   const t = useTranslations("workbench");
   return (
     <InlineNotice
@@ -32,7 +32,7 @@ export function NoOrchestrator() {
   );
 }
 
-/** The pinned orchestrator is gone: bind to the default or drop the chat. */
+/** The pinned agent is gone: bind to the default or drop the chat. */
 export function AgentRecovery({
   sessionId,
   slug,

@@ -66,7 +66,7 @@ export function McpServerEditor({
   granted: ReadonlySet<string>;
   onChanged: () => Promise<void>;
 }) {
-  const t = useTranslations("orchestrators");
+  const t = useTranslations("agents");
   const [selection, setSelection] = useState<ReadonlySet<string>>(
     () => new Set(granted),
   );

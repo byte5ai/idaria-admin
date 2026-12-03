@@ -89,7 +89,7 @@ export function useFacilitationEngine(): FacilitationEngineLoad {
 }
 
 export function facilitatorHref(slug: string, tab?: string): string {
-  const base = `/agents/orchestrators/${encodeURIComponent(slug)}`;
+  const base = `/agents/all/${encodeURIComponent(slug)}`;
   return tab ? `${base}?tab=${tab}` : base;
 }
 
