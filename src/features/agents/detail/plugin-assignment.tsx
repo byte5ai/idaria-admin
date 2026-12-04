@@ -28,13 +28,21 @@ import {
   type PluginCatalogEntryDto,
   replaceAgentPlugins,
 } from "@/lib/core/agents";
+import { listStorePlugins } from "@/lib/core/api";
+import { useResource } from "@/lib/use-resource";
 
+import { ConnectSystemModal } from "../connect-system/connect-system-modal";
 import { useBroadReachConfirm } from "../shared/broad-reach";
 import { useErrorText } from "../shared/use-error-text";
 import { countOverrides, PluginConfigModal } from "./plugin-config-modal";
+import {
+  dependencyNeedsAction,
+  pluginDependencies,
+  type PluginDependency,
+} from "./plugin-dependency";
 
 type Selected = { enabled: boolean; config: Record<string, unknown> };
-type Ordered = { id: string; depth: 0 | 1; parentSatisfied: boolean };
+type Ordered = { id: string; depth: 0 | 1 };
 type Side = "available" | "assigned";
 
 const MOVE_MS = 320;
@@ -92,37 +100,72 @@ function groupByDependency(
   const column = new Set(ids);
   const children = new Map<string, string[]>();
   const roots: string[] = [];
-  const satisfied = new Map<string, boolean>();
 
   for (const id of ids) {
     const deps = catalog.get(id)?.depends_on ?? [];
     const parent = deps.find((dep) => column.has(dep));
     if (parent && parent !== id) {
       children.set(parent, [...(children.get(parent) ?? []), id]);
-      satisfied.set(id, true);
     } else {
       roots.push(id);
-      satisfied.set(id, deps.length === 0);
     }
   }
 
   return roots.flatMap((root) => [
-    {
-      id: root,
-      depth: 0 as const,
-      parentSatisfied: satisfied.get(root) ?? true,
-    },
-    ...(children.get(root) ?? []).map((id) => ({
-      id,
-      depth: 1 as const,
-      parentSatisfied: satisfied.get(id) ?? true,
-    })),
+    { id: root, depth: 0 as const },
+    ...(children.get(root) ?? []).map((id) => ({ id, depth: 1 as const })),
   ]);
+}
+
+/**
+ * What a plugin depends on, said for the instance: the kernel resolves the
+ * parent's service for every installed plugin, so a parent that is installed
+ * and connected is a fact, not a warning, whether the agent holds it or not.
+ */
+function Dependencies({
+  dependencies,
+  disabled,
+  onConnect,
+}: {
+  dependencies: readonly PluginDependency[];
+  disabled: boolean;
+  onConnect: (id: string) => void;
+}) {
+  const t = useTranslations("agents");
+  return (
+    <>
+      {dependencies.map((dependency) =>
+        dependencyNeedsAction(dependency) ? (
+          <span
+            key={dependency.id}
+            className="flex flex-wrap items-center gap-x-6 text-status-warning"
+          >
+            {t(`plugin.dependency.${dependency.stage}`, {
+              parent: dependency.name,
+            })}
+            <TextLink
+              onClick={() => onConnect(dependency.id)}
+              disabled={disabled}
+            >
+              {t("plugin.dependency.connect")}
+            </TextLink>
+          </span>
+        ) : (
+          <span key={dependency.id} title={t("plugin.dependency.tooltip")}>
+            {t(`plugin.dependency.${dependency.stage}`, {
+              parent: dependency.name,
+            })}
+          </span>
+        ),
+      )}
+    </>
+  );
 }
 
 function PluginRow({
   row,
   entry,
+  dependencies,
   assigned,
   selected,
   disabled,
@@ -131,8 +174,11 @@ function PluginRow({
   onMove,
   onToggle,
   onConfigure,
+  onConnect,
 }: {
   row: Ordered;
+  dependencies: readonly PluginDependency[];
+  onConnect: (id: string) => void;
   entry: PluginCatalogEntryDto;
   assigned: boolean;
   selected?: Selected;
@@ -216,16 +262,11 @@ function PluginRow({
             {t("overview.network_label")} {entry.network_outbound.join(", ")}
           </span>
         )}
-        {!row.parentSatisfied && entry.depends_on.length > 0 && (
-          <span
-            className="text-status-warning"
-            title={t("overview.dependency_missing_tooltip", {
-              parent: entry.depends_on[0] ?? "",
-            })}
-          >
-            {t("overview.dependency_missing_badge")}
-          </span>
-        )}
+        <Dependencies
+          dependencies={dependencies}
+          disabled={disabled}
+          onConnect={onConnect}
+        />
         {assigned && entry.setup_fields.length > 0 && (
           <TextLink onClick={onConfigure} disabled={disabled}>
             {overrides > 0
@@ -331,7 +372,18 @@ export function PluginAssignment({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(undefined);
   const [drag, setDrag] = useState<{ id: string; from: Side } | null>(null);
+  const [connecting, setConnecting] = useState<string | null>(null);
   const { rootRef, capture } = useRowMotion();
+  // Readiness comes from the store; without it a parent the instance has is
+  // shown as installed, without a connection state.
+  const store = useResource(() => listStorePlugins(), []);
+  const storeById = useMemo(
+    () =>
+      store.data
+        ? new Map(store.data.items.map((item) => [item.id, item]))
+        : null,
+    [store.data],
+  );
 
   const byId = useMemo(
     () => new Map(catalog.map((entry) => [entry.id, entry])),
@@ -349,6 +401,8 @@ export function PluginAssignment({
     sorted.filter((entry) => selected.has(entry.id)).map((entry) => entry.id),
     byId,
   );
+  const dependenciesOf = (entry: PluginCatalogEntryDto) =>
+    pluginDependencies(entry.depends_on, byId, storeById);
   const orphans = [...selected.keys()].filter((id) => !byId.has(id));
   const disabled = busy || locked;
 
@@ -379,24 +433,15 @@ export function PluginAssignment({
     return key(payload) !== key(plugins);
   }, [payload, plugins]);
 
+  // Only the plugin itself: what it depends on works for the instance, and
+  // an agent gets no more tools than it was given (ADR-0016).
   function attach(id: string) {
     capture();
-    setSelected((current) => {
-      if (current.has(id)) return current;
-      const next = new Map(current);
-      const queue = [id];
-      const seen = new Set<string>();
-      while (queue.length > 0) {
-        const item = queue.shift();
-        if (!item || seen.has(item)) continue;
-        seen.add(item);
-        if (!next.has(item)) next.set(item, { enabled: true, config: {} });
-        for (const dep of byId.get(item)?.depends_on ?? []) {
-          if (!next.has(dep) && byId.has(dep)) queue.push(dep);
-        }
-      }
-      return next;
-    });
+    setSelected((current) =>
+      current.has(id) || !byId.has(id)
+        ? current
+        : new Map(current).set(id, { enabled: true, config: {} }),
+    );
   }
 
   function update(id: string, change: (entry: Selected) => Selected) {
@@ -443,6 +488,13 @@ export function PluginAssignment({
       gap={16}
     >
       {broadReach.dialog}
+      {connecting && (
+        <ConnectSystemModal
+          pluginId={connecting}
+          onChanged={() => void store.reload()}
+          onClose={() => setConnecting(null)}
+        />
+      )}
       <Stack gap={16}>
         {catalog.length === 0 && orphans.length === 0 ? (
           <Hint>{t("overview.catalog_empty")}</Hint>
@@ -468,6 +520,8 @@ export function PluginAssignment({
                     key={row.id}
                     row={row}
                     entry={entry}
+                    dependencies={dependenciesOf(entry)}
+                    onConnect={setConnecting}
                     assigned={false}
                     disabled={disabled}
                     dragging={drag?.id === row.id}
@@ -499,6 +553,8 @@ export function PluginAssignment({
                     key={row.id}
                     row={row}
                     entry={entry}
+                    dependencies={dependenciesOf(entry)}
+                    onConnect={setConnecting}
                     assigned
                     selected={current}
                     disabled={disabled}
