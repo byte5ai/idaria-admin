@@ -183,6 +183,14 @@
       "team_cycle": "That would close a circle: the lead would stand under its own member.",
       "preview_draft_agent": "An agent in draft cannot belong to a team yet.",
       "config_revision_conflict": "Someone changed this team in the meantime. It was read again; check it and confirm once more."
-    }
+    },
+    "default_lead_title": "{lead} is the instance's default agent.",
+    "default_lead": "The team then only shows in the org chart and takes its members along into channels. {lead} cannot ask {members} over the team, because the default agent holds the base modules only. You can still assign it.",
+    "default_lead_hint": "As the instance's default agent it cannot ask its members over the team. The team only shows in the org chart and takes its members along into channels.",
+    "asking_default_lead": "not over the team: the lead is the default agent",
+    "asking_not_ready": "not over the team",
+    "asking_unknown": "not known",
+    "asking_unavailable": "The state of consultation could not be loaded.",
+    "line_default_lead": "The team only shows in the org chart and takes its members along into channels. {lead} cannot ask {members} over the team, because the default agent holds the base modules only."
   }
 }

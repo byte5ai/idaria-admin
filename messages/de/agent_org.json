@@ -183,6 +183,14 @@
       "team_cycle": "Das ergäbe einen Kreis: Die Leitung stünde unter ihrem eigenen Mitglied.",
       "preview_draft_agent": "Ein Agent im Entwurf kann noch keinem Team angehören.",
       "config_revision_conflict": "Jemand hat dieses Team inzwischen geändert. Der Stand ist neu geladen; prüf ihn und bestätige noch einmal."
-    }
+    },
+    "default_lead_title": "{lead} ist der Standardagent der Instanz.",
+    "default_lead": "Das Team wirkt dann nur im Organigramm und bei der Mit-Einladung in Kanäle. {lead} kann {members} nicht über das Team fragen, weil der Standardagent nur die Basismodule hält. Zuordnen kannst du trotzdem.",
+    "default_lead_hint": "Als Standardagent der Instanz kann er seine Mitglieder nicht über das Team fragen. Das Team wirkt nur im Organigramm und bei der Mit-Einladung in Kanäle.",
+    "asking_default_lead": "nicht über das Team: die Leitung ist der Standardagent",
+    "asking_not_ready": "nicht über das Team",
+    "asking_unknown": "nicht bekannt",
+    "asking_unavailable": "Der Stand der Rückfragen ließ sich nicht laden.",
+    "line_default_lead": "Das Team wirkt nur im Organigramm und bei der Mit-Einladung in Kanäle. {lead} kann {members} nicht über das Team fragen, weil der Standardagent nur die Basismodule hält."
   }
 }

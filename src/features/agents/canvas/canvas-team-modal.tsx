@@ -37,6 +37,7 @@ export function CanvasTeamModal({
   member: givenMember,
   agents,
   teams,
+  defaultSlug,
   errorText,
   onSaved,
   onClose,
@@ -45,6 +46,8 @@ export function CanvasTeamModal({
   member?: string;
   agents: readonly OperatorAgentDto[];
   teams: readonly TeamRelation[];
+  /** The instance's default agent; as a lead it cannot ask over the team. */
+  defaultSlug: string | null;
   errorText: (cause: unknown) => string;
   /** After a write: the canvas reads everything again. */
   onSaved: () => Promise<void>;
@@ -64,6 +67,7 @@ export function CanvasTeamModal({
   const refusal = teamRefusal(lead, member, teams);
   const formerLead = memberSlug ? leadOf(memberSlug, teams) : null;
   const moves = formerLead !== null && formerLead !== leadSlug;
+  const defaultLead = lead !== undefined && lead.slug === defaultSlug;
 
   // ADR 0277: each write carries the revision the lead's team was read at.
   const leadTeam = useResource(
@@ -180,9 +184,17 @@ export function CanvasTeamModal({
             })}
           >
             <Stack gap={8}>
-              <span>{t("team.meaning", names)}</span>
+              {!defaultLead && <span>{t("team.meaning", names)}</span>}
               <span>{t("team.meaning_channels", names)}</span>
             </Stack>
+          </InlineNotice>
+        )}
+        {lead && member && !refusal && defaultLead && (
+          <InlineNotice
+            tone="warn"
+            title={t("team.default_lead_title", { lead: lead.name })}
+          >
+            {t("team.default_lead", names)}
           </InlineNotice>
         )}
         {lead && member && !refusal && moves && formerLead && (

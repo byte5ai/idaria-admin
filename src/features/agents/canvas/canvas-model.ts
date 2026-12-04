@@ -722,3 +722,11 @@ export function layoutCanvas(
   }
   return positions;
 }
+
+/** Slug of the instance's default agent, when it has one. */
+export function defaultAgentSlug(graph: CanvasGraph): string | null {
+  const node = graph.nodes.find(
+    (entry) => entry.type === "agent" && entry.data.isDefault,
+  );
+  return node?.type === "agent" ? node.data.slug : null;
+}

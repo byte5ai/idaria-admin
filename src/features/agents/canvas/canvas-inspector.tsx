@@ -17,17 +17,19 @@ import {
 } from "@/components/ui";
 import type { OperatorAgentDto } from "@/lib/core/agents";
 import type { ConsultationGrantDto } from "@/lib/core/consultation";
+import { useResource } from "@/lib/use-resource";
 
 import { effectiveLevel } from "../detail/consultation-logic";
 import { ConsultationReach } from "../detail/consultation-reach";
 import { AgentReachSummary } from "../shared/agent-reach";
-import type {
-  AgentData,
-  CanvasEdgeSpec,
-  CanvasGraph,
-  CanvasNodeSpec,
-  ChannelData,
-  SystemData,
+import {
+  type AgentData,
+  type CanvasEdgeSpec,
+  type CanvasGraph,
+  type CanvasNodeSpec,
+  type ChannelData,
+  defaultAgentSlug,
+  type SystemData,
 } from "./canvas-model";
 import {
   type CanvasLayout,
@@ -35,7 +37,12 @@ import {
   type Category,
   channelTypeLabel,
 } from "./canvas-nodes";
-import { leadOf, type TeamRelation } from "./canvas-team-api";
+import {
+  getAgentTeam,
+  leadOf,
+  teamAsking,
+  type TeamRelation,
+} from "./canvas-team-api";
 
 export type CanvasSelection =
   | { kind: "node"; node: CanvasNodeSpec }
@@ -314,6 +321,74 @@ function RemoveFromTeam({
   );
 }
 
+/** One team line: who leads whom, and how the lead asks this member. */
+function TeamLine({
+  lead,
+  member,
+  lookup,
+  actions,
+}: {
+  lead: string;
+  member: string;
+  lookup: Lookup;
+  actions: InspectorActions;
+}) {
+  const to = useTranslations("agent_org");
+  const nameOf = (slug: string) =>
+    lookup.agents.find((agent) => agent.slug === slug)?.name ?? slug;
+  const names = { lead: nameOf(lead), members: nameOf(member) };
+  const grant = lookup.consultations.find(
+    (entry) => entry.from === lead && entry.to === member,
+  );
+  // The kernel says per member whether the lead can ask over the team.
+  const team = useResource(() => getAgentTeam(lead), [lead, member]);
+  const asking = teamAsking(
+    team.data,
+    member,
+    defaultAgentSlug(lookup.graph) === lead,
+  );
+  const viaTeam = asking === "team";
+  return (
+    <Pane pad={16} gap={12} title={to("team.line_title")}>
+      <Rows>
+        <KeyValueRow label={to("team.lead")}>{names.lead}</KeyValueRow>
+        <KeyValueRow label={to("team.member")}>{names.members}</KeyValueRow>
+        <KeyValueRow label={to("team.asking")}>
+          {asking === "unknown" && team.loading
+            ? "–"
+            : to(viaTeam ? "team.asking_via_team" : `team.asking_${asking}`)}
+        </KeyValueRow>
+      </Rows>
+      {asking === "default_lead" && (
+        <Hint>{to("team.line_default_lead", names)}</Hint>
+      )}
+      {asking === "unknown" && team.error !== undefined && (
+        <Hint>{to("team.asking_unavailable")}</Hint>
+      )}
+      {viaTeam && <Hint>{to("team.meaning", names)}</Hint>}
+      <Hint>{to("team.meaning_channels", names)}</Hint>
+      {grant && <Hint>{to("team.own_grant_hint")}</Hint>}
+      <Row>
+        {grant && (
+          <Button
+            size={32}
+            disabled={actions.busy}
+            onClick={() => actions.editConsultation(grant)}
+          >
+            {to("team.own_grant_edit")}
+          </Button>
+        )}
+        <RemoveFromTeam
+          lead={lead}
+          member={member}
+          nameOf={nameOf}
+          actions={actions}
+        />
+      </Row>
+    </Pane>
+  );
+}
+
 /** Where an agent stands in the teams, and the ways to change that. */
 function AgentTeam({
   slug,
@@ -343,7 +418,15 @@ function AgentTeam({
           {members.length > 0 ? members.map(nameOf).join(", ") : "–"}
         </KeyValueRow>
       </Rows>
-      {members.length > 0 && <Hint>{to("team.asks_members")}</Hint>}
+      {members.length > 0 && (
+        <Hint>
+          {to(
+            defaultAgentSlug(lookup.graph) === slug
+              ? "team.default_lead_hint"
+              : "team.asks_members",
+          )}
+        </Hint>
+      )}
       <LinkActions>
         <TextLink
           icon="plus"
@@ -540,7 +623,6 @@ function EdgeDetails({
   actions: InspectorActions;
 }) {
   const t = useTranslations("agent_canvas");
-  const to = useTranslations("agent_org");
   const td = useTranslations("agent_detail");
   const { data } = edge;
   const nameOf = (slug: string) =>
@@ -550,41 +632,13 @@ function EdgeDetails({
   );
 
   if (data.kind === "team") {
-    const member = data.toSlug ?? "";
-    const names = { lead: nameOf(data.agentSlug), members: nameOf(member) };
-    const grant = lookup.consultations.find(
-      (entry) => entry.from === data.agentSlug && entry.to === member,
-    );
     return (
-      <Pane pad={16} gap={12} title={to("team.line_title")}>
-        <Rows>
-          <KeyValueRow label={to("team.lead")}>{names.lead}</KeyValueRow>
-          <KeyValueRow label={to("team.member")}>{names.members}</KeyValueRow>
-          <KeyValueRow label={to("team.asking")}>
-            {to("team.asking_via_team")}
-          </KeyValueRow>
-        </Rows>
-        <Hint>{to("team.meaning", names)}</Hint>
-        <Hint>{to("team.meaning_channels", names)}</Hint>
-        {grant && <Hint>{to("team.own_grant_hint")}</Hint>}
-        <Row>
-          {grant && (
-            <Button
-              size={32}
-              disabled={actions.busy}
-              onClick={() => actions.editConsultation(grant)}
-            >
-              {to("team.own_grant_edit")}
-            </Button>
-          )}
-          <RemoveFromTeam
-            lead={data.agentSlug}
-            member={member}
-            nameOf={nameOf}
-            actions={actions}
-          />
-        </Row>
-      </Pane>
+      <TeamLine
+        lead={data.agentSlug}
+        member={data.toSlug ?? ""}
+        lookup={lookup}
+        actions={actions}
+      />
     );
   }
 

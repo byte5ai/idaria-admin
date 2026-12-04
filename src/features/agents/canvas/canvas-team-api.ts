@@ -56,8 +56,38 @@ export type AgentTeamDto = {
   /** Revision of the lead's team (ADR 0277); a write carries it. */
   revision: number;
   lead: { slug: string; name: string } | null;
-  members: Array<{ slug: string; name: string }>;
+  members: Array<{
+    slug: string;
+    name: string;
+    /** Whether the lead can ask this member, as the kernel sees it. */
+    consultation?: { ready?: boolean; by?: string | null };
+  }>;
 };
+
+/**
+ * How a lead asks one member: over the team, not over the team, or not known
+ * yet. `default_lead`: the instance's default agent holds base modules only
+ * (ADR 0366), so the team's consultation does not apply to it (ADR 0387).
+ */
+export type TeamAsking = "team" | "default_lead" | "not_ready" | "unknown";
+
+/**
+ * Reads what the kernel reports for `member` in the lead's team. The default
+ * agent as lead is named here as well, because the kernel does not report it
+ * yet; that guard goes once the team route does.
+ */
+export function teamAsking(
+  team: AgentTeamDto | null | undefined,
+  member: string,
+  leadIsDefault: boolean,
+): TeamAsking {
+  if (leadIsDefault) return "default_lead";
+  const reported = team?.members.find(
+    (entry) => entry.slug === member,
+  )?.consultation;
+  if (typeof reported?.ready !== "boolean") return "unknown";
+  return reported.ready && reported.by === "team" ? "team" : "not_ready";
+}
 
 const teamPath = (lead: string, member?: string) =>
   `/v1/operator/agents/${encodeURIComponent(lead)}/team${

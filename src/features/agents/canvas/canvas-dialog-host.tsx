@@ -17,7 +17,7 @@ import {
   grantablePlugins,
   linkableAgents,
 } from "./canvas-dialogs";
-import type { CanvasGraph } from "./canvas-model";
+import { type CanvasGraph, defaultAgentSlug } from "./canvas-model";
 import { CanvasPermissionsModal } from "./canvas-permissions-modal";
 import {
   AgentSettingsModal,
@@ -226,6 +226,7 @@ export function CanvasDialogHost({
           member={dialog.member}
           agents={agents}
           teams={teamsOfAgents(agents)}
+          defaultSlug={defaultAgentSlug(graph)}
           errorText={errorText}
           onSaved={actions.reloadAll}
           onClose={() => actions.close()}
