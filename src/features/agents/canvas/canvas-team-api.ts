@@ -50,6 +50,25 @@ export function teamsOfAgents(
   });
 }
 
+/** Why the assignment alone does not let a lead ask a member (ADR 0387). */
+export const TEAM_CONSULTATION_REASONS = [
+  "lead_is_default_agent",
+  "lead_not_active",
+  "member_not_active",
+  "archetype",
+] as const;
+
+export type TeamConsultationReason = (typeof TEAM_CONSULTATION_REASONS)[number];
+
+/** Whether the lead can ask one member, as the kernel's broker decides it. */
+export type TeamConsultationDto = {
+  ready?: boolean;
+  /** What makes it ready: the assignment, an own grant, or nothing. */
+  by?: string | null;
+  /** Absent on a kernel that predates the reason; `null` = nothing blocks. */
+  reason?: string | null;
+};
+
 /** One agent's team as `GET /v1/operator/agents/:slug/team` reports it. */
 export type AgentTeamDto = {
   slug: string;
@@ -59,34 +78,59 @@ export type AgentTeamDto = {
   members: Array<{
     slug: string;
     name: string;
-    /** Whether the lead can ask this member, as the kernel sees it. */
-    consultation?: { ready?: boolean; by?: string | null };
+    consultation?: TeamConsultationDto;
   }>;
 };
 
 /**
- * How a lead asks one member: over the team, not over the team, or not known
- * yet. `default_lead`: the instance's default agent holds base modules only
- * (ADR 0366), so the team's consultation does not apply to it (ADR 0387).
+ * How a lead asks one member: over the team, over an own grant, not at all
+ * (with the kernel's reason), or not known yet. `default_lead`: the
+ * instance's default agent holds base modules only (ADR 0366), so the team's
+ * consultation does not apply to it (ADR 0387).
  */
-export type TeamAsking = "team" | "default_lead" | "not_ready" | "unknown";
+export type TeamAsking =
+  | "team"
+  | "grant"
+  | "default_lead"
+  | "lead_not_active"
+  | "member_not_active"
+  | "archetype"
+  | "not_ready"
+  | "unknown";
+
+const ASKING_BY_REASON: Record<TeamConsultationReason, TeamAsking> = {
+  lead_is_default_agent: "default_lead",
+  lead_not_active: "lead_not_active",
+  member_not_active: "member_not_active",
+  archetype: "archetype",
+};
+
+const isReason = (value: unknown): value is TeamConsultationReason =>
+  (TEAM_CONSULTATION_REASONS as readonly unknown[]).includes(value);
 
 /**
- * Reads what the kernel reports for `member` in the lead's team. The default
- * agent as lead is named here as well, because the kernel does not report it
- * yet; that guard goes once the team route does.
+ * Reads what the kernel reports for `member` in the lead's team. A kernel
+ * that sends `reason` is followed as it is. One that predates it says ready
+ * for every member, so there the default agent as lead is named from what
+ * this client knows (`leadIsDefault`).
  */
 export function teamAsking(
   team: AgentTeamDto | null | undefined,
   member: string,
   leadIsDefault: boolean,
 ): TeamAsking {
-  if (leadIsDefault) return "default_lead";
   const reported = team?.members.find(
     (entry) => entry.slug === member,
   )?.consultation;
+  const reportsReason = reported !== undefined && "reason" in reported;
+  if (!reportsReason && leadIsDefault) return "default_lead";
   if (typeof reported?.ready !== "boolean") return "unknown";
-  return reported.ready && reported.by === "team" ? "team" : "not_ready";
+  if (reported.ready && reported.by === "team") return "team";
+  if (!reportsReason) return "not_ready";
+  if (reported.ready && reported.by === "grant") return "grant";
+  return isReason(reported.reason)
+    ? ASKING_BY_REASON[reported.reason]
+    : "not_ready";
 }
 
 const teamPath = (lead: string, member?: string) =>

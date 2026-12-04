@@ -40,6 +40,7 @@ import {
 import {
   getAgentTeam,
   leadOf,
+  type TeamAsking,
   teamAsking,
   type TeamRelation,
 } from "./canvas-team-api";
@@ -321,6 +322,15 @@ function RemoveFromTeam({
   );
 }
 
+/** The ways of asking that come with a sentence of their own. */
+const ASKING_WITH_HINT: ReadonlySet<TeamAsking> = new Set<TeamAsking>([
+  "grant",
+  "default_lead",
+  "lead_not_active",
+  "member_not_active",
+  "archetype",
+]);
+
 /** One team line: who leads whom, and how the lead asks this member. */
 function TeamLine({
   lead,
@@ -340,13 +350,11 @@ function TeamLine({
   const grant = lookup.consultations.find(
     (entry) => entry.from === lead && entry.to === member,
   );
-  // The kernel says per member whether the lead can ask over the team.
+  // The kernel says per member whether and why the lead can ask it.
   const team = useResource(() => getAgentTeam(lead), [lead, member]);
-  const asking = teamAsking(
-    team.data,
-    member,
-    defaultAgentSlug(lookup.graph) === lead,
-  );
+  const asking = team.loading
+    ? null
+    : teamAsking(team.data, member, defaultAgentSlug(lookup.graph) === lead);
   const viaTeam = asking === "team";
   return (
     <Pane pad={16} gap={12} title={to("team.line_title")}>
@@ -354,20 +362,18 @@ function TeamLine({
         <KeyValueRow label={to("team.lead")}>{names.lead}</KeyValueRow>
         <KeyValueRow label={to("team.member")}>{names.members}</KeyValueRow>
         <KeyValueRow label={to("team.asking")}>
-          {asking === "unknown" && team.loading
-            ? "–"
-            : to(viaTeam ? "team.asking_via_team" : `team.asking_${asking}`)}
+          {asking === null ? "–" : to(`team.asking_${asking}`)}
         </KeyValueRow>
       </Rows>
-      {asking === "default_lead" && (
-        <Hint>{to("team.line_default_lead", names)}</Hint>
+      {asking !== null && ASKING_WITH_HINT.has(asking) && (
+        <Hint>{to(`team.line_${asking}`, names)}</Hint>
       )}
       {asking === "unknown" && team.error !== undefined && (
         <Hint>{to("team.asking_unavailable")}</Hint>
       )}
       {viaTeam && <Hint>{to("team.meaning", names)}</Hint>}
       <Hint>{to("team.meaning_channels", names)}</Hint>
-      {grant && <Hint>{to("team.own_grant_hint")}</Hint>}
+      {grant && asking !== "grant" && <Hint>{to("team.own_grant_hint")}</Hint>}
       <Row>
         {grant && (
           <Button
@@ -407,6 +413,21 @@ function AgentTeam({
     .filter((team) => team.lead === slug)
     .map((team) => team.member);
   const link = (open: () => void) => (actions.busy ? undefined : open);
+  const memberKey = members.join("\n");
+  const team = useResource(
+    () => (memberKey === "" ? Promise.resolve(null) : getAgentTeam(slug)),
+    [slug, memberKey],
+  );
+  const leadIsDefault = defaultAgentSlug(lookup.graph) === slug;
+  const askings = team.loading
+    ? []
+    : members.map((member) => ({
+        member,
+        asking: teamAsking(team.data, member, leadIsDefault),
+      }));
+  const isUniform = (...states: TeamAsking[]) =>
+    askings.length > 0 &&
+    askings.every(({ asking }) => states.includes(asking));
   return (
     <Stack gap={8}>
       <span className="text-13 font-medium text-ink">{to("team.title")}</span>
@@ -418,15 +439,22 @@ function AgentTeam({
           {members.length > 0 ? members.map(nameOf).join(", ") : "–"}
         </KeyValueRow>
       </Rows>
-      {members.length > 0 && (
-        <Hint>
-          {to(
-            defaultAgentSlug(lookup.graph) === slug
-              ? "team.default_lead_hint"
-              : "team.asks_members",
-          )}
-        </Hint>
-      )}
+      {isUniform("team", "unknown") && <Hint>{to("team.asks_members")}</Hint>}
+      {isUniform("default_lead") && <Hint>{to("team.default_lead_hint")}</Hint>}
+      {askings.length > 0 &&
+        !isUniform("team", "unknown") &&
+        !isUniform("default_lead") && (
+          <Stack gap={4}>
+            <Hint>{to("team.asking_members")}</Hint>
+            <Rows>
+              {askings.map(({ member, asking }) => (
+                <KeyValueRow key={member} label={nameOf(member)}>
+                  {to(`team.asking_${asking}`)}
+                </KeyValueRow>
+              ))}
+            </Rows>
+          </Stack>
+        )}
       <LinkActions>
         <TextLink
           icon="plus"

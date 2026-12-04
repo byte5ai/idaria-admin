@@ -163,7 +163,7 @@
     "move_hint": "{member} belongs to {former}'s team today and is taken out there first. These are two steps; if the second fails, {member} is left without a team.",
     "line_title": "Team",
     "asking": "Consultation",
-    "asking_via_team": "allowed through the team",
+    "asking_team": "allowed through the team",
     "own_grant_hint": "There is also a consultation grant of its own between the two. It still sets channels, memory, disclosure and budgets, and it stays when the team is dissolved.",
     "own_grant_edit": "Edit the grant",
     "remove": "Remove from the team",
@@ -191,6 +191,15 @@
     "asking_not_ready": "not over the team",
     "asking_unknown": "not known",
     "asking_unavailable": "The state of consultation could not be loaded.",
-    "line_default_lead": "The team only shows in the org chart and takes its members along into channels. {lead} cannot ask {members} over the team, because the default agent holds the base modules only."
+    "line_default_lead": "The team only shows in the org chart and takes its members along into channels. {lead} cannot ask {members} over the team, because the default agent holds the base modules only.",
+    "asking_grant": "allowed through a grant of its own",
+    "asking_lead_not_active": "not possible: the lead is disabled",
+    "asking_member_not_active": "not possible: the member is disabled",
+    "asking_archetype": "not possible: a facilitator neither asks nor is asked",
+    "line_grant": "{lead} is the instance's default agent and cannot ask {members} over the team. It may ask all the same, because there is a consultation grant of its own between the two.",
+    "line_lead_not_active": "{lead} is disabled and asks no one. Once {lead} is active again, the team also covers consultation.",
+    "line_member_not_active": "{members} is disabled and is not asked. Once {members} is active again, the team also covers consultation.",
+    "line_archetype": "A facilitator neither asks nor is asked, not through a grant of its own either. The team only shows in the org chart here and takes its members along into channels.",
+    "asking_members": "Consultation of the members"
   }
 }

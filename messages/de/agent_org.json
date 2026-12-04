@@ -163,7 +163,7 @@
     "move_hint": "{member} gehört heute zum Team von {former} und wird dort zuerst gelöst. Das sind zwei Schritte; scheitert der zweite, steht {member} ohne Team da.",
     "line_title": "Team",
     "asking": "Rückfragen",
-    "asking_via_team": "über das Team erlaubt",
+    "asking_team": "über das Team erlaubt",
     "own_grant_hint": "Zwischen beiden gibt es zusätzlich eine eigene Rückfrage-Freigabe. Sie setzt weiter Kanäle, Gedächtnis, Offenlegung und Budgets und bleibt bestehen, wenn das Team gelöst wird.",
     "own_grant_edit": "Freigabe bearbeiten",
     "remove": "Aus dem Team lösen",
@@ -191,6 +191,15 @@
     "asking_not_ready": "nicht über das Team",
     "asking_unknown": "nicht bekannt",
     "asking_unavailable": "Der Stand der Rückfragen ließ sich nicht laden.",
-    "line_default_lead": "Das Team wirkt nur im Organigramm und bei der Mit-Einladung in Kanäle. {lead} kann {members} nicht über das Team fragen, weil der Standardagent nur die Basismodule hält."
+    "line_default_lead": "Das Team wirkt nur im Organigramm und bei der Mit-Einladung in Kanäle. {lead} kann {members} nicht über das Team fragen, weil der Standardagent nur die Basismodule hält.",
+    "asking_grant": "über eine eigene Freigabe erlaubt",
+    "asking_lead_not_active": "nicht möglich: die Leitung ist deaktiviert",
+    "asking_member_not_active": "nicht möglich: das Mitglied ist deaktiviert",
+    "asking_archetype": "nicht möglich: ein Facilitator fragt nicht und wird nicht gefragt",
+    "line_grant": "{lead} ist der Standardagent der Instanz und kann {members} nicht über das Team fragen. Fragen darf er trotzdem, weil es zwischen beiden eine eigene Rückfrage-Freigabe gibt.",
+    "line_lead_not_active": "{lead} ist deaktiviert und fragt niemanden. Sobald {lead} wieder aktiv ist, gilt das Team auch für Rückfragen.",
+    "line_member_not_active": "{members} ist deaktiviert und wird nicht gefragt. Sobald {members} wieder aktiv ist, gilt das Team auch für Rückfragen.",
+    "line_archetype": "Ein Facilitator fragt nicht und wird nicht gefragt, auch nicht über eine eigene Freigabe. Das Team wirkt hier nur im Organigramm und bei der Mit-Einladung in Kanäle.",
+    "asking_members": "Rückfragen an die Mitglieder"
   }
 }
