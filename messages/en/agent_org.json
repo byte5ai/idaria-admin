@@ -210,7 +210,8 @@
     }
   },
   "person": {
-    "label": "{name}, {place}"
+    "label": "{name}, {place}",
+    "draft_label": "Draft: {label}"
   },
   "availability": {
     "title": "Availability",

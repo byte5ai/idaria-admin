@@ -1,11 +1,17 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 
 import { agentInitials } from "@/features/workbench/chat-send";
 import { cn } from "@/lib/cn";
 
-import { CARD, cardFrame, CATEGORY } from "./canvas-nodes";
+import { CARD, CATEGORY } from "./canvas-nodes";
+import {
+  personCardContent,
+  personCardFrame,
+  type PersonCardVariant,
+} from "./canvas-person-frame";
 
 /** A person's card is wider than the other cards (`w-320`). */
 const PERSON_CARD = CARD.replace("w-260", "w-320");
@@ -54,6 +60,11 @@ export type PersonCardProps = {
   accentColor?: string | null;
   /** What screen readers call the card: name and area. */
   label: string;
+  /**
+   * `draft`: a proposed agent that does not exist yet. Dashed frame, a
+   * little stepped back, and „Entwurf“ in the accessible name.
+   */
+  variant?: PersonCardVariant;
   selected?: boolean;
   dimmed?: boolean;
   /** A state beside the area: working, disabled. */
@@ -76,30 +87,38 @@ export function PersonCard({
   pictureUrl,
   accentColor,
   label,
+  variant = "agent",
   selected = false,
   dimmed = false,
   state,
   actions,
 }: PersonCardProps) {
+  const t = useTranslations("agent_org");
+  const content = personCardContent(variant);
   return (
     <div
       role="group"
-      aria-label={label}
+      aria-label={
+        variant === "draft" ? t("person.draft_label", { label }) : label
+      }
       className={cn(
         PERSON_CARD,
         CATEGORY.agent.bar,
         "group/person flex h-116 gap-14 py-14 pr-12 pl-16",
-        cardFrame(selected),
+        personCardFrame(variant, selected),
         dimmed && "opacity-[.55]",
       )}
     >
       <span
         style={accentColor ? { borderColor: accentColor } : undefined}
-        className="h-86 shrink-0 rounded-control border-b-2 border-transparent pb-3"
+        className={cn(
+          "h-86 shrink-0 rounded-control border-b-2 border-transparent pb-3",
+          content,
+        )}
       >
         <Picture name={name} url={pictureUrl} />
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-4 pt-10">
+      <span className={cn("flex min-w-0 flex-1 flex-col gap-4 pt-10", content)}>
         <span
           title={name}
           className="overflow-hidden text-15 leading-20 font-medium text-ellipsis whitespace-nowrap text-ink"
