@@ -50,7 +50,8 @@
     "default": "Standard",
     "own_identity": "eigene Identität",
     "off": "aus",
-    "consultation": "Rückfrage"
+    "consultation": "Rückfrage",
+    "consultation_web_only": "Rückfrage · nur Web-Chat"
   },
   "legend": {
     "title": "Verbinden",

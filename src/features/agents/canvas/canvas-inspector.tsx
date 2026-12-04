@@ -19,6 +19,7 @@ import type { OperatorAgentDto } from "@/lib/core/agents";
 import type { ConsultationGrantDto } from "@/lib/core/consultation";
 
 import { effectiveLevel } from "../detail/consultation-logic";
+import { ConsultationReach } from "../detail/consultation-reach";
 import { AgentReachSummary } from "../shared/agent-reach";
 import type {
   AgentData,
@@ -535,6 +536,7 @@ function EdgeDetails({
         </Hint>
       )}
       <Hint>{t("inspector.consultation_hint")}</Hint>
+      <ConsultationReach name={nameOf(toSlug)} ownChannels={data.ownChannels} />
       {grant && (
         <Row gap={8}>
           <Button

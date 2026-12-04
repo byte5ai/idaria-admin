@@ -10,6 +10,7 @@ import type {
   KgWalkNode,
   KgWalkPayload,
   Message,
+  MessageContribution,
   MessageSpeaker,
   MessageSystemNotice,
   NudgeEvent,
@@ -164,6 +165,8 @@ export type ChatStreamEvent =
       answerVerbosity?: AnswerVerbosityInfo;
       /** #2045 — the agent this answer is from, or `system` for a notice. */
       speaker?: MessageSpeaker;
+      /** ADR 0379 — see `Message.contributions`. */
+      contributions?: readonly MessageContribution[];
       /** #2045 — the notice `answer` renders or ends with. */
       systemNotice?: MessageSystemNotice;
       /**
@@ -497,6 +500,9 @@ function foldIntoMessage(m: Message, event: ChatStreamEvent): Message {
         // #2045 — the speaker the harness stamped; `done` is authoritative
         // over the `agent_bound` header (a notice turns it into `system`).
         ...(event.speaker ? { speaker: event.speaker } : {}),
+        ...(event.contributions && event.contributions.length > 0
+          ? { contributions: event.contributions }
+          : {}),
         ...(event.systemNotice
           ? {
               systemNotice: {

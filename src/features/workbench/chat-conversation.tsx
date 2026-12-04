@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 
 import {
   Button,
@@ -45,6 +45,7 @@ import {
   pinnedSlugOf,
   titleSource,
 } from "./chat-send";
+import { ColleagueMessage } from "./colleague-message";
 import { Composer, type ResetResult } from "./composer";
 import { SentUploads } from "./composer-uploads";
 import { useSessionTitle } from "./session-list";
@@ -412,32 +413,44 @@ export function ChatConversation({
           )}
         >
           {messages.length === 0 && <EmptyChat hydrating={hydrating} />}
-          {messages.map((message, index) =>
-            // #1896 — a deliberate NO_REPLY turn leaves no bubble.
-            message.silent === true &&
-            message.content === "" ? null : message.role === "user" ? (
-              <UserMessage key={message.id} message={message} />
-            ) : (
-              <AssistantMessage
-                key={message.id}
-                message={message as ChatMessage}
-                disabled={sending || hydrating}
-                onChoose={choose}
-                onStop={stop}
-                onDiscardAutoPromoted={discardAutoPromoted}
-                onResize={
-                  index === messages.length - 1 &&
-                  resizableQuestionFor(messages, index) !== undefined
-                    ? (level) => {
-                        const question = resizableQuestionFor(messages, index);
-                        if (question)
-                          send(question, { answerVerbosity: level });
-                      }
-                    : undefined
-                }
-              />
-            ),
-          )}
+          {messages.map((message, index) => {
+            if (message.role === "user") {
+              return <UserMessage key={message.id} message={message} />;
+            }
+            return (
+              <Fragment key={message.id}>
+                {message.contributions?.map((contribution) => (
+                  <ColleagueMessage
+                    key={contribution.id}
+                    contribution={contribution}
+                  />
+                ))}
+                {/* #1896 — a deliberate NO_REPLY turn leaves no bubble. */}
+                {(message.silent !== true || message.content !== "") && (
+                  <AssistantMessage
+                    message={message as ChatMessage}
+                    disabled={sending || hydrating}
+                    onChoose={choose}
+                    onStop={stop}
+                    onDiscardAutoPromoted={discardAutoPromoted}
+                    onResize={
+                      index === messages.length - 1 &&
+                      resizableQuestionFor(messages, index) !== undefined
+                        ? (level) => {
+                            const question = resizableQuestionFor(
+                              messages,
+                              index,
+                            );
+                            if (question)
+                              send(question, { answerVerbosity: level });
+                          }
+                        : undefined
+                    }
+                  />
+                )}
+              </Fragment>
+            );
+          })}
         </div>
         {!isAtBottom && (
           <div className="absolute bottom-8 left-1/2 -translate-x-1/2">

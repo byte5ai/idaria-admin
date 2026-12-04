@@ -588,6 +588,18 @@ export type MessageSpeaker =
     }
   | { kind: "system" };
 
+/**
+ * ADR 0379 — what a consulted colleague answered in this turn. Its own
+ * message under its own name, never part of the asking agent's answer.
+ */
+export interface MessageContribution {
+  id: string;
+  speaker: Extract<MessageSpeaker, { kind: "agent" }>;
+  text: string;
+  /** `failed`: `text` is the harness's line that the colleague could not answer. */
+  status: "delivered" | "failed";
+}
+
 /** #2045 — a management-layer notice (agent disabled, not available, …). */
 export interface MessageSystemNotice {
   code: string;
@@ -609,6 +621,8 @@ export interface Message {
   uploads?: MessageUpload[];
   /** #2045 — the speaker of an assistant message. */
   speaker?: MessageSpeaker;
+  /** ADR 0379 — consulted colleagues' own messages of this turn. */
+  contributions?: readonly MessageContribution[];
   /** #2045 — set when the message is (or ends with) a `system` notice. */
   systemNotice?: MessageSystemNotice;
   /** #133 (E9) — live plan DAG for this turn, streamed in as a `plan`

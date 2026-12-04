@@ -35,6 +35,7 @@ import {
   MAX_CALLS_PER_TURN,
   offeredCapabilities,
 } from "./consultation-logic";
+import { ConsultationReach } from "./consultation-reach";
 
 /**
  * Spec 2042 §5.4 — one directed grant A → B. Capabilities are derived, never
@@ -153,6 +154,12 @@ export function ConsultationGrantForm({
             }}
           />
         </Field>
+        {target && (
+          <ConsultationReach
+            name={target.name}
+            ownChannels={target.own_identity_channels}
+          />
+        )}
         <Field
           label={t("consultation.capabilities")}
           hint={t("consultation.capabilities_hint")}
