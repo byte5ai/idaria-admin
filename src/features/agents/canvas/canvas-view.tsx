@@ -363,11 +363,12 @@ export function AgentCanvas({
           {...props}
         >
           {props.children}
-          <CanvasViewAids />
         </ReactFlow>
       </div>
       <div className="flex h-36 shrink-0 items-center border-t border-line bg-surface px-8">
         <CanvasZoomBar />
+        <span className="flex-1" />
+        <CanvasViewAids />
       </div>
     </div>
   );
