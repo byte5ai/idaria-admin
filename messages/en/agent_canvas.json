@@ -287,5 +287,21 @@
     "restart": "New chat",
     "maximize": "Open in the debug chat",
     "close": "Close test chat"
+  },
+  "zoom": {
+    "label": "View",
+    "in": "Zoom in",
+    "in_hint": "Zoom in (also Ctrl/⌘ + wheel or pinch)",
+    "out": "Zoom out",
+    "out_hint": "Zoom out (also Ctrl/⌘ + wheel or pinch)",
+    "all": "Show everything",
+    "readable": "Reading size"
+  },
+  "more": {
+    "count": "{count} more",
+    "above_label": "{count, plural, one {# more agent} other {# more agents}} further up, scroll there",
+    "below_label": "{count, plural, one {# more agent} other {# more agents}} further down, scroll there",
+    "left_label": "{count, plural, one {# more agent} other {# more agents}} further left, scroll there",
+    "right_label": "{count, plural, one {# more agent} other {# more agents}} further right, scroll there"
   }
 }

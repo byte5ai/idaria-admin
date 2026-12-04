@@ -12,6 +12,12 @@ export const FIT_MAX_ZOOM = 1;
 /** Room around the chart, as a share of the view (`FIT_VIEW_PADDING`). */
 export const FIT_PADDING = 0.05;
 
+/**
+ * Room around the graph when it is fitted into view. xyflow 13 reads a bare
+ * number as pixels; 5% is what the old `0.12` (legacy units) amounted to.
+ */
+export const FIT_VIEW_PADDING = "5%";
+
 export type FitRect = { x: number; y: number; width: number; height: number };
 export type FitSize = { width: number; height: number };
 export type FitViewport = { x: number; y: number; zoom: number };

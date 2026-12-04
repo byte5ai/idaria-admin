@@ -19,11 +19,13 @@ import { createContext, useContext } from "react";
 
 import { cn } from "@/lib/cn";
 
+import { FIT_VIEW_PADDING } from "./canvas-fit";
 import type { CanvasEdgeData, CanvasEdgeSpec } from "./canvas-model";
 import { type CanvasNode, CanvasViewContext, NODE_TYPES } from "./canvas-nodes";
 import { LEVEL_GAP } from "./canvas-org-layout";
 import { ORG_NODE_TYPES } from "./canvas-org-nodes";
 import { alongTreePath, askPath, type Box, treePath } from "./canvas-peer-path";
+import { CanvasViewAids } from "./canvas-view-aids";
 
 export type CanvasEdge = Edge<CanvasEdgeData, "link">;
 
@@ -232,11 +234,7 @@ function LinkEdge({
 const EDGE_TYPES = { link: LinkEdge };
 const ALL_NODE_TYPES = { ...NODE_TYPES, ...ORG_NODE_TYPES };
 
-/**
- * Room around the graph when it is fitted into view. xyflow 13 reads a bare
- * number as pixels; 5% is what the old `0.12` (legacy units) amounted to.
- */
-export const FIT_VIEW_PADDING = "5%";
+export { FIT_VIEW_PADDING };
 
 const ARROW = {
   type: MarkerType.ArrowClosed,
@@ -317,7 +315,10 @@ export function AgentCanvas({
         fitView
         fitViewOptions={{ padding: FIT_VIEW_PADDING, maxZoom: 1 }}
         {...props}
-      />
+      >
+        {props.children}
+        <CanvasViewAids />
+      </ReactFlow>
     </div>
   );
 }
