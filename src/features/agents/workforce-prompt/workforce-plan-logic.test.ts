@@ -5,6 +5,7 @@ import { stepPath } from "./workforce-plan-api";
 import {
   countRuns,
   initialRuns,
+  membersWithSeveralLeads,
   newAgentSlugs,
   personaAxes,
   plannedLeadAvailability,
@@ -223,5 +224,23 @@ describe("plannedLeadAvailability", () => {
     expect(plannedLeadAvailability(open, "lead", undefined)?.everyone).toBe(
       true,
     );
+  });
+});
+
+describe("membersWithSeveralLeads", () => {
+  it("is empty while every member of the plan has one lead", () => {
+    expect(membersWithSeveralLeads(PLAN, [])).toEqual([]);
+    expect(
+      membersWithSeveralLeads(PLAN, [{ lead: "lead", member: "books" }]),
+    ).toEqual([]);
+  });
+
+  it("names a member with the lead it has and the one the plan adds", () => {
+    expect(
+      membersWithSeveralLeads(PLAN, [
+        { lead: "boss", member: "books" },
+        { lead: "boss", member: "other" },
+      ]),
+    ).toEqual([{ member: "books", leads: ["boss", "lead"] }]);
   });
 });

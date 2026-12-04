@@ -43,6 +43,7 @@ import {
 import {
   countRuns,
   hasBlockingIssue,
+  membersWithSeveralLeads,
   plannedLeadAvailability,
   type PlanSystem,
   planSystems,
@@ -66,6 +67,8 @@ export type WorkforceNames = {
    * does not say, `undefined` for an agent it does not have yet.
    */
   availability: (slug: string) => AgentAvailability | null | undefined;
+  /** The team memberships the instance stores today. */
+  teams: readonly { lead: string; member: string }[];
 };
 
 /**
@@ -282,6 +285,17 @@ function Relations({
                 />
               </div>
             )}
+          </li>
+        ))}
+        {membersWithSeveralLeads(plan, names.teams).map((entry) => (
+          <li
+            key={`leads:${entry.member}`}
+            className="border-b border-line py-8 text-12 text-meta"
+          >
+            {t("preview.several_leads", {
+              member: names.agent(entry.member),
+              leads: entry.leads.map(names.agent).join(", "),
+            })}
           </li>
         ))}
         {plan.consultations.map((pair) => (

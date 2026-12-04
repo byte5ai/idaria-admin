@@ -260,3 +260,30 @@ export function plannedLeadAvailability(
   }
   return base;
 }
+
+/**
+ * The members of the plan's teams that have more than one lead once the plan
+ * is applied: the leads the instance already stores for them and the plan's.
+ * Such a member is reached over each of its leads.
+ */
+export function membersWithSeveralLeads(
+  plan: WorkforcePlan,
+  stored: readonly { lead: string; member: string }[],
+): { member: string; leads: string[] }[] {
+  const planned = plan.teams.flatMap((team) =>
+    team.members.map((member) => ({ lead: team.lead, member })),
+  );
+  const members = [...new Set(planned.map((pair) => pair.member))];
+  return members
+    .map((member) => ({
+      member,
+      leads: [
+        ...new Set(
+          [...stored, ...planned]
+            .filter((pair) => pair.member === member)
+            .map((pair) => pair.lead),
+        ),
+      ],
+    }))
+    .filter((entry) => entry.leads.length > 1);
+}

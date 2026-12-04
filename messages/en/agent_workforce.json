@@ -54,6 +54,7 @@
   "preview": {
     "relations": "Relations",
     "team": "{lead} leads the team: {members}",
+    "several_leads": "{member} has several leads ({leads}) and is reached over each of them: whoever may use one of these leads also gets answers from {member}.",
     "consultation": "{from} may consult {to}",
     "remove_consultation": "Take the consultation out of the plan",
     "relations_hint": "A team gives no authority. Every agent answers as itself. Only who is listed here may consult.",

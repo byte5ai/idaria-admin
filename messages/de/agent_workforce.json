@@ -54,6 +54,7 @@
   "preview": {
     "relations": "Beziehungen",
     "team": "{lead} leitet das Team: {members}",
+    "several_leads": "{member} hat mehrere Leitungen ({leads}) und ist über jede davon erreichbar: Wer eine dieser Leitungen nutzen darf, bekommt auch Antworten von {member}.",
     "consultation": "{from} darf {to} befragen",
     "remove_consultation": "Konsultation aus dem Plan nehmen",
     "relations_hint": "Ein Team gibt kein Weisungsrecht. Jeder Agent antwortet als er selbst. Befragen darf nur, wer hier steht.",
