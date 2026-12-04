@@ -100,16 +100,15 @@ export type WorkforceStep = {
   /** An identity step of an existing agent: the fields it changes. */
   changes?: string[];
   /**
-   * The kernel will ask the operator to confirm this step: it opens what a
-   * team member holds to everyone, through a lead everyone may use.
+   * A preview: the kernel is expected to ask the operator to confirm this
+   * step, because it opens what a team member holds to everyone through a
+   * lead everyone may use. The step never carries the confirmation itself;
+   * the kernel's refusal names what is confirmed when the step runs.
    */
   confirmation?: {
     change: "team_member" | "lead_available_to_everyone" | "member_grant";
     leads: string[];
     exposed: { member: string; capabilities: string[] }[];
-    /** What would confirm it ahead in the plan; absent for a grant. */
-    token?: string;
-    confirmed: boolean;
   };
 };
 
