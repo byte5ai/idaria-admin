@@ -126,29 +126,57 @@ export type CanvasIdentities = {
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
+type IdentityFields = {
+  short_description?: unknown;
+  accent_color?: unknown;
+  avatar?: unknown;
+};
+
+function toIdentity(fields: IdentityFields): CanvasIdentity {
+  const { short_description: role, accent_color: color, avatar } = fields;
+  const picture = avatar as { etag?: unknown; url?: unknown } | null;
+  return {
+    avatarUrl:
+      picture &&
+      typeof picture.etag === "string" &&
+      typeof picture.url === "string"
+        ? agentAvatarImageUrl({ etag: picture.etag, url: picture.url })
+        : null,
+    shortDescription: (typeof role === "string" && role.trim()) || null,
+    accentColor:
+      typeof color === "string" && HEX_COLOR.test(color) ? color : null,
+  };
+}
+
+/** The identity the agents list carries; `undefined` on an older kernel. */
+export function listedIdentity(
+  agent: OperatorAgentDto,
+): CanvasIdentity | undefined {
+  const identity = (agent as { identity?: unknown }).identity;
+  return typeof identity === "object" && identity !== null
+    ? toIdentity(identity)
+    : undefined;
+}
+
 /**
- * Picture, role and colour of every agent. The agents list does not carry
- * them, so this is one read per agent, as the identity tab does it; each
- * fails alone.
+ * Picture, role and colour of every agent. Read from the agents list; only
+ * for an agent whose row carries no identity (an older kernel) the identity
+ * route is asked, one read per agent, each failing alone.
  */
 export async function loadCanvasIdentities(
   agents: readonly OperatorAgentDto[],
 ): Promise<CanvasIdentities> {
   const results = await Promise.all(
-    agents.map((agent) =>
-      getAgentIdentity(agent.slug)
+    agents.map(async (agent) => {
+      const listed = listedIdentity(agent);
+      if (listed) return { slug: agent.slug, identity: listed };
+      return getAgentIdentity(agent.slug)
         .then(({ identity, resolved }) => ({
           slug: agent.slug,
-          identity: {
-            avatarUrl: agentAvatarImageUrl(identity.avatar),
-            shortDescription: resolved.short_description?.trim() || null,
-            accentColor: HEX_COLOR.test(resolved.accent_color ?? "")
-              ? resolved.accent_color
-              : null,
-          },
+          identity: toIdentity({ ...resolved, avatar: identity.avatar }),
         }))
-        .catch(() => ({ slug: agent.slug, identity: null })),
-    ),
+        .catch(() => ({ slug: agent.slug, identity: null }));
+    }),
   );
   return {
     bySlug: new Map(
