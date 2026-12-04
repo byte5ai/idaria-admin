@@ -60,7 +60,9 @@
     "errors_title": "The plan cannot be applied like this",
     "warnings_title": "Notes",
     "open_points_title": "Left open",
-    "disclosure_label": "What {to} may pass on"
+    "disclosure_label": "What {to} may pass on",
+    "team_meaning": "{lead} may ask {members}, and whoever is asked answers with its own access. Everyone who may use {lead} also gets these answers this way, even without being allowed to address the members directly. {lead} itself gets no access to their systems.",
+    "relations_hint_team": "A team gives no authority. Every agent answers as itself. The lead asks its members without any further grant; members need not be available to anybody for that. Make the lead available when people should reach the team."
   },
   "step": {
     "agent_create": "Create {agent}",
@@ -108,7 +110,8 @@
     "consult_discloses_nothing": "A consultation passes nothing on until you raise its level.",
     "rename_ignored": "A plan does not rename existing agents.",
     "capability_not_installed": "A system in the plan is not installed yet. Its grant waits until you have connected it.",
-    "capability_not_connected": "A system in the plan is installed but not connected yet. The agents get it but can only use it once the connection works."
+    "capability_not_connected": "A system in the plan is installed but not connected yet. The agents get it but can only use it once the connection works.",
+    "consult_covered_by_team": "The lead may already ask its member through the team. No separate grant is written for it."
   },
   "error": {
     "workforce": {

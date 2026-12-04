@@ -126,6 +126,8 @@ export type WorkforcePlanResult = {
   issues: WorkforceIssue[];
   steps: WorkforceStep[];
   capabilities?: WorkforceCapability[];
+  /** A team lets the lead ask its direct members with their own access (ADR-0387 in the core). */
+  team_consultation?: boolean;
   /** What the plan would overwrite on agents that exist; absent on an older kernel. */
   proposals?: WorkforceProposal[];
 };

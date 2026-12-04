@@ -60,7 +60,9 @@
     "errors_title": "Der Plan lässt sich so nicht anwenden",
     "warnings_title": "Hinweise",
     "open_points_title": "Offen geblieben",
-    "disclosure_label": "Was {to} weitergeben darf"
+    "disclosure_label": "Was {to} weitergeben darf",
+    "team_meaning": "{lead} darf {members} fragen, und wer gefragt wird, antwortet mit seinen eigenen Zugriffen. Wer {lead} nutzen darf, bekommt darüber auch diese Antworten, selbst wenn er die Mitglieder nicht direkt ansprechen darf. {lead} selbst erhält keinen Zugriff auf deren Systeme.",
+    "relations_hint_team": "Ein Team gibt kein Weisungsrecht. Jeder Agent antwortet als er selbst. Die Leitung fragt ihre Mitglieder ohne weitere Freigabe; Mitglieder müssen dafür niemandem direkt verfügbar sein. Mach die Leitung verfügbar, wenn Menschen das Team erreichen sollen."
   },
   "step": {
     "agent_create": "{agent} anlegen",
@@ -108,7 +110,8 @@
     "consult_discloses_nothing": "Eine Konsultation gibt nichts weiter, bis du ihre Stufe anhebst.",
     "rename_ignored": "Ein Plan benennt bestehende Agenten nicht um.",
     "capability_not_installed": "Ein System im Plan ist noch nicht installiert. Seine Freigabe wartet, bis du es verbunden hast.",
-    "capability_not_connected": "Ein System im Plan ist installiert, aber noch nicht verbunden. Die Agenten erhalten es, können es aber erst nutzen, wenn die Verbindung steht."
+    "capability_not_connected": "Ein System im Plan ist installiert, aber noch nicht verbunden. Die Agenten erhalten es, können es aber erst nutzen, wenn die Verbindung steht.",
+    "consult_covered_by_team": "Die Leitung darf ihr Mitglied schon über das Team fragen. Dafür wird keine eigene Freigabe geschrieben."
   },
   "error": {
     "workforce": {

@@ -170,11 +170,14 @@ function Relations({
   plan,
   names,
   disabled,
+  teamConsultation,
   onChange,
 }: {
   plan: WorkforcePlan;
   names: WorkforceNames;
   disabled: boolean;
+  /** The team itself lets the lead ask its members. */
+  teamConsultation: boolean;
   onChange: (plan: WorkforcePlan) => void;
 }) {
   const t = useTranslations("agent_workforce");
@@ -194,6 +197,14 @@ function Relations({
               lead: names.agent(team.lead),
               members: team.members.map(names.agent).join(", "),
             })}
+            {teamConsultation && (
+              <span className="mt-4 block text-12 text-meta">
+                {t("preview.team_meaning", {
+                  lead: names.agent(team.lead),
+                  members: team.members.map(names.agent).join(", "),
+                })}
+              </span>
+            )}
           </li>
         ))}
         {plan.consultations.map((pair) => (
@@ -235,7 +246,13 @@ function Relations({
           </li>
         ))}
       </ul>
-      <Hint>{t("preview.relations_hint")}</Hint>
+      <Hint>
+        {t(
+          teamConsultation
+            ? "preview.relations_hint_team"
+            : "preview.relations_hint",
+        )}
+      </Hint>
     </Stack>
   );
 }
@@ -534,6 +551,7 @@ export function WorkforcePlanPanel({
             plan={plan}
             names={planNames}
             disabled={locked}
+            teamConsultation={result.team_consultation === true}
             onChange={change}
           />
         )}
