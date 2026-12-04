@@ -155,17 +155,23 @@ export type PlanSystem = {
   capability: WorkforceCapability;
   /** Slugs of the plan's agents that name the system. */
   agents: string[];
+  /**
+   * Names of the plan's systems that work through this one. Set for a
+   * package no agent of the plan holds itself: it only has to be connected.
+   */
+  requiredBy?: string[];
 };
 
 /**
- * The connected systems a plan names, with the agents that get them. Kernel
- * capabilities are part of the instance and need no connection.
+ * The connected systems a plan names, with the agents that get them, and
+ * behind them the packages those systems work through that are not ready
+ * yet. Kernel capabilities are part of the instance and need no connection.
  */
 export function planSystems(
   plan: WorkforcePlan,
   capabilities: readonly WorkforceCapability[],
 ): PlanSystem[] {
-  return capabilities
+  const named = capabilities
     .filter((capability) => capability.kind !== "kernel")
     .map((capability) => ({
       capability,
@@ -174,6 +180,27 @@ export function planSystems(
         .map((agent) => agent.slug),
     }))
     .filter((system) => system.agents.length > 0);
+  const namedIds = new Set(named.map((system) => system.capability.id));
+  const parents = new Map<string, PlanSystem>();
+  for (const system of named) {
+    for (const parent of system.capability.requires ?? []) {
+      if (namedIds.has(parent.id)) continue;
+      const known = parents.get(parent.id);
+      parents.set(parent.id, {
+        capability: known?.capability ?? {
+          id: parent.id,
+          name: parent.name,
+          kind: "integration",
+          writes: false,
+          unavailable: false,
+          state: parent.state,
+        },
+        agents: [],
+        requiredBy: [...(known?.requiredBy ?? []), system.capability.name],
+      });
+    }
+  }
+  return [...named, ...parents.values()];
 }
 
 /** Confirm or withdraw the overwrite of one identity field of an existing agent. */

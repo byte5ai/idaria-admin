@@ -110,6 +110,11 @@ export type WorkforceCapability = {
    * kernel that does not tell.
    */
   state?: string;
+  /**
+   * The packages this one works through that are not ready. They are
+   * connected on the instance, never granted to an agent for it.
+   */
+  requires?: { id: string; name: string; state: string }[];
   /** The plugin's agent templates, by name. */
   templates?: { id: string; name: string }[];
 };

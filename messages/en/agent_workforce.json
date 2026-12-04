@@ -111,7 +111,8 @@
     "capability_not_installed": "A system in the plan is not installed yet. Its grant waits until you have connected it.",
     "capability_not_connected": "A system in the plan is installed but not connected yet. The agents get it but can only use it once the connection works.",
     "consult_covered_by_team": "The lead may already ask its member through the team. No separate grant is written for it.",
-    "team_lead_is_default_agent": "The lead is the instance's default agent. It cannot ask its members through the team; the team only shows in the org chart and in co-invitation to channels."
+    "team_lead_is_default_agent": "The lead is the instance's default agent. It cannot ask its members through the team; the team only shows in the org chart and in co-invitation to channels.",
+    "capability_requires_system": "This capability works through another package of the instance that is not connected yet. Connect it under “Systems”; it is not assigned to the agent."
   },
   "error": {
     "workforce": {
@@ -150,6 +151,7 @@
     "stage_setup": "not connected",
     "stage_install": "not installed",
     "for": "for {agents}",
+    "required_by": "Needed by {systems}. It is assigned to no agent, but has to be connected on the instance.",
     "connect": "Connect",
     "review": "Review",
     "hint": "You can apply the plan before every system is connected. The agents are then created without that system, and you connect it later from here or at the system on the canvas."

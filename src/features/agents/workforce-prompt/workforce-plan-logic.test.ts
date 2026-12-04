@@ -7,6 +7,7 @@ import {
   initialRuns,
   newAgentSlugs,
   personaAxes,
+  planSystems,
   proposalText,
   withConfirmedChange,
   withoutAgent,
@@ -148,5 +149,39 @@ describe("overwriting an existing identity", () => {
     ).toBe("warmth 80 · freundlich");
     expect(proposalText("Alt")).toBe("Alt");
     expect(proposalText(null)).toBe("");
+  });
+});
+
+describe("planSystems", () => {
+  const capability = {
+    id: "odoo",
+    name: "Odoo Tools",
+    kind: "tool",
+    writes: false,
+    unavailable: false,
+    state: "ready",
+  };
+
+  it("lists a system with its agents and nothing more when its parent is ready", () => {
+    expect(planSystems(PLAN, [capability])).toEqual([
+      { capability, agents: ["books"] },
+    ]);
+  });
+
+  it("adds the unready package a system works through, held by no agent", () => {
+    const needs = {
+      ...capability,
+      requires: [{ id: "base", name: "Odoo", state: "config_required" }],
+    };
+    const systems = planSystems(PLAN, [needs]);
+    expect(systems.map((system) => system.capability.id)).toEqual([
+      "odoo",
+      "base",
+    ]);
+    expect(systems[1]).toMatchObject({
+      agents: [],
+      requiredBy: ["Odoo Tools"],
+      capability: { state: "config_required" },
+    });
   });
 });

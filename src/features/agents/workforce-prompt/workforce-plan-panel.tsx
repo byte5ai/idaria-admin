@@ -361,9 +361,13 @@ function Systems({
               </Row>
               <Row justify="between" align="center" gap={8}>
                 <span className="min-w-0 flex-1 text-12 text-meta">
-                  {t("systems.for", {
-                    agents: system.agents.map(names.agent).join(", "),
-                  })}
+                  {system.requiredBy
+                    ? t("systems.required_by", {
+                        systems: system.requiredBy.join(", "),
+                      })
+                    : t("systems.for", {
+                        agents: system.agents.map(names.agent).join(", "),
+                      })}
                 </span>
                 <Button
                   size={32}
