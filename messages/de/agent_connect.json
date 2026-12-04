@@ -2,6 +2,11 @@
   "title": "{name} verbinden",
   "load_failed": "Das System konnte nicht gelesen werden.",
   "open_plugin": "Plugin öffnen",
+  "back": "Zurück",
+  "via": {
+    "title": "Arbeitet über",
+    "open": "Verbindung ansehen"
+  },
   "stage": {
     "install": "Noch nicht installiert.",
     "setup": "Installiert, aber noch nicht verbunden.",
@@ -36,6 +41,7 @@
     "title": "Verbunden mit",
     "unknown": "Womit das System verbunden ist, ließ sich nicht lesen.",
     "nothing": "Dieses System braucht keine Zugangsdaten.",
+    "nothing_via": "{name} hat keine eigenen Zugangsdaten. Sie liegen bei {parents}.",
     "secret_stored": "hinterlegt",
     "edit": "Zugangsdaten ändern",
     "edit_warning": "Das ändert den Zugang für alle Agenten",
@@ -47,6 +53,7 @@
     "agents": "Erhalten das System: {agents}",
     "shared_title": "Ein Zugang für alle, das System als Ganzes",
     "shared_body": "{name} hat auf dieser Instanz genau einen Zugang. Jeder Agent, der das System erhält, arbeitet mit diesen Zugangsdaten und bekommt alle seine Werkzeuge. Eigene Zugangsdaten je Agent oder nur lesender Zugriff lassen sich heute nicht einstellen. Soll ein Agent weniger sehen, begrenze die Rechte des verbundenen Kontos im System selbst.",
+    "shared_body_via": "{name} arbeitet über den einen Zugang von {parents}. Jeder Agent, der {name} erhält, nutzt diesen Zugang und bekommt alle Werkzeuge von {name}, aber nicht die übrigen Werkzeuge von {parents}. Eigene Zugangsdaten je Agent lassen sich heute nicht einstellen. Soll ein Agent weniger sehen, begrenze die Rechte des verbundenen Kontos im System selbst.",
     "tools_unknown": "Das Plugin gibt nicht an, welche seiner Werkzeuge lesen oder schreiben.",
     "tools_summary": "{count, plural, one {# Werkzeug} other {# Werkzeuge}}, davon {writes, plural, =0 {keines schreibend} one {eines schreibend} other {# schreibend}}.",
     "effect": {

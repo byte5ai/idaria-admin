@@ -22,10 +22,13 @@ export function PluginDependencyLines({
   dependencies,
   disabled,
   onConnect,
+  calmLink,
 }: {
   dependencies: readonly PluginDependency[];
   disabled: boolean;
   onConnect: (id: string) => void;
+  /** A link beside a parent that needs nothing, where going there helps. */
+  calmLink?: string;
 }) {
   const t = useTranslations("agents");
   return (
@@ -47,10 +50,22 @@ export function PluginDependencyLines({
             </TextLink>
           </span>
         ) : (
-          <span key={dependency.id} title={t("plugin.dependency.tooltip")}>
+          <span
+            key={dependency.id}
+            title={t("plugin.dependency.tooltip")}
+            className="flex flex-wrap items-center gap-x-6"
+          >
             {t(`plugin.dependency.${dependency.stage}`, {
               parent: dependency.name,
             })}
+            {calmLink && (
+              <TextLink
+                onClick={() => onConnect(dependency.id)}
+                disabled={disabled}
+              >
+                {calmLink}
+              </TextLink>
+            )}
           </span>
         ),
       )}

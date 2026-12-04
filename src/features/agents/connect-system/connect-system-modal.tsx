@@ -23,11 +23,20 @@ import {
   verifyPluginConnection,
 } from "@/features/plugins/plugins-api";
 import { SetupFieldsPane } from "@/features/plugins/setup-fields-pane";
-import { getStorePlugin, listInstalledSecretKeys } from "@/lib/core/api";
+import {
+  getStorePlugin,
+  listInstalledSecretKeys,
+  listStorePlugins,
+} from "@/lib/core/api";
 import { pickLocalized } from "@/lib/core/localized";
 import type { Plugin } from "@/lib/core/store-types";
 import { useResource } from "@/lib/use-resource";
 
+import {
+  pluginDependencies,
+  type PluginDependency,
+} from "../detail/plugin-dependency";
+import { PluginDependencyLines } from "../detail/plugin-dependency-lines";
 import {
   connectStage,
   storedEntries,
@@ -73,7 +82,14 @@ function ConnectionCheck({ pluginId }: { pluginId: string }) {
 }
 
 /** What the system is connected with: plain values, and that a secret is stored. */
-function ConnectedWith({ plugin }: { plugin: Plugin }) {
+function ConnectedWith({
+  plugin,
+  parents,
+}: {
+  plugin: Plugin;
+  /** Names of the systems this one works through. */
+  parents: readonly string[];
+}) {
   const t = useTranslations("agent_connect");
   const locale = useLocale();
   const stored = useResource(
@@ -83,7 +99,20 @@ function ConnectedWith({ plugin }: { plugin: Plugin }) {
   if (stored.loading && !stored.data) return <SkeletonLines />;
   if (!stored.data) return <Hint>{t("connected.unknown")}</Hint>;
   const entries = storedEntries(stored.data, plugin.setup_fields);
-  if (entries.length === 0) return <Hint>{t("connected.nothing")}</Hint>;
+  if (entries.length === 0) {
+    // A package that works through another system holds no credentials of
+    // its own: they are the parent's.
+    return (
+      <Hint>
+        {parents.length > 0
+          ? t("connected.nothing_via", {
+              name: plugin.name,
+              parents: parents.join(", "),
+            })
+          : t("connected.nothing")}
+      </Hint>
+    );
+  }
   const rows = (essential: boolean) =>
     entries
       .filter((entry) => entry.essential === essential)
@@ -119,9 +148,11 @@ function ConnectedWith({ plugin }: { plugin: Plugin }) {
 function AgentAccess({
   plugin,
   agents,
+  parents,
 }: {
   plugin: Plugin;
   agents: readonly string[];
+  parents: readonly string[];
 }) {
   const t = useTranslations("agent_connect");
   const tools = toolAccess(plugin);
@@ -135,7 +166,12 @@ function AgentAccess({
         </span>
       )}
       <InlineNotice tone="info" title={t("access.shared_title")}>
-        {t("access.shared_body", { name: plugin.name })}
+        {parents.length > 0
+          ? t("access.shared_body_via", {
+              name: plugin.name,
+              parents: parents.join(", "),
+            })
+          : t("access.shared_body", { name: plugin.name })}
       </InlineNotice>
       {tools.length === 0 ? (
         <Hint>{t("access.tools_unknown")}</Hint>
@@ -227,13 +263,32 @@ export function ConnectSystemModal({
 }) {
   const t = useTranslations("agent_connect");
   const locale = useLocale();
-  const detail = useResource(() => getStorePlugin(pluginId), [pluginId]);
+  // The system on show: the one asked for, or one it works through.
+  const [shown, setShown] = useState(pluginId);
+  const detail = useResource(() => getStorePlugin(shown), [shown]);
+  // Readiness of the systems this one works through.
+  const store = useResource(() => listStorePlugins(), []);
   const [installing, setInstalling] = useState(false);
   const [editing, setEditing] = useState(false);
   const plugin = detail.data?.plugin;
+  const dependencies: PluginDependency[] = plugin
+    ? pluginDependencies(
+        plugin.depends_on ?? [],
+        new Map(),
+        store.data
+          ? new Map(store.data.items.map((item) => [item.id, item]))
+          : null,
+      )
+    : [];
+  const parents = dependencies.map((dependency) => dependency.name);
+  const show = (id: string) => {
+    setEditing(false);
+    setShown(id);
+  };
   const changed = () => {
     onChanged();
     void detail.reload();
+    void store.reload();
   };
 
   if (plugin && installing) {
@@ -279,6 +334,27 @@ export function ConnectSystemModal({
           <ErrorBlock error={detail.error} what={t("load_failed")} />
         )}
         {!plugin && detail.loading && <SkeletonLines />}
+        {shown !== pluginId && (
+          <div>
+            <TextLink onClick={() => show(pluginId)}>{t("back")}</TextLink>
+          </div>
+        )}
+        {plugin && dependencies.length > 0 && store.data && (
+          // Where the connection really is: the system this one works through.
+          <Stack gap={4}>
+            <span className="text-13 font-medium text-ink">
+              {t("via.title")}
+            </span>
+            <span className="flex flex-col gap-4 text-13 text-text">
+              <PluginDependencyLines
+                dependencies={dependencies}
+                disabled={false}
+                onConnect={show}
+                calmLink={t("via.open")}
+              />
+            </span>
+          </Stack>
+        )}
 
         {plugin && stage === "install" && (
           <Stack gap={12}>
@@ -322,7 +398,7 @@ export function ConnectSystemModal({
             <span className="text-13 font-medium text-ink">
               {t("connected.title")}
             </span>
-            <ConnectedWith plugin={plugin} />
+            <ConnectedWith plugin={plugin} parents={parents} />
             <ConnectionCheck pluginId={plugin.id} />
             {plugin.setup_fields.length > 0 &&
               (editing ? (
@@ -346,7 +422,13 @@ export function ConnectSystemModal({
           </Stack>
         )}
 
-        {plugin && <AgentAccess plugin={plugin} agents={agents} />}
+        {plugin && (
+          <AgentAccess
+            plugin={plugin}
+            agents={shown === pluginId ? agents : []}
+            parents={parents}
+          />
+        )}
       </Stack>
     </Modal>
   );

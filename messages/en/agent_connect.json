@@ -2,6 +2,11 @@
   "title": "Connect {name}",
   "load_failed": "The system could not be read.",
   "open_plugin": "Open plugin",
+  "back": "Back",
+  "via": {
+    "title": "Works through",
+    "open": "View the connection"
+  },
   "stage": {
     "install": "Not installed yet.",
     "setup": "Installed, but not connected yet.",
@@ -36,6 +41,7 @@
     "title": "Connected with",
     "unknown": "What the system is connected with could not be read.",
     "nothing": "This system needs no credentials.",
+    "nothing_via": "{name} has no credentials of its own. They are held by {parents}.",
     "secret_stored": "stored",
     "edit": "Change credentials",
     "edit_warning": "This changes the access for every agent",
@@ -47,6 +53,7 @@
     "agents": "Get the system: {agents}",
     "shared_title": "One connection for all, the system as a whole",
     "shared_body": "{name} has exactly one set of credentials on this instance. Every agent that gets the system works with these credentials and gets all of its tools. Credentials per agent or read-only access cannot be set today. If an agent should see less, limit the rights of the connected account in the system itself.",
+    "shared_body_via": "{name} works through the one set of credentials of {parents}. Every agent that gets {name} uses these credentials and gets all tools of {name}, but not the other tools of {parents}. Credentials per agent cannot be set today. If an agent should see less, limit the rights of the connected account in the system itself.",
     "tools_unknown": "The plugin does not say which of its tools read or write.",
     "tools_summary": "{count, plural, one {# tool} other {# tools}}, {writes, plural, =0 {none of them writing} one {one of them writing} other {# of them writing}}.",
     "effect": {
