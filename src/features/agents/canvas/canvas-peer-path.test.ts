@@ -49,21 +49,16 @@ describe("alongTreePath", () => {
   const lead = card(300);
   const member = card(0, 216);
 
-  it("runs beside the tree's line, in the direction of the question", () => {
-    const down = points(alongTreePath(lead, member, TURN, "down").path);
-    expect(down.slice(0, 2)).toEqual([430 + ALONG_SHIFT, 120]);
-    expect(down.slice(-1)).toEqual([216]);
-    const up = points(alongTreePath(lead, member, TURN, "up").path);
+  it("runs beside the tree's line, from the member up to its lead", () => {
+    const up = points(alongTreePath(lead, member, TURN).path);
     expect(up.slice(0, 2)).toEqual([130 - ALONG_SHIFT, 216]);
     expect(up.slice(-1)).toEqual([120]);
   });
 
   it("never lies on the tree's bar", () => {
     const bar = treePath(lead, member, TURN).labelY;
-    for (const direction of ["down", "up"] as const) {
-      const turn = points(alongTreePath(lead, member, TURN, direction).path)[2];
-      expect(Math.abs(turn - bar)).toBeGreaterThan(0);
-    }
+    const turn = points(alongTreePath(lead, member, TURN).path)[2];
+    expect(Math.abs(turn - bar)).toBeGreaterThan(0);
   });
 });
 

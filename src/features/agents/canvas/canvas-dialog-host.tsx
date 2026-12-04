@@ -25,6 +25,8 @@ import {
   SystemSettingsModal,
 } from "./canvas-settings";
 import { CanvasSystemModal, type SystemPrefill } from "./canvas-system-modal";
+import { teamsOfAgents } from "./canvas-team-api";
+import { CanvasTeamModal } from "./canvas-team-modal";
 
 /** What the operator adds or links through a dialog instead of a line. */
 export type CanvasDialog =
@@ -36,6 +38,8 @@ export type CanvasDialog =
   /** A line from a channel itself: what does it mean? */
   | { kind: "channel"; channelType: string; agentSlug: string }
   | { kind: "permissions"; slug: string }
+  /** Puts an agent into a team; the end that is not given is picked there. */
+  | { kind: "team"; lead?: string; member?: string }
   | null;
 
 /** What a dialog just created, with the way to it. */
@@ -213,6 +217,17 @@ export function CanvasDialogHost({
               },
             })
           }
+          onClose={() => actions.close()}
+        />
+      )}
+      {agents && dialog?.kind === "team" && (
+        <CanvasTeamModal
+          lead={dialog.lead}
+          member={dialog.member}
+          agents={agents}
+          teams={teamsOfAgents(agents)}
+          errorText={errorText}
+          onSaved={actions.reloadAll}
           onClose={() => actions.close()}
         />
       )}

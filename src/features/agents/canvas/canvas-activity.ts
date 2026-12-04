@@ -293,7 +293,8 @@ export function activeEdgeIds(
     const inbound = activity.askedBy
       ? edges.find(
           (edge) =>
-            edge.data.kind === "consultation" &&
+            // A lead asking its member travels the team's line.
+            (edge.data.kind === "consultation" || edge.data.kind === "team") &&
             edge.data.agentSlug === activity.askedBy &&
             edge.data.toSlug === activity.agentSlug,
         )

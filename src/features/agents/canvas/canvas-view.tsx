@@ -116,11 +116,9 @@ function LinkEdge({
       ? treePath(sourceBox, targetBox, TREE_TURN)
       : data?.kind !== "consultation"
         ? null
-        : data.alongTeam === "down"
-          ? alongTreePath(sourceBox, targetBox, TREE_TURN, "down")
-          : data.alongTeam === "up"
-            ? alongTreePath(targetBox, sourceBox, TREE_TURN, "up")
-            : askPath(sourceBox, targetBox);
+        : data.alongTeam === "up"
+          ? alongTreePath(targetBox, sourceBox, TREE_TURN)
+          : askPath(sourceBox, targetBox);
   const [path, labelX, labelY] = drawn
     ? [drawn.path, drawn.labelX, drawn.labelY]
     : peerKind !== null
@@ -267,8 +265,7 @@ export function toFlowEdge(
     ...(spec.data.kind === "stack" ||
     spec.data.kind === "external" ||
     spec.data.kind === "entry" ||
-    spec.data.kind === "access" ||
-    spec.data.kind === "team"
+    spec.data.kind === "access"
       ? { selectable: false, focusable: false }
       : {}),
     // Who asks whom has a direction; every other line is a plain link.

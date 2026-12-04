@@ -71,26 +71,21 @@ export function treePath(lead: Box, member: Box, turnGap: number): PeerPath {
 }
 
 /**
- * „May ask“ between a lead and its member: beside the tree's line, in the
- * direction of the question (`down` = the lead asks the member).
+ * A member asking its lead: beside the tree's line, from the member up. The
+ * other direction needs no line, the team's own says it.
  */
 export function alongTreePath(
   lead: Box,
   member: Box,
   turnGap: number,
-  direction: "down" | "up",
 ): PeerPath {
-  const shift = direction === "down" ? ALONG_SHIFT : -ALONG_SHIFT;
-  const top = { x: middle(lead) + shift, y: lead.y + lead.height };
-  const bottom = { x: middle(member) + shift, y: member.y };
-  // Outside the tree's bar for one direction, inside for the other: the
-  // companions never lie on the bar or on each other.
-  const turnY = member.y - turnGap + shift * Math.sign(bottom.x - top.x || 1);
+  const top = { x: middle(lead) - ALONG_SHIFT, y: lead.y + lead.height };
+  const bottom = { x: middle(member) - ALONG_SHIFT, y: member.y };
+  // Off the tree's bar, so the companion never lies on it.
+  const turnY =
+    member.y - turnGap - ALONG_SHIFT * Math.sign(bottom.x - top.x || 1);
   return {
-    path:
-      direction === "down"
-        ? elbow(top, bottom, turnY)
-        : elbow(bottom, top, turnY),
+    path: elbow(bottom, top, turnY),
     labelX: round(bottom.x),
     labelY: round((turnY + bottom.y) / 2),
   };

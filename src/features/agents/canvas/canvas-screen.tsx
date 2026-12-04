@@ -93,7 +93,11 @@ import {
 } from "./canvas-nodes";
 import { type Drawing, drawingOf, layoutOf, nodesOf } from "./canvas-org-flow";
 import { readStoredPositions, writeStoredPositions } from "./canvas-positions";
-import { teamsOfAgents } from "./canvas-team-api";
+import {
+  getAgentTeam,
+  removeTeamMember,
+  teamsOfAgents,
+} from "./canvas-team-api";
 import {
   ActiveEdgesContext,
   AgentCanvas,
@@ -300,6 +304,9 @@ function CanvasBoard() {
   // A new focus moves the view: onto the agent, what stands beside it and
   // its team; without one, back onto the whole workforce.
   const focusKey = focus ?? "";
+  const treeKey = teamList
+    .map((team) => `${team.lead}>${team.member}`)
+    .join("\n");
   useEffect(() => {
     const focusId = agentNodeId(focusKey);
     // Its lead and its members stay in view; colleagues it only asks may
@@ -340,9 +347,9 @@ function CanvasBoard() {
       cancelAnimationFrame(first);
       cancelAnimationFrame(second);
     };
-    // Only a change of focus moves the view, not every redraw.
+    // Only a change of focus or of the tree moves the view, not every redraw.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusKey]);
+  }, [focusKey, treeKey]);
 
   /** Back to the agents and the lines between them. */
   function clearFocus() {
@@ -365,7 +372,25 @@ function CanvasBoard() {
   }, []);
 
   const onNodeDragStop = useCallback(
-    (_event: unknown, _node: CanvasNode, dragged: CanvasNode[]) => {
+    (_event: unknown, node: CanvasNode, dragged: CanvasNode[]) => {
+      if (drawing.layout === "org") {
+        // A card dropped on another asks to join its team. Nothing is
+        // written here: the dialog says what that means and asks first.
+        const target = flow
+          .getIntersectingNodes(node)
+          .flatMap((other) =>
+            other.type === "agent" && other.id !== node.id ? [other] : [],
+          )[0];
+        setNodes((current) => nodesOf(drawing, current, moved, expanded));
+        if (target && node.type === "agent") {
+          openDialog({
+            kind: "team",
+            lead: target.data.slug,
+            member: node.data.slug,
+          });
+        }
+        return;
+      }
       setMoved((current) => {
         const next = new Map(current);
         for (const node of dragged) next.set(node.id, node.position);
@@ -373,7 +398,9 @@ function CanvasBoard() {
         return next;
       });
     },
-    [],
+    // openDialog only sets state; the flow instance is stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [drawing, moved, expanded],
   );
 
   function resetLayout() {
@@ -427,6 +454,14 @@ function CanvasBoard() {
     setCreated(null);
     setRefusal(null);
     setDialog(next);
+  }
+
+  /** Takes a member out of a team; the caller has asked first. */
+  async function removeFromTeam(lead: string, member: string) {
+    // ADR 0277: the write carries the revision the team is read at now.
+    const { revision } = await getAgentTeam(lead);
+    await removeTeamMember(lead, member, revision).finally(reloadAll);
+    setSelectedEdge(null);
   }
 
   function openConsultation(from: string) {
@@ -539,14 +574,19 @@ function CanvasBoard() {
 
   const selectedNode = nodes.find((node) => node.selected);
   const selection: CanvasSelection = useMemo(() => {
-    const edge = graph.edges.find((spec) => spec.id === selectedEdge);
+    // A team's line exists only in the org chart's drawing.
+    const edge =
+      graph.edges.find((spec) => spec.id === selectedEdge) ??
+      drawing.graph.edges.find(
+        (spec) => spec.id === selectedEdge && spec.data.kind === "team",
+      );
     if (edge) return { kind: "edge", edge };
     // With nothing else selected the inspector stays with the agent in focus.
     const nodeId =
       selectedNode?.id ?? (focus === null ? undefined : agentNodeId(focus));
     const node = graph.nodes.find((spec) => spec.id === nodeId);
     return node ? { kind: "node", node } : null;
-  }, [graph, selectedEdge, selectedNode?.id, focus]);
+  }, [graph, drawing, selectedEdge, selectedNode?.id, focus]);
 
   const view: CanvasView = useMemo(
     () => ({
@@ -786,7 +826,9 @@ function CanvasBoard() {
                   onNodesChange={onNodesChange}
                   onEdgesChange={onEdgesChange}
                   onNodeDragStop={onNodeDragStop}
-                  nodesDraggable={layout === "columns"}
+                  // Selecting on drag would put the dragged agent in focus
+                  // and move the chart under the pointer.
+                  selectNodesOnDrag={layout === "columns"}
                   onConnect={onConnect}
                   onPaneClick={clearFocus}
                   onNodeDoubleClick={(_event, node) => {
@@ -827,6 +869,7 @@ function CanvasBoard() {
               graph,
               agents: agentList,
               consultations: consultations.data?.grants ?? [],
+              teams: teamList,
             }}
             actions={{
               busy,
@@ -844,6 +887,8 @@ function CanvasBoard() {
               bind: (prefill) => openDialog({ kind: "bind", prefill }),
               grant: (prefill) => openDialog({ kind: "system", prefill }),
               consult: openConsultation,
+              team: (ends) => openDialog({ kind: "team", ...ends }),
+              removeFromTeam,
             }}
           />
         </div>

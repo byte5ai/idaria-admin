@@ -27,7 +27,7 @@ const MUTED_NODE = "opacity-[.4] transition-opacity duration-200 ease-light";
 
 /**
  * The org chart's nodes as React Flow holds them. Its layout is computed,
- * never dragged: the structure is the point, and the same instance always
+ * never arranged by hand: the structure is the point, and the same instance always
  * draws the same chart.
  */
 export function orgFlowNodes(
@@ -61,7 +61,9 @@ export function orgFlowNodes(
       type: spec.type,
       data: spec.data,
       position: positions.get(spec.id) ?? { x: 0, y: 0 },
-      draggable: false,
+      // An agent's card can be dropped on another to join its team; it
+      // springs back, the chart is never arranged by hand.
+      draggable: spec.type === "agent",
       className: view.muted?.has(spec.id) ? MUTED_NODE : undefined,
       ...(spec.type === "stack" ||
       spec.type === "external" ||

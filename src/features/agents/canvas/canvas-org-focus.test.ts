@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { OperatorAgentDto } from "@/lib/core/agents";
+import type { ConsultationGrantDto } from "@/lib/core/consultation";
 
 import {
   agentNodeId,
@@ -216,6 +217,29 @@ describe("team lines", () => {
       agentSlug: "lead",
       toSlug: "books",
     });
+  });
+
+  it("draws no second line where the lead may ask through the team", () => {
+    const grant = (from: string, to: string) =>
+      ({ from, to }) as ConsultationGrantDto;
+    const asking = buildCanvasGraph({
+      agents: [agent("lead"), agent("books"), agent("hr")],
+      defaultAgentId: null,
+      channels: { channels: [], directory_types: [] } as never,
+      catalog: [],
+      mcpServers: [],
+      consultations: [
+        grant("lead", "books"),
+        grant("hr", "lead"),
+        grant("hr", "books"),
+      ],
+    });
+    const view = buildOrgView(asking, new Set(), new Set(), sources);
+    const asks = view.edges.filter((line) => line.data.kind === "consultation");
+    expect(asks.map((line) => [line.id, line.data.alongTeam])).toEqual([
+      ["consultation:hr:lead", "up"],
+      ["consultation:hr:books", undefined],
+    ]);
   });
 
   it("draws none without the source", () => {

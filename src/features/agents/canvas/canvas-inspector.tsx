@@ -35,6 +35,7 @@ import {
   type Category,
   channelTypeLabel,
 } from "./canvas-nodes";
+import { leadOf, type TeamRelation } from "./canvas-team-api";
 
 export type CanvasSelection =
   | { kind: "node"; node: CanvasNodeSpec }
@@ -51,12 +52,16 @@ export type InspectorActions = {
   bind: (prefill: { channelType?: string; agentSlug?: string }) => void;
   grant: (prefill: { agentSlug?: string; pluginId?: string }) => void;
   consult: (from: string) => void;
+  /** Opens the dialog that puts an agent into a team. */
+  team: (ends: { lead?: string; member?: string }) => void;
+  removeFromTeam: (lead: string, member: string) => Promise<unknown>;
 };
 
 type Lookup = {
   graph: CanvasGraph;
   agents: readonly OperatorAgentDto[];
   consultations: readonly ConsultationGrantDto[];
+  teams: readonly TeamRelation[];
 };
 
 const agentHref = (slug: string, tab?: string) =>
@@ -272,13 +277,110 @@ function ChannelDetails({
   );
 }
 
+/** Takes a member out of a team, after one question. */
+function RemoveFromTeam({
+  lead,
+  member,
+  nameOf,
+  actions,
+}: {
+  lead: string;
+  member: string;
+  nameOf: (slug: string) => string;
+  actions: InspectorActions;
+}) {
+  const to = useTranslations("agent_org");
+  const names = { lead: nameOf(lead), member: nameOf(member) };
+  return (
+    <ConfirmAction
+      level={1}
+      tone="warn"
+      title={to("team.remove_title", names)}
+      confirmLabel={to("team.remove")}
+      onConfirm={() => actions.removeFromTeam(lead, member)}
+      trigger={({ start }) => (
+        <Button
+          size={32}
+          variant="ghost"
+          disabled={actions.busy}
+          onClick={start}
+        >
+          {to("team.remove")}
+        </Button>
+      )}
+    >
+      {to("team.remove_body", names)}
+    </ConfirmAction>
+  );
+}
+
+/** Where an agent stands in the teams, and the ways to change that. */
+function AgentTeam({
+  slug,
+  lookup,
+  actions,
+}: {
+  slug: string;
+  lookup: Lookup;
+  actions: InspectorActions;
+}) {
+  const to = useTranslations("agent_org");
+  const nameOf = (other: string) =>
+    lookup.agents.find((agent) => agent.slug === other)?.name ?? other;
+  const lead = leadOf(slug, lookup.teams);
+  const members = lookup.teams
+    .filter((team) => team.lead === slug)
+    .map((team) => team.member);
+  const link = (open: () => void) => (actions.busy ? undefined : open);
+  return (
+    <Stack gap={8}>
+      <span className="text-13 font-medium text-ink">{to("team.title")}</span>
+      <Rows>
+        <KeyValueRow label={to("team.lead")}>
+          {lead ? nameOf(lead) : "–"}
+        </KeyValueRow>
+        <KeyValueRow label={to("team.members")}>
+          {members.length > 0 ? members.map(nameOf).join(", ") : "–"}
+        </KeyValueRow>
+      </Rows>
+      {members.length > 0 && <Hint>{to("team.asks_members")}</Hint>}
+      <LinkActions>
+        <TextLink
+          icon="plus"
+          onClick={link(() => actions.team({ member: slug }))}
+        >
+          {to(lead ? "team.change_lead" : "team.choose_lead")}
+        </TextLink>
+        <TextLink
+          icon="plus"
+          onClick={link(() => actions.team({ lead: slug }))}
+        >
+          {to("team.add_member")}
+        </TextLink>
+      </LinkActions>
+      {lead && (
+        <Row>
+          <RemoveFromTeam
+            lead={lead}
+            member={slug}
+            nameOf={nameOf}
+            actions={actions}
+          />
+        </Row>
+      )}
+    </Stack>
+  );
+}
+
 function AgentDetails({
   data,
   agent,
+  lookup,
   actions,
 }: {
   data: AgentData;
   agent: OperatorAgentDto | undefined;
+  lookup: Lookup;
   actions: InspectorActions;
 }) {
   const link = (open: () => void) => (actions.busy ? undefined : open);
@@ -309,6 +411,9 @@ function AgentDetails({
       {data.isDefault && <Hint>{t("inspector.default_hint")}</Hint>}
       {data.facilitator && <Hint>{t("inspector.facilitator_hint")}</Hint>}
       <AgentReachSummary reach={agent?.reach} />
+      {!data.facilitator && (
+        <AgentTeam slug={data.slug} lookup={lookup} actions={actions} />
+      )}
       <LinkActions>
         {!data.facilitator && (
           <>
@@ -435,6 +540,7 @@ function EdgeDetails({
   actions: InspectorActions;
 }) {
   const t = useTranslations("agent_canvas");
+  const to = useTranslations("agent_org");
   const td = useTranslations("agent_detail");
   const { data } = edge;
   const nameOf = (slug: string) =>
@@ -442,6 +548,45 @@ function EdgeDetails({
   const agentRow = (
     <KeyValueRow label={t("node.agent")}>{nameOf(data.agentSlug)}</KeyValueRow>
   );
+
+  if (data.kind === "team") {
+    const member = data.toSlug ?? "";
+    const names = { lead: nameOf(data.agentSlug), members: nameOf(member) };
+    const grant = lookup.consultations.find(
+      (entry) => entry.from === data.agentSlug && entry.to === member,
+    );
+    return (
+      <Pane pad={16} gap={12} title={to("team.line_title")}>
+        <Rows>
+          <KeyValueRow label={to("team.lead")}>{names.lead}</KeyValueRow>
+          <KeyValueRow label={to("team.member")}>{names.members}</KeyValueRow>
+          <KeyValueRow label={to("team.asking")}>
+            {to("team.asking_via_team")}
+          </KeyValueRow>
+        </Rows>
+        <Hint>{to("team.meaning", names)}</Hint>
+        <Hint>{to("team.meaning_channels", names)}</Hint>
+        {grant && <Hint>{to("team.own_grant_hint")}</Hint>}
+        <Row>
+          {grant && (
+            <Button
+              size={32}
+              disabled={actions.busy}
+              onClick={() => actions.editConsultation(grant)}
+            >
+              {to("team.own_grant_edit")}
+            </Button>
+          )}
+          <RemoveFromTeam
+            lead={data.agentSlug}
+            member={member}
+            nameOf={nameOf}
+            actions={actions}
+          />
+        </Row>
+      </Pane>
+    );
+  }
 
   if (data.kind === "binding") {
     const channelType = data.channelType ?? "";
@@ -662,6 +807,7 @@ export function CanvasInspector({
       <AgentDetails
         data={node.data}
         agent={lookup.agents.find((agent) => agent.slug === node.data.slug)}
+        lookup={lookup}
         actions={actions}
       />
     );

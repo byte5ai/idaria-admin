@@ -155,22 +155,23 @@ function teamEdges(
 }
 
 /**
- * „May ask“ between a lead and its member runs along the tree's line instead
- * of beside it: marked here, so it is drawn once.
+ * „May ask“ between a lead and its member. The team is that permission
+ * already (the lead asks, the member answers with its own access), so a
+ * grant from lead to member draws no second line: it stays a setting of the
+ * team's line. A member asking its lead is not covered by the team and runs
+ * beside the tree's line.
  */
 function alongTeams(
   edges: readonly CanvasEdgeSpec[],
   teams: readonly CanvasEdgeSpec[],
 ): CanvasEdgeSpec[] {
   const pairs = new Set(teams.map((team) => `${team.source}\n${team.target}`));
-  return edges.map((edge) => {
-    if (edge.data.kind !== "consultation") return edge;
-    const alongTeam = pairs.has(`${edge.source}\n${edge.target}`)
-      ? ("down" as const)
-      : pairs.has(`${edge.target}\n${edge.source}`)
-        ? ("up" as const)
-        : undefined;
-    return alongTeam ? { ...edge, data: { ...edge.data, alongTeam } } : edge;
+  return edges.flatMap((edge) => {
+    if (edge.data.kind !== "consultation") return [edge];
+    if (pairs.has(`${edge.source}\n${edge.target}`)) return [];
+    return pairs.has(`${edge.target}\n${edge.source}`)
+      ? [{ ...edge, data: { ...edge.data, alongTeam: "up" as const } }]
+      : [edge];
   });
 }
 

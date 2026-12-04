@@ -159,10 +159,10 @@ export type CanvasEdgeData = {
   /** entry: what starts the agent. */
   entryKind?: "trigger" | "routine";
   /**
-   * consultation, org chart only: the asking and the asked agent are lead
-   * and member, so the line runs along the tree's (`down` = the lead asks).
+   * consultation, org chart only: a member asks its lead, so the line runs
+   * beside the tree's. The other direction is the team's line itself.
    */
-  alongTeam?: "down" | "up";
+  alongTeam?: "up";
   /** View only: taken back while another agent is in focus. */
   muted?: boolean;
 };
