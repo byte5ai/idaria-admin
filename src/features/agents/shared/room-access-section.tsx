@@ -169,13 +169,13 @@ function RoomLine({
           ` · ${t("room_access.given_by", { givers: givers(line.givers) })}`}
       </span>
       {line.resting > 0 && (
-        <Status tone="rest">
+        <span className="text-13 text-meta">
           {t("room_access.resting", {
             count: line.resting,
             givers: givers(line.restingGivers),
             name: agentName,
           })}
-        </Status>
+        </span>
       )}
       {line.refusal && (
         <Hint>{t(`room_access.refusal.${line.refusal}`, values)}</Hint>
