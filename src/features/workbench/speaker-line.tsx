@@ -29,7 +29,9 @@ export function SpeakerLine({ speaker }: { speaker: MessageSpeaker }) {
         url={speakerAvatarUrl(speaker.avatarUrl)}
         alt={t("speaker.avatar_alt", { name: speaker.displayName })}
       />
-      <span className="overflow-hidden text-ellipsis whitespace-nowrap">
+      {/* The name takes the rest of the line. Sized to its own text, Chrome
+          painted an ellipsis on a fractional width ("Paul" as "P…"). */}
+      <span className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
         {speaker.displayName}
       </span>
     </span>
