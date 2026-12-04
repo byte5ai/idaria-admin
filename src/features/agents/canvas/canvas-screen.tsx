@@ -190,10 +190,14 @@ function CanvasBoard() {
   useEffect(() => {
     readableFit.current = layout === "org" && focus === null;
   }, [layout, focus]);
-  // The first fit, once the cards are measured.
+  // The first fit, once the cards are measured. Only the first: cards that
+  // appear later must not move a view the operator has scrolled or zoomed.
   const measured = useNodesInitialized();
+  const firstFit = useRef(false);
   useEffect(() => {
-    if (measured) fitAll();
+    if (!measured || firstFit.current) return;
+    firstFit.current = true;
+    fitAll();
     // fitAll only reads the flow instance and a ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [measured]);
