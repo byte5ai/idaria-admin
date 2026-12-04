@@ -309,6 +309,9 @@ export function AgentCanvas({
         maxZoom={1.5}
         deleteKeyCode={null}
         zoomOnDoubleClick={false}
+        // The wheel scrolls a chart longer than the view; pinch or
+        // ⌘/Ctrl + wheel zooms.
+        panOnScroll
         multiSelectionKeyCode={null}
         selectionKeyCode={null}
         fitView

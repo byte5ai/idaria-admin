@@ -5,11 +5,13 @@ import {
   type EdgeChangeset,
   type NodeChangeset,
   ReactFlowProvider,
+  useNodesInitialized,
   useReactFlow,
+  useReactFlowStoreApi,
 } from "@xyflow/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   Button,
@@ -69,6 +71,7 @@ import {
   type CanvasDialog,
   CanvasDialogHost,
 } from "./canvas-dialog-host";
+import { readableViewport } from "./canvas-fit";
 import {
   allFolds,
   type CanvasFolds,
@@ -124,6 +127,9 @@ function CanvasBoard() {
   const layout = layoutOf(useSearchParams().get("view"));
   const errorText = useErrorText("error", "agent_canvas");
   const flow = useReactFlow<CanvasNode, CanvasEdge>();
+  const flowStore = useReactFlowStoreApi<CanvasNode, CanvasEdge>();
+  // The whole org chart is fitted at reading size; see `fitAll`.
+  const readableFit = useRef(false);
   const polled = useCanvasActivity();
   const { activate: startChat } = useChatActivation();
   // Test chats docked under the canvas, by agent, in opening order.
@@ -169,6 +175,16 @@ function CanvasBoard() {
   // None = only the agents and the lines between them.
   const [focused, setFocused] = useState<string | null>(null);
   const focus = layout === "org" ? focused : null;
+  useEffect(() => {
+    readableFit.current = layout === "org" && focus === null;
+  }, [layout, focus]);
+  // The first fit, once the cards are measured.
+  const measured = useNodesInitialized();
+  useEffect(() => {
+    if (measured) fitAll();
+    // fitAll only reads the flow instance and a ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [measured]);
 
   const graph = useMemo(
     () =>
@@ -333,14 +349,15 @@ function CanvasBoard() {
     // Two frames: the cards that just appeared are measured after the first.
     let second = 0;
     const first = requestAnimationFrame(() => {
-      second = requestAnimationFrame(
-        () =>
-          void flow.fitView({
-            padding: FIT_VIEW_PADDING,
-            maxZoom: 1,
-            duration: 300,
-            nodes: inView,
-          }),
+      second = requestAnimationFrame(() =>
+        inView
+          ? void flow.fitView({
+              padding: FIT_VIEW_PADDING,
+              maxZoom: 1,
+              duration: 300,
+              nodes: inView,
+            })
+          : fitAll(300),
       );
     });
     return () => {
@@ -412,9 +429,7 @@ function CanvasBoard() {
       setNodes((current) => flowNodes(graph, current, none, expanded));
     }
     // After the nodes moved: fit what is there now.
-    requestAnimationFrame(
-      () => void flow.fitView({ padding: FIT_VIEW_PADDING, maxZoom: 1 }),
-    );
+    requestAnimationFrame(() => fitAll());
   }
 
   async function reloadAll() {
@@ -470,16 +485,26 @@ function CanvasBoard() {
     setForm({ kind: "new", from, to: "" });
   }
 
+  /**
+   * Shows everything. The org chart without a focus never shrinks past
+   * reading size: it is then shown from its top and scrolled.
+   */
+  function fitAll(duration?: number) {
+    const { width, height } = flowStore.viewportStore.getState();
+    const all = flow.getNodes();
+    if (!readableFit.current || all.length === 0 || width === 0) {
+      void flow.fitView({ padding: FIT_VIEW_PADDING, maxZoom: 1, duration });
+      return;
+    }
+    void flow.setViewport(
+      readableViewport(flow.getNodesBounds(all), { width, height }),
+      { duration },
+    );
+  }
+
   /** After something new appeared: show all of it. */
   function fitSoon() {
-    requestAnimationFrame(
-      () =>
-        void flow.fitView({
-          padding: FIT_VIEW_PADDING,
-          maxZoom: 1,
-          duration: 300,
-        }),
-    );
+    requestAnimationFrame(() => fitAll(300));
   }
 
   /** Docks a test chat under the canvas; the drawing makes room for it. */

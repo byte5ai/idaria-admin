@@ -23,8 +23,12 @@ export const SIBLING_GAP = 40;
 export const LEVEL_GAP = 96;
 /** Between two bands of trees, once the top level wraps. */
 export const BAND_GAP = 88;
-/** Trees stand side by side up to this width, then a new band starts. */
-export const WRAP_WIDTH = 1420;
+/**
+ * Trees stand side by side up to this width, then a new band starts. Three
+ * cards: at reading size (`READABLE_ZOOM`) a band then fits the canvas
+ * beside the inspector, and a long chart only scrolls downwards.
+ */
+export const WRAP_WIDTH = 1100;
 /** Between the agent in focus and what stands beside it. */
 export const STREAM_GAP = 110;
 /** Between two cards that stand beside the agent in focus. */
