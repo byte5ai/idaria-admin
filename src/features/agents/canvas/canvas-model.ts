@@ -690,6 +690,25 @@ export function classifyConnection(
   return refuse(null);
 }
 
+/**
+ * The two agents a line runs between, ring to ring, when a team could be
+ * meant as well as „may ask“: not the same agent, no facilitator.
+ */
+export function peerEnds(
+  graph: CanvasGraph,
+  ends: Ends,
+): { from: string; to: string } | null {
+  const source = graph.nodes.find((node) => node.id === ends.source);
+  const target = graph.nodes.find((node) => node.id === ends.target);
+  if (source?.type !== "agent" || target?.type !== "agent") return null;
+  if (ends.sourceHandle !== CONSULT_OUT || ends.targetHandle !== CONSULT_IN) {
+    return null;
+  }
+  if (source.id === target.id) return null;
+  if (source.data.facilitator || target.data.facilitator) return null;
+  return { from: source.data.slug, to: target.data.slug };
+}
+
 export type Point = { x: number; y: number };
 
 export const COLUMN_X = { channel: 0, agent: 350, system: 700 } as const;

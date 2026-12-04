@@ -41,7 +41,9 @@ import {
 } from "./canvas-nodes";
 import {
   getAgentTeam,
-  leadOf,
+  leadsOf,
+  membersOf,
+  supportsManyLeads,
   type TeamAsking,
   teamAsking,
   type TeamRelation,
@@ -63,7 +65,7 @@ export type InspectorActions = {
   grant: (prefill: { agentSlug?: string; pluginId?: string }) => void;
   consult: (from: string) => void;
   /** Opens the dialog that puts an agent into a team. */
-  team: (ends: { lead?: string; member?: string }) => void;
+  team: (ends: { lead?: string; member?: string; move?: boolean }) => void;
   removeFromTeam: (lead: string, member: string) => Promise<unknown>;
 };
 
@@ -294,11 +296,14 @@ function RemoveFromTeam({
   member,
   nameOf,
   actions,
+  named = false,
 }: {
   lead: string;
   member: string;
   nameOf: (slug: string) => string;
   actions: InspectorActions;
+  /** Names the lead on the button: the member has several. */
+  named?: boolean;
 }) {
   const to = useTranslations("agent_org");
   const names = { lead: nameOf(lead), member: nameOf(member) };
@@ -316,7 +321,7 @@ function RemoveFromTeam({
           disabled={actions.busy}
           onClick={start}
         >
-          {to("team.remove")}
+          {named ? to("team.remove_from", names) : to("team.remove")}
         </Button>
       )}
     >
@@ -411,10 +416,10 @@ function AgentTeam({
   const to = useTranslations("agent_org");
   const nameOf = (other: string) =>
     lookup.agents.find((agent) => agent.slug === other)?.name ?? other;
-  const lead = leadOf(slug, lookup.teams);
-  const members = lookup.teams
-    .filter((team) => team.lead === slug)
-    .map((team) => team.member);
+  const leads = leadsOf(slug, lookup.teams);
+  const members = membersOf(slug, lookup.teams);
+  // An older kernel knows one lead per agent: a second cannot be added.
+  const canAddLead = leads.length === 0 || supportsManyLeads(lookup.agents);
   const link = (open: () => void) => (actions.busy ? undefined : open);
   const memberKey = members.join("\n");
   const team = useResource(
@@ -435,8 +440,8 @@ function AgentTeam({
     <Stack gap={8}>
       <span className="text-13 font-medium text-ink">{to("team.title")}</span>
       <Rows>
-        <KeyValueRow label={to("team.lead")}>
-          {lead ? nameOf(lead) : "–"}
+        <KeyValueRow label={to("team.leads", { count: leads.length })}>
+          {leads.length > 0 ? leads.map(nameOf).join(", ") : "–"}
         </KeyValueRow>
         <KeyValueRow label={to("team.members")}>
           {members.length > 0 ? members.map(nameOf).join(", ") : "–"}
@@ -459,12 +464,22 @@ function AgentTeam({
           </Stack>
         )}
       <LinkActions>
-        <TextLink
-          icon="plus"
-          onClick={link(() => actions.team({ member: slug }))}
-        >
-          {to(lead ? "team.change_lead" : "team.choose_lead")}
-        </TextLink>
+        {canAddLead && (
+          <TextLink
+            icon="plus"
+            onClick={link(() => actions.team({ member: slug }))}
+          >
+            {to(leads.length > 0 ? "team.add_lead" : "team.choose_lead")}
+          </TextLink>
+        )}
+        {leads.length > 0 && (
+          <TextLink
+            icon="plus"
+            onClick={link(() => actions.team({ member: slug, move: true }))}
+          >
+            {to("team.change_lead")}
+          </TextLink>
+        )}
         <TextLink
           icon="plus"
           onClick={link(() => actions.team({ lead: slug }))}
@@ -472,16 +487,17 @@ function AgentTeam({
           {to("team.add_member")}
         </TextLink>
       </LinkActions>
-      {lead && (
-        <Row>
+      {leads.map((lead) => (
+        <Row key={lead}>
           <RemoveFromTeam
             lead={lead}
             member={slug}
             nameOf={nameOf}
             actions={actions}
+            named={leads.length > 1}
           />
         </Row>
-      )}
+      ))}
     </Stack>
   );
 }
@@ -502,7 +518,6 @@ function AgentDetails({
   // What the card no longer says: what the agent is there for.
   const role =
     lookup.identities.get(data.slug)?.shortDescription ?? data.description;
-  const leadSlug = leadOf(data.slug, lookup.teams);
   return (
     <Pane
       pad={16}
@@ -533,17 +548,14 @@ function AgentDetails({
       {agent && !data.facilitator && (
         <AgentAvailabilitySummary
           agent={agent}
-          lead={lookup.agents.find((other) => other.slug === leadSlug) ?? null}
-          members={lookup.teams
-            .filter((team) => team.lead === data.slug)
-            .map(
-              (team) =>
-                lookup.agents.find((other) => other.slug === team.member)
-                  ?.name ?? team.member,
-            )}
-          leadIsDefault={
-            leadSlug !== null && defaultAgentSlug(lookup.graph) === leadSlug
-          }
+          leads={leadsOf(data.slug, lookup.teams).flatMap(
+            (slug) => lookup.agents.find((other) => other.slug === slug) ?? [],
+          )}
+          members={membersOf(data.slug, lookup.teams).map(
+            (slug) =>
+              lookup.agents.find((other) => other.slug === slug)?.name ?? slug,
+          )}
+          defaultSlug={defaultAgentSlug(lookup.graph)}
           href={agentHref(data.slug, "availability")}
         />
       )}

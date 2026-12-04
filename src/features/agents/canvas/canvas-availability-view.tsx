@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { Hint, KeyValueRow, Mono, Stack, TextLink } from "@/components/ui";
 import type { AgentAvailability } from "@/lib/core/agent-availability";
@@ -67,37 +67,67 @@ const BLOCKED: readonly TeamAsking[] = [
  */
 export function AgentAvailabilitySummary({
   agent,
-  lead,
+  leads,
   members,
-  leadIsDefault,
+  defaultSlug,
   href,
 }: {
   agent: OperatorAgentDto;
-  lead: OperatorAgentDto | null;
+  /** Every lead of the agent, the one it stands under first. */
+  leads: readonly OperatorAgentDto[];
   /** Names of the agents this one leads. */
   members: readonly string[];
-  /** Whether the lead is the instance's default agent. */
-  leadIsDefault: boolean;
+  /** The instance's default agent; as a lead it cannot ask over the team. */
+  defaultSlug: string | null;
   /** Where the availability is edited. */
   href: string;
 }) {
   const t = useTranslations("agent_org");
-  const leadSlug = lead?.slug ?? null;
-  // The kernel says whether the lead can ask this member at all.
-  const leadTeam = useResource(
-    () => (leadSlug ? getAgentTeam(leadSlug) : Promise.resolve(null)),
-    [leadSlug, agent.slug],
+  const format = useFormatter();
+  const leadKey = leads.map((lead) => lead.slug).join("\n");
+  // The kernel says per lead whether it can ask this member at all. A lead
+  // whose team cannot be read counts as not known, which is not a refusal.
+  const leadTeams = useResource(
+    () =>
+      Promise.all(
+        leads.map((lead) => getAgentTeam(lead.slug).catch(() => null)),
+      ),
+    [leadKey, agent.slug],
   );
   const access = accessOf(agent);
-  const asking =
-    lead === null || leadTeam.loading
+  const reaches = leads.map((lead, index) => ({
+    lead,
+    access: accessOf(lead),
+    asking: leadTeams.loading
       ? null
-      : teamAsking(leadTeam.data, agent.slug, leadIsDefault);
-  const reach =
-    lead === null ? null : { access: accessOf(lead), asking: asking };
-  const standing = availabilityStanding(access, reach);
-  const names = { name: agent.name, lead: lead?.name ?? "" };
-  const overLead = reach !== null && leadReach(reach) === "open";
+      : teamAsking(
+          leadTeams.data?.[index],
+          agent.slug,
+          lead.slug === defaultSlug,
+        ),
+  }));
+  const standing = availabilityStanding(access, reaches);
+  const open = reaches.filter((reach) => leadReach(reach) === "open");
+  const asking =
+    reaches.find((reach) => leadReach(reach) === "lead_cannot_ask")?.asking ??
+    null;
+  const listed = (
+    entries: typeof reaches,
+    type: "conjunction" | "disjunction",
+  ) =>
+    format.list(
+      entries.map((entry) => entry.lead.name),
+      { type },
+    );
+  const names = {
+    name: agent.name,
+    // Any one of the open leads is a way to the agent.
+    lead:
+      open.length > 0
+        ? listed(open, "disjunction")
+        : listed(reaches, "conjunction"),
+  };
+  const overLead = open.length > 0;
   return (
     <Stack gap={8}>
       <span className="text-13 font-medium text-ink">

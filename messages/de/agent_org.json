@@ -150,13 +150,13 @@
     "pick_member": "Agent wählen, der dazukommt",
     "asks_members": "Darf seine Mitglieder über das Team fragen; sie antworten mit ihren eigenen Zugriffen.",
     "assign_title": "Einem Team zuordnen",
-    "assign_description": "Ein Team ist eine Freigabe, keine Zeichnung. Gespeichert wird erst, wenn du bestätigst.",
+    "assign_description": "Ein Team ist eine Freigabe, keine Zeichnung. Eine weitere Leitung kommt hinzu, die bisherigen bleiben. Gespeichert wird erst, wenn du bestätigst.",
     "assign_submit": "Zuordnen",
     "move_submit": "Umhängen",
     "meaning_title": "{member} gehört dann zum Team von {lead}.",
     "meaning": "{lead} darf {members} fragen, und wer gefragt wird, antwortet mit seinen eigenen Zugriffen. Wer {lead} nutzen darf, bekommt darüber auch diese Antworten, selbst wenn er die Mitglieder nicht direkt ansprechen darf. {lead} selbst erhält keinen Zugriff auf deren Systeme.",
     "meaning_channels": "Wird {lead} in einen Kanal eingeladen, kommt {members} mit, soweit der Kanal das kann.",
-    "move_hint": "{member} gehört heute zum Team von {former} und wird dort zuerst gelöst. Das sind zwei Schritte; scheitert der zweite, steht {member} ohne Team da.",
+    "move_hint": "{member} wird zuerst aus dem Team von {former} gelöst und kommt dann dazu. Das sind zwei Schritte; scheitert der zweite, fehlt {member} diese Leitung.",
     "line_title": "Team",
     "asking": "Rückfragen",
     "asking_team": "über das Team erlaubt",
@@ -175,7 +175,7 @@
       "self_member": "Ein Agent kann nicht in seinem eigenen Team sein.",
       "not_found": "Einen der beiden Agenten gibt es nicht mehr. Lade die Seite neu.",
       "archetype_omits": "Nur Standard-Agenten können ein Team leiten oder zu einem gehören.",
-      "team_member_has_lead": "Dieser Agent hat schon eine Leitung. Ein Agent gehört zu höchstens einem Team; lös ihn dort zuerst.",
+      "team_member_has_lead": "Diese Instanz erlaubt je Agent nur eine Leitung (älterer Kernel). Nimm „Leitung wechseln“ oder aktualisier die Instanz.",
       "team_cycle": "Das ergäbe einen Kreis: Die Leitung stünde unter ihrem eigenen Mitglied.",
       "preview_draft_agent": "Ein Agent im Entwurf kann noch keinem Team angehören.",
       "config_revision_conflict": "Jemand hat dieses Team inzwischen geändert. Der Stand ist neu geladen; prüf ihn und bestätige noch einmal."
@@ -198,8 +198,8 @@
     "line_archetype": "Ein Facilitator fragt nicht und wird nicht gefragt, auch nicht über eine eigene Freigabe. Das Team wirkt hier nur im Organigramm und bei der Mit-Einladung in Kanäle.",
     "asking_members": "Rückfragen an die Mitglieder",
     "access_title": "Wer dadurch {member} erreicht",
-    "access_body": "Wer {lead} nutzen darf, bekommt über {lead} auch Antworten von {members}. Das sind heute:",
-    "access_nobody": "Niemand darf {lead} heute nutzen. Über das Team erreicht {members} also noch niemand; das ändert sich, sobald {lead} verfügbar wird.",
+    "access_body": "Über {lead} erreichen {members} heute:",
+    "access_nobody": "Niemand darf {lead} heute nutzen. Über {lead} erreicht {members} also noch niemand; das ändert sich, sobald {lead} verfügbar wird.",
     "access_broad": {
       "everyone_all_channels_title": "Alle dürfen {lead} nutzen, in allen Kanälen",
       "everyone_all_channels": "Mit der Zuordnung erreicht jede Person in jedem Kanal über {lead} auch {members}. Prüf, ob das gewollt ist, oder grenz zuerst die Verfügbarkeit von {lead} ein.",
@@ -207,7 +207,16 @@
       "everyone": "Mit der Zuordnung erreicht jede Person über {lead} auch {members}. Prüf, ob das gewollt ist, oder nenn zuerst die Personen und Rollen, die {lead} nutzen dürfen.",
       "all_channels_title": "{lead} ist in allen Kanälen verfügbar",
       "all_channels": "Mit der Zuordnung ist {members} über {lead} in jedem Kanal erreichbar, auch in solchen, die später dazukommen. Prüf, ob das gewollt ist."
-    }
+    },
+    "leads": "{count, plural, one {Leitung} other {Leitungen}}",
+    "add_lead": "Leitung hinzufügen",
+    "move_title": "Leitung wechseln",
+    "move_description": "Der Agent verlässt das Team einer Leitung und kommt in das einer anderen. Das sind zwei Schritte; gespeichert wird erst, wenn du bestätigst.",
+    "former_lead": "Bisherige Leitung",
+    "remove_from": "Aus dem Team von {lead} lösen",
+    "leads_after": "{member} hat danach {count, plural, one {eine Leitung} other {# Leitungen}}: {leads}.",
+    "access_default": "{lead} ist der Standardagent der Instanz und kann {members} nicht über das Team fragen. Über {lead} erreicht {members} niemand.",
+    "access_unreported": "Für {lead} meldet diese Instanz keine Verfügbarkeit."
   },
   "person": {
     "label": "{name}, {place}",
@@ -232,5 +241,14 @@
     "team_hint": "Wer {name} nutzen darf, erreicht darüber auch sein Team: {members}.",
     "unreported": "Diese Instanz meldet keine Verfügbarkeit.",
     "edit": "Verfügbarkeit bearbeiten"
+  },
+  "peer": {
+    "title": "Was bedeutet die Linie von {from} zu {to}?",
+    "description": "Eine Linie zwischen zwei Agenten kann zweierlei heißen. Hier wird noch nichts gespeichert; der nächste Schritt sagt, was die Wahl freigibt.",
+    "team": "Team: {from} leitet, {to} gehört dazu",
+    "team_hint": "{from} darf {to} fragen, {to} kommt mit in Kanäle, in die {from} eingeladen wird, und wer {from} nutzen darf, erreicht darüber auch {to}.",
+    "ask": "Darf fragen: {from} darf {to} fragen",
+    "ask_hint": "Eine einzelne Rückfrage-Freigabe mit eigenen Regeln für Kanäle, Gedächtnis, Offenlegung und Budgets. Kein Team.",
+    "submit": "Weiter"
   }
 }

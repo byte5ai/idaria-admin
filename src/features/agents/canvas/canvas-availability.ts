@@ -45,15 +45,22 @@ export function leadReach(
   return ASKING_OPEN.includes(lead.asking) ? "open" : "lead_cannot_ask";
 }
 
+/**
+ * `leads`: every lead of the agent. One that passes questions on is enough
+ * to reach it; without any, the reason of the first lead is named.
+ */
 export function availabilityStanding(
   access: AgentAccess,
-  lead: LeadReach | null,
+  leads: readonly LeadReach[],
 ): AvailabilityStanding {
   if (access.who === null) return "unreported";
   if (access.who !== "nobody") return "direct";
-  if (lead === null) return "nobody";
-  const reach = leadReach(lead);
-  return reach === "open" ? "via_lead" : reach;
+  if (leads.length === 0) return "nobody";
+  const reaches = leads.map(leadReach);
+  if (reaches.includes("open")) return "via_lead";
+  return reaches.every((reach) => reach === "lead_unused")
+    ? "lead_unused"
+    : "lead_cannot_ask";
 }
 
 /** An availability wide enough to be named before a team passes it on. */

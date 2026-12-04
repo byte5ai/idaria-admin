@@ -86,6 +86,7 @@ import {
   buildCanvasGraph,
   classifyConnection,
   type ConnectionRefusal,
+  peerEnds,
   type Point,
 } from "./canvas-model";
 import {
@@ -545,6 +546,17 @@ function CanvasBoard() {
 
   function onConnect(connection: Connection) {
     const verdict = classifyConnection(graph, connection);
+    // In the org chart a line between two agents can also mean a team: the
+    // dialog asks which, and says why one of the two is not possible.
+    const peer = layout === "org" ? peerEnds(graph, connection) : null;
+    if (peer) {
+      openDialog({
+        kind: "peer",
+        ...peer,
+        askRefusal: verdict.ok ? null : verdict.reason,
+      });
+      return;
+    }
     if (!verdict.ok) {
       setRefusal(verdict.reason);
       return;
@@ -961,6 +973,11 @@ function CanvasBoard() {
           },
           testChat,
           reloadConsultations: () => void consultations.reload(),
+          consult: (from, to) => {
+            setRefusal(null);
+            setFormError(null);
+            setForm({ kind: "new", from, to });
+          },
         }}
       />
       {broadReach.dialog}

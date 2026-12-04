@@ -150,13 +150,13 @@
     "pick_member": "Pick the agent that joins",
     "asks_members": "May ask its members through the team; they answer with their own access.",
     "assign_title": "Put into a team",
-    "assign_description": "A team is a permission, not a drawing. Nothing is saved before you confirm.",
+    "assign_description": "A team is a permission, not a drawing. A further lead is added, the others stay. Nothing is saved before you confirm.",
     "assign_submit": "Assign",
     "move_submit": "Move",
     "meaning_title": "{member} will belong to {lead}'s team.",
     "meaning": "{lead} may ask {members}, and whoever is asked answers with its own access. Everyone who may use {lead} also gets these answers this way, even without being allowed to address the members directly. {lead} itself gets no access to their systems.",
     "meaning_channels": "When {lead} is invited into a channel, {members} comes along, as far as the channel can do that.",
-    "move_hint": "{member} belongs to {former}'s team today and is taken out there first. These are two steps; if the second fails, {member} is left without a team.",
+    "move_hint": "{member} is first taken out of {former}'s team and then joins. These are two steps; if the second fails, {member} lacks this lead.",
     "line_title": "Team",
     "asking": "Consultation",
     "asking_team": "allowed through the team",
@@ -175,7 +175,7 @@
       "self_member": "An agent cannot be in its own team.",
       "not_found": "One of the two agents no longer exists. Reload the page.",
       "archetype_omits": "Only standard agents can lead a team or belong to one.",
-      "team_member_has_lead": "This agent already has a lead. An agent belongs to one team at most; remove it there first.",
+      "team_member_has_lead": "This instance allows one lead per agent (older kernel). Use “Change the lead” or update the instance.",
       "team_cycle": "That would close a circle: the lead would stand under its own member.",
       "preview_draft_agent": "An agent in draft cannot belong to a team yet.",
       "config_revision_conflict": "Someone changed this team in the meantime. It was read again; check it and confirm once more."
@@ -198,8 +198,8 @@
     "line_archetype": "A facilitator neither asks nor is asked, not through a grant of its own either. The team only shows in the org chart here and takes its members along into channels.",
     "asking_members": "Consultation of the members",
     "access_title": "Who reaches {member} this way",
-    "access_body": "Whoever may use {lead} also gets answers from {members} through {lead}. Today these are:",
-    "access_nobody": "Nobody may use {lead} today. So nobody reaches {members} through the team yet; that changes as soon as {lead} becomes available.",
+    "access_body": "Through {lead}, {members} is reached today by:",
+    "access_nobody": "Nobody may use {lead} today. So nobody reaches {members} through {lead} yet; that changes as soon as {lead} becomes available.",
     "access_broad": {
       "everyone_all_channels_title": "Everyone may use {lead}, in all channels",
       "everyone_all_channels": "With this assignment every person in every channel also reaches {members} through {lead}. Check whether that is intended, or narrow {lead}'s availability first.",
@@ -207,7 +207,16 @@
       "everyone": "With this assignment every person also reaches {members} through {lead}. Check whether that is intended, or name the people and roles that may use {lead} first.",
       "all_channels_title": "{lead} is available in all channels",
       "all_channels": "With this assignment {members} is reached through {lead} in every channel, including ones added later. Check whether that is intended."
-    }
+    },
+    "leads": "{count, plural, one {Lead} other {Leads}}",
+    "add_lead": "Add a lead",
+    "move_title": "Change the lead",
+    "move_description": "The agent leaves one lead's team and joins another's. These are two steps; nothing is saved before you confirm.",
+    "former_lead": "Lead so far",
+    "remove_from": "Remove from {lead}'s team",
+    "leads_after": "{member} will then have {count, plural, one {one lead} other {# leads}}: {leads}.",
+    "access_default": "{lead} is the instance's default agent and cannot ask {members} over the team. Nobody reaches {members} through {lead}.",
+    "access_unreported": "This instance reports no availability for {lead}."
   },
   "person": {
     "label": "{name}, {place}",
@@ -232,5 +241,14 @@
     "team_hint": "Whoever may use {name} also reaches its team that way: {members}.",
     "unreported": "This instance reports no availability.",
     "edit": "Edit availability"
+  },
+  "peer": {
+    "title": "What does the line from {from} to {to} mean?",
+    "description": "A line between two agents can mean two things. Nothing is saved here; the next step says what the choice permits.",
+    "team": "Team: {from} leads, {to} belongs to it",
+    "team_hint": "{from} may ask {to}, {to} comes along into channels {from} is invited to, and whoever may use {from} also reaches {to} that way.",
+    "ask": "May ask: {from} may ask {to}",
+    "ask_hint": "A single consultation grant with its own rules for channels, memory, disclosure and budgets. Not a team.",
+    "submit": "Continue"
   }
 }

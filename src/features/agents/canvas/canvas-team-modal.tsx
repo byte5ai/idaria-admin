@@ -22,12 +22,45 @@ import { AvailabilityRows } from "./canvas-availability-view";
 import {
   addTeamMember,
   getAgentTeam,
-  leadOf,
+  leadsOf,
   parseTeamErrorCode,
   removeTeamMember,
   teamRefusal,
   type TeamRelation,
 } from "./canvas-team-api";
+
+/** Who reaches the member over one of its leads: that lead's availability. */
+function LeadAccess({
+  lead,
+  slug,
+  member,
+  isDefault,
+}: {
+  lead: OperatorAgentDto | undefined;
+  slug: string;
+  member: string;
+  isDefault: boolean;
+}) {
+  const t = useTranslations("agent_org");
+  const names = { lead: lead?.name ?? slug, members: member };
+  const availability = lead?.availability;
+  return (
+    <Stack gap={4}>
+      <Hint>
+        {isDefault
+          ? t("team.access_default", names)
+          : !availability
+            ? t("team.access_unreported", names)
+            : reachesAnybody(availability)
+              ? t("team.access_body", names)
+              : t("team.access_nobody", names)}
+      </Hint>
+      {!isDefault && availability && reachesAnybody(availability) && (
+        <AvailabilityRows availability={availability} />
+      )}
+    </Stack>
+  );
+}
 
 /**
  * Puts an agent into the team of a lead. Asked every time and written only
@@ -38,6 +71,8 @@ import {
 export function CanvasTeamModal({
   lead: givenLead,
   member: givenMember,
+  move = false,
+  manyLeads,
   agents,
   teams,
   defaultSlug,
@@ -47,6 +82,13 @@ export function CanvasTeamModal({
 }: {
   lead?: string;
   member?: string;
+  /**
+   * „Change the lead“: the member leaves one of its leads for the new one.
+   * Without it the new lead is added and every other lead stays.
+   */
+  move?: boolean;
+  /** `false`: an older kernel, an agent has one lead and adding one moves it. */
+  manyLeads: boolean;
   agents: readonly OperatorAgentDto[];
   teams: readonly TeamRelation[];
   /** The instance's default agent; as a lead it cannot ask over the team. */
@@ -60,6 +102,7 @@ export function CanvasTeamModal({
   const tGlobal = useTranslations("global");
   const [leadSlug, setLeadSlug] = useState(givenLead);
   const [memberSlug, setMemberSlug] = useState(givenMember);
+  const [formerSlug, setFormerSlug] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,8 +111,21 @@ export function CanvasTeamModal({
   const lead = bySlug(leadSlug);
   const member = bySlug(memberSlug);
   const refusal = teamRefusal(lead, member, teams);
-  const formerLead = memberSlug ? leadOf(memberSlug, teams) : null;
+  const currentLeads = memberSlug ? leadsOf(memberSlug, teams) : [];
+  // Asked for, or forced by a kernel that knows one lead per agent.
+  const replaces = move || (!manyLeads && currentLeads.length > 0);
+  const formerLead = replaces
+    ? (currentLeads.find((slug) => slug === formerSlug) ??
+      currentLeads[0] ??
+      null)
+    : null;
   const moves = formerLead !== null && formerLead !== leadSlug;
+  const leadsAfter = leadSlug
+    ? [
+        ...currentLeads.filter((slug) => !moves || slug !== formerLead),
+        leadSlug,
+      ]
+    : [];
   const defaultLead = lead !== undefined && lead.slug === defaultSlug;
   // What the assignment hands on: whoever may use the lead reaches the member.
   const broad = lead?.availability
@@ -140,8 +196,10 @@ export function CanvasTeamModal({
       open
       width={520}
       onClose={busy ? undefined : onClose}
-      title={t("team.assign_title")}
-      description={t("team.assign_description")}
+      title={t(move ? "team.move_title" : "team.assign_title")}
+      description={t(
+        move ? "team.move_description" : "team.assign_description",
+      )}
       footer={
         <>
           <Button variant="ghost" disabled={busy} onClick={onClose}>
@@ -179,6 +237,19 @@ export function CanvasTeamModal({
             disabled={busy || givenMember !== undefined}
           />
         </Field>
+        {move && currentLeads.length > 1 && (
+          <Field label={t("team.former_lead")}>
+            <Select
+              value={formerLead ?? undefined}
+              onChange={setFormerSlug}
+              options={currentLeads.map((slug) => ({
+                value: slug,
+                label: bySlug(slug)?.name ?? slug,
+              }))}
+              disabled={busy}
+            />
+          </Field>
+        )}
         {refusal && (
           <InlineNotice tone="info" title={t(`team.refusal.${refusal}`)} />
         )}
@@ -196,19 +267,29 @@ export function CanvasTeamModal({
             </Stack>
           </InlineNotice>
         )}
-        {lead && member && !refusal && !defaultLead && lead.availability && (
+        {lead && member && !refusal && (
           <Stack gap={8}>
             <span className="text-13 font-medium text-ink">
               {t("team.access_title", { member: member.name })}
             </span>
-            {reachesAnybody(lead.availability) ? (
-              <>
-                <Hint>{t("team.access_body", names)}</Hint>
-                <AvailabilityRows availability={lead.availability} />
-              </>
-            ) : (
-              <Hint>{t("team.access_nobody", names)}</Hint>
-            )}
+            <Hint>
+              {t("team.leads_after", {
+                member: member.name,
+                count: leadsAfter.length,
+                leads: leadsAfter
+                  .map((slug) => bySlug(slug)?.name ?? slug)
+                  .join(", "),
+              })}
+            </Hint>
+            {leadsAfter.map((slug) => (
+              <LeadAccess
+                key={slug}
+                lead={bySlug(slug)}
+                slug={slug}
+                member={member.name}
+                isDefault={slug === defaultSlug}
+              />
+            ))}
           </Stack>
         )}
         {lead && member && !refusal && !defaultLead && broad && (
