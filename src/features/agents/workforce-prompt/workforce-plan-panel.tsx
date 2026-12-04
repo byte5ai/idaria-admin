@@ -153,6 +153,21 @@ function StepList({
       return t(`step.unavailable_${run.step.unavailable}`);
     }
     if (run.state === "skipped") return t("step.skipped");
+    // Said before the step runs: the kernel will ask for a confirmation.
+    const reach = run.step.confirmation;
+    if (reach && run.state === "pending") {
+      return t("step.reach_confirmation", {
+        leads: reach.leads.map(names.agent).join(", "),
+        members: reach.exposed
+          .map((entry) => names.agent(entry.member))
+          .join(", "),
+        systems: [
+          ...new Set(reach.exposed.flatMap((entry) => entry.capabilities)),
+        ]
+          .map(names.capability)
+          .join(", "),
+      });
+    }
     // What an identity step changes on an agent that exists.
     return run.step.changes?.length
       ? t("step.changes", {

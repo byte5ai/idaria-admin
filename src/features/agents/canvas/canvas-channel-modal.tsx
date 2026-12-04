@@ -20,6 +20,7 @@ import {
   getConfigRevisions,
   saveAvailability,
 } from "../detail/availability-logic";
+import { useBroadReachConfirm } from "../shared/broad-reach";
 import {
   channelAccess,
   type ChannelMeaning,
@@ -69,6 +70,7 @@ export function CanvasChannelModal({
   const missing = channelAccess(agent, channelType) === "missing";
   const [allowFirst, setAllowFirst] = useState(true);
   const [busy, setBusy] = useState(false);
+  const broadReach = useBroadReachConfirm();
   const [error, setError] = useState<string | null>(null);
   // ADR 0277: the availability write carries the revision it was read at.
   const revisions = useResource(
@@ -83,7 +85,12 @@ export function CanvasChannelModal({
     const next = agent.availability
       ? withChannel(agent.availability, channelType)
       : null;
-    if (next) await saveAvailability(agent.slug, next, revision);
+    if (!next) return;
+    // The kernel may ask what a lead for everyone opens through its team.
+    const saved = await broadReach.guard(agent.name, (confirm) =>
+      saveAvailability(agent.slug, next, revision, confirm).then(() => true),
+    );
+    if (!saved) throw new Error(t("channel.reach_declined"));
   }
 
   async function submit() {
@@ -141,6 +148,7 @@ export function CanvasChannelModal({
         </>
       }
     >
+      {broadReach.dialog}
       <Stack gap={16}>
         <RadioGroup
           aria-label={t("channel.title", { channel, agent: agent.name })}

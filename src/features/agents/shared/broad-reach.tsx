@@ -8,6 +8,7 @@ import { ConfirmDialog, Hint, Stack } from "@/components/ui";
 import {
   type BroadReachRefusal,
   broadReachRefusalOf,
+  isTeamReach,
 } from "./broad-reach-refusal";
 
 type Pending = {
@@ -27,11 +28,18 @@ export type BroadReachGuard = <T>(
  * `broad_reach_confirmation_required`; `guard` turns that refusal into a
  * level-2 confirmation and repeats the write with `confirm = true`.
  *
+ * The same confirmation covers a team (ADR 0384 in the core): where everyone
+ * may use a lead, everyone gets what its members deliver with their own
+ * rights. The dialog then names the members and the systems.
+ *
  * `guard(agentName, write)` runs `write(false)`. On the refusal it asks and
  * resolves with `write(true)`, or with `undefined` when the operator
  * declined. Every other error is rethrown unchanged. Render `dialog` once.
  */
-export function useBroadReachConfirm(): {
+export function useBroadReachConfirm(
+  /** The name of an agent the kernel names by slug; the slug otherwise. */
+  nameOf: (slug: string) => string = (slug) => slug,
+): {
   guard: BroadReachGuard;
   dialog: ReactElement;
 } {
@@ -65,11 +73,20 @@ export function useBroadReachConfirm(): {
     current?.answer(confirmed);
   };
 
-  const kind =
-    pending?.refusal.change === "default_agent" ? "default" : "grant";
+  const refusal = pending?.refusal;
+  const team = refusal !== undefined && isTeamReach(refusal);
+  const kind = team
+    ? (refusal?.change ?? "grant")
+    : refusal?.change === "default_agent"
+      ? "default"
+      : "grant";
   const values = {
     agent: pending?.agentName ?? "",
-    count: pending?.refusal.connectedSystems ?? 0,
+    count: refusal?.connectedSystems ?? 0,
+    leads: (refusal?.leads ?? []).map(nameOf).join(", "),
+    members: (refusal?.exposed ?? [])
+      .map((entry) => nameOf(entry.member))
+      .join(", "),
   };
 
   const dialog = (
@@ -79,9 +96,12 @@ export function useBroadReachConfirm(): {
       tone="warn"
       width={520}
       title={t(`confirm.${kind}_title`, values)}
-      confirmLabel={t(`confirm.${kind}_yes`)}
+      confirmLabel={t(team ? "confirm.team_yes" : `confirm.${kind}_yes`)}
       confirmVariant="primary"
-      acknowledgeLabel={t("confirm.acknowledge")}
+      acknowledgeLabel={t(
+        team ? "confirm.team_acknowledge" : "confirm.acknowledge",
+        values,
+      )}
       onConfirm={() => settle(true)}
       onCancel={() => settle(false)}
       onClose={() => settle(false)}
@@ -90,7 +110,24 @@ export function useBroadReachConfirm(): {
         <span className="text-14 leading-[1.5] text-text">
           {t(`confirm.${kind}_body`, values)}
         </span>
-        {pending && pending.refusal.systems.length > 0 && (
+        {team && refusal && (
+          // What exactly everyone would reach, member by member.
+          <ul className="m-0 flex list-none flex-col gap-4 p-0">
+            {refusal.exposed.map((entry) => (
+              <li key={entry.member} className="text-13 text-text">
+                {t("confirm.team_exposed", {
+                  member: nameOf(entry.member),
+                  what: (entry.systems.length > 0
+                    ? entry.systems
+                    : entry.grants
+                  ).join(", "),
+                })}
+              </li>
+            ))}
+          </ul>
+        )}
+        {team && <Hint>{t("confirm.team_hint", values)}</Hint>}
+        {!team && pending && pending.refusal.systems.length > 0 && (
           <Hint>
             {t("confirm.systems", {
               systems: pending.refusal.systems.join(", "),

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ApiError } from "@/lib/core/api";
 
-import { broadReachRefusalOf } from "./broad-reach-refusal";
+import { broadReachRefusalOf, isTeamReach } from "./broad-reach-refusal";
 
 const refusal = (body: Record<string, unknown>) =>
   new ApiError(
@@ -41,7 +41,53 @@ describe("broadReachRefusalOf", () => {
       change: "grant",
       connectedSystems: 2,
       systems: ["Odoo", "Jira"],
+      leads: [],
+      exposed: [],
     });
+  });
+
+  it("reads what a team opens to everyone, member by member", () => {
+    const read = broadReachRefusalOf(
+      refusal({
+        change: "team_member",
+        slug: "buchhalter",
+        lead: "geschaeftsfuehrung",
+        members: ["buchhalter"],
+        exposed: [
+          {
+            member: "buchhalter",
+            grants: ["plugin:@idaria/agent-odoo-accounting"],
+            systems: [{ key: "odoo", name: "Odoo" }],
+          },
+          { grants: ["x"] },
+        ],
+      }),
+    );
+    expect(read?.change).toBe("team_member");
+    expect(read?.leads).toEqual(["geschaeftsfuehrung"]);
+    expect(read?.exposed).toEqual([
+      {
+        member: "buchhalter",
+        grants: ["plugin:@idaria/agent-odoo-accounting"],
+        systems: ["Odoo"],
+      },
+    ]);
+    expect(read && isTeamReach(read)).toBe(true);
+  });
+
+  it("reads the leads of a grant to a team member", () => {
+    const read = broadReachRefusalOf(
+      refusal({
+        change: "member_grant",
+        slug: "buchhalter",
+        leads: ["geschaeftsfuehrung", "frieda"],
+        exposed: [{ member: "buchhalter", grants: ["plugin:p"], systems: [] }],
+      }),
+    );
+    expect(read?.leads).toEqual(["geschaeftsfuehrung", "frieda"]);
+    expect(read?.exposed[0]?.systems).toEqual([]);
+    const grant = broadReachRefusalOf(refusal({ change: "grant", slug: "m" }));
+    expect(grant && isTeamReach(grant)).toBe(false);
   });
 
   it("ignores every other error", () => {

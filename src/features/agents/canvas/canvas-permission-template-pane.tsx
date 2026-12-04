@@ -23,6 +23,7 @@ import {
   getConfigRevisions,
   saveAvailability,
 } from "../detail/availability-logic";
+import { useBroadReachConfirm } from "../shared/broad-reach";
 import { channelTypeLabel } from "./canvas-nodes";
 import {
   matchingTemplate,
@@ -96,6 +97,7 @@ export function CanvasPermissionTemplatePane({
   );
   const [template, setTemplate] = useState<TemplateId | null>(null);
   const [busy, setBusy] = useState(false);
+  const broadReach = useBroadReachConfirm();
   const [error, setError] = useState<string | null>(null);
   const [applied, setApplied] = useState<TemplateId | null>(null);
 
@@ -124,9 +126,19 @@ export function CanvasPermissionTemplatePane({
     const writes = writesOf(plan);
     const revision =
       revisions.data?.["availability"] ?? (revisions.data ? 0 : undefined);
-    const failed = await (async () => {
+    const outcome = await (async () => {
       if (writes.availability) {
-        await saveAvailability(agent.slug, plan.next.availability, revision);
+        // A lead for everyone opens what its team delivers: the kernel asks
+        // first, and declining writes none of the template.
+        const saved = await broadReach.guard(agent.name, (confirm) =>
+          saveAvailability(
+            agent.slug,
+            plan.next.availability,
+            revision,
+            confirm,
+          ).then(() => true),
+        );
+        if (!saved) return "declined" as const;
       }
       if (writes.switches) {
         await setConsultationSwitches(agent.slug, {
@@ -134,12 +146,16 @@ export function CanvasPermissionTemplatePane({
           mayConsult: plan.next.mayConsult,
         });
       }
-    })()
-      .then(() => false)
-      .catch((cause: unknown) => {
-        setError(errorText(cause));
-        return true;
-      });
+      return "saved" as const;
+    })().catch((cause: unknown) => {
+      setError(errorText(cause));
+      return "failed" as const;
+    });
+    if (outcome === "declined") {
+      setBusy(false);
+      return;
+    }
+    const failed = outcome === "failed";
     await Promise.all([onApplied(), consultation.reload(), revisions.reload()]);
     if (!failed) {
       setApplied(chosen);
@@ -150,6 +166,7 @@ export function CanvasPermissionTemplatePane({
 
   return (
     <Stack gap={12}>
+      {broadReach.dialog}
       <div className="flex flex-wrap items-center gap-12">
         <span className="text-13 font-medium text-ink">
           {t("template.title")}

@@ -13,7 +13,17 @@
     "default_body": "{agent} reaches all {count} connected systems. As the default it answers messages addressed to no one, so everyone who writes without naming an agent reaches every one of these systems. The change is recorded in the audit log.",
     "default_yes": "Make it the default",
     "acknowledge": "I understand that this agent then reaches every connected system.",
-    "systems": "Affected: {systems}"
+    "systems": "Affected: {systems}",
+    "team_member_title": "Make {members} reachable by everyone through {leads}?",
+    "team_member_body": "Everyone may use {leads}. With this assignment every person also gets answers from {members} through {leads}, with its own access. {leads} itself gets no access to these systems.",
+    "lead_available_to_everyone_title": "Make {leads} available to everyone?",
+    "lead_available_to_everyone_body": "Once everyone may use {leads}, every person also gets answers from {members} through {leads}, with their own access.",
+    "member_grant_title": "Make this access reachable by everyone through {leads}?",
+    "member_grant_body": "{members} belongs to the team of {leads}, and everyone may use {leads}. What you give {members} here is then reached by every person through {leads}.",
+    "team_exposed": "{member}: {what}",
+    "team_hint": "If this should not hold for everyone, first narrow who may use {leads}. The change is recorded in the audit log.",
+    "team_yes": "Make reachable by everyone",
+    "team_acknowledge": "I understand that every person then reaches these systems through {leads}."
   },
   "declined_rest": "Access to every connected system was not confirmed, so the remaining tools were not granted."
 }
