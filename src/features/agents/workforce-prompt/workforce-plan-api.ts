@@ -1,0 +1,187 @@
+import { callJson } from "@/lib/core/agents";
+
+/** The persona block of the identity route: sliders 0–100 and free notes. */
+export type WorkforcePersona = {
+  template?: string;
+  axes?: Record<string, number>;
+  custom_notes?: string;
+};
+
+export type WorkforcePlanAgent = {
+  slug: string;
+  name: string;
+  role?: string;
+  description?: string;
+  instructions?: string;
+  language?: string;
+  area?: string;
+  persona?: WorkforcePersona;
+  capabilities: string[];
+  /** The agent template of a capability plugin this entry started from. */
+  template?: { capability: string; id: string };
+  /**
+   * For an agent that exists: the identity fields the operator confirmed to
+   * overwrite. Absent means none.
+   */
+  confirmed_changes?: string[];
+  /** The request asks to replace the persona's free note; its own proposal (`persona_notes`). */
+  replace_persona_notes?: boolean;
+  available_to_everyone: boolean;
+};
+
+export type WorkforceOpenPoint = {
+  agent?: string;
+  kind:
+    | "capability_not_installed"
+    | "capability_unavailable"
+    | "unsupported"
+    | "question";
+  text: string;
+};
+
+/** A workforce plan as the kernel defines it (ADR-0385 in the core). */
+export type WorkforcePlan = {
+  version: 1;
+  summary: string;
+  agents: WorkforcePlanAgent[];
+  teams: { lead: string; members: string[] }[];
+  consultations: {
+    from: string;
+    to: string;
+    /** What the consulted agent may pass on; only the operator raises it. */
+    disclosure: WorkforceDisclosure;
+  }[];
+  open_points: WorkforceOpenPoint[];
+};
+
+export const WORKFORCE_DISCLOSURES = [
+  "none",
+  "existence",
+  "aggregate",
+  "redacted",
+  "full",
+] as const;
+export type WorkforceDisclosure = (typeof WORKFORCE_DISCLOSURES)[number];
+
+export type WorkforceIssue = {
+  severity: "error" | "warning";
+  code: string;
+  path: string;
+  message: string;
+};
+
+export type WorkforceStepKind =
+  | "agent.create"
+  | "agent.identity"
+  | "agent.area"
+  | "agent.capability"
+  | "consultation.switch"
+  | "consultation.grant"
+  | "team.member"
+  | "agent.availability";
+
+export type WorkforceStep = {
+  id: string;
+  kind: WorkforceStepKind;
+  agent: string;
+  subject?: string;
+  /** `null`: this instance cannot run the step. */
+  request: {
+    method: "POST" | "PUT" | "PATCH";
+    path: string;
+    body: Record<string, unknown>;
+  } | null;
+  /** `system_not_installed`: the grant waits until the system is connected. */
+  unavailable?: "team_relation" | "system_not_installed";
+  /** An identity step of an existing agent: the fields it changes. */
+  changes?: string[];
+};
+
+/** What the preview says about a capability the plan names. */
+export type WorkforceCapability = {
+  id: string;
+  name: string;
+  kind: string;
+  writes: boolean;
+  unavailable: boolean;
+  /**
+   * How far the system is connected (`not_installed`, `config_required`,
+   * `connection_failed`, `awaiting_llm`, `errored`, `ready`). Absent on a
+   * kernel that does not tell.
+   */
+  state?: string;
+  /**
+   * The packages this one works through that are not ready. They are
+   * connected on the instance, never granted to an agent for it.
+   */
+  requires?: { id: string; name: string; state: string }[];
+  /** The plugin's agent templates, by name. */
+  templates?: { id: string; name: string }[];
+};
+
+/** A stored identity value of an existing agent the plan would replace. */
+export type WorkforceProposal = {
+  agent: string;
+  field: string;
+  before: unknown;
+  after: unknown;
+  confirmed: boolean;
+};
+
+export type WorkforcePlanResult = {
+  plan: WorkforcePlan | null;
+  issues: WorkforceIssue[];
+  steps: WorkforceStep[];
+  capabilities?: WorkforceCapability[];
+  /** A team lets the lead ask its direct members with their own access (ADR-0387 in the core). */
+  team_consultation?: boolean;
+  /** An agent may be a member of several teams on this instance. */
+  team_multiple_leads?: boolean;
+  /** What the plan would overwrite on agents that exist; absent on an older kernel. */
+  proposals?: WorkforceProposal[];
+};
+
+/** A model writes a plan from the prompt; `plan` is the draft a follow-up changes. */
+export function generateWorkforcePlan(
+  prompt: string,
+  plan?: WorkforcePlan,
+): Promise<WorkforcePlanResult> {
+  return callJson<WorkforcePlanResult>("/v1/operator/workforce/plan", {
+    method: "POST",
+    body: JSON.stringify({ prompt, ...(plan ? { plan } : {}) }),
+  });
+}
+
+/** Check a plan against the instance and list the steps still missing. No model. */
+export function compileWorkforcePlan(
+  plan: WorkforcePlan,
+): Promise<WorkforcePlanResult> {
+  return callJson<WorkforcePlanResult>("/v1/operator/workforce/plan/compile", {
+    method: "POST",
+    body: JSON.stringify({ plan }),
+  });
+}
+
+/** Steps name kernel paths (`/api/v1/…`); `callJson` adds the `/api` itself. */
+export function stepPath(path: string): string {
+  return path.startsWith("/api/") ? path.slice("/api".length) : path;
+}
+
+/**
+ * Make the call of one step. `confirmBroadReach` repeats a grant the kernel
+ * refused until the operator confirmed it (`useBroadReachConfirm`).
+ */
+export function runWorkforceStep(
+  step: WorkforceStep,
+  confirmBroadReach = false,
+): Promise<unknown> {
+  if (!step.request) return Promise.reject(new Error("step_unavailable"));
+  const body =
+    confirmBroadReach && step.kind === "agent.capability"
+      ? { ...step.request.body, confirmBroadReach: true }
+      : step.request.body;
+  return callJson<unknown>(stepPath(step.request.path), {
+    method: step.request.method,
+    body: JSON.stringify(body),
+  });
+}

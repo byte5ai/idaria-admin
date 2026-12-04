@@ -8,6 +8,7 @@ import {
   setChannelBinding,
 } from "@/lib/core/channels";
 
+import { ConnectSystemModal } from "../connect-system/connect-system-modal";
 import { CreateAgentModal } from "../list/create-agent-modal";
 import { knownAreas } from "./canvas-api";
 import { type BindPrefill, CanvasBindModal } from "./canvas-bind-modal";
@@ -58,6 +59,8 @@ export type CanvasDialog =
       to: string;
       askRefusal: ConnectionRefusal | null;
     }
+  /** Install, set up or review a system; `agents` names who gets it in a plan. */
+  | { kind: "connect"; pluginId: string; agents?: string[] }
   | null;
 
 /** What a dialog just created, with the way to it. */
@@ -83,6 +86,8 @@ export type CanvasDialogActions = {
   reloadConsultations: () => void;
   /** Opens the form of a new consultation grant between two agents. */
   consult: (from: string, to: string) => void;
+  /** A system was installed or its setup saved. */
+  systemChanged: () => void;
 };
 
 /** Every dialog the canvas opens, one at a time. */
@@ -277,6 +282,15 @@ export function CanvasDialogHost({
           defaultSlug={defaultAgentSlug(graph)}
           errorText={errorText}
           onSaved={actions.reloadAll}
+          onClose={() => actions.close()}
+        />
+      )}
+      {dialog?.kind === "connect" && (
+        <ConnectSystemModal
+          key={dialog.pluginId}
+          pluginId={dialog.pluginId}
+          agents={dialog.agents}
+          onChanged={actions.systemChanged}
           onClose={() => actions.close()}
         />
       )}

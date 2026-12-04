@@ -15,12 +15,16 @@ import {
   Status,
   TextLink,
 } from "@/components/ui";
-import type { OperatorAgentDto } from "@/lib/core/agents";
+import type {
+  OperatorAgentDto,
+  PluginCatalogEntryDto,
+} from "@/lib/core/agents";
 import type { ConsultationGrantDto } from "@/lib/core/consultation";
 import { useResource } from "@/lib/use-resource";
 
 import { effectiveLevel } from "../detail/consultation-logic";
 import { ConsultationReach } from "../detail/consultation-reach";
+import { PluginDependencyStatus } from "../detail/plugin-dependency-lines";
 import { AgentReachSummary } from "../shared/agent-reach";
 import type { CanvasIdentity } from "./canvas-api";
 import { AgentAvailabilitySummary } from "./canvas-availability-view";
@@ -68,6 +72,8 @@ export type InspectorActions = {
   /** Opens the dialog that puts an agent into a team. */
   team: (ends: { lead?: string; member?: string; move?: boolean }) => void;
   removeFromTeam: (lead: string, member: string) => Promise<unknown>;
+  /** The wizard that installs, sets up and reviews a system. */
+  connect: (pluginId: string) => void;
 };
 
 type Lookup = {
@@ -76,6 +82,8 @@ type Lookup = {
   consultations: readonly ConsultationGrantDto[];
   teams: readonly TeamRelation[];
   identities: ReadonlyMap<string, CanvasIdentity>;
+  /** The assignment catalogue: what a package depends on. */
+  catalog: readonly PluginCatalogEntryDto[];
 };
 
 const agentHref = (slug: string, tab?: string) =>
@@ -620,10 +628,12 @@ function AgentDetails({
 function SystemDetails({
   data,
   holders,
+  catalog,
   actions,
 }: {
   data: SystemData;
   holders: string[];
+  catalog: readonly PluginCatalogEntryDto[];
   actions: InspectorActions;
 }) {
   const t = useTranslations("agent_canvas");
@@ -659,6 +669,14 @@ function SystemDetails({
           ))}
         </Stack>
       )}
+      {!isServer && !data.missing && (
+        // What the package works through, and whether that is connected.
+        <PluginDependencyStatus
+          pluginId={data.ref}
+          catalog={catalog}
+          onConnect={actions.connect}
+        />
+      )}
       {data.missing && <Hint>{t("inspector.package_missing")}</Hint>}
       {isServer && <Hint>{t("inspector.mcp_hint")}</Hint>}
       <LinkActions>
@@ -672,6 +690,11 @@ function SystemDetails({
             }
           >
             {t("inspector.add_holder")}
+          </TextLink>
+        )}
+        {!isServer && (
+          <TextLink icon="key" onClick={() => actions.connect(data.ref)}>
+            {t("inspector.connect_system")}
           </TextLink>
         )}
         <TextLink
@@ -963,5 +986,12 @@ export function CanvasInspector({
           ),
     )
     .map((agent) => agent.name);
-  return <SystemDetails data={node.data} holders={holders} actions={actions} />;
+  return (
+    <SystemDetails
+      data={node.data}
+      holders={holders}
+      catalog={lookup.catalog}
+      actions={actions}
+    />
+  );
 }

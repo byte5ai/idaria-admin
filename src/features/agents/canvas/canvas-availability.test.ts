@@ -4,6 +4,7 @@ import {
   availabilityStanding,
   broadAvailability,
   leadReach,
+  reachTotal,
 } from "./canvas-availability";
 import type { AgentAccess } from "./canvas-model";
 
@@ -107,5 +108,38 @@ describe("broadAvailability", () => {
   it("is quiet where nobody is reached at all", () => {
     expect(broadAvailability(availability(false, null))).toBeNull();
     expect(broadAvailability(availability(true, []))).toBeNull();
+  });
+});
+
+describe("reachTotal", () => {
+  const way = (
+    everyone: boolean,
+    principals: string[],
+    channels: string[] | null = null,
+  ) => ({ everyone, principals, channels });
+
+  it("names every person and role once, over all ways", () => {
+    expect(
+      reachTotal([
+        way(false, ["user:a", "role:x"]),
+        way(false, ["user:b", "user:a"], ["teams"]),
+      ]),
+    ).toEqual({ everyone: false, principals: ["user:a", "role:x", "user:b"] });
+  });
+
+  it("says everyone as soon as one way is open to all", () => {
+    expect(reachTotal([way(false, ["user:a"]), way(true, [])]).everyone).toBe(
+      true,
+    );
+  });
+
+  it("adds nothing for a way that reaches nobody", () => {
+    expect(
+      reachTotal([
+        way(false, []),
+        way(true, [], []),
+        way(false, ["user:a"], []),
+      ]),
+    ).toEqual({ everyone: false, principals: [] });
   });
 });

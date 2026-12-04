@@ -32,7 +32,7 @@ import {
   crossTeamPath,
   treePath,
 } from "./canvas-peer-path";
-import { CanvasViewAids } from "./canvas-view-aids";
+import { CanvasViewAids, CanvasZoomBar } from "./canvas-view-aids";
 
 export type CanvasEdge = Edge<CanvasEdgeData, "link">;
 
@@ -337,33 +337,39 @@ export function AgentCanvas({
           : undefined
       }
       className={cn(
-        "relative box-content h-[calc(100vh-320px)] overflow-hidden rounded-panel border border-line bg-ground [background-image:radial-gradient(var(--line)_1px,_transparent_1px)] [background-size:20px_20px]",
+        "relative box-content flex h-[calc(100vh-320px)] flex-col overflow-hidden rounded-panel border border-line bg-ground [background-image:radial-gradient(var(--line)_1px,_transparent_1px)] [background-size:20px_20px]",
         reserve > 0 ? "min-h-280" : "min-h-520",
       )}
     >
-      <ReactFlow<CanvasNode, CanvasEdge>
-        nodeTypes={ALL_NODE_TYPES}
-        edgeTypes={EDGE_TYPES}
-        proOptions={{ hideAttribution: true }}
-        // xyflow 13 follows the OS colour scheme by default and would paint
-        // its dark background over ours; the app themes the canvas itself.
-        forceColorMode="light"
-        minZoom={0.3}
-        maxZoom={1.5}
-        deleteKeyCode={null}
-        zoomOnDoubleClick={false}
-        // The wheel scrolls a chart longer than the view; pinch or
-        // ⌘/Ctrl + wheel zooms.
-        panOnScroll
-        multiSelectionKeyCode={null}
-        selectionKeyCode={null}
-        fitView
-        fitViewOptions={{ padding: FIT_VIEW_PADDING, maxZoom: 1 }}
-        {...props}
-      >
-        {props.children}
+      <div className="min-h-0 flex-1">
+        <ReactFlow<CanvasNode, CanvasEdge>
+          nodeTypes={ALL_NODE_TYPES}
+          edgeTypes={EDGE_TYPES}
+          proOptions={{ hideAttribution: true }}
+          // xyflow 13 follows the OS colour scheme by default and would paint
+          // its dark background over ours; the app themes the canvas itself.
+          forceColorMode="light"
+          minZoom={0.3}
+          maxZoom={1.5}
+          deleteKeyCode={null}
+          zoomOnDoubleClick={false}
+          // The wheel scrolls a chart longer than the view; pinch or
+          // ⌘/Ctrl + wheel zooms.
+          panOnScroll
+          multiSelectionKeyCode={null}
+          selectionKeyCode={null}
+          fitView
+          fitViewOptions={{ padding: FIT_VIEW_PADDING, maxZoom: 1 }}
+          {...props}
+        >
+          {props.children}
+        </ReactFlow>
+      </div>
+      <div className="flex h-36 shrink-0 items-center border-t border-line bg-surface px-8">
+        <CanvasZoomBar />
+        <span className="flex-1" />
         <CanvasViewAids />
-      </ReactFlow>
+      </div>
     </div>
   );
 }

@@ -81,3 +81,28 @@ export function broadAvailability(
   }
   return allChannels ? "all_channels" : null;
 }
+
+/** Everyone who reaches an agent, over all the ways there are to it. */
+export type ReachTotal = {
+  /** One way is open to everyone. */
+  everyone: boolean;
+  /** People and roles named on any way, each once, in the order met. */
+  principals: string[];
+};
+
+/**
+ * The sum over the ways to an agent: its own availability and that of every
+ * lead that passes questions on. A way that reaches nobody adds nothing.
+ * Channels are not summed: they hold per way, not per person.
+ */
+export function reachTotal(ways: readonly AgentAvailability[]): ReachTotal {
+  const open = ways.filter(
+    (way) =>
+      (way.everyone || way.principals.length > 0) &&
+      (way.channels === null || way.channels.length > 0),
+  );
+  return {
+    everyone: open.some((way) => way.everyone),
+    principals: [...new Set(open.flatMap((way) => way.principals))],
+  };
+}

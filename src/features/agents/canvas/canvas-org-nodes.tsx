@@ -93,10 +93,17 @@ function PersonNodeView({ id, data, selected }: NodeProps<AgentNode>) {
     busyAgents,
     focus,
     identities,
+    drafts,
   } = useContext(CanvasViewContext);
+  const tw = useTranslations("agent_workforce");
+  // A workforce plan's agent: drawn like a colleague, marked as not written.
+  const draft = drafts?.get(data.slug);
   const identity = identities.get(data.slug);
   const place = data.facilitator ? t("node.facilitator") : data.area;
   const ring = cn(HANDLE, CATEGORY.agent.ring);
+  const label = place
+    ? to("person.label", { name: data.name, place })
+    : data.name;
   return (
     <>
       <Handle
@@ -118,13 +125,17 @@ function PersonNodeView({ id, data, selected }: NodeProps<AgentNode>) {
         place={place}
         pictureUrl={identity?.avatarUrl ?? null}
         accentColor={identity?.accentColor}
-        label={
-          place ? to("person.label", { name: data.name, place }) : data.name
-        }
+        // A draft's name says whether the agent is new or an existing one changes.
+        label={draft ? tw(`card.draft_name_${draft}`, { label }) : label}
         selected={selected || focus === data.slug}
         dimmed={!data.enabled}
+        variant={draft ? "draft" : "agent"}
         state={
-          busyAgents.has(data.slug) ? (
+          draft ? (
+            <Status tone={draft === "new" ? "ok" : "neutral"} size={12}>
+              {tw(`card.draft_${draft}`)}
+            </Status>
+          ) : busyAgents.has(data.slug) ? (
             <span className="animate-halo font-medium text-ink">
               {t("node.working")}
             </span>
@@ -134,26 +145,29 @@ function PersonNodeView({ id, data, selected }: NodeProps<AgentNode>) {
             </Status>
           ) : null
         }
+        // An agent the plan has not written yet has nothing to open.
         actions={
-          <>
-            <CardAction
-              icon="key"
-              label={to("permissions.open")}
-              onClick={() => openPermissions(data.slug)}
-            />
-            {data.enabled && !data.facilitator && (
+          draft === "new" ? undefined : (
+            <>
               <CardAction
-                icon="play"
-                label={t("node.test_chat")}
-                onClick={() => testChat(data.slug)}
+                icon="key"
+                label={to("permissions.open")}
+                onClick={() => openPermissions(data.slug)}
               />
-            )}
-            <CardAction
-              icon="dots"
-              label={t("node.settings")}
-              onClick={() => openSettings(id)}
-            />
-          </>
+              {data.enabled && !data.facilitator && (
+                <CardAction
+                  icon="play"
+                  label={t("node.test_chat")}
+                  onClick={() => testChat(data.slug)}
+                />
+              )}
+              <CardAction
+                icon="dots"
+                label={t("node.settings")}
+                onClick={() => openSettings(id)}
+              />
+            </>
+          )
         }
       />
       <Handle

@@ -124,7 +124,8 @@
     "add_binding": "Bind a conversation",
     "add_grant": "Grant a system",
     "add_consultation": "Allow a consultation",
-    "add_holder": "Grant to an agent"
+    "add_holder": "Grant to an agent",
+    "connect_system": "Connect system"
   },
   "button": {
     "reload": "Reload",

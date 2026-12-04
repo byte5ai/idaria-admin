@@ -1,0 +1,175 @@
+{
+  "modal": {
+    "title": "Belegschaft aus Prompt",
+    "description": "Beschreibe, welche Agenten du brauchst, was sie können und wie sie zusammenarbeiten. Daraus entsteht ein Plan. Geschrieben wird erst nach deiner Bestätigung."
+  },
+  "open": {
+    "button": "Belegschaft aus Prompt"
+  },
+  "prompt": {
+    "label": "Was soll entstehen?",
+    "placeholder": "Ich hätte gerne einen Agenten der Geschäftsführung. Der hat als Team einen Buchhalter und einen HR-Mitarbeiter. Beide haben Zugriff auf Odoo.",
+    "hint": "Rollen, Systeme und Beziehungen in eigenen Worten. Systeme, die noch nicht verbunden sind, verbindest du danach Schritt für Schritt.",
+    "follow_up_label": "Plan ändern",
+    "follow_up_placeholder": "Gib dem Buchhalter auch Confluence.",
+    "follow_up_hint": "Eine Änderung in Worten. Der bestehende Plan bleibt, wo du nichts dazu sagst.",
+    "safety": "Neue Agenten sind für niemanden verfügbar, bis du es einschaltest. Der Plan gewährt nichts über das hinaus, was er zeigt."
+  },
+  "thinking": {
+    "label": "idaria schreibt den Plan"
+  },
+  "button": {
+    "generate": "Plan erstellen",
+    "change_plan": "Plan ändern",
+    "apply": "{count, plural, =0 {Nichts anzuwenden} one {# Schritt anwenden} other {# Schritte anwenden}}",
+    "cancel": "Abbrechen",
+    "done": "Fertig",
+    "resume": "Fehlende Schritte prüfen",
+    "discard": "Plan verwerfen"
+  },
+  "card": {
+    "new": "neu",
+    "changed": "ändert sich",
+    "proposal": "Vorschlag",
+    "remove": "{name} aus dem Plan nehmen",
+    "capabilities": "Fähigkeiten",
+    "capabilities_none": "Keine. Der Agent arbeitet mit den Basis-Modulen.",
+    "remove_capability": "{capability} nicht gewähren",
+    "available_label": "Für alle verfügbar",
+    "available_on": "Jeder in der Instanz kann diesen Agenten ansprechen.",
+    "available_off": "Für niemanden verfügbar, bis du es einschaltest.",
+    "edit": "Name, Rolle und Anweisungen",
+    "name": "Name",
+    "role": "Rolle",
+    "instructions": "Anweisungen",
+    "instructions_hint": "Der Anfang des Systemprompts: Rolle und Arbeitsweise.",
+    "writes": "schreibt",
+    "draft_new": "Entwurf · neu",
+    "draft_changed": "Entwurf · ändert sich",
+    "draft_name_new": "{label}, neu",
+    "draft_name_changed": "{label}, ändert sich",
+    "available_keep": "Bleibt, wie es heute ist, solange du es hier nicht einschaltest.",
+    "template": "Ausgangspunkt: Vorlage {template}"
+  },
+  "preview": {
+    "relations": "Beziehungen",
+    "team": "{lead} leitet das Team: {members}",
+    "several_leads": "{member} hat mehrere Leitungen ({leads}) und ist über jede davon erreichbar: Wer eine dieser Leitungen nutzen darf, bekommt auch Antworten von {member}.",
+    "consultation": "{from} darf {to} befragen",
+    "remove_consultation": "Konsultation aus dem Plan nehmen",
+    "relations_hint": "Ein Team gibt kein Weisungsrecht. Jeder Agent antwortet als er selbst. Befragen darf nur, wer hier steht.",
+    "steps": "{count, plural, =0 {Keine Schritte} one {# Schritt} other {# Schritte}}",
+    "steps_none": "Alles aus diesem Plan gilt bereits.",
+    "steps_blocked": "Solange der Plan Fehler hat, gibt es keine Schritte.",
+    "errors_title": "Der Plan lässt sich so nicht anwenden",
+    "warnings_title": "Hinweise",
+    "open_points_title": "Offen geblieben",
+    "disclosure_label": "Was {to} weitergeben darf",
+    "relations_hint_team": "Ein Team gibt kein Weisungsrecht. Jeder Agent antwortet als er selbst. Die Leitung fragt ihre Mitglieder ohne weitere Freigabe; Mitglieder müssen dafür niemandem direkt verfügbar sein. Mach die Leitung verfügbar, wenn Menschen das Team erreichen sollen."
+  },
+  "step": {
+    "agent_create": "{agent} anlegen",
+    "agent_identity": "Rolle und Persönlichkeit von {agent} setzen",
+    "agent_area": "Bereich von {agent} setzen",
+    "agent_capability": "{agent} erhält {subject}",
+    "consultation_switch": "Konsultation für {agent} einschalten",
+    "consultation_grant": "{agent} darf {subject} befragen",
+    "team_member": "{subject} kommt ins Team von {agent}",
+    "agent_availability": "{agent} für alle verfügbar machen",
+    "skipped": "übersprungen",
+    "unavailable_team_relation": "Auf dieser Instanz gibt es noch keine Team-Beziehung. Der Schritt wird übersprungen.",
+    "declined": "Nicht bestätigt.",
+    "changes": "ändert: {fields}",
+    "unavailable_system_not_installed": "Wartet, bis das System verbunden ist."
+  },
+  "result": {
+    "applied": "{count, plural, one {# Schritt angewendet} other {# Schritte angewendet}}",
+    "skipped": "{count, plural, one {# Schritt nicht ausgeführt} other {# Schritte nicht ausgeführt}}",
+    "failed": "{count, plural, one {# Schritt fehlgeschlagen} other {# Schritte fehlgeschlagen}}",
+    "note_ok": "Jeder Schritt ist eine normale Einstellung und lässt sich im Canvas einzeln zurücknehmen.",
+    "note_failed": "Was angewendet wurde, bleibt bestehen. Prüfe die fehlenden Schritte und wende sie erneut an.",
+    "open_systems_title": "Noch nicht verbunden",
+    "open_systems_body": "{systems}: nicht installiert, deshalb hat kein Agent dieses System erhalten. Der Wunsch steht nur in diesem Plan. Verbinde das System jetzt und prüfe die fehlenden Schritte, oder gewähre es später von Hand; nach „Fertig“ merkt sich die Instanz ihn nicht."
+  },
+  "issue": {
+    "unknown_capability": "Eine Fähigkeit im Plan gibt es weder auf dieser Instanz noch in ihrem Store.",
+    "capability_unavailable": "Eine gewährte Fähigkeit ist installiert, aber gerade nicht aktiv.",
+    "slug_reserved": "Ein Kürzel im Plan ist reserviert.",
+    "slug_twice": "Ein Kürzel steht zweimal im Plan.",
+    "archetype": "Der Plan nennt einen Agenten, der kein Standard-Agent ist.",
+    "no_instructions": "Ein neuer Agent hat keine Anweisungen und würde ohne Rolle antworten.",
+    "default_agent_base_only": "Der Standard-Ansprechpartner hält nur die Basis-Module und kann keine Fähigkeiten bekommen.",
+    "unknown_agent": "Eine Beziehung nennt einen Agenten, den es weder im Plan noch auf der Instanz gibt.",
+    "team_self": "Ein Agent kann nicht Mitglied seines eigenen Teams sein.",
+    "team_two_leads": "Ein Agent hätte zwei Leitungen.",
+    "team_cycle": "Die Teams bilden einen Kreis.",
+    "team_relation_unavailable": "Auf dieser Instanz gibt es noch keine Team-Beziehung. Die Team-Schritte stehen in der Liste, laufen aber nicht.",
+    "consult_self": "Ein Agent kann sich nicht selbst befragen.",
+    "consult_needs_availability": "Befragt wird ein Agent nur für Personen, denen er verfügbar ist. Solange ein Mitglied für niemanden verfügbar ist, kann die Leitung es in keinem Gespräch befragen.",
+    "empty": "Der Plan ändert nichts.",
+    "area": "Ein Bereich im Plan ist ungültig.",
+    "schema": "Der Plan hat nicht die erwartete Form.",
+    "consult_no_shared_capability": "Ein befragter Agent nutzt nur Systeme, die beide Agenten halten. Hält die Leitung keines der Systeme ihres Mitglieds, antwortet das Mitglied ohne Systemzugriff.",
+    "consult_discloses_nothing": "Eine Konsultation gibt nichts weiter, bis du ihre Stufe anhebst.",
+    "rename_ignored": "Ein Plan benennt bestehende Agenten nicht um.",
+    "capability_not_installed": "Ein System im Plan ist noch nicht installiert. Seine Freigabe wartet, bis du es verbunden hast.",
+    "capability_not_connected": "Ein System im Plan ist installiert, aber noch nicht verbunden. Die Agenten erhalten es, können es aber erst nutzen, wenn die Verbindung steht.",
+    "consult_covered_by_team": "Die Leitung darf ihr Mitglied schon über das Team fragen. Dafür wird keine eigene Freigabe geschrieben.",
+    "team_lead_is_default_agent": "Die Leitung ist der Standardagent der Instanz. Er kann seine Mitglieder nicht über das Team fragen; das Team wirkt nur im Organigramm und bei der Mit-Einladung in Kanäle.",
+    "capability_requires_system": "Diese Fähigkeit arbeitet über ein anderes Paket der Instanz, das noch nicht verbunden ist. Verbinde es unter „Systeme“; dem Agenten wird es nicht zugewiesen.",
+    "text_names_agents": "Dieser Text nennt andere Agenten. Wer zu welchem Team gehört, ändert sich, ohne dass der Text sich ändert; der Agent erfährt sein Team bei jeder Anfrage vom System. Beschreib hier nur Rolle und Arbeitsweise."
+  },
+  "error": {
+    "workforce": {
+      "model_unavailable": "Für diese Instanz ist kein Modellzugang eingerichtet. Richte ihn unter System, LLM-Zugang ein.",
+      "malformed": "Das Modell hat keinen lesbaren Plan geliefert. Versuche es erneut oder formuliere anders.",
+      "model_failed": "Der Modellaufruf ist fehlgeschlagen. Versuche es erneut.",
+      "unavailable": "Die Agentenlaufzeit ist nicht bereit.",
+      "invalid_plan": "Der Entwurf hat nicht die erwartete Form.",
+      "invalid_body": "Die Anfrage hatte nicht die erwartete Form. Lade die Seite neu und versuche es erneut.",
+      "internal_error": "Der Plan konnte wegen eines internen Fehlers nicht erstellt werden. Versuche es erneut; bleibt es so, melde ein Problem."
+    },
+    "slug_taken": "Dieses Kürzel ist bereits vergeben.",
+    "unknown": "Nicht ausgeführt: {detail}",
+    "not_found": "Diese Instanz kann noch keine Belegschaft aus einem Prompt planen. Nach einem Update von idaria steht das hier bereit."
+  },
+  "panel": {
+    "title": "Belegschaftsplan",
+    "select_hint": "Wähle im Organigramm einen Agenten des Plans, um ihn zu ändern."
+  },
+  "disclosure": {
+    "none": "gibt nichts weiter",
+    "existence": "sagt nur, ob es etwas gibt",
+    "aggregate": "gibt Summen und Zählungen weiter",
+    "redacted": "gibt geschwärzt weiter",
+    "full": "gibt vollständig weiter"
+  },
+  "field": {
+    "display_name": "Name",
+    "short_description": "Rolle",
+    "long_description": "Beschreibung",
+    "instructions": "Anweisungen",
+    "language": "Sprache",
+    "persona": "Persönlichkeit",
+    "persona_notes": "Notiz der Persönlichkeit (ersetzt die bisherige)"
+  },
+  "systems": {
+    "title": "Systeme verbinden",
+    "stage_connected": "verbunden",
+    "stage_setup": "nicht verbunden",
+    "stage_install": "nicht installiert",
+    "for": "für {agents}",
+    "required_by": "Wird von {systems} gebraucht. Es wird keinem Agenten zugewiesen, muss aber auf der Instanz verbunden sein.",
+    "connect": "Verbinden",
+    "review": "Ansehen",
+    "hint": "Du kannst den Plan auch anwenden, bevor alle Systeme verbunden sind. Die Agenten entstehen dann ohne dieses System, und du verbindest es später von hier oder am System im Canvas."
+  },
+  "proposals": {
+    "title": "Bestehendes überschreiben",
+    "hint": "Dieser Agent existiert schon. Der Plan schlägt Änderungen vor, schreibt aber nur, was du hier anhakst. Alles andere bleibt, wie es ist.",
+    "overwrite": "{field} überschreiben",
+    "before": "Heute",
+    "after": "Neu",
+    "empty": "(leer)"
+  }
+}

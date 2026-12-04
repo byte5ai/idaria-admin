@@ -52,6 +52,14 @@ import { ConsultationGrantForm } from "../detail/consultation-grant-form";
 import { grantTargets } from "../detail/consultation-logic";
 import { useBroadReachConfirm } from "../shared/broad-reach";
 import { useErrorText } from "../shared/use-error-text";
+import { useWorkforcePlan } from "../workforce-prompt/use-workforce-plan";
+import {
+  overlayAgents,
+  overlayConsultations,
+  overlayIdentities,
+} from "../workforce-prompt/workforce-plan-overlay";
+import { WorkforcePlanPanel } from "../workforce-prompt/workforce-plan-panel";
+import { WorkforcePromptModal } from "../workforce-prompt/workforce-prompt-modal";
 import {
   activeEdgeIds,
   busyAgentsOf,
@@ -123,6 +131,8 @@ type ConsultationForm =
 function CanvasBoard() {
   const t = useTranslations("agent_canvas");
   const to = useTranslations("agent_org");
+  const tw = useTranslations("agent_workforce");
+  const [workforcePrompt, setWorkforcePrompt] = useState(false);
   const td = useTranslations("agent_detail");
   const router = useRouter();
   const pathname = usePathname();
@@ -180,31 +190,74 @@ function CanvasBoard() {
   useEffect(() => {
     readableFit.current = layout === "org" && focus === null;
   }, [layout, focus]);
-  // The first fit, once the cards are measured.
+  // The first fit, once the cards are measured. Only the first: cards that
+  // appear later must not move a view the operator has scrolled or zoomed.
   const measured = useNodesInitialized();
+  const firstFit = useRef(false);
   useEffect(() => {
-    if (measured) fitAll();
+    if (!measured || firstFit.current) return;
+    firstFit.current = true;
+    fitAll();
     // fitAll only reads the flow instance and a ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [measured]);
 
+  // A workforce plan in preview: its agents and relations are drawn in the
+  // same org chart, as drafts, before anything is written.
+  const workforceErrorText = useErrorText("error", "agent_workforce");
+  const workforce = useWorkforcePlan({
+    guard: broadReach.guard,
+    agentName: (slug) => planAgentName(slug),
+    errorText: workforceErrorText,
+    declinedText: tw("step.declined"),
+    onApplied: () => reloadAll(),
+  });
+  const plan = workforce.drafts ? (workforce.result?.plan ?? null) : null;
+  const planAgentName = (slug: string): string =>
+    workforce.result?.plan.agents.find((agent) => agent.slug === slug)?.name ??
+    agentList?.find((agent) => agent.slug === slug)?.name ??
+    slug;
+  const shownAgents = useMemo(
+    () =>
+      plan && workforce.drafts
+        ? overlayAgents(agentList ?? [], plan, workforce.drafts)
+        : (agentList ?? []),
+    [agentList, plan, workforce.drafts],
+  );
+  const grantList = consultations.data?.grants;
+  const shownConsultations = useMemo(
+    () =>
+      plan ? overlayConsultations(grantList ?? [], plan) : (grantList ?? []),
+    [grantList, plan],
+  );
+  const shownIdentities = useMemo(
+    () =>
+      plan
+        ? (overlayIdentities(identityMap ?? NO_IDENTITIES, plan) as ReadonlyMap<
+            string,
+            CanvasIdentity
+          >)
+        : (identityMap ?? NO_IDENTITIES),
+    [identityMap, plan],
+  );
+
   const graph = useMemo(
     () =>
       buildCanvasGraph({
-        agents: agentList ?? [],
+        agents: shownAgents,
         defaultAgentId: agents.data?.default_agent_id ?? null,
         channels: channels.data,
         catalog: catalog.data?.items,
         mcpServers: servers.data,
-        consultations: consultations.data?.grants ?? [],
+        consultations: shownConsultations,
       }),
     [
       agents.data,
-      agentList,
+      shownAgents,
+      shownConsultations,
       channels.data,
       catalog.data,
       servers.data,
-      consultations.data,
     ],
   );
 
@@ -250,7 +303,7 @@ function CanvasBoard() {
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
   const triggerList = triggers.data?.triggers;
   const routineList = routines.data?.routines;
-  const teamList = useMemo(() => teamsOfAgents(agentList ?? []), [agentList]);
+  const teamList = useMemo(() => teamsOfAgents(shownAgents), [shownAgents]);
   const drawing = useMemo(
     () =>
       drawingOf(
@@ -667,11 +720,20 @@ function CanvasBoard() {
       testChat,
       busyAgents,
       focus,
-      identities: identityMap ?? NO_IDENTITIES,
+      identities: shownIdentities,
+      ...(workforce.drafts ? { drafts: workforce.drafts } : {}),
     }),
     // fitSoon only reads the flow instance, and starting the chat is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [layout, expanded, busy, busyAgents, focus, identityMap],
+    [
+      layout,
+      expanded,
+      busy,
+      busyAgents,
+      focus,
+      shownIdentities,
+      workforce.drafts,
+    ],
   );
 
   const anyFoldOpen = folds.systems.size > 0 || folds.channels.size > 0;
@@ -752,6 +814,9 @@ function CanvasBoard() {
                 { value: "columns", label: to("view.connections") },
               ]}
             />
+            <Button icon="plus" onClick={() => setWorkforcePrompt(true)}>
+              {tw("open.button")}
+            </Button>
             {focus !== null && (
               <Button variant="ghost" icon="undo" onClick={clearFocus}>
                 {to("button.clear_focus")}
@@ -895,41 +960,69 @@ function CanvasBoard() {
               onRunning={setChatting}
             />
           </div>
-          <CanvasInspector
-            layout={layout}
-            selection={selection}
-            activity={{
-              count: activity.activities.length,
-              available: activity.available,
-              turns: activity.turnsAvailable,
-            }}
-            lookup={{
-              graph,
-              agents: agentList,
-              consultations: consultations.data?.grants ?? [],
-              teams: teamList,
-              identities: identityMap ?? NO_IDENTITIES,
-            }}
-            actions={{
-              busy,
-              unbind: (channelType, channelKey) =>
-                void run(() => clearChannelBinding(channelType, channelKey)),
-              setGrant,
-              editConsultation: (grant) => {
-                setFormError(null);
-                setForm({ kind: "edit", grant });
-              },
-              revokeConsultation: (from, to) =>
-                deleteConsultationGrant(from, to).then(() =>
-                  consultations.reload(),
-                ),
-              bind: (prefill) => openDialog({ kind: "bind", prefill }),
-              grant: (prefill) => openDialog({ kind: "system", prefill }),
-              consult: openConsultation,
-              team: (ends) => openDialog({ kind: "team", ...ends }),
-              removeFromTeam,
-            }}
-          />
+          {workforce.result ? (
+            <WorkforcePlanPanel
+              state={workforce}
+              names={{
+                agent: planAgentName,
+                capability: (id) =>
+                  catalog.data?.items.find((entry) => entry.id === id)?.name ??
+                  id,
+                teams: teamsOfAgents(agentList ?? []),
+                availability: (slug) => {
+                  const agent = agentList?.find((entry) => entry.slug === slug);
+                  return agent ? (agent.availability ?? null) : undefined;
+                },
+              }}
+              selected={
+                selection?.kind === "node" && selection.node.type === "agent"
+                  ? selection.node.data.slug
+                  : null
+              }
+              onConnect={(pluginId, agents) =>
+                openDialog({ kind: "connect", pluginId, agents })
+              }
+            />
+          ) : (
+            <CanvasInspector
+              layout={layout}
+              selection={selection}
+              activity={{
+                count: activity.activities.length,
+                available: activity.available,
+                turns: activity.turnsAvailable,
+              }}
+              lookup={{
+                graph,
+                agents: agentList,
+                consultations: consultations.data?.grants ?? [],
+                teams: teamList,
+                identities: identityMap ?? NO_IDENTITIES,
+                catalog: catalog.data?.items ?? [],
+              }}
+              actions={{
+                busy,
+                unbind: (channelType, channelKey) =>
+                  void run(() => clearChannelBinding(channelType, channelKey)),
+                setGrant,
+                editConsultation: (grant) => {
+                  setFormError(null);
+                  setForm({ kind: "edit", grant });
+                },
+                revokeConsultation: (from, to) =>
+                  deleteConsultationGrant(from, to).then(() =>
+                    consultations.reload(),
+                  ),
+                bind: (prefill) => openDialog({ kind: "bind", prefill }),
+                grant: (prefill) => openDialog({ kind: "system", prefill }),
+                consult: openConsultation,
+                team: (ends) => openDialog({ kind: "team", ...ends }),
+                removeFromTeam,
+                connect: (pluginId) =>
+                  openDialog({ kind: "connect", pluginId }),
+              }}
+            />
+          )}
         </div>
       )}
       {form && formSelf && agentList && (
@@ -979,8 +1072,39 @@ function CanvasBoard() {
             setFormError(null);
             setForm({ kind: "new", from, to });
           },
+          systemChanged: () => {
+            void reloadAll();
+            // A plan on the canvas reads the instance again: the system's
+            // state changed, and a grant that waited may run now.
+            const planned = workforce.result?.plan;
+            if (planned && workforce.phase !== "applying") {
+              void workforce.edit(planned);
+            }
+          },
         }}
       />
+      {workforcePrompt && (
+        <WorkforcePromptModal
+          thinking={workforce.phase === "thinking"}
+          error={
+            workforce.error === null
+              ? null
+              : {
+                  what: workforceErrorText(workforce.error),
+                  cause: workforce.error,
+                }
+          }
+          onGenerate={(prompt) =>
+            void workforce.generate(prompt).then((planned) => {
+              if (!planned) return;
+              setWorkforcePrompt(false);
+              if (layout !== "org") switchLayout("org");
+              fitSoon();
+            })
+          }
+          onClose={() => setWorkforcePrompt(false)}
+        />
+      )}
       {broadReach.dialog}
     </Page>
   );
