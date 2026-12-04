@@ -970,6 +970,9 @@ function CanvasBoard() {
                   ? selection.node.data.slug
                   : null
               }
+              onConnect={(pluginId, agents) =>
+                openDialog({ kind: "connect", pluginId, agents })
+              }
             />
           ) : (
             <CanvasInspector
@@ -1005,6 +1008,8 @@ function CanvasBoard() {
                 consult: openConsultation,
                 team: (ends) => openDialog({ kind: "team", ...ends }),
                 removeFromTeam,
+                connect: (pluginId) =>
+                  openDialog({ kind: "connect", pluginId }),
               }}
             />
           )}
@@ -1056,6 +1061,15 @@ function CanvasBoard() {
             setRefusal(null);
             setFormError(null);
             setForm({ kind: "new", from, to });
+          },
+          systemChanged: () => {
+            void reloadAll();
+            // A plan on the canvas reads the instance again: the system's
+            // state changed, and a grant that waited may run now.
+            const planned = workforce.result?.plan;
+            if (planned && workforce.phase !== "applying") {
+              void workforce.edit(planned);
+            }
           },
         }}
       />

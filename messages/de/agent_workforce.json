@@ -9,7 +9,7 @@
   "prompt": {
     "label": "Was soll entstehen?",
     "placeholder": "Ich hätte gerne einen Agenten der Geschäftsführung. Der hat als Team einen Buchhalter und einen HR-Mitarbeiter. Beide haben Zugriff auf Odoo.",
-    "hint": "Rollen, Systeme und Beziehungen in eigenen Worten. Der Plan nutzt nur, was auf dieser Instanz installiert ist.",
+    "hint": "Rollen, Systeme und Beziehungen in eigenen Worten. Systeme, die noch nicht verbunden sind, verbindest du danach Schritt für Schritt.",
     "follow_up_label": "Plan ändern",
     "follow_up_placeholder": "Gib dem Buchhalter auch Confluence.",
     "follow_up_hint": "Eine Änderung in Worten. Der bestehende Plan bleibt, wo du nichts dazu sagst.",
@@ -72,7 +72,8 @@
     "skipped": "übersprungen",
     "unavailable_team_relation": "Auf dieser Instanz gibt es noch keine Team-Beziehung. Der Schritt wird übersprungen.",
     "declined": "Nicht bestätigt.",
-    "changes": "ändert: {fields}"
+    "changes": "ändert: {fields}",
+    "unavailable_system_not_installed": "Wartet, bis das System verbunden ist."
   },
   "result": {
     "applied": "{count, plural, one {# Schritt angewendet} other {# Schritte angewendet}}",
@@ -82,7 +83,7 @@
     "note_failed": "Was angewendet wurde, bleibt bestehen. Prüfe die fehlenden Schritte und wende sie erneut an."
   },
   "issue": {
-    "unknown_capability": "Eine Fähigkeit im Plan ist auf dieser Instanz nicht installiert.",
+    "unknown_capability": "Eine Fähigkeit im Plan gibt es weder auf dieser Instanz noch in ihrem Store.",
     "capability_unavailable": "Eine gewährte Fähigkeit ist installiert, aber gerade nicht aktiv.",
     "slug_reserved": "Ein Kürzel im Plan ist reserviert.",
     "slug_twice": "Ein Kürzel steht zweimal im Plan.",
@@ -101,7 +102,9 @@
     "schema": "Der Plan hat nicht die erwartete Form.",
     "consult_no_shared_capability": "Ein befragter Agent nutzt nur Systeme, die beide Agenten halten. Hält die Leitung keines der Systeme ihres Mitglieds, antwortet das Mitglied ohne Systemzugriff.",
     "consult_discloses_nothing": "Eine Konsultation gibt nichts weiter, bis du ihre Stufe anhebst.",
-    "rename_ignored": "Ein Plan benennt bestehende Agenten nicht um."
+    "rename_ignored": "Ein Plan benennt bestehende Agenten nicht um.",
+    "capability_not_installed": "Ein System im Plan ist noch nicht installiert. Seine Freigabe wartet, bis du es verbunden hast.",
+    "capability_not_connected": "Ein System im Plan ist installiert, aber noch nicht verbunden. Die Agenten erhalten es, können es aber erst nutzen, wenn die Verbindung steht."
   },
   "error": {
     "workforce": {
@@ -132,5 +135,15 @@
     "instructions": "Anweisungen",
     "language": "Sprache",
     "persona": "Persönlichkeit"
+  },
+  "systems": {
+    "title": "Systeme verbinden",
+    "stage_connected": "verbunden",
+    "stage_setup": "nicht verbunden",
+    "stage_install": "nicht installiert",
+    "for": "für {agents}",
+    "connect": "Verbinden",
+    "review": "Ansehen",
+    "hint": "Du kannst den Plan auch anwenden, bevor alle Systeme verbunden sind. Die Agenten entstehen dann ohne dieses System, und du verbindest es später von hier oder am System im Canvas."
   }
 }

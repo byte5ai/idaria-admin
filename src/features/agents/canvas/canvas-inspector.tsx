@@ -68,6 +68,8 @@ export type InspectorActions = {
   /** Opens the dialog that puts an agent into a team. */
   team: (ends: { lead?: string; member?: string; move?: boolean }) => void;
   removeFromTeam: (lead: string, member: string) => Promise<unknown>;
+  /** The wizard that installs, sets up and reviews a system. */
+  connect: (pluginId: string) => void;
 };
 
 type Lookup = {
@@ -672,6 +674,11 @@ function SystemDetails({
             }
           >
             {t("inspector.add_holder")}
+          </TextLink>
+        )}
+        {!isServer && (
+          <TextLink icon="key" onClick={() => actions.connect(data.ref)}>
+            {t("inspector.connect_system")}
           </TextLink>
         )}
         <TextLink

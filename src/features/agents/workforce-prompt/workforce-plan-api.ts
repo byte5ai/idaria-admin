@@ -82,7 +82,8 @@ export type WorkforceStep = {
     path: string;
     body: Record<string, unknown>;
   } | null;
-  unavailable?: "team_relation";
+  /** `system_not_installed`: the grant waits until the system is connected. */
+  unavailable?: "team_relation" | "system_not_installed";
   /** An identity step of an existing agent: the fields it changes. */
   changes?: string[];
 };
@@ -94,6 +95,12 @@ export type WorkforceCapability = {
   kind: string;
   writes: boolean;
   unavailable: boolean;
+  /**
+   * How far the system is connected (`not_installed`, `config_required`,
+   * `connection_failed`, `awaiting_llm`, `errored`, `ready`). Absent on a
+   * kernel that does not tell.
+   */
+  state?: string;
 };
 
 export type WorkforcePlanResult = {

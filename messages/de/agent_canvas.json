@@ -124,7 +124,8 @@
     "add_binding": "Gespräch zuordnen",
     "add_grant": "System freigeben",
     "add_consultation": "Rückfrage erlauben",
-    "add_holder": "Einem Agenten freigeben"
+    "add_holder": "Einem Agenten freigeben",
+    "connect_system": "System verbinden"
   },
   "button": {
     "reload": "Neu laden",

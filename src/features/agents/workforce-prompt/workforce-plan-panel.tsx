@@ -16,10 +16,15 @@ import {
   Row,
   Select,
   Stack,
+  Status,
   TextArea,
   VerticalSteps,
 } from "@/components/ui";
 
+import {
+  type ConnectStage,
+  connectStageOfState,
+} from "../connect-system/connect-system-logic";
 import type { WorkforcePlanState } from "./use-workforce-plan";
 import { WorkforceAgentCard } from "./workforce-agent-card";
 import {
@@ -30,6 +35,8 @@ import {
 import {
   countRuns,
   hasBlockingIssue,
+  type PlanSystem,
+  planSystems,
   type StepRun,
   updateAgent,
   withDisclosure,
@@ -229,6 +236,77 @@ function Relations({
   );
 }
 
+const STAGE_TONE: Record<ConnectStage, "ok" | "warn" | "rest"> = {
+  connected: "ok",
+  setup: "warn",
+  install: "rest",
+};
+
+/**
+ * The systems the plan needs, each with where it stands and the way to
+ * connect it. Skipping is fine: a plan applies without them, and what is not
+ * connected says so here.
+ */
+function Systems({
+  systems,
+  names,
+  disabled,
+  onConnect,
+}: {
+  systems: readonly PlanSystem[];
+  names: WorkforceNames;
+  disabled: boolean;
+  onConnect: (system: PlanSystem) => void;
+}) {
+  const t = useTranslations("agent_workforce");
+  if (systems.length === 0) return null;
+  return (
+    <Stack gap={8}>
+      <span className="text-13 font-medium text-ink">{t("systems.title")}</span>
+      <ul className="m-0 flex list-none flex-col p-0">
+        {systems.map((system) => {
+          const stage = connectStageOfState(system.capability.state);
+          return (
+            <li
+              key={system.capability.id}
+              className="flex flex-col gap-4 border-b border-line py-8"
+            >
+              <Row justify="between" align="center" gap={8}>
+                <span className="min-w-0 flex-1 text-13 text-ink">
+                  {system.capability.name}
+                </span>
+                <Status tone={STAGE_TONE[stage]}>
+                  {t(`systems.stage_${stage}`)}
+                </Status>
+              </Row>
+              <Row justify="between" align="center" gap={8}>
+                <span className="min-w-0 flex-1 text-12 text-meta">
+                  {t("systems.for", {
+                    agents: system.agents.map(names.agent).join(", "),
+                  })}
+                </span>
+                <Button
+                  size={32}
+                  variant={stage === "connected" ? "ghost" : "secondary"}
+                  disabled={disabled}
+                  onClick={() => onConnect(system)}
+                >
+                  {t(
+                    stage === "connected"
+                      ? "systems.review"
+                      : "systems.connect",
+                  )}
+                </Button>
+              </Row>
+            </li>
+          );
+        })}
+      </ul>
+      <Hint>{t("systems.hint")}</Hint>
+    </Stack>
+  );
+}
+
 /**
  * The workforce plan beside the canvas. The agents of the plan stand in the
  * org chart as drafts; this panel says what stays open, edits the agent
@@ -238,11 +316,14 @@ export function WorkforcePlanPanel({
   state,
   names,
   selected,
+  onConnect,
 }: {
   state: WorkforcePlanState;
   names: WorkforceNames;
   /** Slug of the agent selected on the canvas, if it is part of the plan. */
   selected: string | null;
+  /** Open the wizard for a system, with the names of the agents that get it. */
+  onConnect: (pluginId: string, agents: string[]) => void;
 }) {
   const t = useTranslations("agent_workforce");
   const [prompt, setPrompt] = useState("");
@@ -259,6 +340,25 @@ export function WorkforcePlanPanel({
   const change = (next: WorkforcePlan) => void state.edit(next);
   const capability = (id: string) =>
     result.capabilities?.find((entry) => entry.id === id);
+  // A system the store only offers is in no catalog yet; the plan names it.
+  const planNames: WorkforceNames = {
+    agent: names.agent,
+    capability: (id) => capability(id)?.name ?? names.capability(id),
+  };
+  const systems = planSystems(plan, result.capabilities ?? []);
+  const waiting = systems.some(
+    (system) => connectStageOfState(system.capability.state) !== "connected",
+  );
+  const systemsList = (
+    <Systems
+      systems={systems}
+      names={planNames}
+      disabled={working}
+      onConnect={(system) =>
+        onConnect(system.capability.id, system.agents.map(names.agent))
+      }
+    />
+  );
 
   if (phase === "done") {
     return (
@@ -280,9 +380,10 @@ export function WorkforcePlanPanel({
               counts.failed > 0 ? "result.note_failed" : "result.note_ok",
             )}
           />
-          <StepList runs={runs} names={names} />
+          <StepList runs={runs} names={planNames} />
+          {systemsList}
           <Row gap={8}>
-            {counts.failed > 0 && (
+            {(counts.failed > 0 || waiting) && (
               <Button
                 disabled={state.checking}
                 onClick={() => void state.resume()}
@@ -303,7 +404,8 @@ export function WorkforcePlanPanel({
     <Pane title={t("panel.title")} description={plan.summary || undefined}>
       <Stack gap={16}>
         {state.error !== null && <ErrorBlock error={state.error} />}
-        <Notices state={planned} names={names} />
+        <Notices state={planned} names={planNames} />
+        {phase !== "applying" && systemsList}
 
         {agent && phase !== "applying" && (
           <Stack gap={8}>
@@ -312,7 +414,7 @@ export function WorkforcePlanPanel({
               key={agent.slug}
               agent={agent}
               isNew={state.drafts?.get(agent.slug) === "new"}
-              capabilityName={names.capability}
+              capabilityName={planNames.capability}
               capabilityWrites={(id) => capability(id)?.writes === true}
               disabled={locked}
               onChange={(next) => change(updateAgent(plan, agent.slug, next))}
@@ -335,7 +437,7 @@ export function WorkforcePlanPanel({
         {phase !== "applying" && (
           <Relations
             plan={plan}
-            names={names}
+            names={planNames}
             disabled={locked}
             onChange={change}
           />
@@ -354,7 +456,7 @@ export function WorkforcePlanPanel({
               )}
             </Hint>
           ) : (
-            <StepList runs={runs} names={names} />
+            <StepList runs={runs} names={planNames} />
           )}
         </Stack>
 

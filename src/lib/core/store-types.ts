@@ -339,6 +339,9 @@ export interface Plugin {
   permissions_summary: PluginPermissionsSummary;
   integrations_summary: string[];
   install_state: PluginInstallState;
+  /** What each tool of the plugin declares it does (`read`, `write`, …), by
+   *  tool id. Absent when no tool declares one. Mirrors middleware admin-v1. */
+  tool_side_effects?: Readonly<Record<string, string>>;
   /** #1089 — who installed it. Present only for an installed plugin on a
    *  middleware that records the field; absent means "this server cannot tell
    *  me", which `isOperatorInstalled` reads as the pre-#1089 behaviour. */

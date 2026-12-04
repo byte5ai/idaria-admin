@@ -9,7 +9,7 @@
   "prompt": {
     "label": "What should exist?",
     "placeholder": "I would like a managing director agent. Its team is an accountant and an HR colleague. Both have access to Odoo.",
-    "hint": "Roles, systems and relations in your own words. The plan uses only what is installed on this instance.",
+    "hint": "Roles, systems and relations in your own words. Systems that are not connected yet are connected step by step afterwards.",
     "follow_up_label": "Change the plan",
     "follow_up_placeholder": "Give the accountant Confluence as well.",
     "follow_up_hint": "One change in words. The plan stays as it is where you say nothing.",
@@ -72,7 +72,8 @@
     "skipped": "skipped",
     "unavailable_team_relation": "This instance has no team relation yet. The step is skipped.",
     "declined": "Not confirmed.",
-    "changes": "changes: {fields}"
+    "changes": "changes: {fields}",
+    "unavailable_system_not_installed": "Waits until the system is connected."
   },
   "result": {
     "applied": "{count, plural, one {# step applied} other {# steps applied}}",
@@ -82,7 +83,7 @@
     "note_failed": "What was applied stays. Check the missing steps and apply them again."
   },
   "issue": {
-    "unknown_capability": "A capability in the plan is not installed on this instance.",
+    "unknown_capability": "A capability in the plan exists neither on this instance nor in its store.",
     "capability_unavailable": "A granted capability is installed but not active right now.",
     "slug_reserved": "A slug in the plan is reserved.",
     "slug_twice": "A slug is in the plan twice.",
@@ -101,7 +102,9 @@
     "schema": "The plan does not have the expected shape.",
     "consult_no_shared_capability": "A consulted agent uses only systems both agents hold. If the lead holds none of its member's systems, the member answers without system access.",
     "consult_discloses_nothing": "A consultation passes nothing on until you raise its level.",
-    "rename_ignored": "A plan does not rename existing agents."
+    "rename_ignored": "A plan does not rename existing agents.",
+    "capability_not_installed": "A system in the plan is not installed yet. Its grant waits until you have connected it.",
+    "capability_not_connected": "A system in the plan is installed but not connected yet. The agents get it but can only use it once the connection works."
   },
   "error": {
     "workforce": {
@@ -132,5 +135,15 @@
     "instructions": "Instructions",
     "language": "Language",
     "persona": "Personality"
+  },
+  "systems": {
+    "title": "Connect systems",
+    "stage_connected": "connected",
+    "stage_setup": "not connected",
+    "stage_install": "not installed",
+    "for": "for {agents}",
+    "connect": "Connect",
+    "review": "Review",
+    "hint": "You can apply the plan before every system is connected. The agents are then created without that system, and you connect it later from here or at the system on the canvas."
   }
 }

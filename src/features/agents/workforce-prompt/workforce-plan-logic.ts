@@ -1,4 +1,5 @@
 import type {
+  WorkforceCapability,
   WorkforceIssue,
   WorkforcePlan,
   WorkforcePlanAgent,
@@ -148,4 +149,29 @@ export function personaAxes(
   return Object.entries(agent.persona?.axes ?? {})
     .map(([axis, value]) => ({ axis, value }))
     .sort((a, b) => Math.abs(b.value - 50) - Math.abs(a.value - 50));
+}
+
+export type PlanSystem = {
+  capability: WorkforceCapability;
+  /** Slugs of the plan's agents that name the system. */
+  agents: string[];
+};
+
+/**
+ * The connected systems a plan names, with the agents that get them. Kernel
+ * capabilities are part of the instance and need no connection.
+ */
+export function planSystems(
+  plan: WorkforcePlan,
+  capabilities: readonly WorkforceCapability[],
+): PlanSystem[] {
+  return capabilities
+    .filter((capability) => capability.kind !== "kernel")
+    .map((capability) => ({
+      capability,
+      agents: plan.agents
+        .filter((agent) => agent.capabilities.includes(capability.id))
+        .map((agent) => agent.slug),
+    }))
+    .filter((system) => system.agents.length > 0);
 }
