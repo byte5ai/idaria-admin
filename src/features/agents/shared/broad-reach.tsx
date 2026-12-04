@@ -4,15 +4,42 @@ import { useTranslations } from "next-intl";
 import { type ReactElement, useCallback, useRef, useState } from "react";
 
 import { ConfirmDialog, Hint, Stack } from "@/components/ui";
+import { listAgentPluginCatalog, listOperatorAgents } from "@/lib/core/agents";
 
 import {
   type BroadReachRefusal,
   broadReachRefusalOf,
+  grantLabel,
   isTeamReach,
 } from "./broad-reach-refusal";
 
+/** What the dialog calls agents and grants; empty until it could be read. */
+type Labels = {
+  agents: ReadonlyMap<string, string>;
+  plugins: ReadonlyMap<string, string>;
+};
+
+const NO_LABELS: Labels = { agents: new Map(), plugins: new Map() };
+
+/**
+ * The names behind the slugs and plugin ids of a team refusal. A read that
+ * fails leaves the map empty: the dialog then shows the slug or the id.
+ */
+async function readLabels(): Promise<Labels> {
+  const [agents, plugins] = await Promise.all([
+    listOperatorAgents()
+      .then((list) => list.agents.map((a) => [a.slug, a.name] as const))
+      .catch(() => []),
+    listAgentPluginCatalog()
+      .then((list) => list.items.map((p) => [p.id, p.name] as const))
+      .catch(() => []),
+  ]);
+  return { agents: new Map(agents), plugins: new Map(plugins) };
+}
+
 type Pending = {
   refusal: BroadReachRefusal;
+  labels: Labels;
   agentName: string;
   answer: (confirmed: boolean) => void;
 };
@@ -37,8 +64,12 @@ export type BroadReachGuard = <T>(
  * declined. Every other error is rethrown unchanged. Render `dialog` once.
  */
 export function useBroadReachConfirm(
-  /** The name of an agent the kernel names by slug; the slug otherwise. */
-  nameOf: (slug: string) => string = (slug) => slug,
+  /**
+   * The name of an agent the kernel names by slug, where the caller knows
+   * it. Otherwise the dialog reads the agents itself; the slug is the last
+   * resort.
+   */
+  knownName?: (slug: string) => string | undefined,
 ): {
   guard: BroadReachGuard;
   dialog: ReactElement;
@@ -54,9 +85,13 @@ export function useBroadReachConfirm(
     if (first.ok) return first.value;
     const refusal = broadReachRefusalOf(first.cause);
     if (!refusal) throw first.cause;
+    // A team refusal names agents by slug and grants by id: read their
+    // names before asking, so the question is in the operator's words.
+    const labels = isTeamReach(refusal) ? await readLabels() : NO_LABELS;
     const confirmed = await new Promise<boolean>((resolve) => {
       const next = {
         refusal,
+        labels,
         agentName: agentName || refusal.slug,
         answer: resolve,
       };
@@ -74,6 +109,9 @@ export function useBroadReachConfirm(
   };
 
   const refusal = pending?.refusal;
+  const labels = pending?.labels ?? NO_LABELS;
+  const nameOf = (slug: string): string =>
+    knownName?.(slug) ?? labels.agents.get(slug) ?? slug;
   const team = refusal !== undefined && isTeamReach(refusal);
   const kind = team
     ? (refusal?.change ?? "grant")
@@ -81,7 +119,8 @@ export function useBroadReachConfirm(
       ? "default"
       : "grant";
   const values = {
-    agent: pending?.agentName ?? "",
+    // A caller without the agent's name hands in its slug.
+    agent: pending ? nameOf(pending.agentName) : "",
     count: refusal?.connectedSystems ?? 0,
     leads: (refusal?.leads ?? []).map(nameOf).join(", "),
     members: (refusal?.exposed ?? [])
@@ -119,7 +158,9 @@ export function useBroadReachConfirm(
                   member: nameOf(entry.member),
                   what: (entry.systems.length > 0
                     ? entry.systems
-                    : entry.grants
+                    : entry.grants.map((grant) =>
+                        grantLabel(grant, labels.plugins),
+                      )
                   ).join(", "),
                 })}
               </li>

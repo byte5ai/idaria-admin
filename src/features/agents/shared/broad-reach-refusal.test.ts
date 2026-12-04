@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { ApiError } from "@/lib/core/api";
 
-import { broadReachRefusalOf, isTeamReach } from "./broad-reach-refusal";
+import {
+  broadReachRefusalOf,
+  grantLabel,
+  isTeamReach,
+} from "./broad-reach-refusal";
 
 const refusal = (body: Record<string, unknown>) =>
   new ApiError(
@@ -97,5 +101,20 @@ describe("broadReachRefusalOf", () => {
       ),
     ).toBeNull();
     expect(broadReachRefusalOf(new Error("boom"))).toBeNull();
+  });
+});
+
+describe("grantLabel", () => {
+  const names = new Map([["kernel:routines", "Routines"]]);
+
+  it("names a plugin grant by the plugin's name", () => {
+    expect(grantLabel("plugin:kernel:routines", names)).toBe("Routines");
+  });
+
+  it("keeps what it does not know", () => {
+    expect(grantLabel("plugin:@acme/unknown", names)).toBe(
+      "plugin:@acme/unknown",
+    );
+    expect(grantLabel("mcp:server/tool", names)).toBe("mcp:server/tool");
   });
 });

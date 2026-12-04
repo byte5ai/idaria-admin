@@ -102,3 +102,18 @@ function parseBody(raw: string): Record<string, unknown> {
     return {};
   }
 }
+
+const PLUGIN_GRANT = "plugin:";
+
+/**
+ * A grant as the kernel names it (`plugin:<id>`, `mcp:<server>/<tool>`) in
+ * the words the admin shows elsewhere: the plugin's name. A grant nothing is
+ * known about stays as it is.
+ */
+export function grantLabel(
+  grant: string,
+  pluginNames: ReadonlyMap<string, string>,
+): string {
+  if (!grant.startsWith(PLUGIN_GRANT)) return grant;
+  return pluginNames.get(grant.slice(PLUGIN_GRANT.length)) ?? grant;
+}
