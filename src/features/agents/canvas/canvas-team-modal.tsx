@@ -107,7 +107,7 @@ export function CanvasTeamModal({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const broadReach = useBroadReachConfirm(
-    (slug) => agents.find((agent) => agent.slug === slug)?.name ?? slug,
+    (slug) => agents.find((agent) => agent.slug === slug)?.name,
   );
 
   const bySlug = (slug: string | undefined) =>
