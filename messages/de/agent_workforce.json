@@ -116,7 +116,8 @@
     "capability_not_connected": "Ein System im Plan ist installiert, aber noch nicht verbunden. Die Agenten erhalten es, können es aber erst nutzen, wenn die Verbindung steht.",
     "consult_covered_by_team": "Die Leitung darf ihr Mitglied schon über das Team fragen. Dafür wird keine eigene Freigabe geschrieben.",
     "team_lead_is_default_agent": "Die Leitung ist der Standardagent der Instanz. Er kann seine Mitglieder nicht über das Team fragen; das Team wirkt nur im Organigramm und bei der Mit-Einladung in Kanäle.",
-    "capability_requires_system": "Diese Fähigkeit arbeitet über ein anderes Paket der Instanz, das noch nicht verbunden ist. Verbinde es unter „Systeme“; dem Agenten wird es nicht zugewiesen."
+    "capability_requires_system": "Diese Fähigkeit arbeitet über ein anderes Paket der Instanz, das noch nicht verbunden ist. Verbinde es unter „Systeme“; dem Agenten wird es nicht zugewiesen.",
+    "text_names_agents": "Dieser Text nennt andere Agenten. Wer zu welchem Team gehört, ändert sich, ohne dass der Text sich ändert; der Agent erfährt sein Team bei jeder Anfrage vom System. Beschreib hier nur Rolle und Arbeitsweise."
   },
   "error": {
     "workforce": {
