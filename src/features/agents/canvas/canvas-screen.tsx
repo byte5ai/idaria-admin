@@ -32,11 +32,7 @@ import {
 } from "@/lib/core/agents";
 import { listRoutines } from "@/lib/core/api";
 import { serverErrorMessage } from "@/lib/core/api-error-message";
-import {
-  clearChannelBinding,
-  listOperatorChannels,
-  setChannelBinding,
-} from "@/lib/core/channels";
+import { clearChannelBinding, listOperatorChannels } from "@/lib/core/channels";
 import {
   type ConsultationGrantDto,
   type ConsultationGrantInput,
@@ -51,6 +47,13 @@ import { useResource } from "@/lib/use-resource";
 import { ConsultationGrantForm } from "../detail/consultation-grant-form";
 import { grantTargets } from "../detail/consultation-logic";
 import { useBroadReachConfirm } from "../shared/broad-reach";
+import { bindConversation } from "../shared/room-access";
+import {
+  type RoomAccessFeedback,
+  roomAccessFeedback,
+  shortConversationId,
+} from "../shared/room-access-lines";
+import { RoomAccessFeedbackNotice } from "../shared/room-access-section";
 import { useErrorText } from "../shared/use-error-text";
 import { useWorkforcePlan } from "../workforce-prompt/use-workforce-plan";
 import {
@@ -71,6 +74,7 @@ import {
   loadCanvasConsultations,
   loadCanvasIdentities,
 } from "./canvas-api";
+import { roomLabelsOfGraph } from "./canvas-availability";
 import { chatActivities, type RunningChat } from "./canvas-chat-activity";
 import { CanvasChatDock, DOCK_GAP, DOCK_HEIGHT } from "./canvas-chat-dock";
 import { flowNodes } from "./canvas-columns-flow";
@@ -97,6 +101,7 @@ import {
   peerEnds,
   type Point,
 } from "./canvas-model";
+import { channelTypeLabel } from "./canvas-nodes";
 import {
   type CanvasLayout,
   type CanvasNode,
@@ -182,6 +187,12 @@ function CanvasBoard() {
   const [formError, setFormError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<CanvasDialog>(null);
   const [created, setCreated] = useState<CanvasCreated | null>(null);
+  // ADR 0389: what the last line to a conversation gave its people.
+  const [roomNotice, setRoomNotice] = useState<{
+    feedback: RoomAccessFeedback;
+    agentName: string;
+    room: string;
+  } | null>(null);
   const [folds, setFolds] = useState<CanvasFolds>(NO_FOLDS_OPEN);
   // Org chart: the agent whose channels, entries and systems are drawn.
   // None = only the agents and the lines between them.
@@ -522,6 +533,7 @@ function CanvasBoard() {
 
   function openDialog(next: CanvasDialog) {
     setCreated(null);
+    setRoomNotice(null);
     setRefusal(null);
     setDialog(next);
   }
@@ -588,6 +600,26 @@ function CanvasBoard() {
   const agentName = (slug: string) =>
     agentList?.find((agent) => agent.slug === slug)?.name ?? slug;
 
+  /** Binds a conversation and says what the line gave its people. */
+  async function bindRoom(
+    channelType: string,
+    channelKey: string,
+    agentSlug: string,
+  ): Promise<void> {
+    setRoomNotice(null);
+    const result = await bindConversation(channelType, channelKey, agentSlug);
+    const feedback = roomAccessFeedback(result);
+    if (!feedback) return;
+    const label =
+      roomLabelsOfGraph(graph)(channelType, channelKey) ??
+      shortConversationId(channelKey);
+    setRoomNotice({
+      feedback,
+      agentName: agentName(agentSlug),
+      room: `${channelTypeLabel(channelType)} · ${label}`,
+    });
+  }
+
   function setGrant(agentSlug: string, pluginId: string, enabled: boolean) {
     void run(() =>
       broadReach.guard(agentName(agentSlug), (confirm) =>
@@ -624,11 +656,7 @@ function CanvasBoard() {
       });
     } else if (intent.kind === "bind") {
       void run(() =>
-        setChannelBinding(
-          intent.channelType,
-          intent.channelKey,
-          intent.agentSlug,
-        ),
+        bindRoom(intent.channelType, intent.channelKey, intent.agentSlug),
       );
     } else if (intent.kind === "grant") {
       setGrant(intent.agentSlug, intent.pluginId, true);
@@ -874,6 +902,13 @@ function CanvasBoard() {
           onDismiss={() => setRefusal(null)}
         />
       )}
+      {roomNotice && (
+        <RoomAccessFeedbackNotice
+          {...roomNotice}
+          context="line"
+          onDismiss={() => setRoomNotice(null)}
+        />
+      )}
       {created && (
         <InlineNotice
           tone="info"
@@ -1054,6 +1089,7 @@ function CanvasBoard() {
           reloadAll,
           run,
           runDialog,
+          bindRoom,
           setGrant,
           grantPlugin: (agentSlug, pluginId) =>
             broadReach.guard(agentName(agentSlug), (confirm) =>

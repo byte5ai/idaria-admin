@@ -450,3 +450,34 @@ describe("binding feedback", () => {
     ).toBeNull();
   });
 });
+
+describe("texts for every outcome", () => {
+  it("has a de and en text for each feedback, refusal and reason", async () => {
+    const { ROOM_ACCESS_OUTCOMES } = await import("./room-access");
+    for (const locale of ["de", "en"]) {
+      const { room_access: texts } = (await import(
+        `../../../../messages/${locale}/agent_org.json`
+      )) as {
+        room_access: {
+          feedback: Record<string, string>;
+          refusal: Record<string, string>;
+          reason: Record<string, string>;
+          source: Record<string, string>;
+        };
+      };
+      for (const outcome of ROOM_ACCESS_OUTCOMES) {
+        expect(texts.feedback[outcome]).toBeTruthy();
+        if (outcome !== "granted") expect(texts.refusal[outcome]).toBeTruthy();
+      }
+      expect(texts.feedback["granted_none"]).toBeTruthy();
+      expect(texts.feedback["line_none_title"]).toBeTruthy();
+      expect(texts.feedback["refresh_none_title"]).toBeTruthy();
+      for (const reason of ["no_email", "joined_later", "other"]) {
+        expect(texts.reason[reason]).toBeTruthy();
+      }
+      for (const source of ["invitation", "binding", "both"]) {
+        expect(texts.source[source]).toBeTruthy();
+      }
+    }
+  });
+});

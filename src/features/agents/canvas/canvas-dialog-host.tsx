@@ -2,11 +2,7 @@
 
 import { AddServerModal } from "@/features/mcp/add-server-modal";
 import type { OperatorAgentDto } from "@/lib/core/agents";
-import {
-  type ChannelsListDto,
-  clearChannelBinding,
-  setChannelBinding,
-} from "@/lib/core/channels";
+import { type ChannelsListDto, clearChannelBinding } from "@/lib/core/channels";
 
 import { ConnectSystemModal } from "../connect-system/connect-system-modal";
 import { CreateAgentModal } from "../list/create-agent-modal";
@@ -78,6 +74,12 @@ export type CanvasDialogActions = {
   run: (op: () => Promise<unknown>) => Promise<void>;
   /** A dialog's write: its failure stays in the dialog. */
   runDialog: (op: () => Promise<unknown>) => Promise<void>;
+  /** Binds a conversation; the canvas says what the line gave its people. */
+  bindRoom: (
+    channelType: string,
+    channelKey: string,
+    agentSlug: string,
+  ) => Promise<void>;
   setGrant: (agentSlug: string, pluginId: string, enabled: boolean) => void;
   /** Grants a plugin, asking first when that makes the reach broad. */
   grantPlugin: (agentSlug: string, pluginId: string) => Promise<unknown>;
@@ -154,7 +156,7 @@ export function CanvasDialogHost({
           errorText={errorText}
           onSubmit={(channelType, channelKey, agentSlug) =>
             actions.runDialog(() =>
-              setChannelBinding(channelType, channelKey, agentSlug),
+              actions.bindRoom(channelType, channelKey, agentSlug),
             )
           }
           onClose={() => actions.close()}
@@ -219,7 +221,7 @@ export function CanvasDialogHost({
             void actions.run(() =>
               agentSlug === null
                 ? clearChannelBinding(settingsNode.data.channelType, channelKey)
-                : setChannelBinding(
+                : actions.bindRoom(
                     settingsNode.data.channelType,
                     channelKey,
                     agentSlug,

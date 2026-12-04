@@ -7,6 +7,7 @@ import {
   Button,
   Checkbox,
   ErrorBlock,
+  Hint,
   InlineNotice,
   Modal,
   Radio,
@@ -178,6 +179,9 @@ export function CanvasChannelModal({
             label={t("channel.allow_first", { channel })}
             description={t("channel.allow_first_hint")}
           />
+        )}
+        {meaning === "conversation" && (
+          <Hint>{t("channel.conversation_room_hint")}</Hint>
         )}
         {reachesNobody(agent) && (
           <InlineNotice tone="warn" title={t("channel.nobody_title")}>

@@ -242,6 +242,7 @@ export function CanvasBindModal({
             onChange={setAgentSlug}
           />
         </Field>
+        <Hint>{t("bind.room_access_hint")}</Hint>
         {rebinds && current?.boundName && (
           <InlineNotice
             tone="info"
