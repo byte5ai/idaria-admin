@@ -24,6 +24,8 @@ export type WorkforcePlanAgent = {
    * overwrite. Absent means none.
    */
   confirmed_changes?: string[];
+  /** The request asks to replace the persona's free note; its own proposal (`persona_notes`). */
+  replace_persona_notes?: boolean;
   available_to_everyone: boolean;
 };
 

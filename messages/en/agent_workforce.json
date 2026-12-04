@@ -141,7 +141,8 @@
     "long_description": "Description",
     "instructions": "Instructions",
     "language": "Language",
-    "persona": "Personality"
+    "persona": "Personality",
+    "persona_notes": "Personality note (replaces the current one)"
   },
   "systems": {
     "title": "Connect systems",

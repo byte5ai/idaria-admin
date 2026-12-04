@@ -141,7 +141,8 @@
     "long_description": "Beschreibung",
     "instructions": "Anweisungen",
     "language": "Sprache",
-    "persona": "Persönlichkeit"
+    "persona": "Persönlichkeit",
+    "persona_notes": "Notiz der Persönlichkeit (ersetzt die bisherige)"
   },
   "systems": {
     "title": "Systeme verbinden",
