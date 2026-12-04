@@ -27,6 +27,7 @@ import { ConsultationReach } from "../detail/consultation-reach";
 import { PluginDependencyStatus } from "../detail/plugin-dependency-lines";
 import { AgentReachSummary } from "../shared/agent-reach";
 import type { CanvasIdentity } from "./canvas-api";
+import { roomLabelsOfGraph } from "./canvas-availability";
 import { AgentAvailabilitySummary } from "./canvas-availability-view";
 import {
   type AgentData,
@@ -587,6 +588,7 @@ function AgentDetails({
           )}
           defaultSlug={defaultAgentSlug(lookup.graph)}
           href={agentHref(data.slug, "availability")}
+          roomLabelOf={roomLabelsOfGraph(lookup.graph)}
         />
       )}
       {!data.facilitator && (

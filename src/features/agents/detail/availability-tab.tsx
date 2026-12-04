@@ -23,9 +23,12 @@ import {
   type AgentAvailability,
   reachesAnybody,
 } from "@/lib/core/agent-availability";
+import { listOperatorChannels } from "@/lib/core/channels";
 import { useResource } from "@/lib/use-resource";
 
 import { useBroadReachConfirm } from "../shared/broad-reach";
+import { roomLabelIndex } from "../shared/room-access-lines";
+import { RoomAccessSection } from "../shared/room-access-section";
 import { isRevisionConflict } from "./agent-errors";
 import {
   addPrincipal,
@@ -241,8 +244,61 @@ function Editor({
   );
 }
 
+/**
+ * The rooms the agent was given to by invitation or by a line (ADR 0389),
+ * named as the channels report the conversations. A pane only when there is
+ * something to show.
+ */
+function RoomAccessPane({ slug, name }: { slug: string; name: string }) {
+  const t = useTranslations("agent_org");
+  const channels = useResource(() => listOperatorChannels(), []);
+  const labelOf = roomLabelIndex(
+    (channels.data?.channels ?? []).map((channel) => ({
+      channelType: channel.channel_type,
+      key: channel.channel_key,
+      label: channel.label,
+    })),
+  );
+  return (
+    <RoomAccessSection
+      slug={slug}
+      agentName={name}
+      labelOf={labelOf}
+      frame={(content) => (
+        <Pane title={t("room_access.title")} pad={20}>
+          {content}
+        </Pane>
+      )}
+    />
+  );
+}
+
 /** Who may reach the agent (spec 2042 §5.3). A new agent reaches nobody. */
 export function AvailabilityTab({
+  slug,
+  name,
+  availability,
+  reloadAgent,
+}: {
+  slug: string;
+  /** Shows the rooms the agent was given to; the canvas has its own list. */
+  name?: string;
+  availability: AgentAvailability | undefined;
+  reloadAgent: () => Promise<void>;
+}) {
+  return (
+    <Stack gap={24}>
+      <AvailabilityEditor
+        slug={slug}
+        availability={availability}
+        reloadAgent={reloadAgent}
+      />
+      {name !== undefined && <RoomAccessPane slug={slug} name={name} />}
+    </Stack>
+  );
+}
+
+function AvailabilityEditor({
   slug,
   availability,
   reloadAgent,

@@ -43,7 +43,8 @@
       "access_listed": "It may already use this channel.",
       "access_unknown": "This instance reports no availability.",
       "facilitator": "A facilitator is never reached through bindings."
-    }
+    },
+    "conversation_room_hint": "The line gives everyone in the conversation now the agent there, only there, and only if you may use it yourself. People who join later do not get it."
   },
   "permissions": {
     "title": "Permissions of {agent}",
@@ -257,5 +258,52 @@
     "ask": "May ask: {from} may ask {to}",
     "ask_hint": "A single consultation grant with its own rules for channels, memory, disclosure and budgets. Not a team.",
     "submit": "Continue"
+  },
+  "room_access": {
+    "title": "Shared in rooms",
+    "label": "In rooms",
+    "total": "shared {rooms, plural, one {in # room} other {in # rooms}} · {people, plural, one {# person} other {# people}}",
+    "total_none": "shared in no room",
+    "hint": "Whoever is in a room {name} was invited into or linked to with a line may use {name} there, and only there.",
+    "people": "{count, plural, =0 {nobody} one {# person} other {# people}}",
+    "source": {
+      "invitation": "through the invitation",
+      "binding": "through the line",
+      "both": "through invitation and line"
+    },
+    "given_by": "shared by {givers}",
+    "resting": "resting for {count, plural, one {# person} other {# people}}: {givers} may no longer use {name}",
+    "refusal": {
+      "inviter_unknown": "The last invitation gave nobody access: who invited is not known.",
+      "inviter_not_available": "The last invitation gave nobody access: whoever invited may not use {name} themselves.",
+      "roster_unavailable": "The last invitation gave nobody access: the participant list could not be read in full."
+    },
+    "not_covered": "Not covered ({count}):",
+    "unnamed": "no name",
+    "reason": {
+      "no_email": "no e-mail address on the participant list",
+      "joined_later": "joined later",
+      "other": "reason not reported"
+    },
+    "unavailable": "cannot be read",
+    "refresh": "Refresh",
+    "refresh_title": "Read the participant list of {room} now?",
+    "refresh_body": "Everyone in the room now gets {name} there, with you as the one who shared it. People who join later do not.",
+    "refresh_confirm": "Cover them now",
+    "revoke": "Take back",
+    "revoke_title": "Take back access in {room}?",
+    "revoke_body": "{count, plural, one {# person loses} other {# people lose}} {name} in this room. It stays that way until the next invitation or refresh. A line to this conversation stays in place.",
+    "revoke_confirm": "Take back access",
+    "feedback": {
+      "granted_title": "{room}: {name} shared with {count, plural, one {# person} other {# people}}",
+      "line_none_title": "The line is in place but gives {name} to nobody",
+      "refresh_none_title": "The refresh gave {name} to nobody",
+      "granted": "Whoever is in the conversation now may use {name} there.",
+      "granted_none": "Nobody on the participant list has an e-mail address.",
+      "inviter_not_available": "You may not use {name} yourself. Only someone who may use the agent can pass it on to a room.",
+      "roster_unavailable": "The participant list could not be read in full. There, {name} is still used only by those who may use it anyway.",
+      "inviter_unknown": "idaria could not tell who you are: your sign-in carries no e-mail address.",
+      "not_covered": "{not_covered, plural, one {# person is} other {# people are}} not covered, see availability."
+    }
   }
 }

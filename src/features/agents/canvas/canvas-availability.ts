@@ -1,6 +1,7 @@
 import type { AgentAvailability } from "@/lib/core/agent-availability";
 
-import type { AgentAccess } from "./canvas-model";
+import { roomLabelIndex, type RoomLabelOf } from "../shared/room-access-lines";
+import type { AgentAccess, CanvasGraph } from "./canvas-model";
 import type { TeamAsking } from "./canvas-team-api";
 
 /**
@@ -105,4 +106,19 @@ export function reachTotal(ways: readonly AgentAvailability[]): ReachTotal {
     everyone: open.some((way) => way.everyone),
     principals: [...new Set(open.flatMap((way) => way.principals))],
   };
+}
+
+/** The conversation names the canvas knows, for the rooms of ADR 0389. */
+export function roomLabelsOfGraph(graph: CanvasGraph): RoomLabelOf {
+  return roomLabelIndex(
+    graph.nodes.flatMap((node) =>
+      node.type === "channel"
+        ? node.data.conversations.map((row) => ({
+            channelType: node.data.channelType,
+            key: row.key,
+            label: row.label,
+          }))
+        : [],
+    ),
+  );
 }

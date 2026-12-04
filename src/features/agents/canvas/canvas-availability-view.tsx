@@ -10,6 +10,8 @@ import {
 import type { OperatorAgentDto } from "@/lib/core/agents";
 import { useResource } from "@/lib/use-resource";
 
+import type { RoomLabelOf } from "../shared/room-access-lines";
+import { RoomAccessSection } from "../shared/room-access-section";
 import {
   availabilityStanding,
   leadReach,
@@ -104,6 +106,7 @@ export function AgentAvailabilitySummary({
   members,
   defaultSlug,
   href,
+  roomLabelOf,
 }: {
   agent: OperatorAgentDto;
   /** Every lead of the agent, the one it stands under first. */
@@ -114,6 +117,8 @@ export function AgentAvailabilitySummary({
   defaultSlug: string | null;
   /** Where the availability is edited. */
   href: string;
+  /** Names of the conversations the canvas knows, for the rooms. */
+  roomLabelOf: RoomLabelOf;
 }) {
   const t = useTranslations("agent_org");
   const format = useFormatter();
@@ -205,6 +210,15 @@ export function AgentAvailabilitySummary({
               </KeyValueRow>
             </div>
           )}
+      <RoomAccessSection
+        slug={agent.slug}
+        agentName={agent.name}
+        labelOf={roomLabelOf}
+        // A line drawn or removed changes the agent's bindings.
+        reloadKey={agent.bindings
+          .map((binding) => `${binding.channel_type}:${binding.channel_key}`)
+          .join("\n")}
+      />
       {overLead && standing !== "unreported" && (
         <Stack gap={4}>
           <Hint>{t("availability.total_title", names)}</Hint>

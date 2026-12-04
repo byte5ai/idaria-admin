@@ -193,7 +193,8 @@
     "key_hint_empty": "Für diesen Kanal ist noch kein Gespräch bekannt. Der Schlüssel, unter dem der Kanal das Gespräch führt, reicht.",
     "rebind_title": "Dieses Gespräch ist derzeit {agent} zugeordnet",
     "rebind_body": "Zuordnen hängt es um. Es gibt je Gespräch genau eine Zuordnung.",
-    "submit": "Zuordnen"
+    "submit": "Zuordnen",
+    "room_access_hint": "Die Linie gibt allen, die jetzt im Gespräch sind, den Agenten dort, nur dort und nur wenn du ihn selbst nutzen darfst. Wer später dazukommt, bekommt ihn nicht."
   },
   "teams_search": {
     "label": "Teams-Chat suchen",
