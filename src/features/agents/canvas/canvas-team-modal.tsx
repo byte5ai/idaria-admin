@@ -142,6 +142,16 @@ export function CanvasTeamModal({
       moves && formerLead ? getAgentTeam(formerLead) : Promise.resolve(null),
     [moves, formerLead],
   );
+  // A write waits until the team it changes is read: a revision from the
+  // previously chosen lead, or none while loading, would skip the check.
+  const isReadFor = (
+    team: { data: { slug: string } | null | undefined; loading: boolean },
+    slug: string | null | undefined,
+  ) => !team.loading && team.data?.slug === slug;
+  const teamsRead =
+    isReadFor(leadTeam, leadSlug) &&
+    (!moves || isReadFor(formerTeam, formerLead));
+  const readError = leadTeam.error ?? (moves ? formerTeam.error : null);
 
   /** Who can stand at the open end, with the reason where one cannot. */
   const choices = (end: "lead" | "member") =>
@@ -161,7 +171,7 @@ export function CanvasTeamModal({
       });
 
   async function submit() {
-    if (!lead || !member || refusal) return;
+    if (!lead || !member || refusal || !teamsRead) return;
     setBusy(true);
     setError(null);
     const failed = await (async () => {
@@ -207,7 +217,7 @@ export function CanvasTeamModal({
           </Button>
           <Button
             variant="primary"
-            disabled={!lead || !member || refusal !== null}
+            disabled={!lead || !member || refusal !== null || !teamsRead}
             loading={busy}
             onClick={() => void submit()}
           >
@@ -317,6 +327,9 @@ export function CanvasTeamModal({
           </Hint>
         )}
         {error && <ErrorBlock what={error} />}
+        {!error && readError != null && (
+          <ErrorBlock what={errorText(readError)} />
+        )}
       </Stack>
     </Modal>
   );

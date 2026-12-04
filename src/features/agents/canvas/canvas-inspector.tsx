@@ -44,6 +44,7 @@ import {
   leadsOf,
   membersOf,
   supportsManyLeads,
+  supportsTeams,
   type TeamAsking,
   teamAsking,
   type TeamRelation,
@@ -405,6 +406,27 @@ function TeamLine({
 
 /** Where an agent stands in the teams, and the ways to change that. */
 function AgentTeam({
+  slug,
+  lookup,
+  actions,
+}: {
+  slug: string;
+  lookup: Lookup;
+  actions: InspectorActions;
+}) {
+  const to = useTranslations("agent_org");
+  if (!supportsTeams(lookup.agents)) {
+    return (
+      <Stack gap={8}>
+        <span className="text-13 font-medium text-ink">{to("team.title")}</span>
+        <Hint>{to("team.unsupported")}</Hint>
+      </Stack>
+    );
+  }
+  return <AgentTeamKnown slug={slug} lookup={lookup} actions={actions} />;
+}
+
+function AgentTeamKnown({
   slug,
   lookup,
   actions,

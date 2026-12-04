@@ -100,6 +100,7 @@ import { readStoredPositions, writeStoredPositions } from "./canvas-positions";
 import {
   getAgentTeam,
   removeTeamMember,
+  supportsTeams,
   teamsOfAgents,
 } from "./canvas-team-api";
 import {
@@ -400,7 +401,7 @@ function CanvasBoard() {
             other.type === "agent" && other.id !== node.id ? [other] : [],
           )[0];
         setNodes((current) => nodesOf(drawing, current, moved, expanded));
-        if (target && node.type === "agent") {
+        if (target && node.type === "agent" && supportsTeams(agentList ?? [])) {
           openDialog({
             kind: "team",
             lead: target.data.slug,
@@ -418,7 +419,7 @@ function CanvasBoard() {
     },
     // openDialog only sets state; the flow instance is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [drawing, moved, expanded],
+    [drawing, moved, expanded, agentList],
   );
 
   function resetLayout() {

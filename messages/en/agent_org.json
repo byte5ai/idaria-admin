@@ -216,7 +216,8 @@
     "remove_from": "Remove from {lead}'s team",
     "leads_after": "{member} will then have {count, plural, one {one lead} other {# leads}}: {leads}.",
     "access_default": "{lead} is the instance's default agent and cannot ask {members} over the team. Nobody reaches {members} through {lead}.",
-    "access_unreported": "This instance reports no availability for {lead}."
+    "access_unreported": "This instance reports no availability for {lead}.",
+    "unsupported": "This instance does not know teams yet. After an update of idaria you can assign leads and members here."
   },
   "person": {
     "label": "{name}, {place}",

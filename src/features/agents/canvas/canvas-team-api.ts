@@ -29,6 +29,15 @@ const reportedTeam = (agent: OperatorAgentDto): ReportedTeam | null => {
 };
 
 /**
+ * Whether the kernel knows teams at all: it then reports `team` on every
+ * agent of the list. An older one has no team routes, so the canvas offers
+ * no team writes there.
+ */
+export function supportsTeams(agents: readonly OperatorAgentDto[]): boolean {
+  return agents.some((agent) => "team" in agent);
+}
+
+/**
  * Whether the kernel lets an agent have several leads: it then reports
  * `team.leads`. An older one knows `team.lead` only and refuses a second.
  */

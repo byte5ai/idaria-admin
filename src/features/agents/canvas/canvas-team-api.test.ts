@@ -9,6 +9,7 @@ import {
   membersOf,
   parseTeamErrorCode,
   supportsManyLeads,
+  supportsTeams,
   teamAsking,
   type TeamConsultationDto,
   teamRefusal,
@@ -225,6 +226,13 @@ describe("teamsOfAgents", () => {
   it("draws no team where the kernel reports none", () => {
     expect(teamsOfAgents([agent("top"), agent("mid")])).toEqual([]);
     expect(supportsManyLeads([agent("top")])).toBe(false);
+  });
+
+  it("knows teams only where the kernel reports them", () => {
+    expect(supportsTeams([agent("top"), agent("mid")])).toBe(false);
+    expect(
+      supportsTeams([agent("top", { team: { lead: null, members: [] } })]),
+    ).toBe(true);
   });
 
   it("drops an agent named as its own lead and broken entries", () => {

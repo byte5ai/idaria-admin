@@ -216,7 +216,8 @@
     "remove_from": "Aus dem Team von {lead} lösen",
     "leads_after": "{member} hat danach {count, plural, one {eine Leitung} other {# Leitungen}}: {leads}.",
     "access_default": "{lead} ist der Standardagent der Instanz und kann {members} nicht über das Team fragen. Über {lead} erreicht {members} niemand.",
-    "access_unreported": "Für {lead} meldet diese Instanz keine Verfügbarkeit."
+    "access_unreported": "Für {lead} meldet diese Instanz keine Verfügbarkeit.",
+    "unsupported": "Diese Instanz kennt noch keine Teams. Nach einem Update von idaria lassen sich hier Leitung und Mitglieder zuordnen."
   },
   "person": {
     "label": "{name}, {place}",
