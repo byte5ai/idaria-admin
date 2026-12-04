@@ -126,3 +126,97 @@ export function askPath(source: Box, target: Box): PeerPath {
     labelY: round(midY),
   };
 }
+
+/** A further lead's line: how far its level runs stand off the cards. */
+export const CROSS_GUTTER = 24;
+/** And how far beside the middle it leaves and arrives: the tree's own line stands there. */
+export const CROSS_SHIFT = 28;
+/** Room a line keeps from a card it passes. */
+const CROSS_CLEAR = 10;
+/** Where a lane between two cards runs, from a card's edge. */
+const CROSS_LANE = 20;
+
+/** Square through the points, with soft corners. */
+function squarePath(points: readonly Spot[]): string {
+  const turns = points.filter(
+    (point, index) =>
+      index === 0 ||
+      Math.abs(point.x - points[index - 1].x) >= 1 ||
+      Math.abs(point.y - points[index - 1].y) >= 1,
+  );
+  const length = (a: Spot, b: Spot) =>
+    Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+  const towards = (from: Spot, to: Spot, by: number): Spot => ({
+    x: from.x + Math.sign(to.x - from.x) * by,
+    y: from.y + Math.sign(to.y - from.y) * by,
+  });
+  return turns
+    .map((point, index) => {
+      if (index === 0) return `M ${round(point.x)},${round(point.y)}`;
+      const next = turns[index + 1];
+      if (next === undefined) return `L ${round(point.x)},${round(point.y)}`;
+      const corner = Math.min(
+        CORNER,
+        length(turns[index - 1], point) / 2,
+        length(point, next) / 2,
+      );
+      const before = towards(point, turns[index - 1], corner);
+      const after = towards(point, next, corner);
+      return `L ${round(before.x)},${round(before.y)} Q ${round(point.x)},${round(point.y)} ${round(after.x)},${round(after.y)}`;
+    })
+    .join(" ");
+}
+
+/**
+ * The line from a further lead to a member that stands under another one.
+ * Same kind of line as the tree's, but the member is not below this lead:
+ * it leaves the lead's foot beside the middle, runs in the free strip under
+ * the lead's level, comes down a lane that passes no card and enters the
+ * member's head beside the tree's own line. `cards` is every card drawn.
+ */
+export function crossTeamPath(
+  lead: Box,
+  member: Box,
+  cards: readonly Box[],
+): PeerPath {
+  const side = Math.sign(middle(member) - middle(lead)) || 1;
+  const from = {
+    x: middle(lead) + side * CROSS_SHIFT,
+    y: lead.y + lead.height,
+  };
+  const to = { x: middle(member) - side * CROSS_SHIFT, y: member.y };
+  const upper = from.y + CROSS_GUTTER;
+  const lower = to.y - CROSS_GUTTER;
+  const [top, bottom] = [Math.min(upper, lower), Math.max(upper, lower)];
+  const passesCard = (x: number) =>
+    cards.some(
+      (card) =>
+        x > card.x - CROSS_CLEAR &&
+        x < card.x + card.width + CROSS_CLEAR &&
+        card.y < bottom &&
+        card.y + card.height > top,
+    );
+  const lanes = [
+    to.x,
+    from.x,
+    ...cards
+      .flatMap((card) => [
+        card.x - CROSS_LANE,
+        card.x + card.width + CROSS_LANE,
+      ])
+      .sort((a, b) => Math.abs(a - to.x) - Math.abs(b - to.x)),
+  ];
+  const lane = lanes.find((x) => !passesCard(x)) ?? to.x;
+  return {
+    path: squarePath([
+      from,
+      { x: from.x, y: upper },
+      { x: lane, y: upper },
+      { x: lane, y: lower },
+      { x: to.x, y: lower },
+      to,
+    ]),
+    labelX: round(lane),
+    labelY: round((upper + lower) / 2),
+  };
+}

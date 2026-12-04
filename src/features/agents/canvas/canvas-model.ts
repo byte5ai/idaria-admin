@@ -163,6 +163,11 @@ export type CanvasEdgeData = {
    * beside the tree's. The other direction is the team's line itself.
    */
   alongTeam?: "up";
+  /**
+   * team, org chart only: a further lead of a member that stands under
+   * another one. Same kind of line, routed around the cards.
+   */
+  extraLead?: boolean;
   /** View only: taken back while another agent is in focus. */
   muted?: boolean;
 };

@@ -13,9 +13,10 @@ import {
   ReactFlow,
   type ReactFlowProps,
   useInternalNode,
+  useNodesStore,
 } from "@xyflow/react";
 import { useTranslations } from "next-intl";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useMemo } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -24,7 +25,13 @@ import type { CanvasEdgeData, CanvasEdgeSpec } from "./canvas-model";
 import { type CanvasNode, CanvasViewContext, NODE_TYPES } from "./canvas-nodes";
 import { LEVEL_GAP } from "./canvas-org-layout";
 import { ORG_NODE_TYPES } from "./canvas-org-nodes";
-import { alongTreePath, askPath, type Box, treePath } from "./canvas-peer-path";
+import {
+  alongTreePath,
+  askPath,
+  type Box,
+  crossTeamPath,
+  treePath,
+} from "./canvas-peer-path";
 import { CanvasViewAids } from "./canvas-view-aids";
 
 export type CanvasEdge = Edge<CanvasEdgeData, "link">;
@@ -79,6 +86,40 @@ function useCardBox(nodeId: string): Box | null {
   return { ...node.internals.positionAbsolute, width, height };
 }
 
+/**
+ * Every card drawn, for a line that has to pass between them. Only read
+ * where `enabled`; a string keeps the line from redrawing on other changes.
+ */
+function useCardBoxes(enabled: boolean): Box[] {
+  const key = useNodesStore((state) => {
+    if (!enabled) return "";
+    const boxes: string[] = [];
+    for (const node of state.nodeLookup.values()) {
+      const { width, height } = node.measured ?? {};
+      if (
+        node.type === "heading" ||
+        width === undefined ||
+        height === undefined
+      ) {
+        continue;
+      }
+      const { x, y } = node.internals.positionAbsolute;
+      boxes.push(`${x},${y},${width},${height}`);
+    }
+    return boxes.join(";");
+  });
+  return useMemo(
+    () =>
+      key === ""
+        ? []
+        : key.split(";").map((entry) => {
+            const [x, y, width, height] = entry.split(",").map(Number);
+            return { x, y, width, height };
+          }),
+    [key],
+  );
+}
+
 function LinkEdge({
   id,
   source,
@@ -112,10 +153,14 @@ function LinkEdge({
   const peerKind =
     data?.kind === "consultation" || data?.kind === "team" ? data.kind : null;
   const tree = layout === "org" && sourceBox && targetBox;
+  const cross = layout === "org" && team && data.extraLead === true;
+  const cards = useCardBoxes(cross);
   const drawn = !tree
     ? null
     : data?.kind === "team"
-      ? treePath(sourceBox, targetBox, TREE_TURN)
+      ? cross
+        ? crossTeamPath(sourceBox, targetBox, cards)
+        : treePath(sourceBox, targetBox, TREE_TURN)
       : data?.kind !== "consultation"
         ? null
         : data.alongTeam === "up"

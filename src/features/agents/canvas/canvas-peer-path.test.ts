@@ -5,6 +5,8 @@ import {
   alongTreePath,
   askPath,
   type Box,
+  CROSS_SHIFT,
+  crossTeamPath,
   PEER_IN,
   PEER_OUT,
   PEER_RISE_MAX,
@@ -91,5 +93,66 @@ describe("askPath", () => {
     expect([down[1], down[7]]).toEqual([120, 216]);
     const up = points(askPath(card(300, 216), card(0, 0)).path);
     expect([up[1], up[7]]).toEqual([216, 120]);
+  });
+});
+
+describe("crossTeamPath", () => {
+  const card = (x: number, y: number): Box => ({
+    x,
+    y,
+    width: 320,
+    height: 116,
+  });
+  /** Every x a vertical run of the path stands on, with its span. */
+  const verticals = (path: string) => {
+    const numbers = [...path.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(
+      (match) => ({ x: Number(match[1]), y: Number(match[2]) }),
+    );
+    return numbers.flatMap((point, index) => {
+      const next = numbers[index + 1];
+      return next && Math.abs(next.x - point.x) < 0.01 && next.y !== point.y
+        ? [
+            {
+              x: point.x,
+              top: Math.min(point.y, next.y),
+              bottom: Math.max(point.y, next.y),
+            },
+          ]
+        : [];
+    });
+  };
+  const crosses = (path: string, box: Box) =>
+    verticals(path).some(
+      (run) =>
+        run.x > box.x &&
+        run.x < box.x + box.width &&
+        run.top < box.y + box.height &&
+        run.bottom > box.y,
+    );
+
+  it("leaves the foot of the lead and enters the head of the member", () => {
+    const lead = card(0, 0);
+    const member = card(720, 212);
+    const { path } = crossTeamPath(lead, member, [lead, member]);
+    expect(path.startsWith(`M ${160 + CROSS_SHIFT},116`)).toBe(true);
+    expect(path.endsWith(`L ${880 - CROSS_SHIFT},212`)).toBe(true);
+  });
+
+  it("passes no card on its way down over several levels", () => {
+    const lead = card(0, 0);
+    const member = card(360, 636);
+    const between = [card(200, 212), card(560, 212), card(380, 424)];
+    const all = [lead, member, ...between];
+    const { path } = crossTeamPath(lead, member, all);
+    for (const box of all) expect(crosses(path, box)).toBe(false);
+  });
+
+  it("reaches a member that stands higher than the lead", () => {
+    const lead = card(0, 600);
+    const member = card(720, 212);
+    const all = [lead, member, card(360, 212), card(360, 600)];
+    const { path } = crossTeamPath(lead, member, all);
+    expect(path.endsWith(`L ${880 - CROSS_SHIFT},212`)).toBe(true);
+    for (const box of all) expect(crosses(path, box)).toBe(false);
   });
 });

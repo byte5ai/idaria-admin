@@ -219,6 +219,23 @@ describe("team lines", () => {
     });
   });
 
+  it("marks the line of a further lead, never the first one", () => {
+    const view = buildOrgView(graph, new Set(), new Set(), {
+      ...sources,
+      teams: [
+        { lead: "lead", member: "books" },
+        { lead: "hr", member: "books" },
+        { lead: "lead", member: "hr" },
+      ],
+    });
+    const teams = view.edges.filter((line) => line.data.kind === "team");
+    expect(teams.map((line) => [line.id, line.data.extraLead])).toEqual([
+      ["team:lead:books", undefined],
+      ["team:hr:books", true],
+      ["team:lead:hr", undefined],
+    ]);
+  });
+
   it("draws no second line where the lead may ask through the team", () => {
     const grant = (from: string, to: string) =>
       ({ from, to }) as ConsultationGrantDto;

@@ -142,16 +142,29 @@ function teamEdges(
   teams: readonly TeamRelation[],
 ): CanvasEdgeSpec[] {
   const slugs = new Set(agents.map((agent) => agent.slug));
-  return teams
-    .filter(({ lead, member }) => slugs.has(lead) && slugs.has(member))
-    .map(({ lead, member }) => ({
+  const drawn = teams.filter(
+    ({ lead, member }) => slugs.has(lead) && slugs.has(member),
+  );
+  return drawn.map(({ lead, member }, index) => {
+    // An agent stands under its first lead; every further one reaches it
+    // with a line of the same kind across the chart.
+    const extraLead = drawn
+      .slice(0, index)
+      .some((earlier) => earlier.member === member);
+    return {
       id: `team:${lead}:${member}`,
       source: agentNodeId(lead),
       sourceHandle: CONSULT_OUT,
       target: agentNodeId(member),
       targetHandle: CONSULT_IN,
-      data: { kind: "team" as const, agentSlug: lead, toSlug: member },
-    }));
+      data: {
+        kind: "team" as const,
+        agentSlug: lead,
+        toSlug: member,
+        ...(extraLead ? { extraLead } : {}),
+      },
+    };
+  });
 }
 
 /**
