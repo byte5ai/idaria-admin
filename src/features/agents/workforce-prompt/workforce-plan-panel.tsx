@@ -583,8 +583,13 @@ export function WorkforcePlanPanel({
   }
 
   return (
-    <Pane title={t("panel.title")} description={plan.summary || undefined}>
+    <Pane title={t("panel.title")}>
       <Stack gap={16}>
+        {plan.summary && (
+          // A summary runs over several lines; the pane's one-line
+          // description has no line height for that.
+          <p className="m-0 text-13 leading-[1.5] text-text">{plan.summary}</p>
+        )}
         {state.error !== null && <ErrorBlock error={state.error} />}
         <Notices state={planned} names={planNames} />
         {phase !== "applying" && systemsList}
