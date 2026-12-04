@@ -44,7 +44,9 @@
     "instructions_hint": "Der Anfang des Systemprompts: Rolle und Arbeitsweise.",
     "writes": "schreibt",
     "draft_new": "Entwurf",
-    "draft_changed": "wird geändert"
+    "draft_changed": "wird geändert",
+    "available_keep": "Bleibt, wie es heute ist, solange du es hier nicht einschaltest.",
+    "template": "Ausgangspunkt: Vorlage {template}"
   },
   "preview": {
     "relations": "Beziehungen",
@@ -80,7 +82,9 @@
     "skipped": "{count, plural, one {# Schritt nicht ausgeführt} other {# Schritte nicht ausgeführt}}",
     "failed": "{count, plural, one {# Schritt fehlgeschlagen} other {# Schritte fehlgeschlagen}}",
     "note_ok": "Jeder Schritt ist eine normale Einstellung und lässt sich im Canvas einzeln zurücknehmen.",
-    "note_failed": "Was angewendet wurde, bleibt bestehen. Prüfe die fehlenden Schritte und wende sie erneut an."
+    "note_failed": "Was angewendet wurde, bleibt bestehen. Prüfe die fehlenden Schritte und wende sie erneut an.",
+    "open_systems_title": "Noch nicht verbunden",
+    "open_systems_body": "{systems}: nicht installiert, deshalb hat kein Agent dieses System erhalten. Der Wunsch steht nur in diesem Plan. Verbinde das System jetzt und prüfe die fehlenden Schritte, oder gewähre es später von Hand; nach „Fertig“ merkt sich die Instanz ihn nicht."
   },
   "issue": {
     "unknown_capability": "Eine Fähigkeit im Plan gibt es weder auf dieser Instanz noch in ihrem Store.",

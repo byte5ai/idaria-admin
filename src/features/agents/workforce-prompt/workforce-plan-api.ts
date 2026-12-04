@@ -17,6 +17,8 @@ export type WorkforcePlanAgent = {
   area?: string;
   persona?: WorkforcePersona;
   capabilities: string[];
+  /** The agent template of a capability plugin this entry started from. */
+  template?: { capability: string; id: string };
   available_to_everyone: boolean;
 };
 
@@ -101,6 +103,8 @@ export type WorkforceCapability = {
    * kernel that does not tell.
    */
   state?: string;
+  /** The plugin's agent templates, by name. */
+  templates?: { id: string; name: string }[];
 };
 
 export type WorkforcePlanResult = {

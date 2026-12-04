@@ -32,6 +32,8 @@ export type WorkforceAgentCardProps = {
   capabilityName: (id: string) => string;
   /** A tool of the capability writes in a connected system. */
   capabilityWrites: (id: string) => boolean;
+  /** Name of the package template the agent started from, with its package. */
+  templateName?: string;
   disabled: boolean;
   onChange: (change: Partial<WorkforcePlanAgent>) => void;
   onRemoveCapability: (id: string) => void;
@@ -44,6 +46,7 @@ export function WorkforceAgentCard({
   isNew,
   capabilityName,
   capabilityWrites,
+  templateName,
   disabled,
   onChange,
   onRemoveCapability,
@@ -90,6 +93,12 @@ export function WorkforceAgentCard({
       </Row>
 
       {agent.role && <span className="text-13 text-text">{agent.role}</span>}
+
+      {templateName && (
+        <span className="text-12 text-meta">
+          {t("card.template", { template: templateName })}
+        </span>
+      )}
 
       {axes.length > 0 && (
         <Stack gap={6}>
@@ -148,7 +157,9 @@ export function WorkforceAgentCard({
         description={t(
           agent.available_to_everyone
             ? "card.available_on"
-            : "card.available_off",
+            : isNew
+              ? "card.available_off"
+              : "card.available_keep",
         )}
       />
 

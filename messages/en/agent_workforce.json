@@ -44,7 +44,9 @@
     "instructions_hint": "The opening of the system prompt: the role and how it works.",
     "writes": "writes",
     "draft_new": "draft",
-    "draft_changed": "will change"
+    "draft_changed": "will change",
+    "available_keep": "Stays as it is today unless you turn it on here.",
+    "template": "Starting point: template {template}"
   },
   "preview": {
     "relations": "Relations",
@@ -80,7 +82,9 @@
     "skipped": "{count, plural, one {# step not run} other {# steps not run}}",
     "failed": "{count, plural, one {# step failed} other {# steps failed}}",
     "note_ok": "Every step is an ordinary setting and can be undone one by one on the canvas.",
-    "note_failed": "What was applied stays. Check the missing steps and apply them again."
+    "note_failed": "What was applied stays. Check the missing steps and apply them again.",
+    "open_systems_title": "Not connected yet",
+    "open_systems_body": "{systems}: not installed, so no agent got this system. The wish is in this plan only. Connect the system now and check the missing steps, or grant it by hand later; after “Done” the instance does not remember it."
   },
   "issue": {
     "unknown_capability": "A capability in the plan exists neither on this instance nor in its store.",

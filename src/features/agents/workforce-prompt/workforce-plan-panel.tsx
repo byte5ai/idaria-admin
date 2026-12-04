@@ -349,6 +349,21 @@ export function WorkforcePlanPanel({
   const waiting = systems.some(
     (system) => connectStageOfState(system.capability.state) !== "connected",
   );
+  const templateName = (
+    template: WorkforcePlan["agents"][number]["template"],
+  ): string | undefined => {
+    if (!template) return undefined;
+    const source = capability(template.capability);
+    const name = source?.templates?.find(
+      (entry) => entry.id === template.id,
+    )?.name;
+    return name && source ? `${name} (${source.name})` : undefined;
+  };
+  // Nothing on the instance remembers a system nobody installed: the wish
+  // lives in this plan only, and closing the plan has to say so.
+  const notInstalled = systems.filter(
+    (system) => connectStageOfState(system.capability.state) === "install",
+  );
   const systemsList = (
     <Systems
       systems={systems}
@@ -381,6 +396,15 @@ export function WorkforcePlanPanel({
             )}
           />
           <StepList runs={runs} names={planNames} />
+          {notInstalled.length > 0 && (
+            <InlineNotice tone="warn" title={t("result.open_systems_title")}>
+              {t("result.open_systems_body", {
+                systems: notInstalled
+                  .map((system) => system.capability.name)
+                  .join(", "),
+              })}
+            </InlineNotice>
+          )}
           {systemsList}
           <Row gap={8}>
             {(counts.failed > 0 || waiting) && (
@@ -416,6 +440,7 @@ export function WorkforcePlanPanel({
               isNew={state.drafts?.get(agent.slug) === "new"}
               capabilityName={planNames.capability}
               capabilityWrites={(id) => capability(id)?.writes === true}
+              templateName={templateName(agent.template)}
               disabled={locked}
               onChange={(next) => change(updateAgent(plan, agent.slug, next))}
               onRemoveCapability={(id) =>
