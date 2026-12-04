@@ -4,8 +4,11 @@ import { useTranslations } from "next-intl";
 import { type ReactElement, useCallback, useRef, useState } from "react";
 
 import { ConfirmDialog, Hint, Stack } from "@/components/ui";
-import { listAgentPluginCatalog, listOperatorAgents } from "@/lib/core/agents";
-import type { BroadReachConfirmation } from "@/lib/core/broad-reach-confirmation";
+import {
+  type BroadReachConfirmation,
+  listAgentPluginCatalog,
+  listOperatorAgents,
+} from "@/lib/core/agents";
 
 import {
   type BroadReachCheck,

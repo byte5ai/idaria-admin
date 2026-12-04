@@ -1,8 +1,4 @@
-import {
-  type BroadReachConfirmation,
-  confirmationFields,
-} from "@/lib/core/broad-reach-confirmation";
-
+import { type BroadReachConfirmation, confirmationFields } from "./agents";
 import { ApiError, rscTimeoutSignal } from "./api";
 
 /**

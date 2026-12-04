@@ -2,11 +2,12 @@ import {
   type AgentAvailability,
   isPrincipal,
 } from "@/lib/core/agent-availability";
-import { callJson, revisionField } from "@/lib/core/agents";
 import {
   type BroadReachConfirmation,
+  callJson,
   confirmationFields,
-} from "@/lib/core/broad-reach-confirmation";
+  revisionField,
+} from "@/lib/core/agents";
 
 /** "teams, web,teams" → ["teams", "web"]. */
 export function parseChannelList(raw: string): string[] {

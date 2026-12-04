@@ -1,8 +1,8 @@
-import { callJson } from "@/lib/core/agents";
 import {
   type BroadReachConfirmation,
+  callJson,
   confirmationFields,
-} from "@/lib/core/broad-reach-confirmation";
+} from "@/lib/core/agents";
 
 /** The persona block of the identity route: sliders 0–100 and free notes. */
 export type WorkforcePersona = {

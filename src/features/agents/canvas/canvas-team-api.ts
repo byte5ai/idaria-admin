@@ -1,15 +1,13 @@
 import type { AgentAvailability } from "@/lib/core/agent-availability";
 import {
+  type BroadReachConfirmation,
   callJson,
+  confirmationFields,
   isFacilitatorAgent,
   type OperatorAgentDto,
   revisionField,
 } from "@/lib/core/agents";
 import { ApiError } from "@/lib/core/api";
-import {
-  type BroadReachConfirmation,
-  confirmationFields,
-} from "@/lib/core/broad-reach-confirmation";
 
 /**
  * Who leads whom: the team relation between agents (lead → member). A team

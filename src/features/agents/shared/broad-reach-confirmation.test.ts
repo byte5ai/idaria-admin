@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { confirmationFields } from "./broad-reach-confirmation";
+import { confirmationFields } from "@/lib/core/agents";
 
 describe("confirmationFields", () => {
   it("adds nothing while the operator has not confirmed", () => {
