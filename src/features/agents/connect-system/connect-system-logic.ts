@@ -29,7 +29,15 @@ export function connectStageOfState(state: string | undefined): ConnectStage {
 export type ToolAccess = { tool: string; effect: string };
 
 /** Every tool that declares what it does; a tool that writes comes first. */
-export function toolAccess(plugin: Plugin): ToolAccess[] {
+/**
+ * The catalogue row as the kernel sends it: what each tool declares it does
+ * (`read`, `write`, …), by tool id; absent when no tool declares one.
+ */
+export type PluginWithToolEffects = Plugin & {
+  tool_side_effects?: Readonly<Record<string, string>>;
+};
+
+export function toolAccess(plugin: PluginWithToolEffects): ToolAccess[] {
   return Object.entries(plugin.tool_side_effects ?? {})
     .map(([tool, effect]) => ({ tool, effect }))
     .sort(

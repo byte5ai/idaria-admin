@@ -125,10 +125,13 @@
       "malformed": "Das Modell hat keinen lesbaren Plan geliefert. Versuche es erneut oder formuliere anders.",
       "model_failed": "Der Modellaufruf ist fehlgeschlagen. Versuche es erneut.",
       "unavailable": "Die Agentenlaufzeit ist nicht bereit.",
-      "invalid_plan": "Der Entwurf hat nicht die erwartete Form."
+      "invalid_plan": "Der Entwurf hat nicht die erwartete Form.",
+      "invalid_body": "Die Anfrage hatte nicht die erwartete Form. Lade die Seite neu und versuche es erneut.",
+      "internal_error": "Der Plan konnte wegen eines internen Fehlers nicht erstellt werden. Versuche es erneut; bleibt es so, melde ein Problem."
     },
     "slug_taken": "Dieses Kürzel ist bereits vergeben.",
-    "unknown": "Nicht ausgeführt: {detail}"
+    "unknown": "Nicht ausgeführt: {detail}",
+    "not_found": "Diese Instanz kann noch keine Belegschaft aus einem Prompt planen. Nach einem Update von idaria steht das hier bereit."
   },
   "panel": {
     "title": "Belegschaftsplan",

@@ -52,10 +52,14 @@ export function useWorkforcePlan(options: WorkforcePlanOptions) {
   const [runs, setRuns] = useState<readonly StepRun[]>([]);
   const [error, setError] = useState<unknown>(null);
   const [checking, setChecking] = useState(false);
+  // The shown plan was edited but the kernel has not checked it: its steps
+  // still belong to the previous plan, so nothing may run.
+  const [stale, setStale] = useState(false);
 
   const show = useCallback((next: WorkforcePlanResult) => {
     if (!isPlanned(next)) return false;
     setResult(next);
+    setStale(false);
     setRuns(initialRuns(next.steps));
     return true;
   }, []);
@@ -82,7 +86,11 @@ export function useWorkforcePlan(options: WorkforcePlanOptions) {
     setError(null);
     setChecking(true);
     const planned = await compileWorkforcePlan(plan)
-      .then(show)
+      .then((next) => {
+        const shown = show(next);
+        if (shown) setStale(false);
+        return shown;
+      })
       .catch((cause: unknown) => {
         setError(cause);
         return false;
@@ -95,11 +103,12 @@ export function useWorkforcePlan(options: WorkforcePlanOptions) {
   const edit = async (plan: WorkforcePlan) => {
     if (!result) return;
     setResult({ ...result, plan });
+    setStale(true);
     await recompile(plan);
   };
 
   const apply = async () => {
-    if (!result) return;
+    if (!result || stale) return;
     setError(null);
     setPhase("applying");
     let current = initialRuns(result.steps);
@@ -134,6 +143,7 @@ export function useWorkforcePlan(options: WorkforcePlanOptions) {
 
   const discard = () => {
     setResult(null);
+    setStale(false);
     setRuns([]);
     setError(null);
     setPhase("idle");
@@ -157,6 +167,7 @@ export function useWorkforcePlan(options: WorkforcePlanOptions) {
     runs,
     error,
     checking,
+    stale,
     drafts,
     generate,
     edit,

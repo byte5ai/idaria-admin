@@ -125,10 +125,13 @@
       "malformed": "The model did not return a readable plan. Try again or word it differently.",
       "model_failed": "The model call failed. Try again.",
       "unavailable": "The agent runtime is not ready.",
-      "invalid_plan": "The draft does not have the expected shape."
+      "invalid_plan": "The draft does not have the expected shape.",
+      "invalid_body": "The request did not have the expected form. Reload the page and try again.",
+      "internal_error": "The plan could not be created because of an internal error. Try again; if it persists, report a problem."
     },
     "slug_taken": "This slug is already taken.",
-    "unknown": "Not run: {detail}"
+    "unknown": "Not run: {detail}",
+    "not_found": "This instance cannot plan a workforce from a prompt yet. After an update of idaria it is available here."
   },
   "panel": {
     "title": "Workforce plan",

@@ -5,12 +5,18 @@ import type { Plugin, PluginSetupField } from "@/lib/core/store-types";
 import {
   connectStage,
   connectStageOfState,
+  type PluginWithToolEffects,
   storedEntries,
   toolAccess,
 } from "./connect-system-logic";
 
-const plugin = (over: Partial<Plugin>): Plugin =>
-  ({ id: "@acme/erp", name: "ERP", setup_fields: [], ...over }) as Plugin;
+const plugin = (over: Partial<PluginWithToolEffects>): PluginWithToolEffects =>
+  ({
+    id: "@acme/erp",
+    name: "ERP",
+    setup_fields: [],
+    ...over,
+  }) as PluginWithToolEffects;
 
 const field = (key: string, type: string, required = false): PluginSetupField =>
   ({ key, label: { en: key }, type, required }) as PluginSetupField;

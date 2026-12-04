@@ -189,7 +189,7 @@ function AgentAccess({
                 key={tool.tool}
                 className="flex justify-between gap-16 border-b border-line py-6 text-13 text-text"
               >
-                <span className="min-w-0 break-all">{tool.tool}</span>
+                <span className="min-w-0 font-mono break-all">{tool.tool}</span>
                 <Status tone={tool.effect === "write" ? "warn" : "neutral"}>
                   {t.has(`access.effect.${tool.effect}`)
                     ? t(`access.effect.${tool.effect}`)

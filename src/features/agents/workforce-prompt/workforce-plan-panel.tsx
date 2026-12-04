@@ -701,7 +701,10 @@ export function WorkforcePlanPanel({
           <Button
             variant="primary"
             disabled={
-              locked || hasBlockingIssue(result.issues) || runnable === 0
+              locked ||
+              state.stale ||
+              hasBlockingIssue(result.issues) ||
+              runnable === 0
             }
             onClick={() => void state.apply()}
           >
