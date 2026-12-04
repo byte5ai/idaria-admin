@@ -114,6 +114,20 @@ export function withoutAgent(
   };
 }
 
+export function withDisclosure(
+  plan: WorkforcePlan,
+  from: string,
+  to: string,
+  disclosure: WorkforcePlan["consultations"][number]["disclosure"],
+): WorkforcePlan {
+  return {
+    ...plan,
+    consultations: plan.consultations.map((pair) =>
+      pair.from === from && pair.to === to ? { ...pair, disclosure } : pair,
+    ),
+  };
+}
+
 export function withoutConsultation(
   plan: WorkforcePlan,
   from: string,
@@ -134,34 +148,4 @@ export function personaAxes(
   return Object.entries(agent.persona?.axes ?? {})
     .map(([axis, value]) => ({ axis, value }))
     .sort((a, b) => Math.abs(b.value - 50) - Math.abs(a.value - 50));
-}
-
-export type PlanTreeNode = { slug: string; children: PlanTreeNode[] };
-
-/**
- * The plan as an org chart, top down: a lead above its members, every agent
- * without a lead a root of its own. Leads and members the plan only names
- * (existing agents) are nodes too. A slug appears once, so a cycle the check
- * has not refused yet cannot loop.
- */
-export function planTree(plan: WorkforcePlan): PlanTreeNode[] {
-  const membersOf = new Map(
-    plan.teams.map((team) => [team.lead, team.members] as const),
-  );
-  const led = new Set(plan.teams.flatMap((team) => team.members));
-  const slugs = [
-    ...new Set([
-      ...plan.agents.map((agent) => agent.slug),
-      ...plan.teams.flatMap((team) => [team.lead, ...team.members]),
-    ]),
-  ];
-  const placed = new Set<string>();
-  const node = (slug: string): PlanTreeNode[] => {
-    if (placed.has(slug)) return [];
-    placed.add(slug);
-    return [{ slug, children: (membersOf.get(slug) ?? []).flatMap(node) }];
-  };
-  const roots = slugs.filter((slug) => !led.has(slug)).flatMap(node);
-  // Whatever a cycle kept from being a root still has to be shown.
-  return [...roots, ...slugs.flatMap(node)];
 }

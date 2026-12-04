@@ -97,6 +97,8 @@ export type CanvasView = {
   focus: string | null;
   /** Org chart: picture and role of each agent, by slug, as far as read. */
   identities: ReadonlyMap<string, CanvasIdentity>;
+  /** Org chart: agents a workforce plan would create or change, not written yet. */
+  drafts?: ReadonlyMap<string, "new" | "changed">;
 };
 
 export type Category = "channel" | "agent" | "system" | "external";

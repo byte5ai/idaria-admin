@@ -36,9 +36,23 @@ export type WorkforcePlan = {
   summary: string;
   agents: WorkforcePlanAgent[];
   teams: { lead: string; members: string[] }[];
-  consultations: { from: string; to: string }[];
+  consultations: {
+    from: string;
+    to: string;
+    /** What the consulted agent may pass on; only the operator raises it. */
+    disclosure: WorkforceDisclosure;
+  }[];
   open_points: WorkforceOpenPoint[];
 };
+
+export const WORKFORCE_DISCLOSURES = [
+  "none",
+  "existence",
+  "aggregate",
+  "redacted",
+  "full",
+] as const;
+export type WorkforceDisclosure = (typeof WORKFORCE_DISCLOSURES)[number];
 
 export type WorkforceIssue = {
   severity: "error" | "warning";
@@ -69,12 +83,24 @@ export type WorkforceStep = {
     body: Record<string, unknown>;
   } | null;
   unavailable?: "team_relation";
+  /** An identity step of an existing agent: the fields it changes. */
+  changes?: string[];
+};
+
+/** What the preview says about a capability the plan names. */
+export type WorkforceCapability = {
+  id: string;
+  name: string;
+  kind: string;
+  writes: boolean;
+  unavailable: boolean;
 };
 
 export type WorkforcePlanResult = {
   plan: WorkforcePlan | null;
   issues: WorkforceIssue[];
   steps: WorkforceStep[];
+  capabilities?: WorkforceCapability[];
 };
 
 /** A model writes a plan from the prompt; `plan` is the draft a follow-up changes. */

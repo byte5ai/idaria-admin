@@ -1,0 +1,411 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+
+import {
+  AgentDot,
+  Button,
+  ErrorBlock,
+  Field,
+  Hint,
+  IconButton,
+  InlineNotice,
+  Pane,
+  ResultReceipt,
+  Row,
+  Select,
+  Stack,
+  TextArea,
+  VerticalSteps,
+} from "@/components/ui";
+
+import type { WorkforcePlanState } from "./use-workforce-plan";
+import { WorkforceAgentCard } from "./workforce-agent-card";
+import {
+  WORKFORCE_DISCLOSURES,
+  type WorkforcePlan,
+  type WorkforceStep,
+} from "./workforce-plan-api";
+import {
+  countRuns,
+  hasBlockingIssue,
+  type StepRun,
+  updateAgent,
+  withDisclosure,
+  withoutAgent,
+  withoutCapability,
+  withoutConsultation,
+} from "./workforce-plan-logic";
+import { MAX_WORKFORCE_PROMPT_CHARS } from "./workforce-prompt-modal";
+
+export type WorkforceNames = {
+  agent: (slug: string) => string;
+  capability: (id: string) => string;
+};
+
+const STEP_STATE = {
+  pending: "pending",
+  running: "current",
+  done: "done",
+  failed: "failed",
+  skipped: "pending",
+} as const;
+
+function StepList({
+  runs,
+  names,
+}: {
+  runs: readonly StepRun[];
+  names: WorkforceNames;
+}) {
+  const t = useTranslations("agent_workforce");
+  const label = (step: WorkforceStep): string =>
+    t(`step.${step.kind.replace(".", "_")}`, {
+      agent: names.agent(step.agent),
+      subject:
+        step.kind === "agent.capability"
+          ? names.capability(step.subject ?? "")
+          : names.agent(step.subject ?? ""),
+    });
+  const meta = (run: StepRun): string | undefined => {
+    if (run.state === "failed") return run.error;
+    if (run.step.unavailable) {
+      return t(`step.unavailable_${run.step.unavailable}`);
+    }
+    if (run.state === "skipped") return t("step.skipped");
+    // What an identity step changes on an agent that exists.
+    return run.step.changes?.length
+      ? t("step.changes", {
+          fields: run.step.changes
+            .map((field) =>
+              t.has(`field.${field}`) ? t(`field.${field}`) : field,
+            )
+            .join(", "),
+        })
+      : undefined;
+  };
+  return (
+    <VerticalSteps
+      steps={runs.map((run) => ({
+        label: label(run.step),
+        state: STEP_STATE[run.state],
+        meta: meta(run),
+      }))}
+    />
+  );
+}
+
+function Notices({
+  state,
+  names,
+}: {
+  state: WorkforcePlanState & {
+    result: NonNullable<WorkforcePlanState["result"]>;
+  };
+  names: WorkforceNames;
+}) {
+  const t = useTranslations("agent_workforce");
+  const { plan, issues } = state.result;
+  const text = (code: string, fallback: string) => {
+    const key = `issue.${code.replace("workforce.", "")}`;
+    return t.has(key) ? t(key) : fallback;
+  };
+  const errors = issues.filter((issue) => issue.severity === "error");
+  const warnings = new Map(
+    issues
+      .filter((issue) => issue.severity === "warning")
+      .map((issue) => [issue.code, issue.message]),
+  );
+  return (
+    <>
+      {errors.length > 0 && (
+        <InlineNotice tone="down" title={t("preview.errors_title")}>
+          <ul className="m-0 flex list-none flex-col gap-4 p-0">
+            {errors.map((issue) => (
+              <li key={`${issue.code}:${issue.path}`}>
+                {text(issue.code, issue.message)}
+              </li>
+            ))}
+          </ul>
+        </InlineNotice>
+      )}
+      {plan.open_points.length > 0 && (
+        <InlineNotice tone="warn" title={t("preview.open_points_title")}>
+          <ul className="m-0 flex list-none flex-col gap-4 p-0">
+            {plan.open_points.map((point, index) => (
+              <li key={index}>
+                {point.agent ? `${names.agent(point.agent)}: ` : ""}
+                {point.text}
+              </li>
+            ))}
+          </ul>
+        </InlineNotice>
+      )}
+      {warnings.size > 0 && (
+        <InlineNotice tone="info" title={t("preview.warnings_title")}>
+          <ul className="m-0 flex list-none flex-col gap-4 p-0">
+            {[...warnings].map(([code, message]) => (
+              <li key={code}>{text(code, message)}</li>
+            ))}
+          </ul>
+        </InlineNotice>
+      )}
+    </>
+  );
+}
+
+function Relations({
+  plan,
+  names,
+  disabled,
+  onChange,
+}: {
+  plan: WorkforcePlan;
+  names: WorkforceNames;
+  disabled: boolean;
+  onChange: (plan: WorkforcePlan) => void;
+}) {
+  const t = useTranslations("agent_workforce");
+  if (plan.teams.length === 0 && plan.consultations.length === 0) return null;
+  return (
+    <Stack gap={8}>
+      <span className="text-13 font-medium text-ink">
+        {t("preview.relations")}
+      </span>
+      <ul className="m-0 flex list-none flex-col p-0">
+        {plan.teams.map((team) => (
+          <li
+            key={`team:${team.lead}`}
+            className="border-b border-line py-8 text-13 text-text"
+          >
+            {t("preview.team", {
+              lead: names.agent(team.lead),
+              members: team.members.map(names.agent).join(", "),
+            })}
+          </li>
+        ))}
+        {plan.consultations.map((pair) => (
+          <li
+            key={`consult:${pair.from}:${pair.to}`}
+            className="flex flex-col gap-6 border-b border-line py-8 text-13 text-text"
+          >
+            <Row justify="between" align="center" gap={8}>
+              <span className="min-w-0 flex-1">
+                {t("preview.consultation", {
+                  from: names.agent(pair.from),
+                  to: names.agent(pair.to),
+                })}
+              </span>
+              <IconButton
+                icon="x"
+                size={26}
+                label={t("preview.remove_consultation")}
+                disabled={disabled}
+                onClick={() =>
+                  onChange(withoutConsultation(plan, pair.from, pair.to))
+                }
+              />
+            </Row>
+            <Select
+              aria-label={t("preview.disclosure_label", {
+                to: names.agent(pair.to),
+              })}
+              value={pair.disclosure}
+              disabled={disabled}
+              onChange={(level) =>
+                onChange(withDisclosure(plan, pair.from, pair.to, level))
+              }
+              options={WORKFORCE_DISCLOSURES.map((level) => ({
+                value: level,
+                label: t(`disclosure.${level}`),
+              }))}
+            />
+          </li>
+        ))}
+      </ul>
+      <Hint>{t("preview.relations_hint")}</Hint>
+    </Stack>
+  );
+}
+
+/**
+ * The workforce plan beside the canvas. The agents of the plan stand in the
+ * org chart as drafts; this panel says what stays open, edits the agent
+ * that is selected there, lists the calls and runs them.
+ */
+export function WorkforcePlanPanel({
+  state,
+  names,
+  selected,
+}: {
+  state: WorkforcePlanState;
+  names: WorkforceNames;
+  /** Slug of the agent selected on the canvas, if it is part of the plan. */
+  selected: string | null;
+}) {
+  const t = useTranslations("agent_workforce");
+  const [prompt, setPrompt] = useState("");
+  const { result, runs, phase } = state;
+  if (!result) return null;
+  const planned = { ...state, result };
+  const { plan } = result;
+  const working = phase === "thinking" || phase === "applying";
+  const locked = working || state.checking;
+  const counts = countRuns(runs);
+  const runnable = runs.filter((run) => run.state === "pending").length;
+  const agent =
+    plan.agents.find((entry) => entry.slug === selected) ?? plan.agents[0];
+  const change = (next: WorkforcePlan) => void state.edit(next);
+  const capability = (id: string) =>
+    result.capabilities?.find((entry) => entry.id === id);
+
+  if (phase === "done") {
+    return (
+      <Pane title={t("panel.title")} tone={counts.failed > 0 ? "warn" : "ok"}>
+        <Stack gap={16}>
+          <ResultReceipt
+            applied={t("result.applied", { count: counts.done })}
+            skipped={
+              counts.skipped > 0
+                ? t("result.skipped", { count: counts.skipped })
+                : undefined
+            }
+            failed={
+              counts.failed > 0
+                ? t("result.failed", { count: counts.failed })
+                : undefined
+            }
+            note={t(
+              counts.failed > 0 ? "result.note_failed" : "result.note_ok",
+            )}
+          />
+          <StepList runs={runs} names={names} />
+          <Row gap={8}>
+            {counts.failed > 0 && (
+              <Button
+                disabled={state.checking}
+                onClick={() => void state.resume()}
+              >
+                {t("button.resume")}
+              </Button>
+            )}
+            <Button variant="primary" onClick={state.discard}>
+              {t("button.done")}
+            </Button>
+          </Row>
+        </Stack>
+      </Pane>
+    );
+  }
+
+  return (
+    <Pane title={t("panel.title")} description={plan.summary || undefined}>
+      <Stack gap={16}>
+        {state.error !== null && <ErrorBlock error={state.error} />}
+        <Notices state={planned} names={names} />
+
+        {agent && phase !== "applying" && (
+          <Stack gap={8}>
+            <Hint>{t("panel.select_hint")}</Hint>
+            <WorkforceAgentCard
+              key={agent.slug}
+              agent={agent}
+              isNew={state.drafts?.get(agent.slug) === "new"}
+              capabilityName={names.capability}
+              capabilityWrites={(id) => capability(id)?.writes === true}
+              disabled={locked}
+              onChange={(next) => change(updateAgent(plan, agent.slug, next))}
+              onRemoveCapability={(id) =>
+                change(withoutCapability(plan, agent.slug, id))
+              }
+              onRemove={() =>
+                change(
+                  withoutAgent(
+                    plan,
+                    agent.slug,
+                    state.drafts?.get(agent.slug) === "new",
+                  ),
+                )
+              }
+            />
+          </Stack>
+        )}
+
+        {phase !== "applying" && (
+          <Relations
+            plan={plan}
+            names={names}
+            disabled={locked}
+            onChange={change}
+          />
+        )}
+
+        <Stack gap={8}>
+          <span className="text-13 font-medium text-ink">
+            {t("preview.steps", { count: runs.length })}
+          </span>
+          {runs.length === 0 ? (
+            <Hint>
+              {t(
+                hasBlockingIssue(result.issues)
+                  ? "preview.steps_blocked"
+                  : "preview.steps_none",
+              )}
+            </Hint>
+          ) : (
+            <StepList runs={runs} names={names} />
+          )}
+        </Stack>
+
+        {phase === "thinking" ? (
+          <Row gap={10} align="center">
+            <AgentDot size={18} thinking label={t("thinking.label")} />
+            <span className="text-14 text-text">{t("thinking.label")}</span>
+          </Row>
+        ) : (
+          phase === "preview" && (
+            <Field
+              label={t("prompt.follow_up_label")}
+              hint={t("prompt.follow_up_hint")}
+            >
+              <TextArea
+                rows={2}
+                value={prompt}
+                maxLength={MAX_WORKFORCE_PROMPT_CHARS}
+                disabled={locked}
+                placeholder={t("prompt.follow_up_placeholder")}
+                onChange={(event) => setPrompt(event.target.value)}
+              />
+            </Field>
+          )
+        )}
+
+        <Row gap={8}>
+          <Button
+            variant="primary"
+            disabled={
+              locked || hasBlockingIssue(result.issues) || runnable === 0
+            }
+            onClick={() => void state.apply()}
+          >
+            {t("button.apply", { count: runnable })}
+          </Button>
+          <Button
+            disabled={locked || prompt.trim().length === 0}
+            onClick={() =>
+              void state
+                .generate(prompt.trim())
+                .then((planned) => planned && setPrompt(""))
+            }
+          >
+            {t("button.change_plan")}
+          </Button>
+          <Button variant="ghost" disabled={working} onClick={state.discard}>
+            {t("button.discard")}
+          </Button>
+        </Row>
+      </Stack>
+    </Pane>
+  );
+}

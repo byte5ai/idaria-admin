@@ -7,7 +7,6 @@ import {
   initialRuns,
   newAgentSlugs,
   personaAxes,
-  planTree,
   withoutAgent,
   withoutCapability,
   withRunState,
@@ -32,7 +31,7 @@ const PLAN: WorkforcePlan = {
     },
   ],
   teams: [{ lead: "lead", members: ["books"] }],
-  consultations: [{ from: "lead", to: "books" }],
+  consultations: [{ from: "lead", to: "books", disclosure: "none" }],
   open_points: [{ agent: "books", kind: "question", text: "?" }],
 };
 
@@ -107,48 +106,5 @@ describe("workforce step runs", () => {
   it("maps a kernel path to the path the api layer takes", () => {
     expect(stepPath("/api/v1/operator/agents")).toBe("/v1/operator/agents");
     expect(stepPath("/v1/operator/agents")).toBe("/v1/operator/agents");
-  });
-});
-
-describe("workforce plan tree", () => {
-  const slugsOf = (nodes: ReturnType<typeof planTree>): unknown[] =>
-    nodes.map((node) =>
-      node.children.length > 0
-        ? [node.slug, slugsOf(node.children)]
-        : node.slug,
-    );
-
-  it("puts a lead above its members and leaves the rest as roots", () => {
-    const plan: WorkforcePlan = {
-      ...PLAN,
-      agents: [
-        ...PLAN.agents,
-        {
-          slug: "solo",
-          name: "Solo",
-          capabilities: [],
-          available_to_everyone: false,
-        },
-      ],
-      teams: [
-        { lead: "lead", members: ["books", "existing"] },
-        { lead: "books", members: ["clerk"] },
-      ],
-    };
-    expect(slugsOf(planTree(plan))).toEqual([
-      ["lead", [["books", ["clerk"]], "existing"]],
-      "solo",
-    ]);
-  });
-
-  it("shows every agent once, also in a cycle", () => {
-    const plan: WorkforcePlan = {
-      ...PLAN,
-      teams: [
-        { lead: "lead", members: ["books"] },
-        { lead: "books", members: ["lead"] },
-      ],
-    };
-    expect(slugsOf(planTree(plan))).toEqual([["lead", ["books"]]]);
   });
 });

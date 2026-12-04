@@ -24,7 +24,8 @@
     "apply": "{count, plural, =0 {Nothing to apply} one {Apply # step} other {Apply # steps}}",
     "cancel": "Cancel",
     "done": "Done",
-    "resume": "Check missing steps"
+    "resume": "Check missing steps",
+    "discard": "Discard plan"
   },
   "card": {
     "new": "new",
@@ -41,7 +42,9 @@
     "role": "Role",
     "instructions": "Instructions",
     "instructions_hint": "The opening of the system prompt: the role and how it works.",
-    "existing": "exists, stays as it is"
+    "writes": "writes",
+    "draft_new": "draft",
+    "draft_changed": "will change"
   },
   "preview": {
     "relations": "Relations",
@@ -54,7 +57,8 @@
     "steps_blocked": "While the plan has errors, there are no steps.",
     "errors_title": "The plan cannot be applied like this",
     "warnings_title": "Notes",
-    "open_points_title": "Left open"
+    "open_points_title": "Left open",
+    "disclosure_label": "What {to} may pass on"
   },
   "step": {
     "agent_create": "Create {agent}",
@@ -67,7 +71,8 @@
     "agent_availability": "Make {agent} available to everyone",
     "skipped": "skipped",
     "unavailable_team_relation": "This instance has no team relation yet. The step is skipped.",
-    "declined": "Not confirmed."
+    "declined": "Not confirmed.",
+    "changes": "changes: {fields}"
   },
   "result": {
     "applied": "{count, plural, one {# step applied} other {# steps applied}}",
@@ -93,7 +98,10 @@
     "consult_needs_availability": "An agent is consulted only for people it is available to. While a member is available to nobody, its lead cannot consult it in any conversation.",
     "empty": "The plan changes nothing.",
     "area": "An area in the plan is invalid.",
-    "schema": "The plan does not have the expected shape."
+    "schema": "The plan does not have the expected shape.",
+    "consult_no_shared_capability": "A consulted agent uses only systems both agents hold. If the lead holds none of its member's systems, the member answers without system access.",
+    "consult_discloses_nothing": "A consultation passes nothing on until you raise its level.",
+    "rename_ignored": "A plan does not rename existing agents."
   },
   "error": {
     "workforce": {
@@ -105,5 +113,24 @@
     },
     "slug_taken": "This slug is already taken.",
     "unknown": "Not run: {detail}"
+  },
+  "panel": {
+    "title": "Workforce plan",
+    "select_hint": "Select an agent of the plan in the org chart to change it."
+  },
+  "disclosure": {
+    "none": "passes nothing on",
+    "existence": "says only whether there is something",
+    "aggregate": "passes on sums and counts",
+    "redacted": "passes on redacted",
+    "full": "passes on in full"
+  },
+  "field": {
+    "display_name": "Name",
+    "short_description": "Role",
+    "long_description": "Description",
+    "instructions": "Instructions",
+    "language": "Language",
+    "persona": "Personality"
   }
 }

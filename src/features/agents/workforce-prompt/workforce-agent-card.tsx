@@ -30,6 +30,8 @@ export type WorkforceAgentCardProps = {
   /** New agents are created; the others exist and are changed. */
   isNew: boolean;
   capabilityName: (id: string) => string;
+  /** A tool of the capability writes in a connected system. */
+  capabilityWrites: (id: string) => boolean;
   disabled: boolean;
   onChange: (change: Partial<WorkforcePlanAgent>) => void;
   onRemoveCapability: (id: string) => void;
@@ -41,6 +43,7 @@ export function WorkforceAgentCard({
   agent,
   isNew,
   capabilityName,
+  capabilityWrites,
   disabled,
   onChange,
   onRemoveCapability,
@@ -117,6 +120,11 @@ export function WorkforceAgentCard({
                 <span className="min-w-0 flex-1 truncate text-text">
                   {capabilityName(id)}
                 </span>
+                {capabilityWrites(id) && (
+                  <Status tone="warn" size={12}>
+                    {t("card.writes")}
+                  </Status>
+                )}
                 <IconButton
                   icon="x"
                   size={26}
