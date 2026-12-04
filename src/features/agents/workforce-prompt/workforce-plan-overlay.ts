@@ -153,3 +153,17 @@ export function overlayConsultations(
       })),
   ];
 }
+
+/**
+ * How a plan's agent stands, in the panel as in the org chart: `new` is
+ * created, `changed` exists and a step writes to it, `proposal` exists and
+ * nothing is written to it yet (its changes wait to be confirmed).
+ */
+export type PlanAgentStanding = PlanDraftState | "proposal";
+
+export function planAgentStanding(
+  drafts: ReadonlyMap<string, PlanDraftState> | null | undefined,
+  slug: string,
+): PlanAgentStanding {
+  return drafts?.get(slug) ?? "proposal";
+}

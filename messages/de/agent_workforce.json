@@ -29,7 +29,8 @@
   },
   "card": {
     "new": "neu",
-    "changed": "wird geändert",
+    "changed": "ändert sich",
+    "proposal": "Vorschlag",
     "remove": "{name} aus dem Plan nehmen",
     "capabilities": "Fähigkeiten",
     "capabilities_none": "Keine. Der Agent arbeitet mit den Basis-Modulen.",

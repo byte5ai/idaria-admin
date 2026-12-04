@@ -55,6 +55,7 @@ import {
   withoutCapability,
   withoutConsultation,
 } from "./workforce-plan-logic";
+import { planAgentStanding } from "./workforce-plan-overlay";
 import { MAX_WORKFORCE_PROMPT_CHARS } from "./workforce-prompt-modal";
 
 export type WorkforceNames = {
@@ -601,6 +602,7 @@ export function WorkforcePlanPanel({
               key={agent.slug}
               agent={agent}
               isNew={state.drafts?.get(agent.slug) === "new"}
+              standing={planAgentStanding(state.drafts, agent.slug)}
               capabilityName={planNames.capability}
               capabilityWrites={(id) => capability(id)?.writes === true}
               templateName={templateName(agent.template)}

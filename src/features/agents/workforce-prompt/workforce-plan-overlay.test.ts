@@ -10,6 +10,7 @@ import {
   overlayAgents,
   overlayConsultations,
   overlayIdentities,
+  planAgentStanding,
   planDrafts,
 } from "./workforce-plan-overlay";
 
@@ -124,5 +125,18 @@ describe("draft card wording", () => {
       }
       expect(card.draft_new).not.toBe(card.draft_changed);
     }
+  });
+});
+
+describe("planAgentStanding", () => {
+  it("is a proposal while no step writes to an existing agent", () => {
+    const drafts = new Map<string, "new" | "changed">([
+      ["fresh", "new"],
+      ["touched", "changed"],
+    ]);
+    expect(planAgentStanding(drafts, "fresh")).toBe("new");
+    expect(planAgentStanding(drafts, "touched")).toBe("changed");
+    expect(planAgentStanding(drafts, "waiting")).toBe("proposal");
+    expect(planAgentStanding(null, "waiting")).toBe("proposal");
   });
 });

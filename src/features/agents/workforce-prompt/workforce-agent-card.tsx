@@ -21,6 +21,7 @@ import {
 
 import type { WorkforcePlanAgent } from "./workforce-plan-api";
 import { personaAxes } from "./workforce-plan-logic";
+import type { PlanAgentStanding } from "./workforce-plan-overlay";
 
 /** How many axes the card shows; the strongest deviations come first. */
 const SHOWN_AXES = 5;
@@ -29,6 +30,8 @@ export type WorkforceAgentCardProps = {
   agent: WorkforcePlanAgent;
   /** New agents are created; the others exist and are changed. */
   isNew: boolean;
+  /** What the card calls it: an existing agent is a proposal until a step writes to it. */
+  standing: PlanAgentStanding;
   capabilityName: (id: string) => string;
   /** A tool of the capability writes in a connected system. */
   capabilityWrites: (id: string) => boolean;
@@ -44,6 +47,7 @@ export type WorkforceAgentCardProps = {
 export function WorkforceAgentCard({
   agent,
   isNew,
+  standing,
   capabilityName,
   capabilityWrites,
   templateName,
@@ -80,7 +84,7 @@ export function WorkforceAgentCard({
         </Stack>
         <Row gap={8} align="center">
           <Status tone={isNew ? "ok" : "neutral"} size={12}>
-            {t(isNew ? "card.new" : "card.changed")}
+            {t(`card.${standing}`)}
           </Status>
           <IconButton
             icon="x"

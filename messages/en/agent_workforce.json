@@ -30,6 +30,7 @@
   "card": {
     "new": "new",
     "changed": "will change",
+    "proposal": "proposal",
     "remove": "Take {name} out of the plan",
     "capabilities": "Capabilities",
     "capabilities_none": "None. The agent works with the base modules.",
