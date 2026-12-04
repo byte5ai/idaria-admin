@@ -17,6 +17,7 @@ import { reachesAnybody } from "@/lib/core/agent-availability";
 import { isFacilitatorAgent, type OperatorAgentDto } from "@/lib/core/agents";
 import { useResource } from "@/lib/use-resource";
 
+import { useBroadReachConfirm } from "../shared/broad-reach";
 import { broadAvailability } from "./canvas-availability";
 import { AvailabilityRows } from "./canvas-availability-view";
 import {
@@ -105,6 +106,9 @@ export function CanvasTeamModal({
   const [formerSlug, setFormerSlug] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const broadReach = useBroadReachConfirm(
+    (slug) => agents.find((agent) => agent.slug === slug)?.name ?? slug,
+  );
 
   const bySlug = (slug: string | undefined) =>
     agents.find((agent) => agent.slug === slug);
@@ -174,7 +178,18 @@ export function CanvasTeamModal({
     if (!lead || !member || refusal || !teamsRead) return;
     setBusy(true);
     setError(null);
-    const failed = await (async () => {
+    const outcome = await (async () => {
+      // The new membership first. The kernel may ask to confirm what the
+      // team opens to everyone; declining then leaves everything as it was.
+      const joined = await broadReach.guard(member.name, (confirm) =>
+        addTeamMember(
+          lead.slug,
+          member.slug,
+          leadTeam.data?.revision,
+          confirm,
+        ).then(() => true),
+      );
+      if (!joined) return "declined" as const;
       if (moves && formerLead) {
         await removeTeamMember(
           formerLead,
@@ -182,14 +197,17 @@ export function CanvasTeamModal({
           formerTeam.data?.revision,
         );
       }
-      await addTeamMember(lead.slug, member.slug, leadTeam.data?.revision);
-    })()
-      .then(() => false)
-      .catch((cause: unknown) => {
-        const code = parseTeamErrorCode(cause);
-        setError(code ? t(`team.error.${code}`) : errorText(cause));
-        return true;
-      });
+      return "saved" as const;
+    })().catch((cause: unknown) => {
+      const code = parseTeamErrorCode(cause);
+      setError(code ? t(`team.error.${code}`) : errorText(cause));
+      return "failed" as const;
+    });
+    if (outcome === "declined") {
+      setBusy(false);
+      return;
+    }
+    const failed = outcome === "failed";
     // Also after a failure: one of two writes may have gone through.
     await onSaved();
     setBusy(false);
@@ -226,6 +244,7 @@ export function CanvasTeamModal({
         </>
       }
     >
+      {broadReach.dialog}
       <Stack gap={16}>
         <Field label={t("team.lead")}>
           <Select

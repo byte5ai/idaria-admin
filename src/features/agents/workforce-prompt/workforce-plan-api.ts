@@ -95,6 +95,16 @@ export type WorkforceStep = {
   unavailable?: "team_relation" | "system_not_installed";
   /** An identity step of an existing agent: the fields it changes. */
   changes?: string[];
+  /**
+   * The kernel will ask the operator to confirm this step: it opens what a
+   * team member holds to everyone, through a lead everyone may use.
+   */
+  confirmation?: {
+    change: "team_member" | "lead_available_to_everyone" | "member_grant";
+    leads: string[];
+    exposed: { member: string; capabilities: string[] }[];
+    confirmed: boolean;
+  };
 };
 
 /** What the preview says about a capability the plan names. */
@@ -168,18 +178,18 @@ export function stepPath(path: string): string {
 }
 
 /**
- * Make the call of one step. `confirmBroadReach` repeats a grant the kernel
- * refused until the operator confirmed it (`useBroadReachConfirm`).
+ * Make the call of one step. `confirmBroadReach` repeats a step the kernel
+ * refused until the operator confirmed it (`useBroadReachConfirm`): a grant,
+ * a team membership or an availability.
  */
 export function runWorkforceStep(
   step: WorkforceStep,
   confirmBroadReach = false,
 ): Promise<unknown> {
   if (!step.request) return Promise.reject(new Error("step_unavailable"));
-  const body =
-    confirmBroadReach && step.kind === "agent.capability"
-      ? { ...step.request.body, confirmBroadReach: true }
-      : step.request.body;
+  const body = confirmBroadReach
+    ? { ...step.request.body, confirmBroadReach: true }
+    : step.request.body;
   return callJson<unknown>(stepPath(step.request.path), {
     method: step.request.method,
     body: JSON.stringify(body),

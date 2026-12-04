@@ -71,6 +71,8 @@ export async function saveAvailability(
   slug: string,
   availability: AgentAvailability,
   expectedRevision: number | undefined,
+  /** The operator confirmed what a lead for everyone opens through its team. */
+  confirmBroadReach = false,
 ): Promise<{ revision?: number }> {
   return callJson<{ revision?: number }>(
     `/v1/operator/agents/${encodeURIComponent(slug)}/availability`,
@@ -79,6 +81,7 @@ export async function saveAvailability(
       body: JSON.stringify({
         ...availability,
         ...revisionField(expectedRevision),
+        ...(confirmBroadReach ? { confirmBroadReach: true } : {}),
       }),
     },
   );

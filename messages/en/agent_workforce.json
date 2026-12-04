@@ -69,6 +69,7 @@
   },
   "step": {
     "agent_create": "Create {agent}",
+    "reach_confirmation": "Confirmed separately when applied: everyone may use {leads} and reaches {members} with {systems} through it.",
     "agent_identity": "Set the role and personality of {agent}",
     "agent_area": "Set the area of {agent}",
     "agent_capability": "{agent} gets {subject}",
@@ -117,7 +118,8 @@
     "consult_covered_by_team": "The lead may already ask its member through the team. No separate grant is written for it.",
     "team_lead_is_default_agent": "The lead is the instance's default agent. It cannot ask its members through the team; the team only shows in the org chart and in co-invitation to channels.",
     "capability_requires_system": "This capability works through another package of the instance that is not connected yet. Connect it under “Systems”; it is not assigned to the agent.",
-    "text_names_agents": "This text names other agents. Who belongs to which team changes without this text changing; the system tells the agent its team on every request. Describe only the role and the way of working here."
+    "text_names_agents": "This text names other agents. Who belongs to which team changes without this text changing; the system tells the agent its team on every request. Describe only the role and the way of working here.",
+    "reach_needs_confirmation": "A step makes systems of a team member reachable by everyone through a lead. It stops when applied until you confirm that explicitly."
   },
   "error": {
     "workforce": {

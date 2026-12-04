@@ -25,6 +25,7 @@ import {
 } from "@/lib/core/agent-availability";
 import { useResource } from "@/lib/use-resource";
 
+import { useBroadReachConfirm } from "../shared/broad-reach";
 import { isRevisionConflict } from "./agent-errors";
 import {
   addPrincipal,
@@ -54,6 +55,7 @@ function Editor({
 }) {
   const t = useTranslations("agent_detail");
   const errorText = useAgentErrorText();
+  const broadReach = useBroadReachConfirm();
   const [draft, setDraft] = useState(saved);
   const [channelsText, setChannelsText] = useState(
     (saved.channels ?? []).join(", "),
@@ -82,8 +84,13 @@ function Editor({
     setBusy(true);
     setError(null);
     setConflict(false);
-    await saveAvailability(slug, draft, revision)
-      .then(() => onSaved())
+    // A lead that becomes available to everyone opens what its team
+    // delivers; the kernel asks first, and declining saves nothing.
+    await broadReach
+      .guard(slug, (confirm) =>
+        saveAvailability(slug, draft, revision, confirm).then(() => true),
+      )
+      .then((saved) => (saved ? onSaved() : undefined))
       .catch((cause: unknown) => {
         setConflict(isRevisionConflict(cause));
         setError(errorText(cause));
@@ -98,6 +105,7 @@ function Editor({
       pad={20}
       gap={16}
     >
+      {broadReach.dialog}
       <Stack gap={16}>
         <Switch
           checked={draft.everyone}
