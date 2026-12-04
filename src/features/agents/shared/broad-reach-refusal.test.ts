@@ -47,6 +47,17 @@ describe("broadReachRefusalOf", () => {
       systems: ["Odoo", "Jira"],
       leads: [],
       exposed: [],
+      checks: [
+        {
+          slug: "mira",
+          change: "grant",
+          connectedSystems: 2,
+          systems: ["Odoo", "Jira"],
+          leads: [],
+          exposed: [],
+        },
+      ],
+      stale: false,
     });
   });
 
@@ -116,5 +127,61 @@ describe("grantLabel", () => {
       "plugin:@acme/unknown",
     );
     expect(grantLabel("mcp:server/tool", names)).toBe("mcp:server/tool");
+  });
+});
+
+describe("every check of a refusal", () => {
+  it("is one check on a kernel that names one", () => {
+    const read = broadReachRefusalOf(refusal({ change: "grant", slug: "m" }));
+    expect(read?.checks.map((check) => check.change)).toEqual(["grant"]);
+  });
+
+  it("reads all checks the kernel lists, in its order", () => {
+    const grant = {
+      change: "grant",
+      slug: "buchhalter",
+      reach: { connected_systems: 8, systems: [{ name: "Odoo" }] },
+    };
+    const member = {
+      change: "member_grant",
+      slug: "buchhalter",
+      leads: ["geschaeftsfuehrung"],
+      exposed: [{ member: "buchhalter", grants: ["plugin:p"], systems: [] }],
+    };
+    const read = broadReachRefusalOf(
+      refusal({ ...grant, changes: [grant, member, "noise"] }),
+    );
+    expect(read?.change).toBe("grant");
+    expect(read?.checks.map((check) => check.change)).toEqual([
+      "grant",
+      "member_grant",
+    ]);
+    expect(read?.checks[0]?.connectedSystems).toBe(8);
+    expect(read?.checks[1]?.leads).toEqual(["geschaeftsfuehrung"]);
+  });
+});
+
+describe("the token of a refusal", () => {
+  it("is read as it is, with the mark of a state that changed", () => {
+    const read = broadReachRefusalOf(
+      refusal({ change: "grant", slug: "m", confirmToken: "t-1" }),
+    );
+    expect(read?.confirmToken).toBe("t-1");
+    expect(read?.stale).toBe(false);
+    const again = broadReachRefusalOf(
+      refusal({
+        change: "grant",
+        slug: "m",
+        confirmToken: "t-2",
+        staleConfirmation: true,
+      }),
+    );
+    expect(again?.confirmToken).toBe("t-2");
+    expect(again?.stale).toBe(true);
+  });
+
+  it("is absent on a kernel that sends none", () => {
+    const read = broadReachRefusalOf(refusal({ change: "grant", slug: "m" }));
+    expect(read?.confirmToken).toBeUndefined();
   });
 });

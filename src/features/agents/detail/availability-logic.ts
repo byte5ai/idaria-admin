@@ -2,7 +2,12 @@ import {
   type AgentAvailability,
   isPrincipal,
 } from "@/lib/core/agent-availability";
-import { callJson, revisionField } from "@/lib/core/agents";
+import {
+  type BroadReachConfirmation,
+  callJson,
+  confirmationFields,
+  revisionField,
+} from "@/lib/core/agents";
 
 /** "teams, web,teams" → ["teams", "web"]. */
 export function parseChannelList(raw: string): string[] {
@@ -72,7 +77,7 @@ export async function saveAvailability(
   availability: AgentAvailability,
   expectedRevision: number | undefined,
   /** The operator confirmed what a lead for everyone opens through its team. */
-  confirmBroadReach = false,
+  confirmBroadReach: BroadReachConfirmation = false,
 ): Promise<{ revision?: number }> {
   return callJson<{ revision?: number }>(
     `/v1/operator/agents/${encodeURIComponent(slug)}/availability`,
@@ -81,7 +86,7 @@ export async function saveAvailability(
       body: JSON.stringify({
         ...availability,
         ...revisionField(expectedRevision),
-        ...(confirmBroadReach ? { confirmBroadReach: true } : {}),
+        ...confirmationFields(confirmBroadReach),
       }),
     },
   );

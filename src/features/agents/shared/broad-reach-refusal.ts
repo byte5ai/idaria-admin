@@ -30,8 +30,8 @@ export interface TeamExposure {
   systems: string[];
 }
 
-/** The 409 of a write the operator has to confirm before it is made. */
-export interface BroadReachRefusal {
+/** One thing the write opens, as the kernel names it. */
+export interface BroadReachCheck {
   slug: string;
   change: BroadReachChange;
   connectedSystems: number;
@@ -42,9 +42,27 @@ export interface BroadReachRefusal {
   exposed: TeamExposure[];
 }
 
-/** Whether the refusal is about a team opening a member to everyone. */
-export function isTeamReach(refusal: BroadReachRefusal): boolean {
-  return refusal.change !== "grant" && refusal.change !== "default_agent";
+/**
+ * The 409 of a write the operator has to confirm before it is made. One
+ * confirmation passes every check of the write, so `checks` holds all of
+ * them and the dialog shows each. The first one is also on the refusal
+ * itself, as a kernel that names only one sends it.
+ */
+export interface BroadReachRefusal extends BroadReachCheck {
+  checks: BroadReachCheck[];
+  /**
+   * What the confirmation sends back, so the kernel can tell whether what it
+   * would do then is still what was shown. Opaque; absent on a kernel that
+   * sends none.
+   */
+  confirmToken?: string;
+  /** The state changed since an earlier refusal was confirmed: this one is new. */
+  stale: boolean;
+}
+
+/** Whether a check is about a team opening a member to everyone. */
+export function isTeamReach(check: BroadReachCheck): boolean {
+  return check.change !== "grant" && check.change !== "default_agent";
 }
 
 /** The refusal's details, or `null` when `error` is not that refusal. */
@@ -56,6 +74,21 @@ export function broadReachRefusalOf(error: unknown): BroadReachRefusal | null {
     return null;
   }
   const body = parseBody(error.body);
+  const first = checkOf(body);
+  // `changes`: every check that applies. A kernel without it names one.
+  const all = list(body["changes"]).filter(isRecord).map(checkOf);
+  const token = body["confirmToken"];
+  return {
+    ...first,
+    checks: all.length > 0 ? all : [first],
+    ...(typeof token === "string" && token !== ""
+      ? { confirmToken: token }
+      : {}),
+    stale: body["staleConfirmation"] === true,
+  };
+}
+
+function checkOf(body: Record<string, unknown>): BroadReachCheck {
   const reach = isRecord(body["reach"]) ? body["reach"] : {};
   const change = CHANGES.find((entry) => entry === body["change"]) ?? "grant";
   const lead = typeof body["lead"] === "string" ? [body["lead"]] : [];

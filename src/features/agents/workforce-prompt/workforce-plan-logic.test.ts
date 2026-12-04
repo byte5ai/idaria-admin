@@ -132,17 +132,31 @@ describe("overwriting an existing identity", () => {
   } as WorkforcePlan;
 
   it("confirms and withdraws one field at a time", () => {
-    const one = withConfirmedChange(plan, "hr", "persona", true);
-    const two = withConfirmedChange(one, "hr", "instructions", true);
+    const one = withConfirmedChange(plan, "hr", { field: "persona" }, true);
+    const two = withConfirmedChange(one, "hr", { field: "instructions" }, true);
     expect(two.agents[0]?.confirmed_changes).toEqual([
       "persona",
       "instructions",
     ]);
     expect(
-      withConfirmedChange(two, "hr", "persona", false).agents[0]
+      withConfirmedChange(two, "hr", { field: "persona" }, false).agents[0]
         ?.confirmed_changes,
     ).toEqual(["instructions"]);
     expect(plan.agents[0]?.confirmed_changes).toBeUndefined();
+  });
+
+  it("confirms the token of what was shown, one per field", () => {
+    const seen = { field: "instructions", token: "instructions#aaa" };
+    const first = withConfirmedChange(plan, "hr", seen, true);
+    expect(first.agents[0]?.confirmed_changes).toEqual(["instructions#aaa"]);
+    // Another value for the field has another token and replaces the old one.
+    const other = { field: "instructions", token: "instructions#bbb" };
+    const second = withConfirmedChange(first, "hr", other, true);
+    expect(second.agents[0]?.confirmed_changes).toEqual(["instructions#bbb"]);
+    expect(
+      withConfirmedChange(second, "hr", other, false).agents[0]
+        ?.confirmed_changes,
+    ).toEqual([]);
   });
 
   it("writes a persona as readable text", () => {

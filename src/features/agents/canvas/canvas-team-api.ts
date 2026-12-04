@@ -1,6 +1,8 @@
 import type { AgentAvailability } from "@/lib/core/agent-availability";
 import {
+  type BroadReachConfirmation,
   callJson,
+  confirmationFields,
   isFacilitatorAgent,
   type OperatorAgentDto,
   revisionField,
@@ -197,13 +199,13 @@ export async function addTeamMember(
   member: string,
   expectedRevision: number | undefined,
   /** The operator confirmed what the team opens to everyone. */
-  confirmBroadReach = false,
+  confirmBroadReach: BroadReachConfirmation = false,
 ): Promise<void> {
   await callJson(teamPath(lead, member), {
     method: "PUT",
     body: JSON.stringify({
       ...revisionField(expectedRevision),
-      ...(confirmBroadReach ? { confirmBroadReach: true } : {}),
+      ...confirmationFields(confirmBroadReach),
     }),
   });
 }

@@ -147,9 +147,30 @@ export interface AgentCredentialHostDto {
 export const BROAD_REACH_CONFIRMATION_REQUIRED =
   "broad_reach_confirmation_required";
 
+/**
+ * The operator's answer to `broad_reach_confirmation_required`, as a write
+ * carries it. `false`: not confirmed, the kernel may ask. An object: confirmed,
+ * with the `confirmToken` of the refusal that was shown, so the kernel can
+ * tell whether what it would do now is still what the operator saw. `true`
+ * confirms without a token (a kernel that sends none).
+ */
+export type BroadReachConfirmation = boolean | { token?: string };
+
+/** The fields a confirmed write adds to its body; none while unconfirmed. */
+export function confirmationFields(
+  confirmation: BroadReachConfirmation | undefined,
+): { confirmBroadReach?: true; confirmToken?: string } {
+  if (!confirmation) return {};
+  const token = confirmation === true ? undefined : confirmation.token;
+  return {
+    confirmBroadReach: true,
+    ...(token !== undefined ? { confirmToken: token } : {}),
+  };
+}
+
 /** Options of a grant write: `confirmBroadReach` answers that refusal. */
 export interface GrantWriteOptions {
-  confirmBroadReach?: boolean;
+  confirmBroadReach?: BroadReachConfirmation;
 }
 
 export interface OperatorAgentsListDto {
@@ -552,7 +573,7 @@ export async function toggleAgentPlugin(
       body: JSON.stringify({
         id: pluginId,
         enabled,
-        ...(opts?.confirmBroadReach ? { confirmBroadReach: true } : {}),
+        ...confirmationFields(opts?.confirmBroadReach),
       }),
     },
   );
@@ -1561,7 +1582,7 @@ export async function replaceAgentPlugins(
       method: "PUT",
       body: JSON.stringify({
         plugins,
-        ...(opts?.confirmBroadReach ? { confirmBroadReach: true } : {}),
+        ...confirmationFields(opts?.confirmBroadReach),
       }),
     },
   );
@@ -1594,7 +1615,7 @@ export async function setInstanceDefaultAgent(
       channel_type: null,
       agent_slug: slug,
       // #2054 — the operator confirmed a default agent with every connected system.
-      ...(opts?.confirmBroadReach ? { confirmBroadReach: true } : {}),
+      ...confirmationFields(opts?.confirmBroadReach),
     }),
   });
 }
@@ -1887,7 +1908,7 @@ export async function createFirstAgent(
     method: "POST",
     body: JSON.stringify({
       ...input,
-      ...(opts?.confirmBroadReach ? { confirmBroadReach: true } : {}),
+      ...confirmationFields(opts?.confirmBroadReach),
     }),
   });
 }

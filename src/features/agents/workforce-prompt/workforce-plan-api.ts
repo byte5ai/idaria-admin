@@ -1,4 +1,8 @@
-import { callJson } from "@/lib/core/agents";
+import {
+  type BroadReachConfirmation,
+  callJson,
+  confirmationFields,
+} from "@/lib/core/agents";
 
 /** The persona block of the identity route: sliders 0–100 and free notes. */
 export type WorkforcePersona = {
@@ -96,14 +100,15 @@ export type WorkforceStep = {
   /** An identity step of an existing agent: the fields it changes. */
   changes?: string[];
   /**
-   * The kernel will ask the operator to confirm this step: it opens what a
-   * team member holds to everyone, through a lead everyone may use.
+   * A preview: the kernel is expected to ask the operator to confirm this
+   * step, because it opens what a team member holds to everyone through a
+   * lead everyone may use. The step never carries the confirmation itself;
+   * the kernel's refusal names what is confirmed when the step runs.
    */
   confirmation?: {
     change: "team_member" | "lead_available_to_everyone" | "member_grant";
     leads: string[];
     exposed: { member: string; capabilities: string[] }[];
-    confirmed: boolean;
   };
 };
 
@@ -135,6 +140,11 @@ export type WorkforceProposal = {
   field: string;
   before: unknown;
   after: unknown;
+  /**
+   * What confirms this change: the field and a digest of `after` as it
+   * would be written. Absent on a kernel that confirms by field name.
+   */
+  token?: string;
   confirmed: boolean;
 };
 
@@ -184,12 +194,13 @@ export function stepPath(path: string): string {
  */
 export function runWorkforceStep(
   step: WorkforceStep,
-  confirmBroadReach = false,
+  confirmBroadReach: BroadReachConfirmation = false,
 ): Promise<unknown> {
   if (!step.request) return Promise.reject(new Error("step_unavailable"));
-  const body = confirmBroadReach
-    ? { ...step.request.body, confirmBroadReach: true }
-    : step.request.body;
+  const body = {
+    ...step.request.body,
+    ...confirmationFields(confirmBroadReach),
+  };
   return callJson<unknown>(stepPath(step.request.path), {
     method: step.request.method,
     body: JSON.stringify(body),

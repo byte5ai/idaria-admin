@@ -1,4 +1,9 @@
-import { callJson, type DefaultAgentEntryDto } from "@/lib/core/agents";
+import {
+  type BroadReachConfirmation,
+  callJson,
+  confirmationFields,
+  type DefaultAgentEntryDto,
+} from "@/lib/core/agents";
 import { ApiError } from "@/lib/core/api";
 
 /** The 409 refusals of `PUT /default-agents` that have a sentence of their own. */
@@ -68,7 +73,7 @@ export async function putDefaultEntry(
     channelType: string | null;
     agentSlug: string | null;
   },
-  confirmBroadReach: boolean,
+  confirmBroadReach: BroadReachConfirmation,
 ): Promise<void> {
   await callJson("/v1/operator/default-agents", {
     method: "PUT",
@@ -76,7 +81,7 @@ export async function putDefaultEntry(
       principal: input.principal,
       channel_type: input.channelType,
       agent_slug: input.agentSlug,
-      ...(confirmBroadReach ? { confirmBroadReach: true } : {}),
+      ...confirmationFields(confirmBroadReach),
     }),
   });
 }
