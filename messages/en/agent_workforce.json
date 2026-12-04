@@ -110,7 +110,8 @@
     "rename_ignored": "A plan does not rename existing agents.",
     "capability_not_installed": "A system in the plan is not installed yet. Its grant waits until you have connected it.",
     "capability_not_connected": "A system in the plan is installed but not connected yet. The agents get it but can only use it once the connection works.",
-    "consult_covered_by_team": "The lead may already ask its member through the team. No separate grant is written for it."
+    "consult_covered_by_team": "The lead may already ask its member through the team. No separate grant is written for it.",
+    "team_lead_is_default_agent": "The lead is the instance's default agent. It cannot ask its members through the team; the team only shows in the org chart and in co-invitation to channels."
   },
   "error": {
     "workforce": {

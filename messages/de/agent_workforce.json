@@ -110,7 +110,8 @@
     "rename_ignored": "Ein Plan benennt bestehende Agenten nicht um.",
     "capability_not_installed": "Ein System im Plan ist noch nicht installiert. Seine Freigabe wartet, bis du es verbunden hast.",
     "capability_not_connected": "Ein System im Plan ist installiert, aber noch nicht verbunden. Die Agenten erhalten es, können es aber erst nutzen, wenn die Verbindung steht.",
-    "consult_covered_by_team": "Die Leitung darf ihr Mitglied schon über das Team fragen. Dafür wird keine eigene Freigabe geschrieben."
+    "consult_covered_by_team": "Die Leitung darf ihr Mitglied schon über das Team fragen. Dafür wird keine eigene Freigabe geschrieben.",
+    "team_lead_is_default_agent": "Die Leitung ist der Standardagent der Instanz. Er kann seine Mitglieder nicht über das Team fragen; das Team wirkt nur im Organigramm und bei der Mit-Einladung in Kanäle."
   },
   "error": {
     "workforce": {
