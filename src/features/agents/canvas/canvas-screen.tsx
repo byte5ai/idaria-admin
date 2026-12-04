@@ -52,6 +52,7 @@ import { ConsultationGrantForm } from "../detail/consultation-grant-form";
 import { grantTargets } from "../detail/consultation-logic";
 import { useBroadReachConfirm } from "../shared/broad-reach";
 import { useErrorText } from "../shared/use-error-text";
+import { WorkforcePromptModal } from "../workforce-prompt/workforce-prompt-modal";
 import {
   activeEdgeIds,
   busyAgentsOf,
@@ -123,6 +124,8 @@ type ConsultationForm =
 function CanvasBoard() {
   const t = useTranslations("agent_canvas");
   const to = useTranslations("agent_org");
+  const tw = useTranslations("agent_workforce");
+  const [workforcePrompt, setWorkforcePrompt] = useState(false);
   const td = useTranslations("agent_detail");
   const router = useRouter();
   const pathname = usePathname();
@@ -752,6 +755,9 @@ function CanvasBoard() {
                 { value: "columns", label: to("view.connections") },
               ]}
             />
+            <Button icon="plus" onClick={() => setWorkforcePrompt(true)}>
+              {tw("open.button")}
+            </Button>
             {focus !== null && (
               <Button variant="ghost" icon="undo" onClick={clearFocus}>
                 {to("button.clear_focus")}
@@ -981,6 +987,23 @@ function CanvasBoard() {
           },
         }}
       />
+      {workforcePrompt && (
+        <WorkforcePromptModal
+          agentNames={
+            new Map((agentList ?? []).map((agent) => [agent.slug, agent.name]))
+          }
+          capabilityNames={
+            new Map(
+              (catalog.data?.items ?? []).map((entry) => [
+                entry.id,
+                entry.name,
+              ]),
+            )
+          }
+          onApplied={reloadAll}
+          onClose={() => setWorkforcePrompt(false)}
+        />
+      )}
       {broadReach.dialog}
     </Page>
   );

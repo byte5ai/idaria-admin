@@ -1,0 +1,154 @@
+import { describe, expect, it } from "vitest";
+
+import type { WorkforcePlan, WorkforceStep } from "./workforce-plan-api";
+import { stepPath } from "./workforce-plan-api";
+import {
+  countRuns,
+  initialRuns,
+  newAgentSlugs,
+  personaAxes,
+  planTree,
+  withoutAgent,
+  withoutCapability,
+  withRunState,
+} from "./workforce-plan-logic";
+
+const PLAN: WorkforcePlan = {
+  version: 1,
+  summary: "",
+  agents: [
+    {
+      slug: "lead",
+      name: "Lead",
+      capabilities: [],
+      available_to_everyone: false,
+    },
+    {
+      slug: "books",
+      name: "Books",
+      capabilities: ["odoo", "routines"],
+      persona: { axes: { warmth: 55, formality: 90, humor: 10 } },
+      available_to_everyone: false,
+    },
+  ],
+  teams: [{ lead: "lead", members: ["books"] }],
+  consultations: [{ from: "lead", to: "books" }],
+  open_points: [{ agent: "books", kind: "question", text: "?" }],
+};
+
+const step = (id: string, runnable = true): WorkforceStep => ({
+  id,
+  kind: id.startsWith("agent.create") ? "agent.create" : "team.member",
+  agent: id.split(":")[1] ?? "",
+  request: runnable ? { method: "POST", path: "/api/v1/x", body: {} } : null,
+});
+
+describe("workforce plan edits", () => {
+  it("removes a new agent together with the relations that named it", () => {
+    const next = withoutAgent(PLAN, "books", true);
+    expect(next.agents.map((agent) => agent.slug)).toEqual(["lead"]);
+    expect(next.teams).toEqual([]);
+    expect(next.consultations).toEqual([]);
+    expect(next.open_points).toEqual([]);
+  });
+
+  it("keeps the relations of an existing agent that leaves the plan", () => {
+    const next = withoutAgent(PLAN, "books", false);
+    expect(next.teams).toEqual(PLAN.teams);
+    expect(next.consultations).toEqual(PLAN.consultations);
+  });
+
+  it("removes one capability and leaves the plan it was given untouched", () => {
+    const next = withoutCapability(PLAN, "books", "odoo");
+    expect(next.agents[1]?.capabilities).toEqual(["routines"]);
+    expect(PLAN.agents[1]?.capabilities).toEqual(["odoo", "routines"]);
+  });
+
+  it("orders persona axes by their distance from neutral", () => {
+    const books = PLAN.agents[1];
+    expect(books && personaAxes(books).map((entry) => entry.axis)).toEqual([
+      "formality",
+      "humor",
+      "warmth",
+    ]);
+  });
+});
+
+describe("workforce step runs", () => {
+  it("skips what the instance cannot run and counts what a failure left", () => {
+    const runs = initialRuns([
+      step("agent.create:lead"),
+      step("agent.create:books"),
+      step("team.member:lead", false),
+      step("agent.create:late"),
+    ]);
+    expect(runs.map((run) => run.state)).toEqual([
+      "pending",
+      "pending",
+      "skipped",
+      "pending",
+    ]);
+    const after = withRunState(
+      withRunState(runs, "agent.create:lead", "done"),
+      "agent.create:books",
+      "failed",
+      "slug_taken",
+    );
+    expect(after[1]?.error).toBe("slug_taken");
+    expect(countRuns(after)).toEqual({ done: 1, failed: 1, skipped: 2 });
+  });
+
+  it("reads the new agents off the create steps", () => {
+    expect([
+      ...newAgentSlugs([step("agent.create:lead"), step("team.member:x")]),
+    ]).toEqual(["lead"]);
+  });
+
+  it("maps a kernel path to the path the api layer takes", () => {
+    expect(stepPath("/api/v1/operator/agents")).toBe("/v1/operator/agents");
+    expect(stepPath("/v1/operator/agents")).toBe("/v1/operator/agents");
+  });
+});
+
+describe("workforce plan tree", () => {
+  const slugsOf = (nodes: ReturnType<typeof planTree>): unknown[] =>
+    nodes.map((node) =>
+      node.children.length > 0
+        ? [node.slug, slugsOf(node.children)]
+        : node.slug,
+    );
+
+  it("puts a lead above its members and leaves the rest as roots", () => {
+    const plan: WorkforcePlan = {
+      ...PLAN,
+      agents: [
+        ...PLAN.agents,
+        {
+          slug: "solo",
+          name: "Solo",
+          capabilities: [],
+          available_to_everyone: false,
+        },
+      ],
+      teams: [
+        { lead: "lead", members: ["books", "existing"] },
+        { lead: "books", members: ["clerk"] },
+      ],
+    };
+    expect(slugsOf(planTree(plan))).toEqual([
+      ["lead", [["books", ["clerk"]], "existing"]],
+      "solo",
+    ]);
+  });
+
+  it("shows every agent once, also in a cycle", () => {
+    const plan: WorkforcePlan = {
+      ...PLAN,
+      teams: [
+        { lead: "lead", members: ["books"] },
+        { lead: "books", members: ["lead"] },
+      ],
+    };
+    expect(slugsOf(planTree(plan))).toEqual([["lead", ["books"]]]);
+  });
+});

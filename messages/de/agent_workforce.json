@@ -1,0 +1,109 @@
+{
+  "modal": {
+    "title": "Belegschaft aus Prompt",
+    "description": "Beschreibe, welche Agenten du brauchst, was sie können und wie sie zusammenarbeiten. Daraus entsteht ein Plan. Geschrieben wird erst nach deiner Bestätigung."
+  },
+  "open": {
+    "button": "Belegschaft aus Prompt"
+  },
+  "prompt": {
+    "label": "Was soll entstehen?",
+    "placeholder": "Ich hätte gerne einen Agenten der Geschäftsführung. Der hat als Team einen Buchhalter und einen HR-Mitarbeiter. Beide haben Zugriff auf Odoo.",
+    "hint": "Rollen, Systeme und Beziehungen in eigenen Worten. Der Plan nutzt nur, was auf dieser Instanz installiert ist.",
+    "follow_up_label": "Plan ändern",
+    "follow_up_placeholder": "Gib dem Buchhalter auch Confluence.",
+    "follow_up_hint": "Eine Änderung in Worten. Der bestehende Plan bleibt, wo du nichts dazu sagst.",
+    "safety": "Neue Agenten sind für niemanden verfügbar, bis du es einschaltest. Der Plan gewährt nichts über das hinaus, was er zeigt."
+  },
+  "thinking": {
+    "label": "idaria schreibt den Plan"
+  },
+  "button": {
+    "generate": "Plan erstellen",
+    "change_plan": "Plan ändern",
+    "apply": "{count, plural, =0 {Nichts anzuwenden} one {# Schritt anwenden} other {# Schritte anwenden}}",
+    "cancel": "Abbrechen",
+    "done": "Fertig",
+    "resume": "Fehlende Schritte prüfen"
+  },
+  "card": {
+    "new": "neu",
+    "changed": "wird geändert",
+    "remove": "{name} aus dem Plan nehmen",
+    "capabilities": "Fähigkeiten",
+    "capabilities_none": "Keine. Der Agent arbeitet mit den Basis-Modulen.",
+    "remove_capability": "{capability} nicht gewähren",
+    "available_label": "Für alle verfügbar",
+    "available_on": "Jeder in der Instanz kann diesen Agenten ansprechen.",
+    "available_off": "Für niemanden verfügbar, bis du es einschaltest.",
+    "edit": "Name, Rolle und Anweisungen",
+    "name": "Name",
+    "role": "Rolle",
+    "instructions": "Anweisungen",
+    "instructions_hint": "Der Anfang des Systemprompts: Rolle und Arbeitsweise.",
+    "existing": "besteht, bleibt unverändert"
+  },
+  "preview": {
+    "relations": "Beziehungen",
+    "team": "{lead} leitet das Team: {members}",
+    "consultation": "{from} darf {to} befragen",
+    "remove_consultation": "Konsultation aus dem Plan nehmen",
+    "relations_hint": "Ein Team gibt kein Weisungsrecht. Jeder Agent antwortet als er selbst. Befragen darf nur, wer hier steht.",
+    "steps": "{count, plural, =0 {Keine Schritte} one {# Schritt} other {# Schritte}}",
+    "steps_none": "Alles aus diesem Plan gilt bereits.",
+    "steps_blocked": "Solange der Plan Fehler hat, gibt es keine Schritte.",
+    "errors_title": "Der Plan lässt sich so nicht anwenden",
+    "warnings_title": "Hinweise",
+    "open_points_title": "Offen geblieben"
+  },
+  "step": {
+    "agent_create": "{agent} anlegen",
+    "agent_identity": "Rolle und Persönlichkeit von {agent} setzen",
+    "agent_area": "Bereich von {agent} setzen",
+    "agent_capability": "{agent} erhält {subject}",
+    "consultation_switch": "Konsultation für {agent} einschalten",
+    "consultation_grant": "{agent} darf {subject} befragen",
+    "team_member": "{subject} kommt ins Team von {agent}",
+    "agent_availability": "{agent} für alle verfügbar machen",
+    "skipped": "übersprungen",
+    "unavailable_team_relation": "Auf dieser Instanz gibt es noch keine Team-Beziehung. Der Schritt wird übersprungen.",
+    "declined": "Nicht bestätigt."
+  },
+  "result": {
+    "applied": "{count, plural, one {# Schritt angewendet} other {# Schritte angewendet}}",
+    "skipped": "{count, plural, one {# Schritt nicht ausgeführt} other {# Schritte nicht ausgeführt}}",
+    "failed": "{count, plural, one {# Schritt fehlgeschlagen} other {# Schritte fehlgeschlagen}}",
+    "note_ok": "Jeder Schritt ist eine normale Einstellung und lässt sich im Canvas einzeln zurücknehmen.",
+    "note_failed": "Was angewendet wurde, bleibt bestehen. Prüfe die fehlenden Schritte und wende sie erneut an."
+  },
+  "issue": {
+    "unknown_capability": "Eine Fähigkeit im Plan ist auf dieser Instanz nicht installiert.",
+    "capability_unavailable": "Eine gewährte Fähigkeit ist installiert, aber gerade nicht aktiv.",
+    "slug_reserved": "Ein Kürzel im Plan ist reserviert.",
+    "slug_twice": "Ein Kürzel steht zweimal im Plan.",
+    "archetype": "Der Plan nennt einen Agenten, der kein Standard-Agent ist.",
+    "no_instructions": "Ein neuer Agent hat keine Anweisungen und würde ohne Rolle antworten.",
+    "default_agent_base_only": "Der Standard-Ansprechpartner hält nur die Basis-Module und kann keine Fähigkeiten bekommen.",
+    "unknown_agent": "Eine Beziehung nennt einen Agenten, den es weder im Plan noch auf der Instanz gibt.",
+    "team_self": "Ein Agent kann nicht Mitglied seines eigenen Teams sein.",
+    "team_two_leads": "Ein Agent hätte zwei Leitungen.",
+    "team_cycle": "Die Teams bilden einen Kreis.",
+    "team_relation_unavailable": "Auf dieser Instanz gibt es noch keine Team-Beziehung. Die Team-Schritte stehen in der Liste, laufen aber nicht.",
+    "consult_self": "Ein Agent kann sich nicht selbst befragen.",
+    "consult_needs_availability": "Befragt wird ein Agent nur für Personen, denen er verfügbar ist. Solange ein Mitglied für niemanden verfügbar ist, kann die Leitung es in keinem Gespräch befragen.",
+    "empty": "Der Plan ändert nichts.",
+    "area": "Ein Bereich im Plan ist ungültig.",
+    "schema": "Der Plan hat nicht die erwartete Form."
+  },
+  "error": {
+    "workforce": {
+      "model_unavailable": "Für diese Instanz ist kein Modellzugang eingerichtet. Richte ihn unter System, LLM-Zugang ein.",
+      "malformed": "Das Modell hat keinen lesbaren Plan geliefert. Versuche es erneut oder formuliere anders.",
+      "model_failed": "Der Modellaufruf ist fehlgeschlagen. Versuche es erneut.",
+      "unavailable": "Die Agentenlaufzeit ist nicht bereit.",
+      "invalid_plan": "Der Entwurf hat nicht die erwartete Form."
+    },
+    "slug_taken": "Dieses Kürzel ist bereits vergeben.",
+    "unknown": "Nicht ausgeführt: {detail}"
+  }
+}

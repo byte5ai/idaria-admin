@@ -1,0 +1,109 @@
+{
+  "modal": {
+    "title": "Workforce from a prompt",
+    "description": "Describe which agents you need, what they can do and how they work together. This becomes a plan. Nothing is written before you confirm."
+  },
+  "open": {
+    "button": "Workforce from a prompt"
+  },
+  "prompt": {
+    "label": "What should exist?",
+    "placeholder": "I would like a managing director agent. Its team is an accountant and an HR colleague. Both have access to Odoo.",
+    "hint": "Roles, systems and relations in your own words. The plan uses only what is installed on this instance.",
+    "follow_up_label": "Change the plan",
+    "follow_up_placeholder": "Give the accountant Confluence as well.",
+    "follow_up_hint": "One change in words. The plan stays as it is where you say nothing.",
+    "safety": "New agents are available to nobody until you turn that on. The plan grants nothing beyond what it shows."
+  },
+  "thinking": {
+    "label": "idaria is writing the plan"
+  },
+  "button": {
+    "generate": "Create plan",
+    "change_plan": "Change plan",
+    "apply": "{count, plural, =0 {Nothing to apply} one {Apply # step} other {Apply # steps}}",
+    "cancel": "Cancel",
+    "done": "Done",
+    "resume": "Check missing steps"
+  },
+  "card": {
+    "new": "new",
+    "changed": "will change",
+    "remove": "Take {name} out of the plan",
+    "capabilities": "Capabilities",
+    "capabilities_none": "None. The agent works with the base modules.",
+    "remove_capability": "Do not grant {capability}",
+    "available_label": "Available to everyone",
+    "available_on": "Everyone on the instance can address this agent.",
+    "available_off": "Available to nobody until you turn this on.",
+    "edit": "Name, role and instructions",
+    "name": "Name",
+    "role": "Role",
+    "instructions": "Instructions",
+    "instructions_hint": "The opening of the system prompt: the role and how it works.",
+    "existing": "exists, stays as it is"
+  },
+  "preview": {
+    "relations": "Relations",
+    "team": "{lead} leads the team: {members}",
+    "consultation": "{from} may consult {to}",
+    "remove_consultation": "Take the consultation out of the plan",
+    "relations_hint": "A team gives no authority. Every agent answers as itself. Only who is listed here may consult.",
+    "steps": "{count, plural, =0 {No steps} one {# step} other {# steps}}",
+    "steps_none": "Everything in this plan already holds.",
+    "steps_blocked": "While the plan has errors, there are no steps.",
+    "errors_title": "The plan cannot be applied like this",
+    "warnings_title": "Notes",
+    "open_points_title": "Left open"
+  },
+  "step": {
+    "agent_create": "Create {agent}",
+    "agent_identity": "Set the role and personality of {agent}",
+    "agent_area": "Set the area of {agent}",
+    "agent_capability": "{agent} gets {subject}",
+    "consultation_switch": "Turn consultation on for {agent}",
+    "consultation_grant": "{agent} may consult {subject}",
+    "team_member": "{subject} joins the team of {agent}",
+    "agent_availability": "Make {agent} available to everyone",
+    "skipped": "skipped",
+    "unavailable_team_relation": "This instance has no team relation yet. The step is skipped.",
+    "declined": "Not confirmed."
+  },
+  "result": {
+    "applied": "{count, plural, one {# step applied} other {# steps applied}}",
+    "skipped": "{count, plural, one {# step not run} other {# steps not run}}",
+    "failed": "{count, plural, one {# step failed} other {# steps failed}}",
+    "note_ok": "Every step is an ordinary setting and can be undone one by one on the canvas.",
+    "note_failed": "What was applied stays. Check the missing steps and apply them again."
+  },
+  "issue": {
+    "unknown_capability": "A capability in the plan is not installed on this instance.",
+    "capability_unavailable": "A granted capability is installed but not active right now.",
+    "slug_reserved": "A slug in the plan is reserved.",
+    "slug_twice": "A slug is in the plan twice.",
+    "archetype": "The plan names an agent that is not a standard agent.",
+    "no_instructions": "A new agent has no instructions and would answer without a role.",
+    "default_agent_base_only": "The default contact holds only the base modules and cannot be granted capabilities.",
+    "unknown_agent": "A relation names an agent that is neither in the plan nor on the instance.",
+    "team_self": "An agent cannot be a member of its own team.",
+    "team_two_leads": "An agent would have two leads.",
+    "team_cycle": "The teams form a cycle.",
+    "team_relation_unavailable": "This instance has no team relation yet. The team steps are listed but do not run.",
+    "consult_self": "An agent cannot consult itself.",
+    "consult_needs_availability": "An agent is consulted only for people it is available to. While a member is available to nobody, its lead cannot consult it in any conversation.",
+    "empty": "The plan changes nothing.",
+    "area": "An area in the plan is invalid.",
+    "schema": "The plan does not have the expected shape."
+  },
+  "error": {
+    "workforce": {
+      "model_unavailable": "No model access is set up for this instance. Set it up under System, LLM access.",
+      "malformed": "The model did not return a readable plan. Try again or word it differently.",
+      "model_failed": "The model call failed. Try again.",
+      "unavailable": "The agent runtime is not ready.",
+      "invalid_plan": "The draft does not have the expected shape."
+    },
+    "slug_taken": "This slug is already taken.",
+    "unknown": "Not run: {detail}"
+  }
+}
