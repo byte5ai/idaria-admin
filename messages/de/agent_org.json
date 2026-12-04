@@ -20,15 +20,11 @@
   },
   "area": {
     "none": "Ohne Bereich",
-    "count": "{count, plural, one {# Agent} other {# Agenten}}",
-    "archetype_standard": "Standard-Agenten",
-    "archetype_facilitator": "Facilitatoren",
     "field": "Bereich",
     "field_hint": "Ordnet den Agenten im Organigramm ein, zum Beispiel „Vertrieb“. Ein Bereich gibt keine Rechte und keine Weisungen; Agenten bleiben gleichrangig."
   },
   "edge": {
-    "may_use": "darf nutzen",
-    "team": "Team"
+    "may_use": "darf nutzen"
   },
   "channel": {
     "title": "{channel} und {agent}",
@@ -71,7 +67,7 @@
     "open": "Berechtigungen"
   },
   "page": {
-    "description": "Deine Belegschaft als Organigramm: die Agenten nach Bereichen und ihre Beziehungen zueinander. Wähle einen Agenten, um zu sehen, was ihn erreicht und was er erreicht: Kanäle, Trigger, Routinen und Systeme. Agenten sind gleichrangige Kollegen; eine Linie zwischen zwei Agenten heißt „darf fragen“ oder „Team“, nie „berichtet an“."
+    "description": "Deine Belegschaft als Organigramm von oben nach unten: Teams stehen als Baum, die Leitung über ihren Mitgliedern; wer zu keinem Team gehört, steht daneben. Wähle einen Agenten, um zu sehen, was ihn erreicht und was er erreicht: Kanäle, Trigger, Routinen und Systeme. Agenten bleiben Kollegen: Eine Linie heißt „Team“ oder „darf fragen“, nie „berichtet an“."
   },
   "view": {
     "label": "Ansicht",
@@ -80,27 +76,30 @@
   },
   "source": {
     "triggers": "Trigger",
-    "routines": "Routinen"
+    "routines": "Routinen",
+    "identities": "Profile"
   },
   "legend": {
     "channel_title": "Kanal → Agent",
-    "channel_body": "Mit einem gewählten Agenten: vom Ring am Fuß eines Kanals zu ihm ziehen. Ein Dialog fragt, was gelten soll: darf den Kanal nutzen, antwortet in einem Gespräch oder ist Standard-Ansprechpartner dort. Gespeichert wird erst danach.",
+    "channel_body": "Mit einem gewählten Agenten: vom Ring am Kopf eines Kanals zu ihm ziehen. Ein Dialog fragt, was gelten soll: darf den Kanal nutzen, antwortet in einem Gespräch oder ist Standard-Ansprechpartner dort. Gespeichert wird erst danach.",
     "binding_title": "Gespräch → Agent",
     "binding_body": "Vom Ring eines Gesprächs zu einem Agenten ziehen: Das Gespräch ist ihm zugeordnet. Wirkt sofort.",
     "grant_title": "Agent → System",
-    "grant_body": "Vom unteren Ring eines Agenten zu einem System ziehen: Der Agent erreicht das System dahinter.",
-    "consultation_title": "Agent → Agent",
-    "consultation_body": "Vom rechten Ring eines Agenten zum linken eines anderen ziehen: Der erste darf beim zweiten rückfragen. Die Grenzen, auch was er dabei erfährt, legt ein Formular fest. Die Linie läuft als Bogen über den Karten, der Pfeil zeigt auf den Gefragten.",
+    "grant_body": "Vom rechten Ring eines Agenten zu einem System ziehen: Der Agent erreicht das System dahinter.",
+    "consultation_title": "Darf fragen",
+    "consultation_body": "Die gestrichelte Linie mit Pfeil auf den Gefragten. Zwischen Leitung und Mitglied läuft sie neben der Linie des Baums, sonst als Bogen quer durch das Organigramm. Zum Anlegen vom unteren Ring eines Agenten zum oberen eines anderen ziehen; die Grenzen, auch was er dabei erfährt, legt ein Formular fest.",
     "peers_title": "Keine Vorgesetzten",
-    "peers_body": "Agenten sind gleichrangige Kollegen. Bereiche ordnen die Belegschaft, sie geben keine Rechte und keine Weisungen. Wer antwortet, entscheidet die Verwaltungsebene, nie ein anderer Agent.",
+    "peers_body": "Agenten sind gleichrangige Kollegen. Team und Bereich ordnen die Belegschaft, sie geben keine Rechte und keine Weisungen. Wer antwortet, entscheidet die Verwaltungsebene, nie ein anderer Agent.",
     "permissions_title": "Berechtigungen",
     "permissions_body": "Das Schlüssel-Zeichen auf einem Agenten öffnet, was er darf und für wen: Verfügbarkeit, Rückfragen, Systeme. Die Karte zeigt kurz, wer ihn in welchen Kanälen nutzen darf; gepunktete Linien heißen „darf nutzen“. Vorlagen (Basis, Fachbereich, Vertraulich) belegen diese Schichten in einem Schritt vor, mit Vorschau jeder Änderung.",
     "entries_title": "Trigger und Routinen",
-    "entries_body": "Was einen Agenten startet, ohne dass jemand schreibt. Sie stehen oben bei den Kanälen und werden auf ihren eigenen Seiten gepflegt.",
+    "entries_body": "Was einen Agenten startet, ohne dass jemand schreibt. Sie stehen links neben dem gewählten Agenten bei seinen Kanälen und werden auf ihren eigenen Seiten gepflegt.",
     "focus_title": "Erst die Agenten, dann ihre Ströme",
-    "focus_body": "Ohne Auswahl stehen hier nur die Agenten und die Linien zwischen ihnen. Wähle einen Agenten: Seine Kanäle, Trigger und Routinen erscheinen über ihm, seine Systeme darunter; die übrigen Agenten treten zurück. Ein Klick auf die freie Fläche zeigt wieder alle.",
+    "focus_body": "Ohne Auswahl steht hier nur das Organigramm. Wähle einen Agenten: Links von ihm erscheinen seine Kanäle, Trigger und Routinen, rechts seine Systeme; der Baum bleibt stehen und tritt zurück. Ein Klick auf die freie Fläche zeigt wieder alle.",
     "team_title": "Team",
-    "team_body": "Ein breites Band unter den Karten, von der Leitung zu einem Mitglied. Ein Team ordnet die Belegschaft und nimmt seine Mitglieder mit, wenn die Leitung in einen Kanal eingeladen wird. Es gibt keine Weisungen und keinen Datenzugriff; wen die Leitung fragen darf, bleibt eine eigene Linie."
+    "team_body": "Die durchgezogenen Linien des Baums: von der Leitung hinunter zu ihren Mitgliedern. Ein Team ordnet die Belegschaft und nimmt seine Mitglieder mit, wenn die Leitung in einen Kanal eingeladen wird. Es gibt keine Weisungen und keinen Datenzugriff.",
+    "card_title": "Die Karte",
+    "card_body": "Bild, Name, Aufgabe und Bereich des Agenten, darunter, wer ihn in welchen Kanälen nutzen darf. Ohne Bild stehen seine Initialen dort. Bild, Kurzbeschreibung und Farbe pflegst du auf seiner Seite unter „Charakter“, den Bereich in seinen Einstellungen hier."
   },
   "template": {
     "title": "Vorlage",

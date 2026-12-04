@@ -22,7 +22,16 @@ import {
 import { teamsOfAgents } from "./canvas-team-api";
 
 const node = (id: string, type: OrgNodeSpec["type"]) =>
-  ({ id, type, data: { conversations: [] } }) as unknown as OrgNodeSpec;
+  ({
+    id,
+    type,
+    data: {
+      conversations: [],
+      slug: id.replace(/^agent:/, ""),
+      name: id,
+      area: null,
+    },
+  }) as unknown as OrgNodeSpec;
 
 function edge(
   kind: CanvasEdgeKind,
@@ -99,9 +108,9 @@ describe("focusOrgView without a focus", () => {
     expect(focusOrgView(VIEW, "vanished")).toEqual(focusOrgView(VIEW, null));
   });
 
-  it("needs no row above or below the agents", () => {
-    const { rows } = layoutOrgChart(focusOrgView(VIEW, null));
-    expect(Object.keys(rows)).toEqual(["agents"]);
+  it("needs no heading besides the agents' own", () => {
+    const { headings } = layoutOrgChart(focusOrgView(VIEW, null));
+    expect(headings.map((heading) => heading.row)).toEqual(["agents"]);
   });
 });
 
@@ -150,9 +159,10 @@ describe("focusOrgView with an agent in focus", () => {
     expect(ids(lead.nodes)).not.toContain(ODOO);
   });
 
-  it("lays the rows out around the agents", () => {
-    const { rows } = layoutOrgChart(shown);
-    expect(Object.keys(rows).sort()).toEqual(
+  it("names the agent in focus and what stands beside it", () => {
+    expect(shown.focus).toBe(BOOKS);
+    const { headings } = layoutOrgChart(shown);
+    expect(headings.map((heading) => heading.row).sort()).toEqual(
       ["agents", "entries", "externals", "systems"].sort(),
     );
   });

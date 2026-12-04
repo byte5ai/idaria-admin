@@ -55,7 +55,12 @@ import {
   busyAgentsOf,
   revealedEdgeIds,
 } from "./canvas-activity";
-import { listCanvasMcpServers, loadCanvasConsultations } from "./canvas-api";
+import {
+  type CanvasIdentity,
+  listCanvasMcpServers,
+  loadCanvasConsultations,
+  loadCanvasIdentities,
+} from "./canvas-api";
 import { chatActivities, type RunningChat } from "./canvas-chat-activity";
 import { CanvasChatDock, DOCK_GAP, DOCK_HEIGHT } from "./canvas-chat-dock";
 import { flowNodes } from "./canvas-columns-flow";
@@ -99,6 +104,7 @@ import {
 import { useCanvasActivity } from "./use-canvas-activity";
 
 const AGENT_ID_PREFIX = agentNodeId("");
+const NO_IDENTITIES: ReadonlyMap<string, CanvasIdentity> = new Map();
 
 type ConsultationForm =
   | { kind: "new"; from: string; to: string }
@@ -134,6 +140,13 @@ function CanvasBoard() {
     () => loadCanvasConsultations(agentList ?? []),
     [agentList],
   );
+
+  // Picture and role of each agent: what makes a card a colleague's card.
+  const identities = useResource(
+    () => loadCanvasIdentities(agentList ?? []),
+    [agentList],
+  );
+  const identityMap = identities.data?.bySlug;
 
   const [moved, setMoved] = useState<ReadonlyMap<string, Point>>(() =>
     readStoredPositions(),
@@ -284,16 +297,31 @@ function CanvasBoard() {
     }
   }, []);
 
-  // A new focus moves the view: onto the agent, what it reaches and the
-  // colleagues it is linked to; without one, back onto the whole workforce.
+  // A new focus moves the view: onto the agent, what stands beside it and
+  // its team; without one, back onto the whole workforce.
   const focusKey = focus ?? "";
   useEffect(() => {
-    const muted = drawing.layout === "org" ? drawing.graph.muted : undefined;
+    const focusId = agentNodeId(focusKey);
+    // Its lead and its members stay in view; colleagues it only asks may
+    // stand anywhere in the chart and would shrink the picture.
+    const team = new Set(
+      drawing.graph.edges.flatMap((edge) =>
+        edge.data.kind === "team" &&
+        (edge.source === focusId || edge.target === focusId)
+          ? [edge.source, edge.target]
+          : [],
+      ),
+    );
     const inView =
       focusKey === ""
         ? undefined
         : drawing.graph.nodes
-            .filter((node) => !muted?.has(node.id))
+            .filter(
+              (node) =>
+                node.type !== "agent" ||
+                node.id === focusId ||
+                team.has(node.id),
+            )
             .map((node) => ({ id: node.id }));
     // Two frames: the cards that just appeared are measured after the first.
     let second = 0;
@@ -561,10 +589,11 @@ function CanvasBoard() {
       testChat,
       busyAgents,
       focus,
+      identities: identityMap ?? NO_IDENTITIES,
     }),
     // fitSoon only reads the flow instance, and starting the chat is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [layout, expanded, busy, busyAgents, focus],
+    [layout, expanded, busy, busyAgents, focus, identityMap],
   );
 
   const anyFoldOpen = folds.systems.size > 0 || folds.channels.size > 0;
@@ -596,6 +625,11 @@ function CanvasBoard() {
       : null,
     layout === "org" && routines.error !== undefined
       ? to("source.routines")
+      : null,
+    layout === "org" &&
+    ((identities.data?.failed.length ?? 0) > 0 ||
+      identities.error !== undefined)
+      ? to("source.identities")
       : null,
     (consultations.data?.failed.length ?? 0) > 0 ||
     consultations.error !== undefined

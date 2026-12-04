@@ -2,19 +2,27 @@
 
 import { Handle, type NodeProps, Position } from "@xyflow/react";
 import { useTranslations } from "next-intl";
+import { useContext, useState } from "react";
 
-import { Status } from "@/components/ui";
+import { Monogram, Status } from "@/components/ui";
+import { agentInitials } from "@/features/workbench/chat-send";
 import { cn } from "@/lib/cn";
 
+import { AGENT_IN, AGENT_OUT, CONSULT_IN, CONSULT_OUT } from "./canvas-model";
 import {
-  type AreaNode,
+  AccessLine,
+  type AgentNode,
+  AgentNodeView,
+  CanvasViewContext,
   CARD,
+  CardAction,
   CardDetail,
   cardFrame,
   CardHead,
   CardTitle,
   CATEGORY,
   type EntryNode,
+  HANDLE,
   HIDDEN_HANDLE,
 } from "./canvas-nodes";
 import { ENTRY_OUT, ENTRY_PREVIEW } from "./canvas-org-model";
@@ -61,7 +69,7 @@ function EntryNodeView({ data, selected }: NodeProps<EntryNode>) {
       <Handle
         id={ENTRY_OUT}
         type="source"
-        position={Position.Bottom}
+        position={Position.Right}
         isConnectable={false}
         className={HIDDEN_HANDLE}
       />
@@ -69,34 +77,172 @@ function EntryNodeView({ data, selected }: NodeProps<EntryNode>) {
   );
 }
 
-/**
- * The frame behind the agents of one area. An area orders the workforce; it
- * grants nothing and has no head: agents stay peers (ADRs 0012, 0013).
- */
-function AreaNodeView({ data }: NodeProps<AreaNode>) {
-  const t = useTranslations("agent_org");
-  const title =
-    data.grouping === "archetype"
-      ? t(
-          `area.archetype_${data.key === "facilitator" ? "facilitator" : "standard"}`,
-        )
-      : (data.name ?? t("area.none"));
+/** The picture on a person's card is this large (`Monogram` 52). */
+const PICTURE = 52;
+
+/** An agent's picture, or its initials when it has none or it fails. */
+function Picture({ name, url }: { name: string; url: string | null }) {
+  const [broken, setBroken] = useState(false);
+  if (!url || broken) {
+    return <Monogram size={PICTURE}>{agentInitials(name)}</Monogram>;
+  }
   return (
-    <div
-      style={{ width: data.width, height: data.height }}
-      className="pointer-events-none rounded-panel border border-dashed border-line-strong"
-    >
-      <span className="flex h-36 items-center gap-8 px-16 text-12 text-meta">
-        <span className="font-medium text-text">{title}</span>
-        <span className="tabular-nums">
-          {t("area.count", { count: data.count })}
+    // eslint-disable-next-line @next/next/no-img-element -- proxied middleware avatar
+    <img
+      src={url}
+      alt=""
+      width={PICTURE}
+      height={PICTURE}
+      draggable={false}
+      onError={() => setBroken(true)}
+      className="box-content block h-52 w-52 shrink-0 rounded-control border border-line-strong object-cover"
+    />
+  );
+}
+
+/**
+ * An agent in the org chart: a colleague's card with picture, name, role and
+ * area, not a configuration node. The tree's lines enter at the head and
+ * leave at the foot; what reaches the agent comes from the left, what it
+ * reaches leaves to the right.
+ */
+function PersonNodeView({ id, data, selected }: NodeProps<AgentNode>) {
+  const t = useTranslations("agent_canvas");
+  const to = useTranslations("agent_org");
+  const {
+    locked,
+    openSettings,
+    openPermissions,
+    testChat,
+    busyAgents,
+    focus,
+    identities,
+  } = useContext(CanvasViewContext);
+  const identity = identities.get(data.slug);
+  const busy = busyAgents.has(data.slug);
+  const role = identity?.shortDescription ?? data.description;
+  const place = data.facilitator ? t("node.facilitator") : data.area;
+  const ring = cn(HANDLE, CATEGORY.agent.ring);
+  return (
+    <>
+      <Handle
+        id={CONSULT_IN}
+        type="target"
+        position={Position.Top}
+        isConnectable={!locked}
+        className={ring}
+      />
+      <Handle
+        id={AGENT_IN}
+        type="target"
+        position={Position.Left}
+        isConnectable={!locked}
+        className={ring}
+      />
+      <div
+        className={cn(
+          CARD,
+          CATEGORY.agent.bar,
+          "flex h-120 gap-12 py-12 pr-10 pl-14",
+          cardFrame(selected || focus === data.slug),
+          !data.enabled && "opacity-[.55]",
+        )}
+      >
+        <span
+          // The agent's own colour, where its identity sets one.
+          style={
+            identity?.accentColor
+              ? { borderColor: identity.accentColor }
+              : undefined
+          }
+          className="h-56 shrink-0 rounded-control border-b-2 border-transparent pb-2"
+        >
+          <Picture name={data.name} url={identity?.avatarUrl ?? null} />
         </span>
-      </span>
-    </div>
+        <span className="flex min-w-0 flex-1 flex-col gap-3">
+          <span
+            title={data.name}
+            className="overflow-hidden text-14 font-medium text-ellipsis whitespace-nowrap text-ink"
+          >
+            {data.name}
+          </span>
+          <span
+            title={role ?? undefined}
+            className="line-clamp-2 min-h-32 text-12 leading-16 text-text"
+          >
+            {role}
+          </span>
+          <span className="flex items-center gap-6 overflow-hidden text-11 whitespace-nowrap text-meta">
+            {place && (
+              <span className="overflow-hidden font-medium text-ellipsis text-text">
+                {place}
+              </span>
+            )}
+            {busy ? (
+              <span className="animate-halo font-medium text-ink">
+                {t("node.working")}
+              </span>
+            ) : !data.enabled ? (
+              <Status tone="rest" size={12}>
+                {t("node.disabled")}
+              </Status>
+            ) : data.isDefault ? (
+              <span>{t("node.default")}</span>
+            ) : null}
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="flex min-w-0 flex-1">
+              <AccessLine access={data.access} />
+            </span>
+            <CardAction
+              icon="key"
+              label={to("permissions.open")}
+              onClick={() => openPermissions(data.slug)}
+            />
+            {data.enabled && !data.facilitator && (
+              <CardAction
+                icon="play"
+                label={t("node.test_chat")}
+                onClick={() => testChat(data.slug)}
+              />
+            )}
+            <CardAction
+              icon="dots"
+              label={t("node.settings")}
+              onClick={() => openSettings(id)}
+            />
+          </span>
+        </span>
+      </div>
+      <Handle
+        id={AGENT_OUT}
+        type="source"
+        position={Position.Right}
+        isConnectable={!locked}
+        className={ring}
+      />
+      <Handle
+        id={CONSULT_OUT}
+        type="source"
+        position={Position.Bottom}
+        isConnectable={!locked}
+        className={ring}
+      />
+    </>
+  );
+}
+
+/** One agent, drawn as a person in the org chart and as a card in the columns. */
+function AgentSwitch(props: NodeProps<AgentNode>) {
+  const { layout } = useContext(CanvasViewContext);
+  return layout === "org" ? (
+    <PersonNodeView {...props} />
+  ) : (
+    <AgentNodeView {...props} />
   );
 }
 
 export const ORG_NODE_TYPES = {
   entry: EntryNodeView,
-  area: AreaNodeView,
+  agent: AgentSwitch,
 };

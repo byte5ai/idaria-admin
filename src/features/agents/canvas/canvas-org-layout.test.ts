@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import type { CanvasEdgeSpec } from "./canvas-model";
+import type { CanvasEdgeKind, CanvasEdgeSpec, Point } from "./canvas-model";
+import { focusOrgView } from "./canvas-org-focus";
 import {
-  AGENT_GAP,
-  AREA_HEAD,
-  AREA_PAD,
-  AREA_WRAP,
-  CARD_GAP,
+  BAND_GAP,
+  buildForest,
   CARD_WIDTH,
+  HEADING_GAP,
   layoutOrgChart,
+  LEVEL_GAP,
   ORG_AGENT_HEIGHT,
-  ROW_GAP,
+  SIBLING_GAP,
+  STREAM_GAP,
+  WRAP_WIDTH,
 } from "./canvas-org-layout";
 import type { OrgNodeSpec, OrgViewGraph } from "./canvas-org-model";
 
@@ -24,6 +26,7 @@ const agent = (slug: string, area: string | null = null): OrgNodeSpec => ({
     facilitator: false,
     isDefault: false,
     model: null,
+    description: null,
     systems: null,
     broad: false,
     area,
@@ -60,82 +63,210 @@ const system = (ref: string): OrgNodeSpec => ({
   },
 });
 
-const line = (source: string, target: string): CanvasEdgeSpec => ({
-  id: `${source}->${target}`,
+const line = (
+  kind: CanvasEdgeKind,
+  source: string,
+  target: string,
+): CanvasEdgeSpec => ({
+  id: `${kind}:${source}->${target}`,
   source,
   sourceHandle: "out",
   target,
   targetHandle: "in",
-  data: { kind: "grant", agentSlug: "" },
+  data: { kind, agentSlug: "" },
+});
+
+const team = (lead: string, member: string) =>
+  line("team", `agent:${lead}`, `agent:${member}`);
+
+const at = (positions: ReadonlyMap<string, Point>, slug: string) =>
+  positions.get(`agent:${slug}`) as Point;
+
+const mid = (point: Point) => point.x + CARD_WIDTH / 2;
+
+/** No two cards of the drawing lie on each other. */
+function expectNoOverlap(positions: ReadonlyMap<string, Point>, height = 60) {
+  const cards = [...positions.entries()];
+  for (const [a, pa] of cards) {
+    for (const [b, pb] of cards) {
+      if (a >= b) continue;
+      const apart =
+        Math.abs(pa.x - pb.x) >= CARD_WIDTH || Math.abs(pa.y - pb.y) >= height;
+      expect(apart, `${a} lies on ${b}`).toBe(true);
+    }
+  }
+}
+
+describe("buildForest", () => {
+  it("puts members under their lead and trees before single cards", () => {
+    const forest = buildForest(
+      ["a", "b", "c", "d"],
+      [
+        { lead: "c", member: "a" },
+        { lead: "c", member: "d" },
+      ],
+    );
+    expect(forest.roots).toEqual(["c", "b"]);
+    expect(forest.children.get("c")).toEqual(["a", "d"]);
+  });
+
+  it("keeps the first lead of an agent with two", () => {
+    const forest = buildForest(
+      ["a", "b", "c"],
+      [
+        { lead: "a", member: "c" },
+        { lead: "b", member: "c" },
+      ],
+    );
+    expect(forest.parent.get("c")).toBe("a");
+    expect(forest.children.get("b")).toBeUndefined();
+    expect(forest.roots).toEqual(["a", "b"]);
+  });
+
+  it("never closes a circle and ignores strangers", () => {
+    const forest = buildForest(
+      ["a", "b", "c"],
+      [
+        { lead: "a", member: "b" },
+        { lead: "b", member: "c" },
+        { lead: "c", member: "a" },
+        { lead: "a", member: "a" },
+        { lead: "x", member: "b" },
+      ],
+    );
+    expect(forest.roots).toEqual(["a"]);
+    expect(forest.parent.get("c")).toBe("b");
+    expect(forest.parent.has("a")).toBe(false);
+  });
 });
 
 describe("layoutOrgChart", () => {
-  it("stacks the rows from top to bottom", () => {
-    const view: OrgViewGraph = {
-      nodes: [entry("a"), agent("a"), system("odoo")],
-      edges: [
-        line("entry:trigger:a", "agent:a"),
-        line("agent:a", "plugin:odoo"),
-      ],
-    };
-    const { positions, rows, frames } = layoutOrgChart(view);
-    expect(frames).toEqual([]);
-    expect(rows.entries).toBe(0);
-    expect(positions.get("agent:a")?.y).toBe(72 + ROW_GAP);
-    expect(positions.get("plugin:odoo")?.y).toBe(
-      72 + ROW_GAP + ORG_AGENT_HEIGHT + ROW_GAP,
+  const TREE: OrgViewGraph = {
+    nodes: [agent("lead"), agent("books"), agent("hr"), agent("clerk")],
+    edges: [team("lead", "books"), team("lead", "hr"), team("books", "clerk")],
+  };
+
+  it("draws the tree from top to bottom, the lead over its members", () => {
+    const { positions } = layoutOrgChart(TREE);
+    const level = ORG_AGENT_HEIGHT + LEVEL_GAP;
+    expect(at(positions, "lead").y).toBe(0);
+    expect(at(positions, "books").y).toBe(level);
+    expect(at(positions, "hr").y).toBe(level);
+    expect(at(positions, "clerk").y).toBe(2 * level);
+    expect(mid(at(positions, "lead"))).toBe(
+      (mid(at(positions, "books")) + mid(at(positions, "hr"))) / 2,
     );
-    // Each card stands right above or below what it links to.
-    expect(positions.get("entry:trigger:a")?.x).toBe(0);
-    expect(positions.get("plugin:odoo")?.x).toBe(0);
+    expect(mid(at(positions, "clerk"))).toBe(mid(at(positions, "books")));
+    expect(at(positions, "hr").x - at(positions, "books").x).toBe(
+      CARD_WIDTH + SIBLING_GAP,
+    );
+    expectNoOverlap(positions);
   });
 
-  it("puts a card under the mean of its agents and never overlaps", () => {
-    const view: OrgViewGraph = {
-      nodes: [agent("a"), agent("b"), system("x"), system("y")],
-      edges: [
-        line("agent:a", "plugin:x"),
-        line("agent:b", "plugin:x"),
-        line("agent:b", "plugin:y"),
-      ],
-    };
-    const { positions } = layoutOrgChart(view);
-    const b = positions.get("agent:b")?.x ?? NaN;
-    expect(b).toBe(CARD_WIDTH + AGENT_GAP);
-    const x = positions.get("plugin:x")?.x ?? NaN;
-    expect(x).toBe((0 + b) / 2);
-    const y = positions.get("plugin:y")?.x ?? NaN;
-    expect(y).toBeGreaterThanOrEqual(x + CARD_WIDTH + CARD_GAP);
-  });
-
-  it("frames areas and wraps a full one", () => {
-    const sales = Array.from({ length: AREA_WRAP + 1 }, (_, i) =>
-      agent(`s${String(i)}`, "Vertrieb"),
-    );
-    const view: OrgViewGraph = {
-      nodes: [...sales, agent("loose")],
-      edges: [],
-    };
-    const { frames, positions } = layoutOrgChart(view);
-    expect(frames.map((frame) => [frame.name, frame.count])).toEqual([
-      ["Vertrieb", AREA_WRAP + 1],
-      [null, 1],
-    ]);
-    const [first] = frames;
-    expect(positions.get("agent:s0")).toEqual({
-      x: AREA_PAD,
-      y: AREA_HEAD + AREA_PAD,
+  it("puts agents without a team on the top level, trees first", () => {
+    const { positions, headings } = layoutOrgChart({
+      nodes: [agent("alone"), ...TREE.nodes],
+      edges: TREE.edges,
     });
-    // The fifth agent starts a second line inside the frame.
-    expect(positions.get(`agent:s${String(AREA_WRAP)}`)?.x).toBe(AREA_PAD);
-    expect(first?.height).toBeGreaterThan(2 * ORG_AGENT_HEIGHT);
+    expect(at(positions, "alone").y).toBe(0);
+    expect(at(positions, "alone").x).toBeGreaterThan(at(positions, "hr").x);
+    expect(headings).toEqual([
+      { row: "agents", position: { x: 0, y: expect.any(Number) } },
+    ]);
+    expectNoOverlap(positions);
+  });
+
+  it("wraps many roots into bands instead of one long row", () => {
+    const many = Array.from({ length: 12 }, (_, index) =>
+      agent(`a${String(index).padStart(2, "0")}`),
+    );
+    const { positions } = layoutOrgChart({ nodes: many, edges: [] });
+    const points = [...positions.values()];
+    const tops = [...new Set(points.map((point) => point.y))];
+    expect(tops.length).toBeGreaterThan(1);
+    expect(tops[1] - tops[0]).toBe(ORG_AGENT_HEIGHT + BAND_GAP);
+    expect(
+      Math.max(...points.map((point) => point.x)) + CARD_WIDTH,
+    ).toBeLessThanOrEqual(WRAP_WIDTH);
+    expectNoOverlap(positions);
+  });
+
+  it("stands agents of one area beside each other", () => {
+    const { positions } = layoutOrgChart({
+      nodes: [agent("z", "A"), agent("m", "B"), agent("a", "A")],
+      edges: [],
+    });
+    const order = ["a", "z", "m"].map((slug) => at(positions, slug).x);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it("does not break on an agent with two leads", () => {
+    const { positions } = layoutOrgChart({
+      nodes: [agent("a"), agent("b"), agent("c")],
+      edges: [team("a", "c"), team("b", "c")],
+    });
+    expect(positions.size).toBe(3);
+    expect(mid(at(positions, "c"))).toBe(mid(at(positions, "a")));
+    expect(at(positions, "b").y).toBe(0);
+    expectNoOverlap(positions);
+  });
+
+  describe("with an agent in focus", () => {
+    const view: OrgViewGraph = {
+      nodes: [
+        entry("books"),
+        ...TREE.nodes,
+        system("odoo"),
+        system("datev"),
+        system("mail"),
+      ],
+      edges: [
+        ...TREE.edges,
+        line("entry", "entry:trigger:books", "agent:books"),
+        line("grant", "agent:books", "plugin:odoo"),
+        line("grant", "agent:books", "plugin:datev"),
+        line("grant", "agent:books", "plugin:mail"),
+      ],
+    };
+    const plain = layoutOrgChart(focusOrgView(view, null)).positions;
+    const { positions, headings } = layoutOrgChart(focusOrgView(view, "books"));
+    const books = at(positions, "books");
+
+    it("opens what reaches it on the left and what it reaches on the right", () => {
+      const beside = CARD_WIDTH + STREAM_GAP;
+      expect(positions.get("entry:trigger:books")).toEqual({
+        x: books.x - beside,
+        y: books.y,
+      });
+      expect(positions.get("plugin:odoo")).toEqual({
+        x: books.x + beside,
+        y: books.y,
+      });
+      expect(positions.get("plugin:datev")?.x).toBe(books.x + beside);
+      expect(positions.get("plugin:datev")?.y).toBeGreaterThan(books.y);
+      expect(headings).toContainEqual({
+        row: "systems",
+        position: { x: books.x + beside, y: books.y - HEADING_GAP },
+      });
+    });
+
+    it("keeps the tree and only moves it apart", () => {
+      for (const slug of ["lead", "books", "hr", "clerk"]) {
+        expect(positions.has(`agent:${slug}`)).toBe(true);
+      }
+      expect(at(positions, "books").y).toBe(at(plain, "books").y);
+      expect(at(positions, "hr").y).toBe(at(plain, "hr").y);
+      // Three systems stand taller than a card: the level below moves down.
+      expect(at(positions, "clerk").y).toBeGreaterThan(at(plain, "clerk").y);
+      expect(at(positions, "hr").x - books.x).toBeGreaterThan(
+        at(plain, "hr").x - at(plain, "books").x,
+      );
+      expect(mid(at(positions, "clerk"))).toBe(mid(books));
+      expectNoOverlap(positions);
+    });
   });
 
   it("is deterministic", () => {
-    const view: OrgViewGraph = {
-      nodes: [agent("a"), agent("b"), system("x")],
-      edges: [line("agent:b", "plugin:x")],
-    };
-    expect(layoutOrgChart(view)).toEqual(layoutOrgChart(view));
+    expect(layoutOrgChart(TREE)).toEqual(layoutOrgChart(TREE));
   });
 });

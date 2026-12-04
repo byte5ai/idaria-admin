@@ -21,17 +21,17 @@ import { cn } from "@/lib/cn";
 
 import type { CanvasEdgeData, CanvasEdgeSpec } from "./canvas-model";
 import { type CanvasNode, CanvasViewContext, NODE_TYPES } from "./canvas-nodes";
+import { LEVEL_GAP } from "./canvas-org-layout";
 import { ORG_NODE_TYPES } from "./canvas-org-nodes";
-import { type Box, peerPath } from "./canvas-peer-path";
+import { alongTreePath, askPath, type Box, treePath } from "./canvas-peer-path";
 
 export type CanvasEdge = Edge<CanvasEdgeData, "link">;
 
 const DASH = "5 5";
 /** „May use“: a permission, not a route; dotted so it never reads as one. */
 const DOTS = "1.5 5";
-/** A team's band: its width and how soft it is. */
-const TEAM_BAND = 7;
-const TEAM_OPACITY = 0.38;
+/** The tree's lines turn halfway between a lead and its members. */
+const TREE_TURN = LEVEL_GAP / 2;
 /** A line taken back while another agent is in focus. */
 const MUTED_OPACITY = 0.18;
 /** Three short beads on a path that is 100 units long. */
@@ -109,16 +109,26 @@ function LinkEdge({
   const targetBox = useCardBox(target);
   const peerKind =
     data?.kind === "consultation" || data?.kind === "team" ? data.kind : null;
-  const arc =
-    peerKind !== null && layout === "org" && sourceBox && targetBox
-      ? peerPath(peerKind, sourceBox, targetBox)
-      : null;
-  const [path, labelX, labelY] = arc
-    ? [arc.path, arc.labelX, arc.labelY]
+  const tree = layout === "org" && sourceBox && targetBox;
+  const drawn = !tree
+    ? null
+    : data?.kind === "team"
+      ? treePath(sourceBox, targetBox, TREE_TURN)
+      : data?.kind !== "consultation"
+        ? null
+        : data.alongTeam === "down"
+          ? alongTreePath(sourceBox, targetBox, TREE_TURN, "down")
+          : data.alongTeam === "up"
+            ? alongTreePath(targetBox, sourceBox, TREE_TURN, "up")
+            : askPath(sourceBox, targetBox);
+  const [path, labelX, labelY] = drawn
+    ? [drawn.path, drawn.labelX, drawn.labelY]
     : peerKind !== null
       ? // Cards of one column: steps keep the line readable.
         getSmoothStepPath({ ...ends, borderRadius: 20, offset: 26 })
       : getBezierPath(ends);
+  // In the org chart „may ask“ is the lighter line beside the tree's.
+  const light = layout === "org" && data?.kind === "consultation";
   const label = !data
     ? null
     : data.kind === "routing"
@@ -138,9 +148,7 @@ function LinkEdge({
             : t("edge.consultation")
           : data.kind === "access"
             ? to("edge.may_use")
-            : team
-              ? to("edge.team")
-              : null;
+            : null;
   const color = selected
     ? "var(--ink)"
     : data
@@ -169,21 +177,20 @@ function LinkEdge({
         markerEnd={markerEnd}
         style={{
           stroke: color,
-          // A team is a band, not a route: broad and soft, without an arrow.
-          strokeWidth: team ? TEAM_BAND : active ? 3 : selected ? 2 : 1.5,
+          // The tree's lines carry the chart: solid and a little stronger.
+          strokeWidth: active ? 3 : team || selected ? 2 : light ? 1.25 : 1.5,
           strokeOpacity: muted
             ? MUTED_OPACITY
-            : team
-              ? TEAM_OPACITY
-              : active || selected
-                ? 1
+            : active || selected || team
+              ? 1
+              : light
+                ? 0.7
                 : 0.8,
-          strokeLinecap: team ? "round" : undefined,
           // A line in use reads as one solid lane, derived or not.
           strokeDasharray:
             !active && data?.kind === "access"
               ? DOTS
-              : !active && data && isDashed(data)
+              : !active && data && (light || isDashed(data))
                 ? DASH
                 : undefined,
         }}

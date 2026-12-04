@@ -88,6 +88,8 @@ export type AgentData = {
   model: string | null;
   systems: number | null;
   broad: boolean;
+  /** What the agent is there for, in the registry's words. */
+  description: string | null;
   /** The area the agent is filed under in the org chart; ordering only. */
   area: string | null;
   access: AgentAccess;
@@ -156,6 +158,11 @@ export type CanvasEdgeData = {
   stackSide?: "channels" | "systems";
   /** entry: what starts the agent. */
   entryKind?: "trigger" | "routine";
+  /**
+   * consultation, org chart only: the asking and the asked agent are lead
+   * and member, so the line runs along the tree's (`down` = the lead asks).
+   */
+  alongTeam?: "down" | "up";
   /** View only: taken back while another agent is in focus. */
   muted?: boolean;
 };
@@ -296,6 +303,7 @@ function agentNodes(sources: CanvasSources): CanvasNodeSpec[] {
       facilitator: isFacilitatorAgent(agent),
       isDefault: agent.id === sources.defaultAgentId,
       model: agent.effective_model ?? null,
+      description: agent.description?.trim() || null,
       systems: agent.reach ? agent.reach.systems.length : null,
       broad: agent.reach?.broad ?? false,
       area: areaOf(agent),

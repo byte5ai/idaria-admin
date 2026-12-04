@@ -1,4 +1,8 @@
 import {
+  agentAvatarImageUrl,
+  getAgentIdentity,
+} from "@/lib/core/agent-identity";
+import {
   callJson,
   isFacilitatorAgent,
   type OperatorAgentDto,
@@ -102,4 +106,58 @@ export function knownAreas(agents: readonly OperatorAgentDto[]): string[] {
 /** `false` on a kernel that predates areas: it does not send the field. */
 export function reportsArea(agent: OperatorAgentDto | undefined): boolean {
   return agent !== undefined && "area" in agent;
+}
+
+/** What makes an agent's card a person's card. */
+export type CanvasIdentity = {
+  /** Ready-to-use picture URL; `null` = the card shows initials. */
+  avatarUrl: string | null;
+  /** The agent's role in a line, as its identity states it. */
+  shortDescription: string | null;
+  /** The agent's own colour (`#RRGGBB`), set on its identity; else `null`. */
+  accentColor: string | null;
+};
+
+export type CanvasIdentities = {
+  bySlug: ReadonlyMap<string, CanvasIdentity>;
+  /** Agents whose identity could not be read: their cards show initials. */
+  failed: string[];
+};
+
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+
+/**
+ * Picture, role and colour of every agent. The agents list does not carry
+ * them, so this is one read per agent, as the identity tab does it; each
+ * fails alone.
+ */
+export async function loadCanvasIdentities(
+  agents: readonly OperatorAgentDto[],
+): Promise<CanvasIdentities> {
+  const results = await Promise.all(
+    agents.map((agent) =>
+      getAgentIdentity(agent.slug)
+        .then(({ identity, resolved }) => ({
+          slug: agent.slug,
+          identity: {
+            avatarUrl: agentAvatarImageUrl(identity.avatar),
+            shortDescription: resolved.short_description?.trim() || null,
+            accentColor: HEX_COLOR.test(resolved.accent_color ?? "")
+              ? resolved.accent_color
+              : null,
+          },
+        }))
+        .catch(() => ({ slug: agent.slug, identity: null })),
+    ),
+  );
+  return {
+    bySlug: new Map(
+      results.flatMap((result) =>
+        result.identity ? [[result.slug, result.identity] as const] : [],
+      ),
+    ),
+    failed: results
+      .filter((result) => result.identity === null)
+      .map((result) => result.slug),
+  };
 }

@@ -20,15 +20,11 @@
   },
   "area": {
     "none": "No area",
-    "count": "{count, plural, one {# agent} other {# agents}}",
-    "archetype_standard": "Standard agents",
-    "archetype_facilitator": "Facilitators",
     "field": "Area",
     "field_hint": "Files the agent in the org chart, for example „Sales“. An area grants no rights and gives no orders; agents stay peers."
   },
   "edge": {
-    "may_use": "may use",
-    "team": "team"
+    "may_use": "may use"
   },
   "channel": {
     "title": "{channel} and {agent}",
@@ -71,7 +67,7 @@
     "open": "Permissions"
   },
   "page": {
-    "description": "Your workforce as an org chart: the agents by area and how they relate to each other. Select an agent to see what reaches it and what it reaches: channels, triggers, routines and systems. Agents are peers; a line between two agents means „may ask“ or „team“, never „reports to“."
+    "description": "Your workforce as an org chart from top to bottom: teams stand as a tree, the lead above its members; whoever belongs to no team stands beside them. Select an agent to see what reaches it and what it reaches: channels, triggers, routines and systems. Agents stay peers: a line means „team“ or „may ask“, never „reports to“."
   },
   "view": {
     "label": "View",
@@ -80,27 +76,30 @@
   },
   "source": {
     "triggers": "triggers",
-    "routines": "routines"
+    "routines": "routines",
+    "identities": "profiles"
   },
   "legend": {
     "channel_title": "Channel → agent",
-    "channel_body": "With an agent selected: drag from the ring at the foot of a channel to it. A dialog asks what should apply: may use the channel, answers in one conversation, or is the default contact there. Nothing is saved before that.",
+    "channel_body": "With an agent selected: drag from the ring at the head of a channel to it. A dialog asks what should apply: may use the channel, answers in one conversation, or is the default contact there. Nothing is saved before that.",
     "binding_title": "Conversation → agent",
     "binding_body": "Drag from the ring of a conversation to an agent: the conversation is bound to it. Takes effect immediately.",
     "grant_title": "Agent → system",
-    "grant_body": "Drag from the bottom ring of an agent to a system: the agent reaches the system behind it.",
-    "consultation_title": "Agent → agent",
-    "consultation_body": "Drag from the right ring of an agent to the left ring of another: the first may consult the second. A form sets the limits, including what it learns. The line arcs over the cards, the arrow points at the one asked.",
+    "grant_body": "Drag from the right ring of an agent to a system: the agent reaches the system behind it.",
+    "consultation_title": "May ask",
+    "consultation_body": "The dashed line with an arrow at the one asked. Between a lead and its member it runs beside the tree's line, otherwise as an arc across the chart. To create one, drag from the bottom ring of an agent to the top ring of another; a form sets the limits, including what it learns.",
     "peers_title": "No supervisors",
-    "peers_body": "Agents are peers. Areas order the workforce; they grant no rights and give no orders. The management layer decides who answers, never another agent.",
+    "peers_body": "Agents are peers. Team and area order the workforce; they grant no rights and give no orders. The management layer decides who answers, never another agent.",
     "permissions_title": "Permissions",
     "permissions_body": "The key sign on an agent opens what it may do and for whom: availability, consultation, systems. The card shows briefly who may use it in which channels; dotted lines mean „may use“. Templates (Basic, Department, Confidential) fill these layers in one step, with a preview of every change.",
     "entries_title": "Triggers and routines",
-    "entries_body": "What starts an agent without anybody writing. They stand on top with the channels and are kept on their own pages.",
+    "entries_body": "What starts an agent without anyone writing. They stand on the left of the selected agent with its channels and are kept on their own pages.",
     "focus_title": "Agents first, then their flows",
-    "focus_body": "With nothing selected only the agents and the lines between them stand here. Select an agent: its channels, triggers and routines appear above it, its systems below; the other agents step back. A click on the empty canvas shows all of them again.",
+    "focus_body": "With nothing selected only the org chart stands here. Select an agent: its channels, triggers and routines appear on its left, its systems on its right; the tree stays and steps back. A click on the empty canvas shows all of them again.",
     "team_title": "Team",
-    "team_body": "A broad band under the cards, from the lead to a member. A team orders the workforce and takes its members along when the lead is invited into a channel. It gives no orders and no data access; whom the lead may ask stays a line of its own."
+    "team_body": "The solid lines of the tree: from the lead down to its members. A team orders the workforce and takes its members along when the lead is invited into a channel. It gives no orders and no data access.",
+    "card_title": "The card",
+    "card_body": "Picture, name, task and area of the agent, and below who may use it in which channels. Without a picture its initials stand there. Picture, short description and colour are kept on its page under „Character“, the area in its settings here."
   },
   "template": {
     "title": "Template",

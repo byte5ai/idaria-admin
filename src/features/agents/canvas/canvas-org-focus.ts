@@ -80,5 +80,6 @@ export function focusOrgView(
     ),
     edges: [...ownStreams, ...peers],
     muted,
+    focus: focusId,
   };
 }

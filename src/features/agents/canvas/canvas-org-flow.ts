@@ -14,8 +14,6 @@ import {
   type OrgViewGraph,
 } from "./canvas-org-model";
 
-/** Row headings stand this far above their row. */
-const HEADING_GAP = 40;
 /** The heading of the agents' row carries „add agent“. */
 const ROW_COLUMN: Record<OrgRow, HeadingColumn> = {
   entries: "channels",
@@ -30,37 +28,26 @@ const MUTED_NODE = "opacity-[.4] transition-opacity duration-200 ease-light";
 /**
  * The org chart's nodes as React Flow holds them. Its layout is computed,
  * never dragged: the structure is the point, and the same instance always
- * draws the same chart. Frames stand behind the agents and take no pointer.
+ * draws the same chart.
  */
 export function orgFlowNodes(
   view: OrgViewGraph,
   current: readonly CanvasNode[],
   expanded: ReadonlySet<string>,
 ): CanvasNode[] {
-  const { positions, frames, rows, left } = layoutOrgChart(view, expanded);
-  const previous = new Map(current.map((node) => [node.id, node]));
-  const areas = frames.map(
-    ({ position, ...data }) =>
-      ({
-        id: `area:${data.grouping}:${data.key}`,
-        type: "area",
-        data,
-        position,
-        zIndex: -1,
-        draggable: false,
-        selectable: false,
-        focusable: false,
-        connectable: false,
-      }) as CanvasNode,
+  const { positions, headings: placedHeadings } = layoutOrgChart(
+    view,
+    expanded,
   );
-  const headings = (Object.keys(rows) as OrgRow[]).map((row) => {
+  const previous = new Map(current.map((node) => [node.id, node]));
+  const headings = placedHeadings.map(({ row, position }) => {
     const id = `heading:org:${row}`;
     return {
       ...previous.get(id),
       id,
       type: "heading",
       data: { column: ROW_COLUMN[row], row },
-      position: { x: left, y: (rows[row] ?? 0) - HEADING_GAP },
+      position,
       draggable: false,
       selectable: false,
       focusable: false,
@@ -83,7 +70,7 @@ export function orgFlowNodes(
         : {}),
     } as CanvasNode;
   });
-  return [...areas, ...headings, ...placed];
+  return [...headings, ...placed];
 }
 
 /** What the canvas draws, in the layout it is drawn in. */
