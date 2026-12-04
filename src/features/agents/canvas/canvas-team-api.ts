@@ -1,4 +1,10 @@
-import type { OperatorAgentDto } from "@/lib/core/agents";
+import {
+  callJson,
+  isFacilitatorAgent,
+  type OperatorAgentDto,
+  revisionField,
+} from "@/lib/core/agents";
+import { ApiError } from "@/lib/core/api";
 
 /**
  * Who leads whom: the team relation between agents (lead → member). A team
@@ -42,4 +48,112 @@ export function teamsOfAgents(
     seen.add(key);
     return true;
   });
+}
+
+/** One agent's team as `GET /v1/operator/agents/:slug/team` reports it. */
+export type AgentTeamDto = {
+  slug: string;
+  /** Revision of the lead's team (ADR 0277); a write carries it. */
+  revision: number;
+  lead: { slug: string; name: string } | null;
+  members: Array<{ slug: string; name: string }>;
+};
+
+const teamPath = (lead: string, member?: string) =>
+  `/v1/operator/agents/${encodeURIComponent(lead)}/team${
+    member === undefined ? "" : `/members/${encodeURIComponent(member)}`
+  }`;
+
+export function getAgentTeam(slug: string): Promise<AgentTeamDto> {
+  return callJson<AgentTeamDto>(teamPath(slug));
+}
+
+/**
+ * Puts `member` into the team of `lead`. Idempotent; carries the revision the
+ * lead's team was read at, a stale one answers 409.
+ */
+export async function addTeamMember(
+  lead: string,
+  member: string,
+  expectedRevision: number | undefined,
+): Promise<void> {
+  await callJson(teamPath(lead, member), {
+    method: "PUT",
+    body: JSON.stringify(revisionField(expectedRevision)),
+  });
+}
+
+/** Takes `member` out of the team of `lead`. */
+export async function removeTeamMember(
+  lead: string,
+  member: string,
+  expectedRevision: number | undefined,
+): Promise<void> {
+  await callJson(teamPath(lead, member), {
+    method: "DELETE",
+    body: JSON.stringify(revisionField(expectedRevision)),
+  });
+}
+
+/** Refusals of the team routes this client can put into words. */
+export const TEAM_ERROR_CODES = [
+  "self_member",
+  "not_found",
+  "archetype_omits",
+  "team_member_has_lead",
+  "team_cycle",
+  "preview_draft_agent",
+  "config_revision_conflict",
+] as const;
+
+export type TeamErrorCode = (typeof TEAM_ERROR_CODES)[number];
+
+/** The kernel's refusal when it is one this client can name, else `null`. */
+export function parseTeamErrorCode(err: unknown): TeamErrorCode | null {
+  const code = err instanceof ApiError ? err.code : null;
+  return code !== null && (TEAM_ERROR_CODES as readonly string[]).includes(code)
+    ? (code as TeamErrorCode)
+    : null;
+}
+
+/** Why two agents cannot be lead and member; `null` = they can. */
+export type TeamRefusal = "self" | "facilitator" | "cycle" | "same";
+
+/** The lead of `slug`, when it has one. */
+export function leadOf(
+  slug: string,
+  teams: readonly TeamRelation[],
+): string | null {
+  return teams.find((team) => team.member === slug)?.lead ?? null;
+}
+
+/** Every lead above `slug`, nearest first. */
+function leadsAbove(slug: string, teams: readonly TeamRelation[]): string[] {
+  const chain: string[] = [];
+  for (
+    let at = leadOf(slug, teams);
+    at !== null && !chain.includes(at);
+    at = leadOf(at, teams)
+  ) {
+    chain.push(at);
+  }
+  return chain;
+}
+
+/**
+ * What the kernel would refuse, known before asking: an agent in its own
+ * team, a facilitator on either end, a circle, or a pair that already is one.
+ */
+export function teamRefusal(
+  lead: OperatorAgentDto | undefined,
+  member: OperatorAgentDto | undefined,
+  teams: readonly TeamRelation[],
+): TeamRefusal | null {
+  if (!lead || !member) return null;
+  if (lead.slug === member.slug) return "self";
+  if (isFacilitatorAgent(lead) || isFacilitatorAgent(member)) {
+    return "facilitator";
+  }
+  if (leadOf(member.slug, teams) === lead.slug) return "same";
+  return leadsAbove(lead.slug, teams).includes(member.slug) ? "cycle" : null;
 }
