@@ -6,6 +6,7 @@ import {
 } from "./canvas-fold";
 import type { CanvasGraph, Point } from "./canvas-model";
 import type { CanvasLayout, CanvasNode, HeadingColumn } from "./canvas-nodes";
+import { focusOrgView } from "./canvas-org-focus";
 import { layoutOrgChart, type OrgRow } from "./canvas-org-layout";
 import {
   buildOrgView,
@@ -22,6 +23,9 @@ const ROW_COLUMN: Record<OrgRow, HeadingColumn> = {
   systems: "systems",
   externals: "externals",
 };
+
+/** A card taken back while another agent is in focus. */
+const MUTED_NODE = "opacity-[.4] transition-opacity duration-200 ease-light";
 
 /**
  * The org chart's nodes as React Flow holds them. Its layout is computed,
@@ -71,6 +75,7 @@ export function orgFlowNodes(
       data: spec.data,
       position: positions.get(spec.id) ?? { x: 0, y: 0 },
       draggable: false,
+      className: view.muted?.has(spec.id) ? MUTED_NODE : undefined,
       ...(spec.type === "stack" ||
       spec.type === "external" ||
       spec.type === "entry"
@@ -97,10 +102,18 @@ export function drawingOf(
   folds: CanvasFolds,
   revealed: ReadonlySet<string>,
   sources: OrgSources,
+  focus: string | null = null,
 ): Drawing {
-  return layout === "org"
-    ? { layout, graph: buildOrgView(graph, folds.systems, revealed, sources) }
-    : { layout, graph: foldCanvas(graph, folds, revealed) };
+  if (layout !== "org") {
+    return { layout, graph: foldCanvas(graph, folds, revealed) };
+  }
+  // The agent in focus shows all of its systems: nothing of it stays folded.
+  const systems =
+    focus === null ? folds.systems : new Set([...folds.systems, focus]);
+  return {
+    layout,
+    graph: focusOrgView(buildOrgView(graph, systems, revealed, sources), focus),
+  };
 }
 
 /** The drawing's nodes as React Flow holds them; only columns can be moved. */

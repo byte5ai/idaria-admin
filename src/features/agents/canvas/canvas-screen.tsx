@@ -74,6 +74,7 @@ import {
 } from "./canvas-fold";
 import { CanvasInspector, type CanvasSelection } from "./canvas-inspector";
 import {
+  agentNodeId,
   buildCanvasGraph,
   classifyConnection,
   type ConnectionRefusal,
@@ -87,6 +88,7 @@ import {
 } from "./canvas-nodes";
 import { type Drawing, drawingOf, layoutOf, nodesOf } from "./canvas-org-flow";
 import { readStoredPositions, writeStoredPositions } from "./canvas-positions";
+import { loadCanvasTeams } from "./canvas-team-api";
 import {
   ActiveEdgesContext,
   AgentCanvas,
@@ -95,6 +97,8 @@ import {
   toFlowEdge,
 } from "./canvas-view";
 import { useCanvasActivity } from "./use-canvas-activity";
+
+const AGENT_ID_PREFIX = agentNodeId("");
 
 type ConsultationForm =
   | { kind: "new"; from: string; to: string }
@@ -125,6 +129,7 @@ function CanvasBoard() {
   // Only the org chart draws what starts an agent besides a person.
   const triggers = useResource(() => getTriggerOverview());
   const routines = useResource(() => listRoutines());
+  const teams = useResource(() => loadCanvasTeams());
   const agentList = agents.data?.agents;
   const consultations = useResource(
     () => loadCanvasConsultations(agentList ?? []),
@@ -144,6 +149,10 @@ function CanvasBoard() {
   const [dialog, setDialog] = useState<CanvasDialog>(null);
   const [created, setCreated] = useState<CanvasCreated | null>(null);
   const [folds, setFolds] = useState<CanvasFolds>(NO_FOLDS_OPEN);
+  // Org chart: the agent whose channels, entries and systems are drawn.
+  // None = only the agents and the lines between them.
+  const [focused, setFocused] = useState<string | null>(null);
+  const focus = layout === "org" ? focused : null;
 
   const graph = useMemo(
     () =>
@@ -205,13 +214,27 @@ function CanvasBoard() {
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
   const triggerList = triggers.data?.triggers;
   const routineList = routines.data?.routines;
+  const teamList = teams.data;
   const drawing = useMemo(
     () =>
-      drawingOf(layout, pictured, folds, revealed, {
-        triggers: triggerList,
-        routines: routineList,
-      }),
-    [layout, pictured, folds, revealed, triggerList, routineList],
+      drawingOf(
+        layout,
+        pictured,
+        folds,
+        revealed,
+        { triggers: triggerList, routines: routineList, teams: teamList },
+        focus,
+      ),
+    [
+      layout,
+      pictured,
+      folds,
+      revealed,
+      triggerList,
+      routineList,
+      teamList,
+      focus,
+    ],
   );
   const drawn = drawing.graph;
   const [shown, setShown] = useState<{
@@ -234,10 +257,12 @@ function CanvasBoard() {
     fitSoon();
   }
 
-  const edges = useMemo(
-    () => drawn.edges.map((spec) => toFlowEdge(spec, selectedEdge)),
-    [drawn, selectedEdge],
-  );
+  const edges = useMemo(() => {
+    const muted = drawing.layout === "org" ? drawing.graph.muted : undefined;
+    return drawing.graph.edges.map((spec) =>
+      toFlowEdge(spec, selectedEdge, muted?.has(spec.id)),
+    );
+  }, [drawing, selectedEdge]);
   const activeEdges = useMemo(
     () => activeEdgeIds(drawn.edges, activity.activities),
     [drawn, activity.activities],
@@ -248,10 +273,33 @@ function CanvasBoard() {
   );
 
   const onNodesChange = useCallback(
-    (changes: NodeChangeset<CanvasNode>) =>
-      setNodes((current) => changes.applyTo(current)),
+    (changes: NodeChangeset<CanvasNode>) => {
+      setNodes((current) => changes.applyTo(current));
+      // Selecting an agent puts it in focus; selecting one of its channels
+      // or systems afterwards keeps it there.
+      for (const change of changes.toArray()) {
+        if (change.type !== "select" || !change.selected) continue;
+        if (!change.id.startsWith(AGENT_ID_PREFIX)) continue;
+        setFocused(change.id.slice(AGENT_ID_PREFIX.length));
+        fitSoon();
+      }
+    },
+    // fitSoon only reads the flow instance, which is stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
+
+  /** Back to the agents and the lines between them. */
+  function clearFocus() {
+    if (focused === null) return;
+    setFocused(null);
+    setNodes((current) =>
+      current.map((node) =>
+        node.selected ? { ...node, selected: false } : node,
+      ),
+    );
+    fitSoon();
+  }
 
   const onEdgesChange = useCallback((changes: EdgeChangeset<CanvasEdge>) => {
     for (const change of changes.toArray()) {
@@ -439,9 +487,12 @@ function CanvasBoard() {
   const selection: CanvasSelection = useMemo(() => {
     const edge = graph.edges.find((spec) => spec.id === selectedEdge);
     if (edge) return { kind: "edge", edge };
-    const node = graph.nodes.find((spec) => spec.id === selectedNode?.id);
+    // With nothing else selected the inspector stays with the agent in focus.
+    const nodeId =
+      selectedNode?.id ?? (focus === null ? undefined : agentNodeId(focus));
+    const node = graph.nodes.find((spec) => spec.id === nodeId);
     return node ? { kind: "node", node } : null;
-  }, [graph, selectedEdge, selectedNode?.id]);
+  }, [graph, selectedEdge, selectedNode?.id, focus]);
 
   const view: CanvasView = useMemo(
     () => ({
@@ -483,15 +534,14 @@ function CanvasBoard() {
       },
       testChat,
       busyAgents,
+      focus,
     }),
     // fitSoon only reads the flow instance, and starting the chat is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [layout, expanded, busy, busyAgents],
+    [layout, expanded, busy, busyAgents, focus],
   );
 
-  // The org chart keeps every channel open: only systems fold there.
-  const anyFoldOpen =
-    folds.systems.size > 0 || (layout === "columns" && folds.channels.size > 0);
+  const anyFoldOpen = folds.systems.size > 0 || folds.channels.size > 0;
   const dockReserve =
     docked.length === 0
       ? 0
@@ -521,6 +571,7 @@ function CanvasBoard() {
     layout === "org" && routines.error !== undefined
       ? to("source.routines")
       : null,
+    layout === "org" && teams.error !== undefined ? to("source.teams") : null,
     (consultations.data?.failed.length ?? 0) > 0 ||
     consultations.error !== undefined
       ? t("source.consultations")
@@ -564,31 +615,40 @@ function CanvasBoard() {
                 { value: "columns", label: to("view.connections") },
               ]}
             />
-            <Button
-              variant="ghost"
-              icon={anyFoldOpen ? "chevron-right" : "chevron-down"}
-              onClick={() => foldAll(!anyFoldOpen)}
-            >
-              {t(anyFoldOpen ? "button.collapse_all" : "button.expand_all")}
-            </Button>
-            {internalSystems > 0 && (
-              <Button
-                variant="ghost"
-                icon={allSystems ? "chevron-right" : "chevron-down"}
-                aria-pressed={allSystems}
-                onClick={() => {
-                  setAllSystems((current) => !current);
-                  fitSoon();
-                }}
-              >
-                {t(
-                  allSystems
-                    ? "button.hide_internal_systems"
-                    : "button.show_all_systems",
-                  { count: internalSystems },
-                )}
+            {focus !== null && (
+              <Button variant="ghost" icon="undo" onClick={clearFocus}>
+                {to("button.clear_focus")}
               </Button>
             )}
+            {/* The org chart folds nothing: an agent in focus shows all of it. */}
+            {layout === "columns" && (
+              <Button
+                variant="ghost"
+                icon={anyFoldOpen ? "chevron-right" : "chevron-down"}
+                onClick={() => foldAll(!anyFoldOpen)}
+              >
+                {t(anyFoldOpen ? "button.collapse_all" : "button.expand_all")}
+              </Button>
+            )}
+            {internalSystems > 0 &&
+              (layout === "columns" || focus !== null) && (
+                <Button
+                  variant="ghost"
+                  icon={allSystems ? "chevron-right" : "chevron-down"}
+                  aria-pressed={allSystems}
+                  onClick={() => {
+                    setAllSystems((current) => !current);
+                    fitSoon();
+                  }}
+                >
+                  {t(
+                    allSystems
+                      ? "button.hide_internal_systems"
+                      : "button.show_all_systems",
+                    { count: internalSystems },
+                  )}
+                </Button>
+              )}
             {layout === "columns" && (
               <Button variant="ghost" icon="undo" onClick={resetLayout}>
                 {t("button.reset_layout")}
@@ -670,6 +730,7 @@ function CanvasBoard() {
                   onNodeDragStop={onNodeDragStop}
                   nodesDraggable={layout === "columns"}
                   onConnect={onConnect}
+                  onPaneClick={clearFocus}
                   onNodeDoubleClick={(_event, node) => {
                     if (
                       node.type === "agent" ||

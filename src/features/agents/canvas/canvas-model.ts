@@ -120,7 +120,9 @@ export type CanvasEdgeKind =
   /** Org chart only: a channel the agent may answer in (its availability). */
   | "access"
   /** Org chart only: triggers or routines that start the agent. */
-  | "entry";
+  | "entry"
+  /** Org chart only: a lead and a member of its team. Orders, never instructs. */
+  | "team";
 
 export type CanvasEdgeData = {
   kind: CanvasEdgeKind;
@@ -142,7 +144,7 @@ export type CanvasEdgeData = {
   via?: string[];
   read?: boolean;
   write?: boolean;
-  /** consultation: slug of the asked agent. */
+  /** consultation: slug of the asked agent; team: slug of the member. */
   toSlug?: string;
   /**
    * consultation: channel types the asked agent has its own bot on. Besides
@@ -154,6 +156,8 @@ export type CanvasEdgeData = {
   stackSide?: "channels" | "systems";
   /** entry: what starts the agent. */
   entryKind?: "trigger" | "routine";
+  /** View only: taken back while another agent is in focus. */
+  muted?: boolean;
 };
 
 export type CanvasNodeSpec =

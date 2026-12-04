@@ -86,11 +86,13 @@ export type CanvasActivityState = {
 
 /** How lines are drawn in the org chart, where the rings sit elsewhere. */
 const ORG_LEGEND = [
+  "focus",
+  "consultation",
+  "team",
+  "peers",
   "channel",
   "binding",
   "grant",
-  "consultation",
-  "peers",
   "permissions",
   "entries",
 ] as const;

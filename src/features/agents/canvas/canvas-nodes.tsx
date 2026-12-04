@@ -96,6 +96,8 @@ export type CanvasView = {
   testChat: (slug: string) => void;
   /** Agents with something running right now. */
   busyAgents: ReadonlySet<string>;
+  /** Org chart: the agent whose channels and systems are shown. */
+  focus: string | null;
 };
 
 export type Category = "channel" | "agent" | "system" | "external";
@@ -150,6 +152,7 @@ export const CanvasViewContext = createContext<CanvasView>({
   openPermissions: () => undefined,
   testChat: () => undefined,
   busyAgents: new Set(),
+  focus: null,
 });
 
 /** Where a ring sits: one side in the columns, another in the org chart. */
@@ -372,6 +375,7 @@ function AgentNodeView({ id, data, selected }: NodeProps<AgentNode>) {
     openPermissions,
     testChat,
     busyAgents,
+    focus,
   } = useContext(CanvasViewContext);
   const to = useTranslations("agent_org");
   const busy = busyAgents.has(data.slug);
@@ -398,7 +402,7 @@ function AgentNodeView({ id, data, selected }: NodeProps<AgentNode>) {
           CARD,
           CATEGORY.agent.bar,
           "flex flex-col gap-4 px-12 py-10",
-          cardFrame(selected),
+          cardFrame(selected || focus === data.slug),
           !data.enabled && "opacity-[.55]",
         )}
       >

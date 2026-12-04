@@ -27,7 +27,8 @@
     "field_hint": "Files the agent in the org chart, for example „Sales“. An area grants no rights and gives no orders; agents stay peers."
   },
   "edge": {
-    "may_use": "may use"
+    "may_use": "may use",
+    "team": "team"
   },
   "channel": {
     "title": "{channel} and {agent}",
@@ -70,7 +71,7 @@
     "open": "Permissions"
   },
   "page": {
-    "description": "Your workforce as an org chart: on top what reaches the agents, in the middle the agents by area, below them the systems. Agents are peers; a line between two agents means „may ask“, never „reports to“. Draw a line from the foot of a channel to an agent to set what it may do there."
+    "description": "Your workforce as an org chart: the agents by area and how they relate to each other. Select an agent to see what reaches it and what it reaches: channels, triggers, routines and systems. Agents are peers; a line between two agents means „may ask“ or „team“, never „reports to“."
   },
   "view": {
     "label": "View",
@@ -79,23 +80,28 @@
   },
   "source": {
     "triggers": "triggers",
-    "routines": "routines"
+    "routines": "routines",
+    "teams": "teams"
   },
   "legend": {
     "channel_title": "Channel → agent",
-    "channel_body": "Drag from the ring at the foot of a channel to an agent. A dialog asks what should apply: may use the channel, answers in a conversation, or is the default agent there. Nothing is saved before that.",
+    "channel_body": "With an agent selected: drag from the ring at the foot of a channel to it. A dialog asks what should apply: may use the channel, answers in one conversation, or is the default contact there. Nothing is saved before that.",
     "binding_title": "Conversation → agent",
     "binding_body": "Drag from the ring of a conversation to an agent: the conversation is bound to it. Takes effect immediately.",
     "grant_title": "Agent → system",
     "grant_body": "Drag from the bottom ring of an agent to a system: the agent reaches the system behind it.",
     "consultation_title": "Agent → agent",
-    "consultation_body": "Drag from the right ring of an agent to the left ring of another: the first may consult the second. A form sets the limits, including what it learns.",
+    "consultation_body": "Drag from the right ring of an agent to the left ring of another: the first may consult the second. A form sets the limits, including what it learns. The line arcs over the cards, the arrow points at the one asked.",
     "peers_title": "No supervisors",
     "peers_body": "Agents are peers. Areas order the workforce; they grant no rights and give no orders. The management layer decides who answers, never another agent.",
     "permissions_title": "Permissions",
     "permissions_body": "The key sign on an agent opens what it may do and for whom: availability, consultation, systems. The card shows briefly who may use it in which channels; dotted lines mean „may use“. Templates (Basic, Department, Confidential) fill these layers in one step, with a preview of every change.",
     "entries_title": "Triggers and routines",
-    "entries_body": "What starts an agent without anybody writing. They stand on top with the channels and are kept on their own pages."
+    "entries_body": "What starts an agent without anybody writing. They stand on top with the channels and are kept on their own pages.",
+    "focus_title": "Agents first, then their flows",
+    "focus_body": "With nothing selected only the agents and the lines between them stand here. Select an agent: its channels, triggers and routines appear above it, its systems below; the other agents step back. A click on the empty canvas shows all of them again.",
+    "team_title": "Team",
+    "team_body": "A broad band under the cards, from the lead to a member. A team orders the workforce and takes its members along when the lead is invited into a channel. It gives no orders and no data access; whom the lead may ask stays a line of its own."
   },
   "template": {
     "title": "Template",
@@ -126,5 +132,8 @@
       "consultable": "Colleagues may ask it: {from} → {to}",
       "may_consult": "It may ask colleagues: {from} → {to}"
     }
+  },
+  "button": {
+    "clear_focus": "Show all agents"
   }
 }

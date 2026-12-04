@@ -15,12 +15,17 @@ import {
   type CanvasGraph,
   CHANNEL_HEAD,
   channelNodeId,
+  CONSULT_IN,
+  CONSULT_OUT,
 } from "./canvas-model";
+import type { TeamRelation } from "./canvas-team-api";
 
 /**
  * The org chart of the workforce: what reaches the agents on top, the agents
  * in the middle (filed by area), what they reach below. Agents are peers
- * (ADRs 0012, 0013): no line between two agents means „reports to“, only „may ask“.
+ * (ADRs 0012, 0013): no line between two agents means „reports to“. One says
+ * „may ask“ (a consultation grant), the other „team“ (lead → member), which
+ * orders the workforce and gives no instructions.
  */
 
 export type EntryKind = "trigger" | "routine";
@@ -45,12 +50,15 @@ export type OrgNodeSpec = ViewNodeSpec | EntryNodeSpec;
 export type OrgViewGraph = {
   nodes: OrgNodeSpec[];
   edges: CanvasEdgeSpec[];
+  /** Ids of cards and lines taken back while another agent is in focus. */
+  muted?: ReadonlySet<string>;
 };
 
 export type OrgSources = {
   /** `undefined` = the source failed or has not answered. */
   triggers: readonly TriggerDto[] | undefined;
   routines: readonly RoutineDto[] | undefined;
+  teams?: readonly TeamRelation[] | undefined;
 };
 
 /** Names an entry card shows before „+n“. */
@@ -126,6 +134,24 @@ function entryEdges(entries: readonly EntryNodeSpec[]): CanvasEdgeSpec[] {
   }));
 }
 
+/** A line from every lead to each member of its team, both on the canvas. */
+function teamEdges(
+  agents: readonly AgentData[],
+  teams: readonly TeamRelation[],
+): CanvasEdgeSpec[] {
+  const slugs = new Set(agents.map((agent) => agent.slug));
+  return teams
+    .filter(({ lead, member }) => slugs.has(lead) && slugs.has(member))
+    .map(({ lead, member }) => ({
+      id: `team:${lead}:${member}`,
+      source: agentNodeId(lead),
+      sourceHandle: CONSULT_OUT,
+      target: agentNodeId(member),
+      targetHandle: CONSULT_IN,
+      data: { kind: "team" as const, agentSlug: lead, toSlug: member },
+    }));
+}
+
 /**
  * A line for every channel an agent may answer in, when its availability
  * names channels. „Every channel“ draws no line (the card says it), and a
@@ -193,7 +219,12 @@ export function buildOrgView(
   const entries = entryNodes(agents, sources);
   return {
     nodes: [...entries, ...view.nodes],
-    edges: [...view.edges, ...accessEdges(view), ...entryEdges(entries)],
+    edges: [
+      ...view.edges,
+      ...accessEdges(view),
+      ...entryEdges(entries),
+      ...teamEdges(agents, sources.teams ?? []),
+    ],
   };
 }
 
