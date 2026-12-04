@@ -103,6 +103,8 @@ export type WorkforceStep = {
     change: "team_member" | "lead_available_to_everyone" | "member_grant";
     leads: string[];
     exposed: { member: string; capabilities: string[] }[];
+    /** What would confirm it ahead in the plan; absent for a grant. */
+    token?: string;
     confirmed: boolean;
   };
 };
@@ -135,6 +137,11 @@ export type WorkforceProposal = {
   field: string;
   before: unknown;
   after: unknown;
+  /**
+   * What confirms this change: the field and a digest of `after` as it
+   * would be written. Absent on a kernel that confirms by field name.
+   */
+  token?: string;
   confirmed: boolean;
 };
 

@@ -208,20 +208,29 @@ export function planSystems(
   return [...named, ...parents.values()];
 }
 
-/** Confirm or withdraw the overwrite of one identity field of an existing agent. */
+/**
+ * Confirm or withdraw one proposed change to an existing agent. What is
+ * confirmed is the proposal's token: the field and a digest of the value the
+ * operator saw, so another value for the same field is not confirmed by it.
+ * A kernel that sends no token is confirmed by the field name.
+ */
 export function withConfirmedChange(
   plan: WorkforcePlan,
   slug: string,
-  field: string,
+  proposal: { field: string; token?: string },
   confirmed: boolean,
 ): WorkforcePlan {
   const agent = plan.agents.find((entry) => entry.slug === slug);
   if (!agent) return plan;
+  // One confirmation per field: an older token of the same field goes.
   const others = (agent.confirmed_changes ?? []).filter(
-    (entry) => entry !== field,
+    (entry) =>
+      entry !== proposal.field && !entry.startsWith(`${proposal.field}#`),
   );
   return updateAgent(plan, slug, {
-    confirmed_changes: confirmed ? [...others, field] : others,
+    confirmed_changes: confirmed
+      ? [...others, proposal.token ?? proposal.field]
+      : others,
   });
 }
 

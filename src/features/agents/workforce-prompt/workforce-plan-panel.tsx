@@ -375,7 +375,7 @@ function Proposals({
 }: {
   proposals: readonly WorkforceProposal[];
   disabled: boolean;
-  onConfirm: (field: string, confirmed: boolean) => void;
+  onConfirm: (proposal: WorkforceProposal, confirmed: boolean) => void;
 }) {
   const t = useTranslations("agent_workforce");
   if (proposals.length === 0) return null;
@@ -394,9 +394,7 @@ function Proposals({
             <Checkbox
               checked={proposal.confirmed}
               disabled={disabled}
-              onChange={(event) =>
-                onConfirm(proposal.field, event.target.checked)
-              }
+              onChange={(event) => onConfirm(proposal, event.target.checked)}
               label={t("proposals.overwrite", {
                 field: t.has(`field.${proposal.field}`)
                   ? t(`field.${proposal.field}`)
@@ -655,8 +653,10 @@ export function WorkforcePlanPanel({
                 (proposal) => proposal.agent === agent.slug,
               )}
               disabled={locked}
-              onConfirm={(field, confirmed) =>
-                change(withConfirmedChange(plan, agent.slug, field, confirmed))
+              onConfirm={(proposal, confirmed) =>
+                change(
+                  withConfirmedChange(plan, agent.slug, proposal, confirmed),
+                )
               }
             />
           </Stack>
