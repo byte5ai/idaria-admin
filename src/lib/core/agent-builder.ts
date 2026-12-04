@@ -1,3 +1,8 @@
+import {
+  type BroadReachConfirmation,
+  confirmationFields,
+} from "@/lib/core/broad-reach-confirmation";
+
 import { ApiError, rscTimeoutSignal } from "./api";
 
 /**
@@ -849,7 +854,7 @@ export async function grantMcpToolToOrchestrator(
   agentSlug: string,
   mcpServerId: string,
   toolName: string,
-  opts?: { confirmBroadReach?: boolean },
+  opts?: { confirmBroadReach?: BroadReachConfirmation },
 ): Promise<true> {
   await callJson("/v1/operator/mcp-grants", {
     method: "PUT",
@@ -858,7 +863,7 @@ export async function grantMcpToolToOrchestrator(
       mcpServerId,
       toolName,
       // #2054 — answers `broad_reach_confirmation_required`.
-      ...(opts?.confirmBroadReach ? { confirmBroadReach: true } : {}),
+      ...confirmationFields(opts?.confirmBroadReach),
     }),
   });
   return true;
@@ -899,7 +904,10 @@ export async function replaceMcpToolAllowlist(
   agentSlug: string,
   mcpServerId: string,
   toolNames: string[],
-  opts?: { delegation?: McpDelegation; confirmBroadReach?: boolean },
+  opts?: {
+    delegation?: McpDelegation;
+    confirmBroadReach?: BroadReachConfirmation;
+  },
 ): Promise<McpToolAllowlistResult> {
   return callJson<McpToolAllowlistResult>("/v1/operator/mcp-grants", {
     method: "PUT",
@@ -911,7 +919,7 @@ export async function replaceMcpToolAllowlist(
         ? { delegation: opts.delegation }
         : {}),
       // #2054 — answers `broad_reach_confirmation_required`.
-      ...(opts?.confirmBroadReach ? { confirmBroadReach: true } : {}),
+      ...confirmationFields(opts?.confirmBroadReach),
     }),
   });
 }
@@ -992,14 +1000,14 @@ export async function listMcpPluginCandidates(): Promise<{
 export async function grantPluginMcpServer(
   pluginId: string,
   mcpServerId: string,
-  confirmBroadReach = false,
+  confirmBroadReach: BroadReachConfirmation = false,
 ): Promise<void> {
   await callJson("/v1/operator/plugin-mcp-grants", {
     method: "PUT",
     body: JSON.stringify({
       pluginId,
       mcpServerId,
-      ...(confirmBroadReach ? { confirmBroadReach: true } : {}),
+      ...confirmationFields(confirmBroadReach),
     }),
   });
 }

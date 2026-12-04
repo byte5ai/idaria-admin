@@ -50,6 +50,14 @@ export interface BroadReachCheck {
  */
 export interface BroadReachRefusal extends BroadReachCheck {
   checks: BroadReachCheck[];
+  /**
+   * What the confirmation sends back, so the kernel can tell whether what it
+   * would do then is still what was shown. Opaque; absent on a kernel that
+   * sends none.
+   */
+  confirmToken?: string;
+  /** The state changed since an earlier refusal was confirmed: this one is new. */
+  stale: boolean;
 }
 
 /** Whether a check is about a team opening a member to everyone. */
@@ -69,7 +77,15 @@ export function broadReachRefusalOf(error: unknown): BroadReachRefusal | null {
   const first = checkOf(body);
   // `changes`: every check that applies. A kernel without it names one.
   const all = list(body["changes"]).filter(isRecord).map(checkOf);
-  return { ...first, checks: all.length > 0 ? all : [first] };
+  const token = body["confirmToken"];
+  return {
+    ...first,
+    checks: all.length > 0 ? all : [first],
+    ...(typeof token === "string" && token !== ""
+      ? { confirmToken: token }
+      : {}),
+    stale: body["staleConfirmation"] === true,
+  };
 }
 
 function checkOf(body: Record<string, unknown>): BroadReachCheck {

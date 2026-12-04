@@ -1,4 +1,8 @@
 import { callJson } from "@/lib/core/agents";
+import {
+  type BroadReachConfirmation,
+  confirmationFields,
+} from "@/lib/core/broad-reach-confirmation";
 
 /** The persona block of the identity route: sliders 0–100 and free notes. */
 export type WorkforcePersona = {
@@ -191,12 +195,13 @@ export function stepPath(path: string): string {
  */
 export function runWorkforceStep(
   step: WorkforceStep,
-  confirmBroadReach = false,
+  confirmBroadReach: BroadReachConfirmation = false,
 ): Promise<unknown> {
   if (!step.request) return Promise.reject(new Error("step_unavailable"));
-  const body = confirmBroadReach
-    ? { ...step.request.body, confirmBroadReach: true }
-    : step.request.body;
+  const body = {
+    ...step.request.body,
+    ...confirmationFields(confirmBroadReach),
+  };
   return callJson<unknown>(stepPath(step.request.path), {
     method: step.request.method,
     body: JSON.stringify(body),

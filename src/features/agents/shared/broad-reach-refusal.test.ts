@@ -57,6 +57,7 @@ describe("broadReachRefusalOf", () => {
           exposed: [],
         },
       ],
+      stale: false,
     });
   });
 
@@ -157,5 +158,30 @@ describe("every check of a refusal", () => {
     ]);
     expect(read?.checks[0]?.connectedSystems).toBe(8);
     expect(read?.checks[1]?.leads).toEqual(["geschaeftsfuehrung"]);
+  });
+});
+
+describe("the token of a refusal", () => {
+  it("is read as it is, with the mark of a state that changed", () => {
+    const read = broadReachRefusalOf(
+      refusal({ change: "grant", slug: "m", confirmToken: "t-1" }),
+    );
+    expect(read?.confirmToken).toBe("t-1");
+    expect(read?.stale).toBe(false);
+    const again = broadReachRefusalOf(
+      refusal({
+        change: "grant",
+        slug: "m",
+        confirmToken: "t-2",
+        staleConfirmation: true,
+      }),
+    );
+    expect(again?.confirmToken).toBe("t-2");
+    expect(again?.stale).toBe(true);
+  });
+
+  it("is absent on a kernel that sends none", () => {
+    const read = broadReachRefusalOf(refusal({ change: "grant", slug: "m" }));
+    expect(read?.confirmToken).toBeUndefined();
   });
 });

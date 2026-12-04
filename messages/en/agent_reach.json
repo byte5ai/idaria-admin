@@ -14,6 +14,7 @@
     "default_yes": "Make it the default",
     "acknowledge": "I understand that this agent then reaches every connected system.",
     "systems": "Affected: {systems}",
+    "stale": "Something changed since you confirmed. Nothing was written. This is the state as of now; read it and confirm again.",
     "several_title": "This change opens several things",
     "several_body": "The kernel names {count} things this one change does. One confirmation covers them all; read each of them.",
     "several_yes": "Confirm all",

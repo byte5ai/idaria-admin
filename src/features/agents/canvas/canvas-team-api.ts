@@ -6,6 +6,10 @@ import {
   revisionField,
 } from "@/lib/core/agents";
 import { ApiError } from "@/lib/core/api";
+import {
+  type BroadReachConfirmation,
+  confirmationFields,
+} from "@/lib/core/broad-reach-confirmation";
 
 /**
  * Who leads whom: the team relation between agents (lead → member). A team
@@ -197,13 +201,13 @@ export async function addTeamMember(
   member: string,
   expectedRevision: number | undefined,
   /** The operator confirmed what the team opens to everyone. */
-  confirmBroadReach = false,
+  confirmBroadReach: BroadReachConfirmation = false,
 ): Promise<void> {
   await callJson(teamPath(lead, member), {
     method: "PUT",
     body: JSON.stringify({
       ...revisionField(expectedRevision),
-      ...(confirmBroadReach ? { confirmBroadReach: true } : {}),
+      ...confirmationFields(confirmBroadReach),
     }),
   });
 }

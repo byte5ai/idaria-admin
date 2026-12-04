@@ -1,3 +1,8 @@
+import {
+  type BroadReachConfirmation,
+  confirmationFields,
+} from "@/lib/core/broad-reach-confirmation";
+
 import type { AgentAvailability } from "./agent-availability";
 import { ApiError, rscTimeoutSignal } from "./api";
 import {
@@ -149,7 +154,7 @@ export const BROAD_REACH_CONFIRMATION_REQUIRED =
 
 /** Options of a grant write: `confirmBroadReach` answers that refusal. */
 export interface GrantWriteOptions {
-  confirmBroadReach?: boolean;
+  confirmBroadReach?: BroadReachConfirmation;
 }
 
 export interface OperatorAgentsListDto {
@@ -552,7 +557,7 @@ export async function toggleAgentPlugin(
       body: JSON.stringify({
         id: pluginId,
         enabled,
-        ...(opts?.confirmBroadReach ? { confirmBroadReach: true } : {}),
+        ...confirmationFields(opts?.confirmBroadReach),
       }),
     },
   );
@@ -1561,7 +1566,7 @@ export async function replaceAgentPlugins(
       method: "PUT",
       body: JSON.stringify({
         plugins,
-        ...(opts?.confirmBroadReach ? { confirmBroadReach: true } : {}),
+        ...confirmationFields(opts?.confirmBroadReach),
       }),
     },
   );
@@ -1594,7 +1599,7 @@ export async function setInstanceDefaultAgent(
       channel_type: null,
       agent_slug: slug,
       // #2054 — the operator confirmed a default agent with every connected system.
-      ...(opts?.confirmBroadReach ? { confirmBroadReach: true } : {}),
+      ...confirmationFields(opts?.confirmBroadReach),
     }),
   });
 }
@@ -1887,7 +1892,7 @@ export async function createFirstAgent(
     method: "POST",
     body: JSON.stringify({
       ...input,
-      ...(opts?.confirmBroadReach ? { confirmBroadReach: true } : {}),
+      ...confirmationFields(opts?.confirmBroadReach),
     }),
   });
 }

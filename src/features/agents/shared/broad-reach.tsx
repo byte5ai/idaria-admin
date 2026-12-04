@@ -5,6 +5,7 @@ import { type ReactElement, useCallback, useRef, useState } from "react";
 
 import { ConfirmDialog, Hint, Stack } from "@/components/ui";
 import { listAgentPluginCatalog, listOperatorAgents } from "@/lib/core/agents";
+import type { BroadReachConfirmation } from "@/lib/core/broad-reach-confirmation";
 
 import {
   type BroadReachCheck,
@@ -47,7 +48,7 @@ type Pending = {
 
 export type BroadReachGuard = <T>(
   agentName: string,
-  write: (confirm: boolean) => Promise<T>,
+  write: (confirm: BroadReachConfirmation) => Promise<T>,
 ) => Promise<T | undefined>;
 
 /**
@@ -80,30 +81,42 @@ export function useBroadReachConfirm(
 } {
   const t = useTranslations("agent_reach");
   const [pending, setPending] = useState<Pending | null>(null);
+  // One dialog per question: a new refusal starts with an empty tick.
+  const [asked, setAsked] = useState(0);
   const pendingRef = useRef<Pending | null>(null);
 
   const guard = useCallback<BroadReachGuard>(async (agentName, write) => {
-    const first = await write(false)
-      .then((value) => ({ ok: true as const, value }))
-      .catch((cause: unknown) => ({ ok: false as const, cause }));
-    if (first.ok) return first.value;
-    const refusal = broadReachRefusalOf(first.cause);
-    if (!refusal) throw first.cause;
-    // The kernel names agents by slug and grants by id, and a caller may
-    // know only the slug: read the names before asking, so the question is
-    // in the operator's words.
-    const labels = await readLabels();
-    const confirmed = await new Promise<boolean>((resolve) => {
-      const next = {
-        refusal,
-        labels,
-        agentName: agentName || refusal.slug,
-        answer: resolve,
-      };
-      pendingRef.current = next;
-      setPending(next);
-    });
-    return confirmed ? write(true) : undefined;
+    const attempt = (confirm: BroadReachConfirmation) =>
+      write(confirm)
+        .then((value) => ({ ok: true as const, value }))
+        .catch((cause: unknown) => ({ ok: false as const, cause }));
+    let result = await attempt(false);
+    // Asked again for every refusal: a confirmation carries the token of the
+    // refusal that was shown, and where the state changed in between, the
+    // kernel refuses anew with what it would do now. That is shown and
+    // confirmed afresh, never repeated silently.
+    for (;;) {
+      if (result.ok) return result.value;
+      const refusal = broadReachRefusalOf(result.cause);
+      if (!refusal) throw result.cause;
+      // The kernel names agents by slug and grants by id, and a caller may
+      // know only the slug: read the names before asking, so the question
+      // is in the operator's words.
+      const labels = await readLabels();
+      const confirmed = await new Promise<boolean>((resolve) => {
+        const next = {
+          refusal,
+          labels,
+          agentName: agentName || refusal.slug,
+          answer: resolve,
+        };
+        pendingRef.current = next;
+        setAsked((count) => count + 1);
+        setPending(next);
+      });
+      if (!confirmed) return undefined;
+      result = await attempt({ token: refusal.confirmToken });
+    }
   }, []);
 
   const settle = (confirmed: boolean) => {
@@ -141,6 +154,7 @@ export function useBroadReachConfirm(
 
   const dialog = (
     <ConfirmDialog
+      key={asked}
       open={pending !== null}
       level={2}
       tone="warn"
@@ -173,6 +187,7 @@ export function useBroadReachConfirm(
       onClose={() => settle(false)}
     >
       <Stack gap={16}>
+        {pending?.refusal.stale && <Hint>{t("confirm.stale")}</Hint>}
         {several && (
           <span className="text-14 leading-[1.5] text-text">
             {t("confirm.several_body", { count: checks.length })}
