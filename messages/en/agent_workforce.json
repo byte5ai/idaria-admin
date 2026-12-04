@@ -43,8 +43,10 @@
     "instructions": "Instructions",
     "instructions_hint": "The opening of the system prompt: the role and how it works.",
     "writes": "writes",
-    "draft_new": "draft",
-    "draft_changed": "will change",
+    "draft_new": "draft · new",
+    "draft_changed": "draft · will change",
+    "draft_name_new": "{label}, new",
+    "draft_name_changed": "{label}, will change",
     "available_keep": "Stays as it is today unless you turn it on here.",
     "template": "Starting point: template {template}"
   },

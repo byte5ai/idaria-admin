@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import type { OperatorAgentDto } from "@/lib/core/agents";
 
+import de from "../../../../messages/de/agent_workforce.json";
+import en from "../../../../messages/en/agent_workforce.json";
 import { teamsOfAgents } from "../canvas/canvas-team-api";
 import type { WorkforcePlan, WorkforceStep } from "./workforce-plan-api";
 import {
@@ -106,5 +108,21 @@ describe("workforce plan on the org chart", () => {
       ["lead", "books"],
     ]);
     expect(overlayConsultations(first, PLAN)).toHaveLength(1);
+  });
+});
+
+describe("draft card wording", () => {
+  it("names a draft once, as new or as changing, in both languages", () => {
+    for (const messages of [de, en]) {
+      const { card } = messages;
+      const word = messages === de ? "Entwurf" : "draft";
+      for (const kind of ["new", "changed"] as const) {
+        expect(card[`draft_${kind}`]).toContain(`${word} · `);
+        // The accessible name gets the word once, from the card itself.
+        expect(card[`draft_name_${kind}`]).toContain("{label}");
+        expect(card[`draft_name_${kind}`]).not.toContain(word);
+      }
+      expect(card.draft_new).not.toBe(card.draft_changed);
+    }
   });
 });

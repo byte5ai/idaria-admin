@@ -43,8 +43,10 @@
     "instructions": "Anweisungen",
     "instructions_hint": "Der Anfang des Systemprompts: Rolle und Arbeitsweise.",
     "writes": "schreibt",
-    "draft_new": "Entwurf",
-    "draft_changed": "wird geändert",
+    "draft_new": "Entwurf · neu",
+    "draft_changed": "Entwurf · ändert sich",
+    "draft_name_new": "{label}, neu",
+    "draft_name_changed": "{label}, ändert sich",
     "available_keep": "Bleibt, wie es heute ist, solange du es hier nicht einschaltest.",
     "template": "Ausgangspunkt: Vorlage {template}"
   },

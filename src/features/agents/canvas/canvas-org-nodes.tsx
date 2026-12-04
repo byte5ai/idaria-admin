@@ -101,6 +101,9 @@ function PersonNodeView({ id, data, selected }: NodeProps<AgentNode>) {
   const identity = identities.get(data.slug);
   const place = data.facilitator ? t("node.facilitator") : data.area;
   const ring = cn(HANDLE, CATEGORY.agent.ring);
+  const label = place
+    ? to("person.label", { name: data.name, place })
+    : data.name;
   return (
     <>
       <Handle
@@ -122,9 +125,8 @@ function PersonNodeView({ id, data, selected }: NodeProps<AgentNode>) {
         place={place}
         pictureUrl={identity?.avatarUrl ?? null}
         accentColor={identity?.accentColor}
-        label={
-          place ? to("person.label", { name: data.name, place }) : data.name
-        }
+        // A draft's name says whether the agent is new or an existing one changes.
+        label={draft ? tw(`card.draft_name_${draft}`, { label }) : label}
         selected={selected || focus === data.slug}
         dimmed={!data.enabled}
         variant={draft ? "draft" : "agent"}
