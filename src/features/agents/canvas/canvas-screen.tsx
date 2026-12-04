@@ -88,7 +88,7 @@ import {
 } from "./canvas-nodes";
 import { type Drawing, drawingOf, layoutOf, nodesOf } from "./canvas-org-flow";
 import { readStoredPositions, writeStoredPositions } from "./canvas-positions";
-import { loadCanvasTeams } from "./canvas-team-api";
+import { teamsOfAgents } from "./canvas-team-api";
 import {
   ActiveEdgesContext,
   AgentCanvas,
@@ -129,7 +129,6 @@ function CanvasBoard() {
   // Only the org chart draws what starts an agent besides a person.
   const triggers = useResource(() => getTriggerOverview());
   const routines = useResource(() => listRoutines());
-  const teams = useResource(() => loadCanvasTeams());
   const agentList = agents.data?.agents;
   const consultations = useResource(
     () => loadCanvasConsultations(agentList ?? []),
@@ -214,7 +213,7 @@ function CanvasBoard() {
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
   const triggerList = triggers.data?.triggers;
   const routineList = routines.data?.routines;
-  const teamList = teams.data;
+  const teamList = useMemo(() => teamsOfAgents(agentList ?? []), [agentList]);
   const drawing = useMemo(
     () =>
       drawingOf(
@@ -571,7 +570,6 @@ function CanvasBoard() {
     layout === "org" && routines.error !== undefined
       ? to("source.routines")
       : null,
-    layout === "org" && teams.error !== undefined ? to("source.teams") : null,
     (consultations.data?.failed.length ?? 0) > 0 ||
     consultations.error !== undefined
       ? t("source.consultations")

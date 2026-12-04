@@ -19,7 +19,7 @@ import {
   type OrgNodeSpec,
   type OrgViewGraph,
 } from "./canvas-org-model";
-import { parseTeamRelations } from "./canvas-team-api";
+import { teamsOfAgents } from "./canvas-team-api";
 
 const node = (id: string, type: OrgNodeSpec["type"]) =>
   ({ id, type, data: { conversations: [] } }) as unknown as OrgNodeSpec;
@@ -224,26 +224,34 @@ describe("team lines", () => {
   });
 });
 
-describe("parseTeamRelations", () => {
-  it("reads a list or an envelope", () => {
-    const rows = [{ lead: "a", member: "b" }];
-    expect(parseTeamRelations(rows)).toEqual(rows);
-    expect(parseTeamRelations({ teams: rows })).toEqual(rows);
+describe("teamsOfAgents", () => {
+  const withTeam = (slug: string, team: unknown) =>
+    ({ ...agent(slug), team }) as OperatorAgentDto;
+
+  it("reads the relation from either end and keeps a pair once", () => {
+    expect(
+      teamsOfAgents([
+        withTeam("lead", { lead: null, members: ["books", "hr"] }),
+        withTeam("books", { lead: "lead", members: [] }),
+        withTeam("hr", { lead: "lead", members: [] }),
+      ]),
+    ).toEqual([
+      { lead: "lead", member: "books" },
+      { lead: "lead", member: "hr" },
+    ]);
   });
 
-  it("drops what is no relation and keeps a pair once", () => {
+  it("draws nothing on a kernel that predates teams", () => {
+    expect(teamsOfAgents([agent("a"), agent("b")])).toEqual([]);
+  });
+
+  it("drops what is no relation", () => {
     expect(
-      parseTeamRelations([
-        { lead: "a", member: "b" },
-        { lead: "a", member: "b" },
-        { lead: "a", member: "a" },
-        { lead: "", member: "b" },
-        { lead: "a" },
-        null,
-        "a",
+      teamsOfAgents([
+        withTeam("a", { lead: "a", members: ["a", "", 4, "b"] }),
+        withTeam("c", "team"),
+        withTeam("d", { lead: 7, members: "b" }),
       ]),
     ).toEqual([{ lead: "a", member: "b" }]);
-    expect(parseTeamRelations(undefined)).toEqual([]);
-    expect(parseTeamRelations({ teams: "no" })).toEqual([]);
   });
 });

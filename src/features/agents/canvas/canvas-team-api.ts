@@ -1,3 +1,5 @@
+import type { OperatorAgentDto } from "@/lib/core/agents";
+
 /**
  * Who leads whom: the team relation between agents (lead → member). A team
  * orders the workforce and takes its members along into a channel; it gives
@@ -10,34 +12,34 @@ export type TeamRelation = {
   member: string;
 };
 
-/**
- * Reads team relations out of whatever the kernel answers. Rows without two
- * different slugs are dropped, a pair is kept once.
- */
-export function parseTeamRelations(payload: unknown): TeamRelation[] {
-  const rows =
-    typeof payload === "object" && payload !== null && "teams" in payload
-      ? (payload as { teams?: unknown }).teams
-      : payload;
-  if (!Array.isArray(rows)) return [];
-  const seen = new Set<string>();
-  return rows.flatMap((row: unknown) => {
-    if (typeof row !== "object" || row === null) return [];
-    const { lead, member } = row as { lead?: unknown; member?: unknown };
-    if (typeof lead !== "string" || typeof member !== "string") return [];
-    if (lead === "" || member === "" || lead === member) return [];
-    const key = `${lead}\n${member}`;
-    if (seen.has(key)) return [];
-    seen.add(key);
-    return [{ lead, member }];
-  });
-}
+const isSlug = (value: unknown): value is string =>
+  typeof value === "string" && value !== "";
 
 /**
- * The team relations of the instance. The kernel does not serve them yet:
- * until its route is agreed, the canvas knows of no team and draws none.
- * This is the only place that changes when the route exists.
+ * The team relations the agents list reports: every agent carries
+ * `team: { lead, members }` in slugs. Read defensively, a kernel that
+ * predates teams does not send the field and the canvas draws no team. A
+ * pair named from both ends counts once.
  */
-export async function loadCanvasTeams(): Promise<TeamRelation[]> {
-  return parseTeamRelations([]);
+export function teamsOfAgents(
+  agents: readonly OperatorAgentDto[],
+): TeamRelation[] {
+  const pairs = agents.flatMap((agent) => {
+    const team = (agent as { team?: unknown }).team;
+    if (typeof team !== "object" || team === null) return [];
+    const { lead, members } = team as { lead?: unknown; members?: unknown };
+    return [
+      ...(isSlug(lead) ? [{ lead, member: agent.slug }] : []),
+      ...(Array.isArray(members) ? members : [])
+        .filter(isSlug)
+        .map((member) => ({ lead: agent.slug, member })),
+    ];
+  });
+  const seen = new Set<string>();
+  return pairs.filter(({ lead, member }) => {
+    const key = `${lead}\n${member}`;
+    if (lead === member || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }

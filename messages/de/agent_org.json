@@ -80,8 +80,7 @@
   },
   "source": {
     "triggers": "Trigger",
-    "routines": "Routinen",
-    "teams": "Teams"
+    "routines": "Routinen"
   },
   "legend": {
     "channel_title": "Kanal → Agent",

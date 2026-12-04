@@ -80,8 +80,7 @@
   },
   "source": {
     "triggers": "triggers",
-    "routines": "routines",
-    "teams": "teams"
+    "routines": "routines"
   },
   "legend": {
     "channel_title": "Channel → agent",
