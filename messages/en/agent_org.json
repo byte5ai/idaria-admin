@@ -6,11 +6,7 @@
     "externals": "Third-party systems"
   },
   "access": {
-    "line": "{who} · {where}",
-    "everyone": "everyone",
-    "named": "{count, plural, one {# person or role} other {# people or roles}}",
-    "all_channels": "all channels",
-    "nobody": "nobody may use it"
+    "all_channels": "all channels"
   },
   "entry": {
     "trigger": "{count, plural, one {Trigger} other {# triggers}}",
@@ -20,9 +16,6 @@
   },
   "area": {
     "none": "No area",
-    "count": "{count, plural, one {# agent} other {# agents}}",
-    "archetype_standard": "Standard agents",
-    "archetype_facilitator": "Facilitators",
     "field": "Area",
     "field_hint": "Files the agent in the org chart, for example „Sales“. An area grants no rights and gives no orders; agents stay peers."
   },
@@ -70,7 +63,7 @@
     "open": "Permissions"
   },
   "page": {
-    "description": "Your workforce as an org chart: on top what reaches the agents, in the middle the agents by area, below them the systems. Agents are peers; a line between two agents means „may ask“, never „reports to“. Draw a line from the foot of a channel to an agent to set what it may do there."
+    "description": "Your workforce as an org chart from top to bottom: teams stand as a tree, the lead above its members; whoever belongs to no team stands beside them. Select an agent to see what reaches it and what it reaches: channels, triggers, routines and systems. Agents stay peers: a line means „team“ or „may ask“, never „reports to“."
   },
   "view": {
     "label": "View",
@@ -79,23 +72,38 @@
   },
   "source": {
     "triggers": "triggers",
-    "routines": "routines"
+    "routines": "routines",
+    "identities": "profiles"
   },
   "legend": {
     "channel_title": "Channel → agent",
-    "channel_body": "Drag from the ring at the foot of a channel to an agent. A dialog asks what should apply: may use the channel, answers in a conversation, or is the default agent there. Nothing is saved before that.",
+    "channel_body": "With an agent selected: drag from the ring at the head of a channel to it. A dialog asks what should apply: may use the channel, answers in one conversation, or is the default contact there. Nothing is saved before that.",
     "binding_title": "Conversation → agent",
     "binding_body": "Drag from the ring of a conversation to an agent: the conversation is bound to it. Takes effect immediately.",
     "grant_title": "Agent → system",
-    "grant_body": "Drag from the bottom ring of an agent to a system: the agent reaches the system behind it.",
-    "consultation_title": "Agent → agent",
-    "consultation_body": "Drag from the right ring of an agent to the left ring of another: the first may consult the second. A form sets the limits, including what it learns.",
+    "grant_body": "Drag from the right ring of an agent to a system: the agent reaches the system behind it.",
+    "consultation_title": "May ask",
+    "consultation_body": "The dashed line with an arrow at the one asked, for consultation outside the team. To create one, drag from the bottom ring of an agent to the top ring of another; a form sets the limits, including what it learns.",
     "peers_title": "No supervisors",
-    "peers_body": "Agents are peers. Areas order the workforce; they grant no rights and give no orders. The management layer decides who answers, never another agent.",
+    "peers_body": "Agents are peers. A team lets the lead ask its members; there are no orders, and the lead gets no access to their systems. Areas only order. The management layer decides who answers, never another agent.",
     "permissions_title": "Permissions",
     "permissions_body": "The key sign on an agent opens what it may do and for whom: availability, consultation, systems. The card shows briefly who may use it in which channels; dotted lines mean „may use“. Templates (Basic, Department, Confidential) fill these layers in one step, with a preview of every change.",
     "entries_title": "Triggers and routines",
-    "entries_body": "What starts an agent without anybody writing. They stand on top with the channels and are kept on their own pages."
+    "entries_body": "What starts an agent without anyone writing. They stand on the left of the selected agent with its channels and are kept on their own pages.",
+    "focus_title": "Agents first, then their flows",
+    "focus_body": "With nothing selected only the org chart stands here. Select an agent: its channels, triggers and routines appear on its left, its systems on its right; the tree stays and steps back. A click on the empty canvas shows all of them again.",
+    "team_title": "Team",
+    "team_body": "The solid lines of the tree: from the lead down to its members. The lead may ask its members, and they answer with their own access; whoever may use the lead reaches its team through it. Members come along into channels. To assign, drag a card onto the future lead, or use „Choose a lead“ on the selected agent; a dialog asks first.",
+    "card_title": "The card",
+    "card_body": "Picture, name, task and area of the agent, and below who may use it in which channels. Without a picture its initials stand there. Picture, short description and colour are kept on its page under „Character“, the area in its settings here.",
+    "title": "Legend",
+    "line_team": "Team: the lead may ask its members",
+    "line_ask": "May ask, outside the team",
+    "line_use": "May use a channel",
+    "short_focus": "Select an agent to see its channels, triggers, routines and systems. Drag a card onto another to put it into that agent's team.",
+    "short_peers": "Agents stay peers: no line means „reports to“.",
+    "more": "Explain everything",
+    "less": "Short legend"
   },
   "template": {
     "title": "Template",
@@ -126,5 +134,122 @@
       "consultable": "Colleagues may ask it: {from} → {to}",
       "may_consult": "It may ask colleagues: {from} → {to}"
     }
+  },
+  "button": {
+    "clear_focus": "Show all agents"
+  },
+  "team": {
+    "title": "Team",
+    "lead": "Lead",
+    "member": "Member",
+    "members": "Members",
+    "choose_lead": "Choose a lead",
+    "change_lead": "Change the lead",
+    "add_member": "Add a member",
+    "pick_lead": "Pick the agent that leads the team",
+    "pick_member": "Pick the agent that joins",
+    "asks_members": "May ask its members through the team; they answer with their own access.",
+    "assign_title": "Put into a team",
+    "assign_description": "A team is a permission, not a drawing. A further lead is added, the others stay. Nothing is saved before you confirm.",
+    "assign_submit": "Assign",
+    "move_submit": "Move",
+    "meaning_title": "{member} will belong to {lead}'s team.",
+    "meaning": "{lead} may ask {members}, and whoever is asked answers with its own access. Everyone who may use {lead} also gets these answers this way, even without being allowed to address the members directly. {lead} itself gets no access to their systems.",
+    "meaning_channels": "When {lead} is invited into a channel, {members} comes along, as far as the channel can do that.",
+    "move_hint": "{member} is first taken out of {former}'s team and then joins. These are two steps; if the second fails, {member} lacks this lead.",
+    "line_title": "Team",
+    "asking": "Consultation",
+    "asking_team": "allowed through the team",
+    "own_grant_hint": "There is also a consultation grant of its own between the two. It still sets channels, memory, disclosure and budgets, and it stays when the team is dissolved.",
+    "own_grant_edit": "Edit the grant",
+    "remove": "Remove from the team",
+    "remove_title": "Remove {member} from {lead}'s team?",
+    "remove_body": "{lead} may then no longer ask {member} through the team, and {member} no longer comes along into channels {lead} is invited to. Whoever uses {lead} gets no more answers from {member} through {lead}. A consultation grant of its own between the two stays as it is.",
+    "refusal": {
+      "self": "An agent cannot be in its own team.",
+      "facilitator": "A facilitator leads no team and belongs to none.",
+      "cycle": "That would close a circle: it stands under this agent itself.",
+      "same": "Already belongs to this team."
+    },
+    "error": {
+      "self_member": "An agent cannot be in its own team.",
+      "not_found": "One of the two agents no longer exists. Reload the page.",
+      "archetype_omits": "Only standard agents can lead a team or belong to one.",
+      "team_member_has_lead": "This instance allows one lead per agent (older kernel). Use “Change the lead” or update the instance.",
+      "team_cycle": "That would close a circle: the lead would stand under its own member.",
+      "preview_draft_agent": "An agent in draft cannot belong to a team yet.",
+      "config_revision_conflict": "Someone changed this team in the meantime. It was read again; check it and confirm once more."
+    },
+    "default_lead_title": "{lead} is the instance's default agent.",
+    "default_lead": "The team then only shows in the org chart and takes its members along into channels. {lead} cannot ask {members} over the team, because the default agent holds the base modules only. You can still assign it.",
+    "default_lead_hint": "As the instance's default agent it cannot ask its members over the team. The team only shows in the org chart and takes its members along into channels.",
+    "asking_default_lead": "not over the team: the lead is the default agent",
+    "asking_not_ready": "not over the team",
+    "asking_unknown": "not known",
+    "asking_unavailable": "The state of consultation could not be loaded.",
+    "line_default_lead": "The team only shows in the org chart and takes its members along into channels. {lead} cannot ask {members} over the team, because the default agent holds the base modules only.",
+    "asking_grant": "allowed through a grant of its own",
+    "asking_lead_not_active": "not possible: the lead is disabled",
+    "asking_member_not_active": "not possible: the member is disabled",
+    "asking_archetype": "not possible: a facilitator neither asks nor is asked",
+    "line_grant": "{lead} is the instance's default agent and cannot ask {members} over the team. It may ask all the same, because there is a consultation grant of its own between the two.",
+    "line_lead_not_active": "{lead} is disabled and asks no one. Once {lead} is active again, the team also covers consultation.",
+    "line_member_not_active": "{members} is disabled and is not asked. Once {members} is active again, the team also covers consultation.",
+    "line_archetype": "A facilitator neither asks nor is asked, not through a grant of its own either. The team only shows in the org chart here and takes its members along into channels.",
+    "asking_members": "Consultation of the members",
+    "access_title": "Who reaches {member} this way",
+    "access_body": "Through {lead}, {members} is reached today by:",
+    "access_nobody": "Nobody may use {lead} today. So nobody reaches {members} through {lead} yet; that changes as soon as {lead} becomes available.",
+    "access_broad": {
+      "everyone_all_channels_title": "Everyone may use {lead}, in all channels",
+      "everyone_all_channels": "With this assignment every person in every channel also reaches {members} through {lead}. Check whether that is intended, or narrow {lead}'s availability first.",
+      "everyone_title": "Everyone may use {lead}",
+      "everyone": "With this assignment every person also reaches {members} through {lead}. Check whether that is intended, or name the people and roles that may use {lead} first.",
+      "all_channels_title": "{lead} is available in all channels",
+      "all_channels": "With this assignment {members} is reached through {lead} in every channel, including ones added later. Check whether that is intended."
+    },
+    "leads": "{count, plural, one {Lead} other {Leads}}",
+    "add_lead": "Add a lead",
+    "move_title": "Change the lead",
+    "move_description": "The agent leaves one lead's team and joins another's. These are two steps; nothing is saved before you confirm.",
+    "former_lead": "Lead so far",
+    "remove_from": "Remove from {lead}'s team",
+    "leads_after": "{member} will then have {count, plural, one {one lead} other {# leads}}: {leads}.",
+    "access_default": "{lead} is the instance's default agent and cannot ask {members} over the team. Nobody reaches {members} through {lead}.",
+    "access_unreported": "This instance reports no availability for {lead}.",
+    "unsupported": "This instance does not know teams yet. After an update of idaria you can assign leads and members here."
+  },
+  "person": {
+    "label": "{name}, {place}",
+    "draft_label": "Draft: {label}"
+  },
+  "availability": {
+    "title": "Availability",
+    "who": "For whom",
+    "channels": "Channels",
+    "everyone": "everyone",
+    "no_one": "nobody",
+    "all_channels": "all channels",
+    "no_channel": "none",
+    "standing_via_lead": "not available directly · reached through {lead}",
+    "standing_not_direct": "not available directly",
+    "via_lead_hint": "Whoever may use {lead} also reaches {name} that way. {name} answers with its own access.",
+    "also_via_lead": "Whoever may use {lead} also reaches {name} through the team.",
+    "lead_unused_hint": "{name} belongs to {lead}'s team, but nobody may use {lead} itself. So nobody reaches {name} through the team yet.",
+    "lead_cannot_ask_hint": "{name} belongs to {lead}'s team but is not reached that way. Consultation by {lead}: {reason}.",
+    "nobody_hint": "Nobody can use this agent: it is available to no one and belongs to no team.",
+    "nobody_lead_hint": "Nobody can use {name}. So nobody reaches its team through {name} either: {members}.",
+    "team_hint": "Whoever may use {name} also reaches its team that way: {members}.",
+    "unreported": "This instance reports no availability.",
+    "edit": "Edit availability"
+  },
+  "peer": {
+    "title": "What does the line from {from} to {to} mean?",
+    "description": "A line between two agents can mean two things. Nothing is saved here; the next step says what the choice permits.",
+    "team": "Team: {from} leads, {to} belongs to it",
+    "team_hint": "{from} may ask {to}, {to} comes along into channels {from} is invited to, and whoever may use {from} also reaches {to} that way.",
+    "ask": "May ask: {from} may ask {to}",
+    "ask_hint": "A single consultation grant with its own rules for channels, memory, disclosure and budgets. Not a team.",
+    "submit": "Continue"
   }
 }

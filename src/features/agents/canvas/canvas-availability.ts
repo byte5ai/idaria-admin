@@ -1,0 +1,83 @@
+import type { AgentAvailability } from "@/lib/core/agent-availability";
+
+import type { AgentAccess } from "./canvas-model";
+import type { TeamAsking } from "./canvas-team-api";
+
+/**
+ * How people get to an agent, as the inspector words it. A team member that
+ * nobody may use directly is not an alarm: whoever may use its lead reaches
+ * it over the lead (ADR 0387).
+ */
+export type AvailabilityStanding =
+  /** The middleware reports no availability. */
+  | "unreported"
+  /** People may use it themselves. */
+  | "direct"
+  /** Nobody may use it directly; its lead passes questions on. */
+  | "via_lead"
+  /** In a team, but nobody may use the lead either. */
+  | "lead_unused"
+  /** In a team, but the lead cannot ask it. */
+  | "lead_cannot_ask"
+  /** Nobody may use it and it is in no team. */
+  | "nobody";
+
+/** The lead of an agent, as far as reaching the agent over it goes. */
+export type LeadReach = {
+  access: AgentAccess;
+  /** `null` while the kernel's answer is still loading. */
+  asking: TeamAsking | null;
+};
+
+const ASKING_OPEN: readonly (TeamAsking | null)[] = [
+  "team",
+  "grant",
+  // Not known is not a refusal: the team assignment is the permission.
+  "unknown",
+  null,
+];
+
+/** Whether the lead passes questions on to its member, and if not, why. */
+export function leadReach(
+  lead: LeadReach,
+): "open" | "lead_unused" | "lead_cannot_ask" {
+  if (lead.access.who === "nobody") return "lead_unused";
+  return ASKING_OPEN.includes(lead.asking) ? "open" : "lead_cannot_ask";
+}
+
+/**
+ * `leads`: every lead of the agent. One that passes questions on is enough
+ * to reach it; without any, the reason of the first lead is named.
+ */
+export function availabilityStanding(
+  access: AgentAccess,
+  leads: readonly LeadReach[],
+): AvailabilityStanding {
+  if (access.who === null) return "unreported";
+  if (access.who !== "nobody") return "direct";
+  if (leads.length === 0) return "nobody";
+  const reaches = leads.map(leadReach);
+  if (reaches.includes("open")) return "via_lead";
+  return reaches.every((reach) => reach === "lead_unused")
+    ? "lead_unused"
+    : "lead_cannot_ask";
+}
+
+/** An availability wide enough to be named before a team passes it on. */
+export type BroadAvailability =
+  "everyone_all_channels" | "everyone" | "all_channels";
+
+/** `null`: named people in named channels, or nobody at all. */
+export function broadAvailability(
+  availability: AgentAvailability,
+): BroadAvailability | null {
+  const reachesNobody =
+    (!availability.everyone && availability.principals.length === 0) ||
+    availability.channels?.length === 0;
+  if (reachesNobody) return null;
+  const allChannels = availability.channels === null;
+  if (availability.everyone) {
+    return allChannels ? "everyone_all_channels" : "everyone";
+  }
+  return allChannels ? "all_channels" : null;
+}

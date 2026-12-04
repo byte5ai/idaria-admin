@@ -6,6 +6,7 @@ import {
 } from "./canvas-fold";
 import type { CanvasGraph, Point } from "./canvas-model";
 import type { CanvasLayout, CanvasNode, HeadingColumn } from "./canvas-nodes";
+import { focusOrgView } from "./canvas-org-focus";
 import { layoutOrgChart, type OrgRow } from "./canvas-org-layout";
 import {
   buildOrgView,
@@ -13,8 +14,6 @@ import {
   type OrgViewGraph,
 } from "./canvas-org-model";
 
-/** Row headings stand this far above their row. */
-const HEADING_GAP = 40;
 /** The heading of the agents' row carries „add agent“. */
 const ROW_COLUMN: Record<OrgRow, HeadingColumn> = {
   entries: "channels",
@@ -23,40 +22,32 @@ const ROW_COLUMN: Record<OrgRow, HeadingColumn> = {
   externals: "externals",
 };
 
+/** A card taken back while another agent is in focus. */
+const MUTED_NODE = "opacity-[.4] transition-opacity duration-200 ease-light";
+
 /**
  * The org chart's nodes as React Flow holds them. Its layout is computed,
- * never dragged: the structure is the point, and the same instance always
- * draws the same chart. Frames stand behind the agents and take no pointer.
+ * never arranged by hand: the structure is the point, and the same instance always
+ * draws the same chart.
  */
 export function orgFlowNodes(
   view: OrgViewGraph,
   current: readonly CanvasNode[],
   expanded: ReadonlySet<string>,
 ): CanvasNode[] {
-  const { positions, frames, rows, left } = layoutOrgChart(view, expanded);
-  const previous = new Map(current.map((node) => [node.id, node]));
-  const areas = frames.map(
-    ({ position, ...data }) =>
-      ({
-        id: `area:${data.grouping}:${data.key}`,
-        type: "area",
-        data,
-        position,
-        zIndex: -1,
-        draggable: false,
-        selectable: false,
-        focusable: false,
-        connectable: false,
-      }) as CanvasNode,
+  const { positions, headings: placedHeadings } = layoutOrgChart(
+    view,
+    expanded,
   );
-  const headings = (Object.keys(rows) as OrgRow[]).map((row) => {
+  const previous = new Map(current.map((node) => [node.id, node]));
+  const headings = placedHeadings.map(({ row, position }) => {
     const id = `heading:org:${row}`;
     return {
       ...previous.get(id),
       id,
       type: "heading",
       data: { column: ROW_COLUMN[row], row },
-      position: { x: left, y: (rows[row] ?? 0) - HEADING_GAP },
+      position,
       draggable: false,
       selectable: false,
       focusable: false,
@@ -70,7 +61,10 @@ export function orgFlowNodes(
       type: spec.type,
       data: spec.data,
       position: positions.get(spec.id) ?? { x: 0, y: 0 },
-      draggable: false,
+      // An agent's card can be dropped on another to join its team; it
+      // springs back, the chart is never arranged by hand.
+      draggable: spec.type === "agent",
+      className: view.muted?.has(spec.id) ? MUTED_NODE : undefined,
       ...(spec.type === "stack" ||
       spec.type === "external" ||
       spec.type === "entry"
@@ -78,7 +72,7 @@ export function orgFlowNodes(
         : {}),
     } as CanvasNode;
   });
-  return [...areas, ...headings, ...placed];
+  return [...headings, ...placed];
 }
 
 /** What the canvas draws, in the layout it is drawn in. */
@@ -97,10 +91,18 @@ export function drawingOf(
   folds: CanvasFolds,
   revealed: ReadonlySet<string>,
   sources: OrgSources,
+  focus: string | null = null,
 ): Drawing {
-  return layout === "org"
-    ? { layout, graph: buildOrgView(graph, folds.systems, revealed, sources) }
-    : { layout, graph: foldCanvas(graph, folds, revealed) };
+  if (layout !== "org") {
+    return { layout, graph: foldCanvas(graph, folds, revealed) };
+  }
+  // The agent in focus shows all of its systems: nothing of it stays folded.
+  const systems =
+    focus === null ? folds.systems : new Set([...folds.systems, focus]);
+  return {
+    layout,
+    graph: focusOrgView(buildOrgView(graph, systems, revealed, sources), focus),
+  };
 }
 
 /** The drawing's nodes as React Flow holds them; only columns can be moved. */

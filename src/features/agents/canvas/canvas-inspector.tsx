@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import {
   Button,
@@ -17,17 +17,21 @@ import {
 } from "@/components/ui";
 import type { OperatorAgentDto } from "@/lib/core/agents";
 import type { ConsultationGrantDto } from "@/lib/core/consultation";
+import { useResource } from "@/lib/use-resource";
 
 import { effectiveLevel } from "../detail/consultation-logic";
 import { ConsultationReach } from "../detail/consultation-reach";
 import { AgentReachSummary } from "../shared/agent-reach";
-import type {
-  AgentData,
-  CanvasEdgeSpec,
-  CanvasGraph,
-  CanvasNodeSpec,
-  ChannelData,
-  SystemData,
+import type { CanvasIdentity } from "./canvas-api";
+import { AgentAvailabilitySummary } from "./canvas-availability-view";
+import {
+  type AgentData,
+  type CanvasEdgeSpec,
+  type CanvasGraph,
+  type CanvasNodeSpec,
+  type ChannelData,
+  defaultAgentSlug,
+  type SystemData,
 } from "./canvas-model";
 import {
   type CanvasLayout,
@@ -35,6 +39,16 @@ import {
   type Category,
   channelTypeLabel,
 } from "./canvas-nodes";
+import {
+  getAgentTeam,
+  leadsOf,
+  membersOf,
+  supportsManyLeads,
+  supportsTeams,
+  type TeamAsking,
+  teamAsking,
+  type TeamRelation,
+} from "./canvas-team-api";
 
 export type CanvasSelection =
   | { kind: "node"; node: CanvasNodeSpec }
@@ -51,12 +65,17 @@ export type InspectorActions = {
   bind: (prefill: { channelType?: string; agentSlug?: string }) => void;
   grant: (prefill: { agentSlug?: string; pluginId?: string }) => void;
   consult: (from: string) => void;
+  /** Opens the dialog that puts an agent into a team. */
+  team: (ends: { lead?: string; member?: string; move?: boolean }) => void;
+  removeFromTeam: (lead: string, member: string) => Promise<unknown>;
 };
 
 type Lookup = {
   graph: CanvasGraph;
   agents: readonly OperatorAgentDto[];
   consultations: readonly ConsultationGrantDto[];
+  teams: readonly TeamRelation[];
+  identities: ReadonlyMap<string, CanvasIdentity>;
 };
 
 const agentHref = (slug: string, tab?: string) =>
@@ -84,13 +103,23 @@ export type CanvasActivityState = {
   turns: boolean;
 };
 
+/** The three kinds of line of the org chart, as the legend samples them. */
+const LINE_KEYS = [
+  { key: "team", color: "var(--category-agent)", dash: undefined, width: 2 },
+  { key: "ask", color: "var(--category-agent)", dash: "5 5", width: 1.25 },
+  { key: "use", color: "var(--category-channel)", dash: "1.5 5", width: 1.5 },
+] as const;
+
 /** How lines are drawn in the org chart, where the rings sit elsewhere. */
 const ORG_LEGEND = [
+  "focus",
+  "card",
+  "team",
+  "consultation",
+  "peers",
   "channel",
   "binding",
   "grant",
-  "consultation",
-  "peers",
   "permissions",
   "entries",
 ] as const;
@@ -104,9 +133,56 @@ function Legend({
 }) {
   const t = useTranslations("agent_canvas");
   const to = useTranslations("agent_org");
+  // The org chart explains itself at a glance; the long form is one click away.
+  const [full, setFull] = useState(false);
+  if (layout === "org" && !full) {
+    return (
+      <Pane pad={16} gap={10} title={to("legend.title")}>
+        <Stack gap={12}>
+          <div className="flex flex-col gap-8">
+            {LINE_KEYS.map(({ key, color, dash, width }) => (
+              <span
+                key={key}
+                className="flex items-center gap-10 text-13 text-text"
+              >
+                <svg aria-hidden width={32} height={8} className="shrink-0">
+                  <line
+                    x1={1}
+                    y1={4}
+                    x2={31}
+                    y2={4}
+                    stroke={color}
+                    strokeWidth={width}
+                    strokeDasharray={dash}
+                    strokeLinecap="round"
+                  />
+                </svg>
+                {to(`legend.line_${key}`)}
+              </span>
+            ))}
+          </div>
+          <Hint>{to("legend.short_focus")}</Hint>
+          <Hint>{to("legend.short_peers")}</Hint>
+          <span className="text-13 text-text tabular-nums">
+            {activity.available
+              ? t("legend.activity_count", { count: activity.count })
+              : t("legend.activity_unavailable")}
+          </span>
+          <TextLink icon="chevron-down" onClick={() => setFull(true)}>
+            {to("legend.more")}
+          </TextLink>
+        </Stack>
+      </Pane>
+    );
+  }
   return (
     <Pane pad={16} gap={10} title={t("legend.title")}>
       <Stack gap={10}>
+        {layout === "org" && (
+          <TextLink icon="chevron-right" onClick={() => setFull(false)}>
+            {to("legend.less")}
+          </TextLink>
+        )}
         <div className="flex flex-col gap-2">
           <span className="text-13 font-medium text-ink">
             {t("legend.activity_title")}
@@ -215,17 +291,255 @@ function ChannelDetails({
   );
 }
 
+/** Takes a member out of a team, after one question. */
+function RemoveFromTeam({
+  lead,
+  member,
+  nameOf,
+  actions,
+  named = false,
+}: {
+  lead: string;
+  member: string;
+  nameOf: (slug: string) => string;
+  actions: InspectorActions;
+  /** Names the lead on the button: the member has several. */
+  named?: boolean;
+}) {
+  const to = useTranslations("agent_org");
+  const names = { lead: nameOf(lead), member: nameOf(member) };
+  return (
+    <ConfirmAction
+      level={1}
+      tone="warn"
+      title={to("team.remove_title", names)}
+      confirmLabel={to("team.remove")}
+      onConfirm={() => actions.removeFromTeam(lead, member)}
+      trigger={({ start }) => (
+        <Button
+          size={32}
+          variant="ghost"
+          disabled={actions.busy}
+          onClick={start}
+        >
+          {named ? to("team.remove_from", names) : to("team.remove")}
+        </Button>
+      )}
+    >
+      {to("team.remove_body", names)}
+    </ConfirmAction>
+  );
+}
+
+/** The ways of asking that come with a sentence of their own. */
+const ASKING_WITH_HINT: ReadonlySet<TeamAsking> = new Set<TeamAsking>([
+  "grant",
+  "default_lead",
+  "lead_not_active",
+  "member_not_active",
+  "archetype",
+]);
+
+/** One team line: who leads whom, and how the lead asks this member. */
+function TeamLine({
+  lead,
+  member,
+  lookup,
+  actions,
+}: {
+  lead: string;
+  member: string;
+  lookup: Lookup;
+  actions: InspectorActions;
+}) {
+  const to = useTranslations("agent_org");
+  const nameOf = (slug: string) =>
+    lookup.agents.find((agent) => agent.slug === slug)?.name ?? slug;
+  const names = { lead: nameOf(lead), members: nameOf(member) };
+  const grant = lookup.consultations.find(
+    (entry) => entry.from === lead && entry.to === member,
+  );
+  // The kernel says per member whether and why the lead can ask it.
+  const team = useResource(() => getAgentTeam(lead), [lead, member]);
+  const asking = team.loading
+    ? null
+    : teamAsking(team.data, member, defaultAgentSlug(lookup.graph) === lead);
+  const viaTeam = asking === "team";
+  return (
+    <Pane pad={16} gap={12} title={to("team.line_title")}>
+      <Rows>
+        <KeyValueRow label={to("team.lead")}>{names.lead}</KeyValueRow>
+        <KeyValueRow label={to("team.member")}>{names.members}</KeyValueRow>
+        <KeyValueRow label={to("team.asking")}>
+          {asking === null ? "–" : to(`team.asking_${asking}`)}
+        </KeyValueRow>
+      </Rows>
+      {asking !== null && ASKING_WITH_HINT.has(asking) && (
+        <Hint>{to(`team.line_${asking}`, names)}</Hint>
+      )}
+      {asking === "unknown" && team.error !== undefined && (
+        <Hint>{to("team.asking_unavailable")}</Hint>
+      )}
+      {viaTeam && <Hint>{to("team.meaning", names)}</Hint>}
+      <Hint>{to("team.meaning_channels", names)}</Hint>
+      {grant && asking !== "grant" && <Hint>{to("team.own_grant_hint")}</Hint>}
+      <Row>
+        {grant && (
+          <Button
+            size={32}
+            disabled={actions.busy}
+            onClick={() => actions.editConsultation(grant)}
+          >
+            {to("team.own_grant_edit")}
+          </Button>
+        )}
+        <RemoveFromTeam
+          lead={lead}
+          member={member}
+          nameOf={nameOf}
+          actions={actions}
+        />
+      </Row>
+    </Pane>
+  );
+}
+
+/** Where an agent stands in the teams, and the ways to change that. */
+function AgentTeam({
+  slug,
+  lookup,
+  actions,
+}: {
+  slug: string;
+  lookup: Lookup;
+  actions: InspectorActions;
+}) {
+  const to = useTranslations("agent_org");
+  if (!supportsTeams(lookup.agents)) {
+    return (
+      <Stack gap={8}>
+        <span className="text-13 font-medium text-ink">{to("team.title")}</span>
+        <Hint>{to("team.unsupported")}</Hint>
+      </Stack>
+    );
+  }
+  return <AgentTeamKnown slug={slug} lookup={lookup} actions={actions} />;
+}
+
+function AgentTeamKnown({
+  slug,
+  lookup,
+  actions,
+}: {
+  slug: string;
+  lookup: Lookup;
+  actions: InspectorActions;
+}) {
+  const to = useTranslations("agent_org");
+  const nameOf = (other: string) =>
+    lookup.agents.find((agent) => agent.slug === other)?.name ?? other;
+  const leads = leadsOf(slug, lookup.teams);
+  const members = membersOf(slug, lookup.teams);
+  // An older kernel knows one lead per agent: a second cannot be added.
+  const canAddLead = leads.length === 0 || supportsManyLeads(lookup.agents);
+  const link = (open: () => void) => (actions.busy ? undefined : open);
+  const memberKey = members.join("\n");
+  const team = useResource(
+    () => (memberKey === "" ? Promise.resolve(null) : getAgentTeam(slug)),
+    [slug, memberKey],
+  );
+  const leadIsDefault = defaultAgentSlug(lookup.graph) === slug;
+  const askings = team.loading
+    ? []
+    : members.map((member) => ({
+        member,
+        asking: teamAsking(team.data, member, leadIsDefault),
+      }));
+  const isUniform = (...states: TeamAsking[]) =>
+    askings.length > 0 &&
+    askings.every(({ asking }) => states.includes(asking));
+  return (
+    <Stack gap={8}>
+      <span className="text-13 font-medium text-ink">{to("team.title")}</span>
+      <Rows>
+        <KeyValueRow label={to("team.leads", { count: leads.length })}>
+          {leads.length > 0 ? leads.map(nameOf).join(", ") : "–"}
+        </KeyValueRow>
+        <KeyValueRow label={to("team.members")}>
+          {members.length > 0 ? members.map(nameOf).join(", ") : "–"}
+        </KeyValueRow>
+      </Rows>
+      {isUniform("team", "unknown") && <Hint>{to("team.asks_members")}</Hint>}
+      {isUniform("default_lead") && <Hint>{to("team.default_lead_hint")}</Hint>}
+      {askings.length > 0 &&
+        !isUniform("team", "unknown") &&
+        !isUniform("default_lead") && (
+          <Stack gap={4}>
+            <Hint>{to("team.asking_members")}</Hint>
+            <Rows>
+              {askings.map(({ member, asking }) => (
+                <KeyValueRow key={member} label={nameOf(member)}>
+                  {to(`team.asking_${asking}`)}
+                </KeyValueRow>
+              ))}
+            </Rows>
+          </Stack>
+        )}
+      <LinkActions>
+        {canAddLead && (
+          <TextLink
+            icon="plus"
+            onClick={link(() => actions.team({ member: slug }))}
+          >
+            {to(leads.length > 0 ? "team.add_lead" : "team.choose_lead")}
+          </TextLink>
+        )}
+        {leads.length > 0 && (
+          <TextLink
+            icon="plus"
+            onClick={link(() => actions.team({ member: slug, move: true }))}
+          >
+            {to("team.change_lead")}
+          </TextLink>
+        )}
+        <TextLink
+          icon="plus"
+          onClick={link(() => actions.team({ lead: slug }))}
+        >
+          {to("team.add_member")}
+        </TextLink>
+      </LinkActions>
+      {leads.map((lead) => (
+        <Row key={lead}>
+          <RemoveFromTeam
+            lead={lead}
+            member={slug}
+            nameOf={nameOf}
+            actions={actions}
+            named={leads.length > 1}
+          />
+        </Row>
+      ))}
+    </Stack>
+  );
+}
+
 function AgentDetails({
   data,
   agent,
+  lookup,
   actions,
 }: {
   data: AgentData;
   agent: OperatorAgentDto | undefined;
+  lookup: Lookup;
   actions: InspectorActions;
 }) {
   const link = (open: () => void) => (actions.busy ? undefined : open);
   const t = useTranslations("agent_canvas");
+  // What the card no longer says: what the agent is there for.
+  const role =
+    lookup.identities.get(data.slug)?.shortDescription ?? data.description;
   return (
     <Pane
       pad={16}
@@ -249,9 +563,27 @@ function AgentDetails({
           <span className="tabular-nums">{agent?.bindings.length ?? 0}</span>
         </KeyValueRow>
       </Rows>
+      {role && <span className="text-13 leading-20 text-text">{role}</span>}
       {data.isDefault && <Hint>{t("inspector.default_hint")}</Hint>}
       {data.facilitator && <Hint>{t("inspector.facilitator_hint")}</Hint>}
       <AgentReachSummary reach={agent?.reach} />
+      {agent && !data.facilitator && (
+        <AgentAvailabilitySummary
+          agent={agent}
+          leads={leadsOf(data.slug, lookup.teams).flatMap(
+            (slug) => lookup.agents.find((other) => other.slug === slug) ?? [],
+          )}
+          members={membersOf(data.slug, lookup.teams).map(
+            (slug) =>
+              lookup.agents.find((other) => other.slug === slug)?.name ?? slug,
+          )}
+          defaultSlug={defaultAgentSlug(lookup.graph)}
+          href={agentHref(data.slug, "availability")}
+        />
+      )}
+      {!data.facilitator && (
+        <AgentTeam slug={data.slug} lookup={lookup} actions={actions} />
+      )}
       <LinkActions>
         {!data.facilitator && (
           <>
@@ -385,6 +717,17 @@ function EdgeDetails({
   const agentRow = (
     <KeyValueRow label={t("node.agent")}>{nameOf(data.agentSlug)}</KeyValueRow>
   );
+
+  if (data.kind === "team") {
+    return (
+      <TeamLine
+        lead={data.agentSlug}
+        member={data.toSlug ?? ""}
+        lookup={lookup}
+        actions={actions}
+      />
+    );
+  }
 
   if (data.kind === "binding") {
     const channelType = data.channelType ?? "";
@@ -605,6 +948,7 @@ export function CanvasInspector({
       <AgentDetails
         data={node.data}
         agent={lookup.agents.find((agent) => agent.slug === node.data.slug)}
+        lookup={lookup}
         actions={actions}
       />
     );

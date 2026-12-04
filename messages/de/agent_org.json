@@ -6,11 +6,7 @@
     "externals": "Drittsysteme"
   },
   "access": {
-    "line": "{who} · {where}",
-    "everyone": "alle",
-    "named": "{count, plural, one {# Person oder Rolle} other {# Personen oder Rollen}}",
-    "all_channels": "alle Kanäle",
-    "nobody": "niemand darf ihn nutzen"
+    "all_channels": "alle Kanäle"
   },
   "entry": {
     "trigger": "{count, plural, one {Trigger} other {# Trigger}}",
@@ -20,9 +16,6 @@
   },
   "area": {
     "none": "Ohne Bereich",
-    "count": "{count, plural, one {# Agent} other {# Agenten}}",
-    "archetype_standard": "Standard-Agenten",
-    "archetype_facilitator": "Facilitatoren",
     "field": "Bereich",
     "field_hint": "Ordnet den Agenten im Organigramm ein, zum Beispiel „Vertrieb“. Ein Bereich gibt keine Rechte und keine Weisungen; Agenten bleiben gleichrangig."
   },
@@ -70,7 +63,7 @@
     "open": "Berechtigungen"
   },
   "page": {
-    "description": "Deine Belegschaft als Organigramm: oben, was die Agenten erreicht, in der Mitte die Agenten nach Bereichen, darunter die Systeme. Agenten sind gleichrangige Kollegen; eine Linie zwischen zwei Agenten heißt „darf fragen“, nie „berichtet an“. Zieh eine Linie vom Fuß eines Kanals zu einem Agenten, um festzulegen, was er dort darf."
+    "description": "Deine Belegschaft als Organigramm von oben nach unten: Teams stehen als Baum, die Leitung über ihren Mitgliedern; wer zu keinem Team gehört, steht daneben. Wähle einen Agenten, um zu sehen, was ihn erreicht und was er erreicht: Kanäle, Trigger, Routinen und Systeme. Agenten bleiben Kollegen: Eine Linie heißt „Team“ oder „darf fragen“, nie „berichtet an“."
   },
   "view": {
     "label": "Ansicht",
@@ -79,23 +72,38 @@
   },
   "source": {
     "triggers": "Trigger",
-    "routines": "Routinen"
+    "routines": "Routinen",
+    "identities": "Profile"
   },
   "legend": {
     "channel_title": "Kanal → Agent",
-    "channel_body": "Vom Ring am Fuß eines Kanals zu einem Agenten ziehen. Ein Dialog fragt, was gelten soll: darf den Kanal nutzen, antwortet in einem Gespräch oder ist Standard-Ansprechpartner dort. Gespeichert wird erst danach.",
+    "channel_body": "Mit einem gewählten Agenten: vom Ring am Kopf eines Kanals zu ihm ziehen. Ein Dialog fragt, was gelten soll: darf den Kanal nutzen, antwortet in einem Gespräch oder ist Standard-Ansprechpartner dort. Gespeichert wird erst danach.",
     "binding_title": "Gespräch → Agent",
     "binding_body": "Vom Ring eines Gesprächs zu einem Agenten ziehen: Das Gespräch ist ihm zugeordnet. Wirkt sofort.",
     "grant_title": "Agent → System",
-    "grant_body": "Vom unteren Ring eines Agenten zu einem System ziehen: Der Agent erreicht das System dahinter.",
-    "consultation_title": "Agent → Agent",
-    "consultation_body": "Vom rechten Ring eines Agenten zum linken eines anderen ziehen: Der erste darf beim zweiten rückfragen. Die Grenzen, auch was er dabei erfährt, legt ein Formular fest.",
+    "grant_body": "Vom rechten Ring eines Agenten zu einem System ziehen: Der Agent erreicht das System dahinter.",
+    "consultation_title": "Darf fragen",
+    "consultation_body": "Die gestrichelte Linie mit Pfeil auf den Gefragten, für Rückfragen außerhalb des Teams. Zum Anlegen vom unteren Ring eines Agenten zum oberen eines anderen ziehen; die Grenzen, auch was er dabei erfährt, legt ein Formular fest.",
     "peers_title": "Keine Vorgesetzten",
-    "peers_body": "Agenten sind gleichrangige Kollegen. Bereiche ordnen die Belegschaft, sie geben keine Rechte und keine Weisungen. Wer antwortet, entscheidet die Verwaltungsebene, nie ein anderer Agent.",
+    "peers_body": "Agenten sind gleichrangige Kollegen. Ein Team erlaubt der Leitung, ihre Mitglieder zu fragen; Weisungen gibt es nicht, und die Leitung erhält keinen Zugriff auf deren Systeme. Bereiche ordnen nur. Wer antwortet, entscheidet die Verwaltungsebene, nie ein anderer Agent.",
     "permissions_title": "Berechtigungen",
     "permissions_body": "Das Schlüssel-Zeichen auf einem Agenten öffnet, was er darf und für wen: Verfügbarkeit, Rückfragen, Systeme. Die Karte zeigt kurz, wer ihn in welchen Kanälen nutzen darf; gepunktete Linien heißen „darf nutzen“. Vorlagen (Basis, Fachbereich, Vertraulich) belegen diese Schichten in einem Schritt vor, mit Vorschau jeder Änderung.",
     "entries_title": "Trigger und Routinen",
-    "entries_body": "Was einen Agenten startet, ohne dass jemand schreibt. Sie stehen oben bei den Kanälen und werden auf ihren eigenen Seiten gepflegt."
+    "entries_body": "Was einen Agenten startet, ohne dass jemand schreibt. Sie stehen links neben dem gewählten Agenten bei seinen Kanälen und werden auf ihren eigenen Seiten gepflegt.",
+    "focus_title": "Erst die Agenten, dann ihre Ströme",
+    "focus_body": "Ohne Auswahl steht hier nur das Organigramm. Wähle einen Agenten: Links von ihm erscheinen seine Kanäle, Trigger und Routinen, rechts seine Systeme; der Baum bleibt stehen und tritt zurück. Ein Klick auf die freie Fläche zeigt wieder alle.",
+    "team_title": "Team",
+    "team_body": "Die durchgezogenen Linien des Baums: von der Leitung hinunter zu ihren Mitgliedern. Die Leitung darf ihre Mitglieder fragen, und sie antworten mit ihren eigenen Zugriffen; wer die Leitung nutzen darf, erreicht darüber ihr Team. In Kanäle kommen die Mitglieder mit. Zum Zuordnen eine Karte auf die künftige Leitung ziehen oder am gewählten Agenten „Leitung wählen“; ein Dialog fragt vorher.",
+    "card_title": "Die Karte",
+    "card_body": "Bild, Name, Aufgabe und Bereich des Agenten, darunter, wer ihn in welchen Kanälen nutzen darf. Ohne Bild stehen seine Initialen dort. Bild, Kurzbeschreibung und Farbe pflegst du auf seiner Seite unter „Charakter“, den Bereich in seinen Einstellungen hier.",
+    "title": "Legende",
+    "line_team": "Team: Die Leitung darf ihre Mitglieder fragen",
+    "line_ask": "Darf fragen, außerhalb des Teams",
+    "line_use": "Darf einen Kanal nutzen",
+    "short_focus": "Wähle einen Agenten, um seine Kanäle, Trigger, Routinen und Systeme zu sehen. Zieh eine Karte auf eine andere, um sie deren Team zuzuordnen.",
+    "short_peers": "Agenten bleiben Kollegen: Keine Linie heißt „berichtet an“.",
+    "more": "Alles erklären",
+    "less": "Kurze Legende"
   },
   "template": {
     "title": "Vorlage",
@@ -126,5 +134,122 @@
       "consultable": "Kollegen dürfen ihn fragen: {from} → {to}",
       "may_consult": "Er darf Kollegen fragen: {from} → {to}"
     }
+  },
+  "button": {
+    "clear_focus": "Alle Agenten zeigen"
+  },
+  "team": {
+    "title": "Team",
+    "lead": "Leitung",
+    "member": "Mitglied",
+    "members": "Mitglieder",
+    "choose_lead": "Leitung wählen",
+    "change_lead": "Leitung wechseln",
+    "add_member": "Mitglied hinzufügen",
+    "pick_lead": "Agent wählen, der das Team leitet",
+    "pick_member": "Agent wählen, der dazukommt",
+    "asks_members": "Darf seine Mitglieder über das Team fragen; sie antworten mit ihren eigenen Zugriffen.",
+    "assign_title": "Einem Team zuordnen",
+    "assign_description": "Ein Team ist eine Freigabe, keine Zeichnung. Eine weitere Leitung kommt hinzu, die bisherigen bleiben. Gespeichert wird erst, wenn du bestätigst.",
+    "assign_submit": "Zuordnen",
+    "move_submit": "Umhängen",
+    "meaning_title": "{member} gehört dann zum Team von {lead}.",
+    "meaning": "{lead} darf {members} fragen, und wer gefragt wird, antwortet mit seinen eigenen Zugriffen. Wer {lead} nutzen darf, bekommt darüber auch diese Antworten, selbst wenn er die Mitglieder nicht direkt ansprechen darf. {lead} selbst erhält keinen Zugriff auf deren Systeme.",
+    "meaning_channels": "Wird {lead} in einen Kanal eingeladen, kommt {members} mit, soweit der Kanal das kann.",
+    "move_hint": "{member} wird zuerst aus dem Team von {former} gelöst und kommt dann dazu. Das sind zwei Schritte; scheitert der zweite, fehlt {member} diese Leitung.",
+    "line_title": "Team",
+    "asking": "Rückfragen",
+    "asking_team": "über das Team erlaubt",
+    "own_grant_hint": "Zwischen beiden gibt es zusätzlich eine eigene Rückfrage-Freigabe. Sie setzt weiter Kanäle, Gedächtnis, Offenlegung und Budgets und bleibt bestehen, wenn das Team gelöst wird.",
+    "own_grant_edit": "Freigabe bearbeiten",
+    "remove": "Aus dem Team lösen",
+    "remove_title": "{member} aus dem Team von {lead} lösen?",
+    "remove_body": "{lead} darf {member} danach nicht mehr über das Team fragen, und {member} kommt nicht mehr mit in Kanäle, in die {lead} eingeladen wird. Wer {lead} nutzt, bekommt über {lead} keine Antworten von {member} mehr. Eine eigene Rückfrage-Freigabe zwischen beiden bleibt, wie sie ist.",
+    "refusal": {
+      "self": "Ein Agent kann nicht in seinem eigenen Team sein.",
+      "facilitator": "Ein Facilitator leitet kein Team und gehört zu keinem.",
+      "cycle": "Das ergäbe einen Kreis: Er steht selbst unter diesem Agenten.",
+      "same": "Gehört schon zu diesem Team."
+    },
+    "error": {
+      "self_member": "Ein Agent kann nicht in seinem eigenen Team sein.",
+      "not_found": "Einen der beiden Agenten gibt es nicht mehr. Lade die Seite neu.",
+      "archetype_omits": "Nur Standard-Agenten können ein Team leiten oder zu einem gehören.",
+      "team_member_has_lead": "Diese Instanz erlaubt je Agent nur eine Leitung (älterer Kernel). Nimm „Leitung wechseln“ oder aktualisier die Instanz.",
+      "team_cycle": "Das ergäbe einen Kreis: Die Leitung stünde unter ihrem eigenen Mitglied.",
+      "preview_draft_agent": "Ein Agent im Entwurf kann noch keinem Team angehören.",
+      "config_revision_conflict": "Jemand hat dieses Team inzwischen geändert. Der Stand ist neu geladen; prüf ihn und bestätige noch einmal."
+    },
+    "default_lead_title": "{lead} ist der Standardagent der Instanz.",
+    "default_lead": "Das Team wirkt dann nur im Organigramm und bei der Mit-Einladung in Kanäle. {lead} kann {members} nicht über das Team fragen, weil der Standardagent nur die Basismodule hält. Zuordnen kannst du trotzdem.",
+    "default_lead_hint": "Als Standardagent der Instanz kann er seine Mitglieder nicht über das Team fragen. Das Team wirkt nur im Organigramm und bei der Mit-Einladung in Kanäle.",
+    "asking_default_lead": "nicht über das Team: die Leitung ist der Standardagent",
+    "asking_not_ready": "nicht über das Team",
+    "asking_unknown": "nicht bekannt",
+    "asking_unavailable": "Der Stand der Rückfragen ließ sich nicht laden.",
+    "line_default_lead": "Das Team wirkt nur im Organigramm und bei der Mit-Einladung in Kanäle. {lead} kann {members} nicht über das Team fragen, weil der Standardagent nur die Basismodule hält.",
+    "asking_grant": "über eine eigene Freigabe erlaubt",
+    "asking_lead_not_active": "nicht möglich: die Leitung ist deaktiviert",
+    "asking_member_not_active": "nicht möglich: das Mitglied ist deaktiviert",
+    "asking_archetype": "nicht möglich: ein Facilitator fragt nicht und wird nicht gefragt",
+    "line_grant": "{lead} ist der Standardagent der Instanz und kann {members} nicht über das Team fragen. Fragen darf er trotzdem, weil es zwischen beiden eine eigene Rückfrage-Freigabe gibt.",
+    "line_lead_not_active": "{lead} ist deaktiviert und fragt niemanden. Sobald {lead} wieder aktiv ist, gilt das Team auch für Rückfragen.",
+    "line_member_not_active": "{members} ist deaktiviert und wird nicht gefragt. Sobald {members} wieder aktiv ist, gilt das Team auch für Rückfragen.",
+    "line_archetype": "Ein Facilitator fragt nicht und wird nicht gefragt, auch nicht über eine eigene Freigabe. Das Team wirkt hier nur im Organigramm und bei der Mit-Einladung in Kanäle.",
+    "asking_members": "Rückfragen an die Mitglieder",
+    "access_title": "Wer dadurch {member} erreicht",
+    "access_body": "Über {lead} erreichen {members} heute:",
+    "access_nobody": "Niemand darf {lead} heute nutzen. Über {lead} erreicht {members} also noch niemand; das ändert sich, sobald {lead} verfügbar wird.",
+    "access_broad": {
+      "everyone_all_channels_title": "Alle dürfen {lead} nutzen, in allen Kanälen",
+      "everyone_all_channels": "Mit der Zuordnung erreicht jede Person in jedem Kanal über {lead} auch {members}. Prüf, ob das gewollt ist, oder grenz zuerst die Verfügbarkeit von {lead} ein.",
+      "everyone_title": "Alle dürfen {lead} nutzen",
+      "everyone": "Mit der Zuordnung erreicht jede Person über {lead} auch {members}. Prüf, ob das gewollt ist, oder nenn zuerst die Personen und Rollen, die {lead} nutzen dürfen.",
+      "all_channels_title": "{lead} ist in allen Kanälen verfügbar",
+      "all_channels": "Mit der Zuordnung ist {members} über {lead} in jedem Kanal erreichbar, auch in solchen, die später dazukommen. Prüf, ob das gewollt ist."
+    },
+    "leads": "{count, plural, one {Leitung} other {Leitungen}}",
+    "add_lead": "Leitung hinzufügen",
+    "move_title": "Leitung wechseln",
+    "move_description": "Der Agent verlässt das Team einer Leitung und kommt in das einer anderen. Das sind zwei Schritte; gespeichert wird erst, wenn du bestätigst.",
+    "former_lead": "Bisherige Leitung",
+    "remove_from": "Aus dem Team von {lead} lösen",
+    "leads_after": "{member} hat danach {count, plural, one {eine Leitung} other {# Leitungen}}: {leads}.",
+    "access_default": "{lead} ist der Standardagent der Instanz und kann {members} nicht über das Team fragen. Über {lead} erreicht {members} niemand.",
+    "access_unreported": "Für {lead} meldet diese Instanz keine Verfügbarkeit.",
+    "unsupported": "Diese Instanz kennt noch keine Teams. Nach einem Update von idaria lassen sich hier Leitung und Mitglieder zuordnen."
+  },
+  "person": {
+    "label": "{name}, {place}",
+    "draft_label": "Entwurf: {label}"
+  },
+  "availability": {
+    "title": "Verfügbarkeit",
+    "who": "Für wen",
+    "channels": "Kanäle",
+    "everyone": "alle",
+    "no_one": "niemand",
+    "all_channels": "alle Kanäle",
+    "no_channel": "keiner",
+    "standing_via_lead": "nicht direkt verfügbar · über {lead} erreichbar",
+    "standing_not_direct": "nicht direkt verfügbar",
+    "via_lead_hint": "Wer {lead} nutzen darf, erreicht darüber auch {name}. {name} antwortet mit seinen eigenen Zugriffen.",
+    "also_via_lead": "Wer {lead} nutzen darf, erreicht {name} außerdem über das Team.",
+    "lead_unused_hint": "{name} gehört zum Team von {lead}, aber {lead} darf selbst niemand nutzen. Über das Team erreicht {name} deshalb noch niemand.",
+    "lead_cannot_ask_hint": "{name} gehört zum Team von {lead}, ist darüber aber nicht erreichbar. Rückfragen von {lead}: {reason}.",
+    "nobody_hint": "Niemand kann diesen Agenten nutzen: Er ist für niemanden verfügbar und gehört zu keinem Team.",
+    "nobody_lead_hint": "Niemand kann {name} nutzen. Damit erreicht über {name} auch niemand sein Team: {members}.",
+    "team_hint": "Wer {name} nutzen darf, erreicht darüber auch sein Team: {members}.",
+    "unreported": "Diese Instanz meldet keine Verfügbarkeit.",
+    "edit": "Verfügbarkeit bearbeiten"
+  },
+  "peer": {
+    "title": "Was bedeutet die Linie von {from} zu {to}?",
+    "description": "Eine Linie zwischen zwei Agenten kann zweierlei heißen. Hier wird noch nichts gespeichert; der nächste Schritt sagt, was die Wahl freigibt.",
+    "team": "Team: {from} leitet, {to} gehört dazu",
+    "team_hint": "{from} darf {to} fragen, {to} kommt mit in Kanäle, in die {from} eingeladen wird, und wer {from} nutzen darf, erreicht darüber auch {to}.",
+    "ask": "Darf fragen: {from} darf {to} fragen",
+    "ask_hint": "Eine einzelne Rückfrage-Freigabe mit eigenen Regeln für Kanäle, Gedächtnis, Offenlegung und Budgets. Kein Team.",
+    "submit": "Weiter"
   }
 }

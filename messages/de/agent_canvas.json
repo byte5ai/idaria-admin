@@ -287,5 +287,21 @@
     "restart": "Neuer Chat",
     "maximize": "Im Debug-Chat öffnen",
     "close": "Testchat schließen"
+  },
+  "zoom": {
+    "label": "Ansicht",
+    "in": "Vergrößern",
+    "in_hint": "Vergrößern (auch Strg/⌘ + Mausrad oder Pinch)",
+    "out": "Verkleinern",
+    "out_hint": "Verkleinern (auch Strg/⌘ + Mausrad oder Pinch)",
+    "all": "Alles zeigen",
+    "readable": "Lesegröße"
+  },
+  "more": {
+    "count": "{count} weitere",
+    "above_label": "{count, plural, one {# weiterer Agent} other {# weitere Agenten}} weiter oben, dorthin scrollen",
+    "below_label": "{count, plural, one {# weiterer Agent} other {# weitere Agenten}} weiter unten, dorthin scrollen",
+    "left_label": "{count, plural, one {# weiterer Agent} other {# weitere Agenten}} weiter links, dorthin scrollen",
+    "right_label": "{count, plural, one {# weiterer Agent} other {# weitere Agenten}} weiter rechts, dorthin scrollen"
   }
 }

@@ -17,12 +17,7 @@ import {
   channelNodeId,
   classifyConnection,
 } from "./canvas-model";
-import {
-  buildOrgView,
-  entryNodeId,
-  groupAgents,
-  NO_AREA,
-} from "./canvas-org-model";
+import { buildOrgView, entryNodeId, orderAgents } from "./canvas-org-model";
 
 function agent(slug: string, patch: Record<string, unknown> = {}) {
   return {
@@ -296,7 +291,7 @@ describe("drawing from a channel itself", () => {
   });
 });
 
-describe("groupAgents", () => {
+describe("orderAgents", () => {
   const data = (slug: string, patch: Record<string, unknown> = {}) => ({
     slug,
     name: slug,
@@ -304,6 +299,7 @@ describe("groupAgents", () => {
     facilitator: false,
     isDefault: false,
     model: null,
+    description: null,
     systems: null,
     broad: false,
     area: null,
@@ -311,32 +307,22 @@ describe("groupAgents", () => {
     ...patch,
   });
 
-  it("groups by area, agents without one last", () => {
-    const groups = groupAgents([
+  it("orders by area, agents without one last", () => {
+    const ordered = orderAgents([
       data("b", { area: "Vertrieb" }),
       data("a"),
       data("c", { area: "Service" }),
       data("d", { area: "Vertrieb", isDefault: true }),
     ] as never);
-    expect(
-      groups.map((group) => [group.key, group.agents.map((a) => a.slug)]),
-    ).toEqual([
-      ["Service", ["c"]],
-      ["Vertrieb", ["d", "b"]],
-      [NO_AREA, ["a"]],
-    ]);
+    expect(ordered.map((agent) => agent.slug)).toEqual(["c", "d", "b", "a"]);
   });
 
-  it("falls back to archetypes, or one row without frames", () => {
-    expect(
-      groupAgents([data("a"), data("f", { facilitator: true })] as never).map(
-        (group) => group.key,
-      ),
-    ).toEqual(["standard", "facilitator"]);
-    expect(
-      groupAgents([data("b"), data("a", { enabled: false })] as never).map(
-        (group) => [group.grouping, group.agents.map((a) => a.slug)],
-      ),
-    ).toEqual([["none", ["b", "a"]]]);
+  it("puts the enabled before the disabled, then goes by name", () => {
+    const ordered = orderAgents([
+      data("c"),
+      data("a", { enabled: false }),
+      data("b"),
+    ] as never);
+    expect(ordered.map((agent) => agent.slug)).toEqual(["b", "c", "a"]);
   });
 });

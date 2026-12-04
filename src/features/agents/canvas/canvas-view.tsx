@@ -12,21 +12,37 @@ import {
   MarkerType,
   ReactFlow,
   type ReactFlowProps,
+  useInternalNode,
+  useNodesStore,
 } from "@xyflow/react";
 import { useTranslations } from "next-intl";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useMemo } from "react";
 
 import { cn } from "@/lib/cn";
 
+import { FIT_VIEW_PADDING } from "./canvas-fit";
 import type { CanvasEdgeData, CanvasEdgeSpec } from "./canvas-model";
-import { type CanvasNode, NODE_TYPES } from "./canvas-nodes";
+import { type CanvasNode, CanvasViewContext, NODE_TYPES } from "./canvas-nodes";
+import { LEVEL_GAP } from "./canvas-org-layout";
 import { ORG_NODE_TYPES } from "./canvas-org-nodes";
+import {
+  alongTreePath,
+  askPath,
+  type Box,
+  crossTeamPath,
+  treePath,
+} from "./canvas-peer-path";
+import { CanvasViewAids } from "./canvas-view-aids";
 
 export type CanvasEdge = Edge<CanvasEdgeData, "link">;
 
 const DASH = "5 5";
 /** „May use“: a permission, not a route; dotted so it never reads as one. */
 const DOTS = "1.5 5";
+/** The tree's lines turn halfway between a lead and its members. */
+const TREE_TURN = LEVEL_GAP / 2;
+/** A line taken back while another agent is in focus. */
+const MUTED_OPACITY = 0.18;
 /** Three short beads on a path that is 100 units long. */
 const ACTIVE_BEADS = "5 28.33";
 
@@ -41,6 +57,7 @@ const KIND_COLOR: Record<CanvasEdgeData["kind"], string> = {
   external: "var(--line-strong)",
   access: "var(--category-channel)",
   entry: "var(--category-channel)",
+  team: "var(--category-agent)",
 };
 
 function colorOf(data: CanvasEdgeData): string {
@@ -61,8 +78,52 @@ function isDashed(data: CanvasEdgeData): boolean {
   );
 }
 
+/** Where a card stands and how large it is drawn; `null` until measured. */
+function useCardBox(nodeId: string): Box | null {
+  const node = useInternalNode(nodeId);
+  const { width, height } = node?.measured ?? {};
+  if (!node || width === undefined || height === undefined) return null;
+  return { ...node.internals.positionAbsolute, width, height };
+}
+
+/**
+ * Every card drawn, for a line that has to pass between them. Only read
+ * where `enabled`; a string keeps the line from redrawing on other changes.
+ */
+function useCardBoxes(enabled: boolean): Box[] {
+  const key = useNodesStore((state) => {
+    if (!enabled) return "";
+    const boxes: string[] = [];
+    for (const node of state.nodeLookup.values()) {
+      const { width, height } = node.measured ?? {};
+      if (
+        node.type === "heading" ||
+        width === undefined ||
+        height === undefined
+      ) {
+        continue;
+      }
+      const { x, y } = node.internals.positionAbsolute;
+      boxes.push(`${x},${y},${width},${height}`);
+    }
+    return boxes.join(";");
+  });
+  return useMemo(
+    () =>
+      key === ""
+        ? []
+        : key.split(";").map((entry) => {
+            const [x, y, width, height] = entry.split(",").map(Number);
+            return { x, y, width, height };
+          }),
+    [key],
+  );
+}
+
 function LinkEdge({
   id,
+  source,
+  target,
   sourceX,
   sourceY,
   targetX,
@@ -84,11 +145,35 @@ function LinkEdge({
     sourcePosition,
     targetPosition,
   };
-  // Consultations run between cards of one column: steps keep them readable.
-  const [path, labelX, labelY] =
-    data?.kind === "consultation"
-      ? getSmoothStepPath({ ...ends, borderRadius: 20, offset: 26 })
+  const muted = data?.muted === true;
+  const team = data?.kind === "team";
+  const { layout } = useContext(CanvasViewContext);
+  const sourceBox = useCardBox(source);
+  const targetBox = useCardBox(target);
+  const peerKind =
+    data?.kind === "consultation" || data?.kind === "team" ? data.kind : null;
+  const tree = layout === "org" && sourceBox && targetBox;
+  const cross = layout === "org" && team && data.extraLead === true;
+  const cards = useCardBoxes(cross);
+  const drawn = !tree
+    ? null
+    : data?.kind === "team"
+      ? cross
+        ? crossTeamPath(sourceBox, targetBox, cards)
+        : treePath(sourceBox, targetBox, TREE_TURN)
+      : data?.kind !== "consultation"
+        ? null
+        : data.alongTeam === "up"
+          ? alongTreePath(targetBox, sourceBox, TREE_TURN)
+          : askPath(sourceBox, targetBox);
+  const [path, labelX, labelY] = drawn
+    ? [drawn.path, drawn.labelX, drawn.labelY]
+    : peerKind !== null
+      ? // Cards of one column: steps keep the line readable.
+        getSmoothStepPath({ ...ends, borderRadius: 20, offset: 26 })
       : getBezierPath(ends);
+  // In the org chart „may ask“ is the lighter line beside the tree's.
+  const light = layout === "org" && data?.kind === "consultation";
   const label = !data
     ? null
     : data.kind === "routing"
@@ -137,13 +222,20 @@ function LinkEdge({
         markerEnd={markerEnd}
         style={{
           stroke: color,
-          strokeWidth: active ? 3 : selected ? 2 : 1.5,
-          strokeOpacity: active || selected ? 1 : 0.8,
+          // The tree's lines carry the chart: solid and a little stronger.
+          strokeWidth: active ? 3 : team || selected ? 2 : light ? 1.25 : 1.5,
+          strokeOpacity: muted
+            ? MUTED_OPACITY
+            : active || selected || team
+              ? 1
+              : light
+                ? 0.7
+                : 0.8,
           // A line in use reads as one solid lane, derived or not.
           strokeDasharray:
             !active && data?.kind === "access"
               ? DOTS
-              : !active && data && isDashed(data)
+              : !active && data && (light || isDashed(data))
                 ? DASH
                 : undefined,
         }}
@@ -164,7 +256,7 @@ function LinkEdge({
           }}
         />
       )}
-      {label && (
+      {label && !muted && (
         <EdgeLabelRenderer>
           <span
             style={{
@@ -187,11 +279,7 @@ function LinkEdge({
 const EDGE_TYPES = { link: LinkEdge };
 const ALL_NODE_TYPES = { ...NODE_TYPES, ...ORG_NODE_TYPES };
 
-/**
- * Room around the graph when it is fitted into view. xyflow 13 reads a bare
- * number as pixels; 5% is what the old `0.12` (legacy units) amounted to.
- */
-export const FIT_VIEW_PADDING = "5%";
+export { FIT_VIEW_PADDING };
 
 const ARROW = {
   type: MarkerType.ArrowClosed,
@@ -204,6 +292,7 @@ const ARROW = {
 export function toFlowEdge(
   spec: CanvasEdgeSpec,
   selectedId: string | null,
+  muted = false,
 ): CanvasEdge {
   return {
     id: spec.id,
@@ -212,7 +301,7 @@ export function toFlowEdge(
     sourceHandle: spec.sourceHandle,
     target: spec.target,
     targetHandle: spec.targetHandle,
-    data: spec.data,
+    data: muted ? { ...spec.data, muted } : spec.data,
     selected: spec.id === selectedId,
     // Lines of the view say nothing a person could act on.
     // „May use“ is changed under Permissions, where the layers stay apart.
@@ -223,7 +312,9 @@ export function toFlowEdge(
       ? { selectable: false, focusable: false }
       : {}),
     // Who asks whom has a direction; every other line is a plain link.
-    ...(spec.data.kind === "consultation" ? { markerEnd: ARROW } : {}),
+    ...(spec.data.kind === "consultation" && !muted
+      ? { markerEnd: ARROW }
+      : {}),
   };
 }
 
@@ -261,12 +352,18 @@ export function AgentCanvas({
         maxZoom={1.5}
         deleteKeyCode={null}
         zoomOnDoubleClick={false}
+        // The wheel scrolls a chart longer than the view; pinch or
+        // ⌘/Ctrl + wheel zooms.
+        panOnScroll
         multiSelectionKeyCode={null}
         selectionKeyCode={null}
         fitView
         fitViewOptions={{ padding: FIT_VIEW_PADDING, maxZoom: 1 }}
         {...props}
-      />
+      >
+        {props.children}
+        <CanvasViewAids />
+      </ReactFlow>
     </div>
   );
 }

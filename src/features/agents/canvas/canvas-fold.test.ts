@@ -39,6 +39,7 @@ const agent = (slug: string): CanvasNodeSpec => ({
     facilitator: false,
     isDefault: false,
     model: null,
+    description: null,
     systems: null,
     broad: false,
     area: null,

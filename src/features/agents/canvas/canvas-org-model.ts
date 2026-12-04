@@ -15,12 +15,17 @@ import {
   type CanvasGraph,
   CHANNEL_HEAD,
   channelNodeId,
+  CONSULT_IN,
+  CONSULT_OUT,
 } from "./canvas-model";
+import type { TeamRelation } from "./canvas-team-api";
 
 /**
  * The org chart of the workforce: what reaches the agents on top, the agents
- * in the middle (filed by area), what they reach below. Agents are peers
- * (ADRs 0012, 0013): no line between two agents means „reports to“, only „may ask“.
+ * in the middle (a tree by team), what they reach beside the one in focus. Agents are peers
+ * (ADRs 0012, 0013): no line between two agents means „reports to“. One says
+ * „may ask“ (a consultation grant), the other „team“ (lead → member), which
+ * orders the workforce and gives no instructions.
  */
 
 export type EntryKind = "trigger" | "routine";
@@ -45,12 +50,17 @@ export type OrgNodeSpec = ViewNodeSpec | EntryNodeSpec;
 export type OrgViewGraph = {
   nodes: OrgNodeSpec[];
   edges: CanvasEdgeSpec[];
+  /** Ids of cards and lines taken back while another agent is in focus. */
+  muted?: ReadonlySet<string>;
+  /** Node id of the agent in focus, when there is one. */
+  focus?: string;
 };
 
 export type OrgSources = {
   /** `undefined` = the source failed or has not answered. */
   triggers: readonly TriggerDto[] | undefined;
   routines: readonly RoutineDto[] | undefined;
+  teams?: readonly TeamRelation[] | undefined;
 };
 
 /** Names an entry card shows before „+n“. */
@@ -126,6 +136,58 @@ function entryEdges(entries: readonly EntryNodeSpec[]): CanvasEdgeSpec[] {
   }));
 }
 
+/** A line from every lead to each member of its team, both on the canvas. */
+function teamEdges(
+  agents: readonly AgentData[],
+  teams: readonly TeamRelation[],
+): CanvasEdgeSpec[] {
+  const slugs = new Set(agents.map((agent) => agent.slug));
+  const drawn = teams.filter(
+    ({ lead, member }) => slugs.has(lead) && slugs.has(member),
+  );
+  return drawn.map(({ lead, member }, index) => {
+    // An agent stands under its first lead; every further one reaches it
+    // with a line of the same kind across the chart.
+    const extraLead = drawn
+      .slice(0, index)
+      .some((earlier) => earlier.member === member);
+    return {
+      id: `team:${lead}:${member}`,
+      source: agentNodeId(lead),
+      sourceHandle: CONSULT_OUT,
+      target: agentNodeId(member),
+      targetHandle: CONSULT_IN,
+      data: {
+        kind: "team" as const,
+        agentSlug: lead,
+        toSlug: member,
+        ...(extraLead ? { extraLead } : {}),
+      },
+    };
+  });
+}
+
+/**
+ * „May ask“ between a lead and its member. The team is that permission
+ * already (the lead asks, the member answers with its own access), so a
+ * grant from lead to member draws no second line: it stays a setting of the
+ * team's line. A member asking its lead is not covered by the team and runs
+ * beside the tree's line.
+ */
+function alongTeams(
+  edges: readonly CanvasEdgeSpec[],
+  teams: readonly CanvasEdgeSpec[],
+): CanvasEdgeSpec[] {
+  const pairs = new Set(teams.map((team) => `${team.source}\n${team.target}`));
+  return edges.flatMap((edge) => {
+    if (edge.data.kind !== "consultation") return [edge];
+    if (pairs.has(`${edge.source}\n${edge.target}`)) return [];
+    return pairs.has(`${edge.target}\n${edge.source}`)
+      ? [{ ...edge, data: { ...edge.data, alongTeam: "up" as const } }]
+      : [edge];
+  });
+}
+
 /**
  * A line for every channel an agent may answer in, when its availability
  * names channels. „Every channel“ draws no line (the card says it), and a
@@ -191,92 +253,35 @@ export function buildOrgView(
     node.type === "agent" ? [node.data] : [],
   );
   const entries = entryNodes(agents, sources);
+  const teams = teamEdges(agents, sources.teams ?? []);
   return {
     nodes: [...entries, ...view.nodes],
-    edges: [...view.edges, ...accessEdges(view), ...entryEdges(entries)],
+    edges: [
+      ...alongTeams(view.edges, teams),
+      ...accessEdges(view),
+      ...entryEdges(entries),
+      ...teams,
+    ],
   };
 }
-
-/** How the agents are grouped into frames. */
-export type Grouping = "area" | "archetype" | "none";
-
-export type AgentGroup = {
-  key: string;
-  grouping: Grouping;
-  /** The area's name; `null` = „no area“ or an archetype group. */
-  name: string | null;
-  agents: AgentData[];
-};
-
-/** Group key of the agents filed under no area. */
-export const NO_AREA = "";
 
 function compareText(a: string, b: string): number {
   return a.localeCompare(b, undefined, { sensitivity: "base" });
 }
 
-/** Within a group: the default first, then the enabled ones, then by name. */
-function byStanding(a: AgentData, b: AgentData): number {
-  return (
-    Number(b.isDefault) - Number(a.isDefault) ||
-    Number(b.enabled) - Number(a.enabled) ||
-    compareText(a.name, b.name) ||
-    compareText(a.slug, b.slug)
-  );
-}
-
 /**
- * The frames of the agents' row. By area as soon as one agent has an area
- * (agents without one go last, together); otherwise by archetype when both
- * standard agents and facilitators exist; otherwise one row without frames.
+ * The order agents stand in beside each other: by area (agents without one
+ * last), then the default first, then the enabled ones, then by name. An
+ * area orders the workforce and nothing else (ADR 0377).
  */
-export function groupAgents(agents: readonly AgentData[]): AgentGroup[] {
-  if (agents.length === 0) return [];
-  if (agents.some((agent) => agent.area !== null)) {
-    const names = [
-      ...new Set(agents.flatMap((agent) => (agent.area ? [agent.area] : []))),
-    ].sort(compareText);
-    const groups: AgentGroup[] = names.map((name) => ({
-      key: name,
-      grouping: "area",
-      name,
-      agents: agents.filter((agent) => agent.area === name).sort(byStanding),
-    }));
-    const loose = agents.filter((agent) => agent.area === null);
-    if (loose.length > 0) {
-      groups.push({
-        key: NO_AREA,
-        grouping: "area",
-        name: null,
-        agents: [...loose].sort(byStanding),
-      });
-    }
-    return groups;
-  }
-  const facilitators = agents.filter((agent) => agent.facilitator);
-  const standard = agents.filter((agent) => !agent.facilitator);
-  if (facilitators.length > 0 && standard.length > 0) {
-    return [
-      {
-        key: "standard",
-        grouping: "archetype",
-        name: null,
-        agents: [...standard].sort(byStanding),
-      },
-      {
-        key: "facilitator",
-        grouping: "archetype",
-        name: null,
-        agents: [...facilitators].sort(byStanding),
-      },
-    ];
-  }
-  return [
-    {
-      key: NO_AREA,
-      grouping: "none",
-      name: null,
-      agents: [...agents].sort(byStanding),
-    },
-  ];
+export function orderAgents(agents: readonly AgentData[]): AgentData[] {
+  return [...agents].sort(
+    (a, b) =>
+      Number(a.area === null) - Number(b.area === null) ||
+      compareText(a.area ?? "", b.area ?? "") ||
+      Number(b.isDefault) - Number(a.isDefault) ||
+      Number(b.enabled) - Number(a.enabled) ||
+      compareText(a.name, b.name) ||
+      compareText(a.slug, b.slug),
+  );
 }

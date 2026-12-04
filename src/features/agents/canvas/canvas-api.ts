@@ -1,4 +1,8 @@
 import {
+  agentAvatarImageUrl,
+  getAgentIdentity,
+} from "@/lib/core/agent-identity";
+import {
   callJson,
   isFacilitatorAgent,
   type OperatorAgentDto,
@@ -102,4 +106,86 @@ export function knownAreas(agents: readonly OperatorAgentDto[]): string[] {
 /** `false` on a kernel that predates areas: it does not send the field. */
 export function reportsArea(agent: OperatorAgentDto | undefined): boolean {
   return agent !== undefined && "area" in agent;
+}
+
+/** What makes an agent's card a person's card. */
+export type CanvasIdentity = {
+  /** Ready-to-use picture URL; `null` = the card shows initials. */
+  avatarUrl: string | null;
+  /** The agent's role in a line, as its identity states it. */
+  shortDescription: string | null;
+  /** The agent's own colour (`#RRGGBB`), set on its identity; else `null`. */
+  accentColor: string | null;
+};
+
+export type CanvasIdentities = {
+  bySlug: ReadonlyMap<string, CanvasIdentity>;
+  /** Agents whose identity could not be read: their cards show initials. */
+  failed: string[];
+};
+
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+
+type IdentityFields = {
+  short_description?: unknown;
+  accent_color?: unknown;
+  avatar?: unknown;
+};
+
+function toIdentity(fields: IdentityFields): CanvasIdentity {
+  const { short_description: role, accent_color: color, avatar } = fields;
+  const picture = avatar as { etag?: unknown; url?: unknown } | null;
+  return {
+    avatarUrl:
+      picture &&
+      typeof picture.etag === "string" &&
+      typeof picture.url === "string"
+        ? agentAvatarImageUrl({ etag: picture.etag, url: picture.url })
+        : null,
+    shortDescription: (typeof role === "string" && role.trim()) || null,
+    accentColor:
+      typeof color === "string" && HEX_COLOR.test(color) ? color : null,
+  };
+}
+
+/** The identity the agents list carries; `undefined` on an older kernel. */
+export function listedIdentity(
+  agent: OperatorAgentDto,
+): CanvasIdentity | undefined {
+  const identity = (agent as { identity?: unknown }).identity;
+  return typeof identity === "object" && identity !== null
+    ? toIdentity(identity)
+    : undefined;
+}
+
+/**
+ * Picture, role and colour of every agent. Read from the agents list; only
+ * for an agent whose row carries no identity (an older kernel) the identity
+ * route is asked, one read per agent, each failing alone.
+ */
+export async function loadCanvasIdentities(
+  agents: readonly OperatorAgentDto[],
+): Promise<CanvasIdentities> {
+  const results = await Promise.all(
+    agents.map(async (agent) => {
+      const listed = listedIdentity(agent);
+      if (listed) return { slug: agent.slug, identity: listed };
+      return getAgentIdentity(agent.slug)
+        .then(({ identity, resolved }) => ({
+          slug: agent.slug,
+          identity: toIdentity({ ...resolved, avatar: identity.avatar }),
+        }))
+        .catch(() => ({ slug: agent.slug, identity: null }));
+    }),
+  );
+  return {
+    bySlug: new Map(
+      results.flatMap((result) =>
+        result.identity ? [[result.slug, result.identity] as const] : [],
+      ),
+    ),
+    failed: results
+      .filter((result) => result.identity === null)
+      .map((result) => result.slug),
+  };
 }

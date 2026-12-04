@@ -88,6 +88,8 @@ export type AgentData = {
   model: string | null;
   systems: number | null;
   broad: boolean;
+  /** What the agent is there for, in the registry's words. */
+  description: string | null;
   /** The area the agent is filed under in the org chart; ordering only. */
   area: string | null;
   access: AgentAccess;
@@ -120,7 +122,9 @@ export type CanvasEdgeKind =
   /** Org chart only: a channel the agent may answer in (its availability). */
   | "access"
   /** Org chart only: triggers or routines that start the agent. */
-  | "entry";
+  | "entry"
+  /** Org chart only: a lead and a member of its team. Orders, never instructs. */
+  | "team";
 
 export type CanvasEdgeData = {
   kind: CanvasEdgeKind;
@@ -142,7 +146,7 @@ export type CanvasEdgeData = {
   via?: string[];
   read?: boolean;
   write?: boolean;
-  /** consultation: slug of the asked agent. */
+  /** consultation: slug of the asked agent; team: slug of the member. */
   toSlug?: string;
   /**
    * consultation: channel types the asked agent has its own bot on. Besides
@@ -154,6 +158,18 @@ export type CanvasEdgeData = {
   stackSide?: "channels" | "systems";
   /** entry: what starts the agent. */
   entryKind?: "trigger" | "routine";
+  /**
+   * consultation, org chart only: a member asks its lead, so the line runs
+   * beside the tree's. The other direction is the team's line itself.
+   */
+  alongTeam?: "up";
+  /**
+   * team, org chart only: a further lead of a member that stands under
+   * another one. Same kind of line, routed around the cards.
+   */
+  extraLead?: boolean;
+  /** View only: taken back while another agent is in focus. */
+  muted?: boolean;
 };
 
 export type CanvasNodeSpec =
@@ -292,6 +308,7 @@ function agentNodes(sources: CanvasSources): CanvasNodeSpec[] {
       facilitator: isFacilitatorAgent(agent),
       isDefault: agent.id === sources.defaultAgentId,
       model: agent.effective_model ?? null,
+      description: agent.description?.trim() || null,
       systems: agent.reach ? agent.reach.systems.length : null,
       broad: agent.reach?.broad ?? false,
       area: areaOf(agent),
@@ -673,6 +690,25 @@ export function classifyConnection(
   return refuse(null);
 }
 
+/**
+ * The two agents a line runs between, ring to ring, when a team could be
+ * meant as well as „may ask“: not the same agent, no facilitator.
+ */
+export function peerEnds(
+  graph: CanvasGraph,
+  ends: Ends,
+): { from: string; to: string } | null {
+  const source = graph.nodes.find((node) => node.id === ends.source);
+  const target = graph.nodes.find((node) => node.id === ends.target);
+  if (source?.type !== "agent" || target?.type !== "agent") return null;
+  if (ends.sourceHandle !== CONSULT_OUT || ends.targetHandle !== CONSULT_IN) {
+    return null;
+  }
+  if (source.id === target.id) return null;
+  if (source.data.facilitator || target.data.facilitator) return null;
+  return { from: source.data.slug, to: target.data.slug };
+}
+
 export type Point = { x: number; y: number };
 
 export const COLUMN_X = { channel: 0, agent: 350, system: 700 } as const;
@@ -709,4 +745,12 @@ export function layoutCanvas(
       (node.type === "agent" ? AGENT_GAP : NODE_GAP);
   }
   return positions;
+}
+
+/** Slug of the instance's default agent, when it has one. */
+export function defaultAgentSlug(graph: CanvasGraph): string | null {
+  const node = graph.nodes.find(
+    (entry) => entry.type === "agent" && entry.data.isDefault,
+  );
+  return node?.type === "agent" ? node.data.slug : null;
 }

@@ -17,7 +17,12 @@ import {
   grantablePlugins,
   linkableAgents,
 } from "./canvas-dialogs";
-import type { CanvasGraph } from "./canvas-model";
+import {
+  type CanvasGraph,
+  type ConnectionRefusal,
+  defaultAgentSlug,
+} from "./canvas-model";
+import { CanvasPeerModal } from "./canvas-peer-modal";
 import { CanvasPermissionsModal } from "./canvas-permissions-modal";
 import {
   AgentSettingsModal,
@@ -25,6 +30,8 @@ import {
   SystemSettingsModal,
 } from "./canvas-settings";
 import { CanvasSystemModal, type SystemPrefill } from "./canvas-system-modal";
+import { supportsManyLeads, teamsOfAgents } from "./canvas-team-api";
+import { CanvasTeamModal } from "./canvas-team-modal";
 
 /** What the operator adds or links through a dialog instead of a line. */
 export type CanvasDialog =
@@ -36,6 +43,21 @@ export type CanvasDialog =
   /** A line from a channel itself: what does it mean? */
   | { kind: "channel"; channelType: string; agentSlug: string }
   | { kind: "permissions"; slug: string }
+  /** Puts an agent into a team; the end that is not given is picked there. */
+  | {
+      kind: "team";
+      lead?: string;
+      member?: string;
+      /** Take the member out of a lead it has, instead of adding one. */
+      move?: boolean;
+    }
+  /** A line from agent to agent: a team or „may ask“? */
+  | {
+      kind: "peer";
+      from: string;
+      to: string;
+      askRefusal: ConnectionRefusal | null;
+    }
   | null;
 
 /** What a dialog just created, with the way to it. */
@@ -59,6 +81,8 @@ export type CanvasDialogActions = {
   created: (created: CanvasCreated) => void;
   testChat: (slug: string) => void;
   reloadConsultations: () => void;
+  /** Opens the form of a new consultation grant between two agents. */
+  consult: (from: string, to: string) => void;
 };
 
 /** Every dialog the canvas opens, one at a time. */
@@ -90,6 +114,14 @@ export function CanvasDialogHost({
             agent.slug ===
             (dialog.kind === "channel" ? dialog.agentSlug : dialog.slug),
         )
+      : undefined;
+  const peerFrom =
+    dialog?.kind === "peer"
+      ? agents?.find((agent) => agent.slug === dialog.from)
+      : undefined;
+  const peerTo =
+    dialog?.kind === "peer"
+      ? agents?.find((agent) => agent.slug === dialog.to)
       : undefined;
   return (
     <>
@@ -213,6 +245,38 @@ export function CanvasDialogHost({
               },
             })
           }
+          onClose={() => actions.close()}
+        />
+      )}
+      {peerFrom && peerTo && agents && dialog?.kind === "peer" && (
+        <CanvasPeerModal
+          from={peerFrom}
+          to={peerTo}
+          teams={teamsOfAgents(agents)}
+          askRefusal={dialog.askRefusal}
+          onTeam={() =>
+            actions.open({ kind: "team", lead: dialog.from, member: dialog.to })
+          }
+          onAsk={() => {
+            actions.close();
+            actions.consult(dialog.from, dialog.to);
+          }}
+          onClose={() => actions.close()}
+        />
+      )}
+      {agents && dialog?.kind === "team" && (
+        <CanvasTeamModal
+          // A dialog opened from another one starts with its own ends.
+          key={`${dialog.lead ?? ""}\n${dialog.member ?? ""}\n${dialog.move ?? false}`}
+          lead={dialog.lead}
+          member={dialog.member}
+          move={dialog.move}
+          manyLeads={supportsManyLeads(agents)}
+          agents={agents}
+          teams={teamsOfAgents(agents)}
+          defaultSlug={defaultAgentSlug(graph)}
+          errorText={errorText}
+          onSaved={actions.reloadAll}
           onClose={() => actions.close()}
         />
       )}

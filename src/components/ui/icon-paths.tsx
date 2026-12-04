@@ -90,6 +90,16 @@ export const ICONS = {
       <path d="M8 3v10M3 8h10"></path>
     </>
   ),
+  minus: (
+    <>
+      <path d="M3 8h10"></path>
+    </>
+  ),
+  fit: (
+    <>
+      <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"></path>
+    </>
+  ),
   warning: (
     <>
       <path d="M8 2.5l6 11H2zM8 6.5v3.5M8 12h.01"></path>
