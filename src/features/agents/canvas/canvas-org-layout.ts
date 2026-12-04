@@ -14,16 +14,17 @@ import {
 /** Every card is this wide (`w-260`). */
 export const CARD_WIDTH = 260;
 /** An agent in the org chart is a person's card: picture, name, role. */
-export const ORG_AGENT_HEIGHT = 120;
+export const ORG_AGENT_WIDTH = 320;
+export const ORG_AGENT_HEIGHT = 144;
 export const ENTRY_HEIGHT = 72;
 /** Between two cards under one lead, and between two trees. */
 export const SIBLING_GAP = 40;
 /** Between a lead and its members: the tree's lines turn in the middle. */
 export const LEVEL_GAP = 96;
 /** Between two bands of trees, once the top level wraps. */
-export const BAND_GAP = 120;
+export const BAND_GAP = 88;
 /** Trees stand side by side up to this width, then a new band starts. */
-export const WRAP_WIDTH = 1500;
+export const WRAP_WIDTH = 1420;
 /** Between the agent in focus and what stands beside it. */
 export const STREAM_GAP = 110;
 /** Between two cards that stand beside the agent in focus. */
@@ -111,8 +112,8 @@ function shapeOf(
   extentOf: (id: string) => Extent,
 ): Shape {
   const extent = extentOf(id);
-  const leftNeed = CARD_WIDTH / 2 + extent.left;
-  const rightNeed = CARD_WIDTH / 2 + extent.right;
+  const leftNeed = ORG_AGENT_WIDTH / 2 + extent.left;
+  const rightNeed = ORG_AGENT_WIDTH / 2 + extent.right;
   const members = forest.children.get(id) ?? [];
   if (members.length === 0) {
     return { id, width: leftNeed + rightNeed, center: leftNeed, kids: [] };
@@ -273,7 +274,7 @@ export function layoutOrgChart(
     );
     const place = (shape: Shape, left: number, level: number) => {
       positions.set(shape.id, {
-        x: left + shape.center - CARD_WIDTH / 2,
+        x: left + shape.center - ORG_AGENT_WIDTH / 2,
         y: tops[level],
       });
       for (const kid of shape.kids) {
@@ -293,13 +294,14 @@ export function layoutOrgChart(
   ];
   const at = focus ? positions.get(view.focus as string) : undefined;
   if (at) {
+    const right = at.x + ORG_AGENT_WIDTH + STREAM_GAP;
     const columns: Array<[OrgRow, readonly OrgNodeSpec[], number]> = [
       ["entries", streams.entries, at.x - beside],
-      ["systems", streams.systems, at.x + beside],
+      ["systems", streams.systems, right],
       [
         "externals",
         streams.externals,
-        at.x + beside * (streams.systems.length > 0 ? 2 : 1),
+        right + (streams.systems.length > 0 ? beside : 0),
       ],
     ];
     for (const [row, nodes, x] of columns) {

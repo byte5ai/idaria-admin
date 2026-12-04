@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import {
   Button,
@@ -84,6 +84,13 @@ export type CanvasActivityState = {
   turns: boolean;
 };
 
+/** The three kinds of line of the org chart, as the legend samples them. */
+const LINE_KEYS = [
+  { key: "team", color: "var(--category-agent)", dash: undefined, width: 2 },
+  { key: "ask", color: "var(--category-agent)", dash: "5 5", width: 1.25 },
+  { key: "use", color: "var(--category-channel)", dash: "1.5 5", width: 1.5 },
+] as const;
+
 /** How lines are drawn in the org chart, where the rings sit elsewhere. */
 const ORG_LEGEND = [
   "focus",
@@ -107,9 +114,56 @@ function Legend({
 }) {
   const t = useTranslations("agent_canvas");
   const to = useTranslations("agent_org");
+  // The org chart explains itself at a glance; the long form is one click away.
+  const [full, setFull] = useState(false);
+  if (layout === "org" && !full) {
+    return (
+      <Pane pad={16} gap={10} title={to("legend.title")}>
+        <Stack gap={12}>
+          <div className="flex flex-col gap-8">
+            {LINE_KEYS.map(({ key, color, dash, width }) => (
+              <span
+                key={key}
+                className="flex items-center gap-10 text-13 text-text"
+              >
+                <svg aria-hidden width={32} height={8} className="shrink-0">
+                  <line
+                    x1={1}
+                    y1={4}
+                    x2={31}
+                    y2={4}
+                    stroke={color}
+                    strokeWidth={width}
+                    strokeDasharray={dash}
+                    strokeLinecap="round"
+                  />
+                </svg>
+                {to(`legend.line_${key}`)}
+              </span>
+            ))}
+          </div>
+          <Hint>{to("legend.short_focus")}</Hint>
+          <Hint>{to("legend.short_peers")}</Hint>
+          <span className="text-13 text-text tabular-nums">
+            {activity.available
+              ? t("legend.activity_count", { count: activity.count })
+              : t("legend.activity_unavailable")}
+          </span>
+          <TextLink icon="chevron-down" onClick={() => setFull(true)}>
+            {to("legend.more")}
+          </TextLink>
+        </Stack>
+      </Pane>
+    );
+  }
   return (
     <Pane pad={16} gap={10} title={t("legend.title")}>
       <Stack gap={10}>
+        {layout === "org" && (
+          <TextLink icon="chevron-right" onClick={() => setFull(false)}>
+            {to("legend.less")}
+          </TextLink>
+        )}
         <div className="flex flex-col gap-2">
           <span className="text-13 font-medium text-ink">
             {t("legend.activity_title")}

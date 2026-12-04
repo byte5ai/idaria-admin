@@ -99,7 +99,15 @@
     "team_title": "Team",
     "team_body": "Die durchgezogenen Linien des Baums: von der Leitung hinunter zu ihren Mitgliedern. Ein Team ordnet die Belegschaft und nimmt seine Mitglieder mit, wenn die Leitung in einen Kanal eingeladen wird. Es gibt keine Weisungen und keinen Datenzugriff.",
     "card_title": "Die Karte",
-    "card_body": "Bild, Name, Aufgabe und Bereich des Agenten, darunter, wer ihn in welchen Kanälen nutzen darf. Ohne Bild stehen seine Initialen dort. Bild, Kurzbeschreibung und Farbe pflegst du auf seiner Seite unter „Charakter“, den Bereich in seinen Einstellungen hier."
+    "card_body": "Bild, Name, Aufgabe und Bereich des Agenten, darunter, wer ihn in welchen Kanälen nutzen darf. Ohne Bild stehen seine Initialen dort. Bild, Kurzbeschreibung und Farbe pflegst du auf seiner Seite unter „Charakter“, den Bereich in seinen Einstellungen hier.",
+    "title": "Legende",
+    "line_team": "Team: Leitung über ihren Mitgliedern",
+    "line_ask": "Darf fragen, der Pfeil zeigt auf den Gefragten",
+    "line_use": "Darf einen Kanal nutzen",
+    "short_focus": "Wähle einen Agenten, um seine Kanäle, Trigger, Routinen und Systeme zu sehen.",
+    "short_peers": "Agenten bleiben Kollegen: Keine Linie heißt „berichtet an“.",
+    "more": "Alles erklären",
+    "less": "Kurze Legende"
   },
   "template": {
     "title": "Vorlage",

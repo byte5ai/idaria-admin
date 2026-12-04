@@ -10,6 +10,7 @@ import {
   layoutOrgChart,
   LEVEL_GAP,
   ORG_AGENT_HEIGHT,
+  ORG_AGENT_WIDTH,
   SIBLING_GAP,
   STREAM_GAP,
   WRAP_WIDTH,
@@ -82,7 +83,7 @@ const team = (lead: string, member: string) =>
 const at = (positions: ReadonlyMap<string, Point>, slug: string) =>
   positions.get(`agent:${slug}`) as Point;
 
-const mid = (point: Point) => point.x + CARD_WIDTH / 2;
+const mid = (point: Point) => point.x + ORG_AGENT_WIDTH / 2;
 
 /** No two cards of the drawing lie on each other. */
 function expectNoOverlap(positions: ReadonlyMap<string, Point>, height = 60) {
@@ -158,7 +159,7 @@ describe("layoutOrgChart", () => {
     );
     expect(mid(at(positions, "clerk"))).toBe(mid(at(positions, "books")));
     expect(at(positions, "hr").x - at(positions, "books").x).toBe(
-      CARD_WIDTH + SIBLING_GAP,
+      ORG_AGENT_WIDTH + SIBLING_GAP,
     );
     expectNoOverlap(positions);
   });
@@ -238,15 +239,16 @@ describe("layoutOrgChart", () => {
         x: books.x - beside,
         y: books.y,
       });
+      const right = books.x + ORG_AGENT_WIDTH + STREAM_GAP;
       expect(positions.get("plugin:odoo")).toEqual({
-        x: books.x + beside,
+        x: right,
         y: books.y,
       });
-      expect(positions.get("plugin:datev")?.x).toBe(books.x + beside);
+      expect(positions.get("plugin:datev")?.x).toBe(right);
       expect(positions.get("plugin:datev")?.y).toBeGreaterThan(books.y);
       expect(headings).toContainEqual({
         row: "systems",
-        position: { x: books.x + beside, y: books.y - HEADING_GAP },
+        position: { x: right, y: books.y - HEADING_GAP },
       });
     });
 

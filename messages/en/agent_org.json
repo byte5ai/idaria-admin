@@ -99,7 +99,15 @@
     "team_title": "Team",
     "team_body": "The solid lines of the tree: from the lead down to its members. A team orders the workforce and takes its members along when the lead is invited into a channel. It gives no orders and no data access.",
     "card_title": "The card",
-    "card_body": "Picture, name, task and area of the agent, and below who may use it in which channels. Without a picture its initials stand there. Picture, short description and colour are kept on its page under „Character“, the area in its settings here."
+    "card_body": "Picture, name, task and area of the agent, and below who may use it in which channels. Without a picture its initials stand there. Picture, short description and colour are kept on its page under „Character“, the area in its settings here.",
+    "title": "Legend",
+    "line_team": "Team: the lead above its members",
+    "line_ask": "May ask, the arrow points at the one asked",
+    "line_use": "May use a channel",
+    "short_focus": "Select an agent to see its channels, triggers, routines and systems.",
+    "short_peers": "Agents stay peers: no line means „reports to“.",
+    "more": "Explain everything",
+    "less": "Short legend"
   },
   "template": {
     "title": "Template",

@@ -4,7 +4,7 @@ import { Handle, type NodeProps, Position } from "@xyflow/react";
 import { useTranslations } from "next-intl";
 import { useContext, useState } from "react";
 
-import { Monogram, Status } from "@/components/ui";
+import { Status } from "@/components/ui";
 import { agentInitials } from "@/features/workbench/chat-send";
 import { cn } from "@/lib/cn";
 
@@ -77,14 +77,29 @@ function EntryNodeView({ data, selected }: NodeProps<EntryNode>) {
   );
 }
 
-/** The picture on a person's card is this large (`Monogram` 52). */
-const PICTURE = 52;
+/** A person's card is wider than the other cards (`w-320`). */
+const PERSON_CARD = CARD.replace("w-260", "w-320");
+
+/** The picture on a person's card: large enough to know a colleague by. */
+const PICTURE = 80;
+const PICTURE_FRAME =
+  "box-content block h-80 w-80 shrink-0 rounded-control border border-line-strong";
 
 /** An agent's picture, or its initials when it has none or it fails. */
 function Picture({ name, url }: { name: string; url: string | null }) {
   const [broken, setBroken] = useState(false);
   if (!url || broken) {
-    return <Monogram size={PICTURE}>{agentInitials(name)}</Monogram>;
+    return (
+      <span
+        aria-hidden
+        className={cn(
+          PICTURE_FRAME,
+          "flex items-center justify-center bg-surface text-24 font-semibold text-ink",
+        )}
+      >
+        {agentInitials(name)}
+      </span>
+    );
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element -- proxied middleware avatar
@@ -95,7 +110,7 @@ function Picture({ name, url }: { name: string; url: string | null }) {
       height={PICTURE}
       draggable={false}
       onError={() => setBroken(true)}
-      className="box-content block h-52 w-52 shrink-0 rounded-control border border-line-strong object-cover"
+      className={cn(PICTURE_FRAME, "object-cover")}
     />
   );
 }
@@ -141,9 +156,9 @@ function PersonNodeView({ id, data, selected }: NodeProps<AgentNode>) {
       />
       <div
         className={cn(
-          CARD,
+          PERSON_CARD,
           CATEGORY.agent.bar,
-          "flex h-120 gap-12 py-12 pr-10 pl-14",
+          "flex h-144 gap-14 py-14 pr-12 pl-16",
           cardFrame(selected || focus === data.slug),
           !data.enabled && "opacity-[.55]",
         )}
@@ -155,20 +170,20 @@ function PersonNodeView({ id, data, selected }: NodeProps<AgentNode>) {
               ? { borderColor: identity.accentColor }
               : undefined
           }
-          className="h-56 shrink-0 rounded-control border-b-2 border-transparent pb-2"
+          className="h-86 shrink-0 rounded-control border-b-2 border-transparent pb-3"
         >
           <Picture name={data.name} url={identity?.avatarUrl ?? null} />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-3">
+        <span className="flex min-w-0 flex-1 flex-col gap-4">
           <span
             title={data.name}
-            className="overflow-hidden text-14 font-medium text-ellipsis whitespace-nowrap text-ink"
+            className="overflow-hidden text-15 leading-20 font-medium text-ellipsis whitespace-nowrap text-ink"
           >
             {data.name}
           </span>
           <span
             title={role ?? undefined}
-            className="line-clamp-2 min-h-32 text-12 leading-16 text-text"
+            className="line-clamp-3 min-h-48 text-12 leading-16 text-text"
           >
             {role}
           </span>
