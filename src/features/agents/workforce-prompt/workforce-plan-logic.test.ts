@@ -7,6 +7,7 @@ import {
   initialRuns,
   newAgentSlugs,
   personaAxes,
+  plannedLeadAvailability,
   planSystems,
   proposalText,
   withConfirmedChange,
@@ -183,5 +184,44 @@ describe("planSystems", () => {
       requiredBy: ["Odoo Tools"],
       capability: { state: "config_required" },
     });
+  });
+});
+
+describe("plannedLeadAvailability", () => {
+  const named = {
+    everyone: false,
+    channels: ["teams"],
+    principals: ["role:x"],
+  };
+
+  it("is what the instance stores for a lead the plan leaves alone", () => {
+    expect(plannedLeadAvailability(PLAN, "lead", named)).toEqual(named);
+    expect(plannedLeadAvailability(PLAN, "lead", null)).toBeNull();
+  });
+
+  it("starts a new lead with nobody", () => {
+    expect(plannedLeadAvailability(PLAN, "lead", undefined)).toEqual({
+      everyone: false,
+      channels: null,
+      principals: [],
+    });
+  });
+
+  it("puts the plan's 'available to everyone' over what is stored", () => {
+    const open = {
+      ...PLAN,
+      agents: PLAN.agents.map((agent) =>
+        agent.slug === "lead"
+          ? { ...agent, available_to_everyone: true }
+          : agent,
+      ),
+    };
+    expect(plannedLeadAvailability(open, "lead", named)).toEqual({
+      ...named,
+      everyone: true,
+    });
+    expect(plannedLeadAvailability(open, "lead", undefined)?.everyone).toBe(
+      true,
+    );
   });
 });

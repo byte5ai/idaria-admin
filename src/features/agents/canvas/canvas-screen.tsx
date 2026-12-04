@@ -964,6 +964,10 @@ function CanvasBoard() {
                 capability: (id) =>
                   catalog.data?.items.find((entry) => entry.id === id)?.name ??
                   id,
+                availability: (slug) => {
+                  const agent = agentList?.find((entry) => entry.slug === slug);
+                  return agent ? (agent.availability ?? null) : undefined;
+                },
               }}
               selected={
                 selection?.kind === "node" && selection.node.type === "agent"

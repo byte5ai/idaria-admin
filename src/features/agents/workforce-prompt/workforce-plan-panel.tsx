@@ -21,7 +21,13 @@ import {
   TextArea,
   VerticalSteps,
 } from "@/components/ui";
+import {
+  type AgentAvailability,
+  reachesAnybody,
+} from "@/lib/core/agent-availability";
 
+import { broadAvailability } from "../canvas/canvas-availability";
+import { AvailabilityRows } from "../canvas/canvas-availability-view";
 import {
   type ConnectStage,
   connectStageOfState,
@@ -37,6 +43,7 @@ import {
 import {
   countRuns,
   hasBlockingIssue,
+  plannedLeadAvailability,
   type PlanSystem,
   planSystems,
   proposalText,
@@ -53,7 +60,64 @@ import { MAX_WORKFORCE_PROMPT_CHARS } from "./workforce-prompt-modal";
 export type WorkforceNames = {
   agent: (slug: string) => string;
   capability: (id: string) => string;
+  /**
+   * Who may use an agent of the instance today; `null` when the instance
+   * does not say, `undefined` for an agent it does not have yet.
+   */
+  availability: (slug: string) => AgentAvailability | null | undefined;
 };
+
+/**
+ * Who reaches the members over the lead once the plan is applied, in the
+ * words and with the rules of the team dialog on the canvas.
+ */
+function TeamAccess({
+  plan,
+  lead,
+  members,
+  names,
+}: {
+  plan: WorkforcePlan;
+  lead: string;
+  members: readonly string[];
+  names: WorkforceNames;
+}) {
+  const t = useTranslations("agent_org");
+  const availability = plannedLeadAvailability(
+    plan,
+    lead,
+    names.availability(lead),
+  );
+  if (availability === null) return null;
+  const words = {
+    lead: names.agent(lead),
+    members: members.map(names.agent).join(", "),
+  };
+  const broad = broadAvailability(availability);
+  return (
+    <Stack gap={8}>
+      <span className="text-12 font-medium text-ink">
+        {t("team.access_title", { member: words.members })}
+      </span>
+      {reachesAnybody(availability) ? (
+        <>
+          <Hint>{t("team.access_body", words)}</Hint>
+          <AvailabilityRows availability={availability} />
+        </>
+      ) : (
+        <Hint>{t("team.access_nobody", words)}</Hint>
+      )}
+      {broad && (
+        <InlineNotice
+          tone="warn"
+          title={t(`team.access_broad.${broad}_title`, words)}
+        >
+          {t(`team.access_broad.${broad}`, words)}
+        </InlineNotice>
+      )}
+    </Stack>
+  );
+}
 
 const STEP_STATE = {
   pending: "pending",
@@ -206,6 +270,16 @@ function Relations({
                   members: team.members.map(names.agent).join(", "),
                 })}
               </span>
+            )}
+            {teamConsultation && (
+              <div className="mt-8">
+                <TeamAccess
+                  plan={plan}
+                  lead={team.lead}
+                  members={team.members}
+                  names={names}
+                />
+              </div>
             )}
           </li>
         ))}
@@ -426,7 +500,7 @@ export function WorkforcePlanPanel({
     result.capabilities?.find((entry) => entry.id === id);
   // A system the store only offers is in no catalog yet; the plan names it.
   const planNames: WorkforceNames = {
-    agent: names.agent,
+    ...names,
     capability: (id) => capability(id)?.name ?? names.capability(id),
   };
   const systems = planSystems(plan, result.capabilities ?? []);

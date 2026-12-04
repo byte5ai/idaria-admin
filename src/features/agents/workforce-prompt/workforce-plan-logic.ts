@@ -1,3 +1,8 @@
+import {
+  type AgentAvailability,
+  NEW_AGENT_AVAILABILITY,
+} from "@/lib/core/agent-availability";
+
 import type {
   WorkforceCapability,
   WorkforceIssue,
@@ -235,4 +240,23 @@ export function proposalText(value: unknown): string {
     return [axes, persona.custom_notes ?? ""].filter(Boolean).join(" · ");
   }
   return JSON.stringify(value);
+}
+
+/**
+ * Who may use a team's lead once the plan is applied: what the instance
+ * stores for it, with the plan's own "available to everyone" over it. A lead
+ * the plan creates starts with nobody. `null`: the instance does not report
+ * the availability of an agent it has.
+ */
+export function plannedLeadAvailability(
+  plan: WorkforcePlan,
+  lead: string,
+  stored: AgentAvailability | null | undefined,
+): AgentAvailability | null {
+  const planned = plan.agents.find((agent) => agent.slug === lead);
+  const base = stored === undefined ? NEW_AGENT_AVAILABILITY : stored;
+  if (planned?.available_to_everyone) {
+    return { ...(base ?? NEW_AGENT_AVAILABILITY), everyone: true };
+  }
+  return base;
 }
