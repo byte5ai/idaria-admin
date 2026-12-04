@@ -1,3 +1,4 @@
+import type { AgentAvailability } from "@/lib/core/agent-availability";
 import {
   callJson,
   isFacilitatorAgent,
@@ -110,6 +111,16 @@ export type AgentTeamDto = {
   /** Revision of the lead's team (ADR 0277); a write carries it. */
   revision: number;
   lead: { slug: string; name: string } | null;
+  /**
+   * Every lead of the agent, the first one first, with whom each is
+   * available to. Absent on a kernel with one lead per agent; without
+   * `availability` where the kernel could not read it.
+   */
+  leads?: Array<{
+    slug: string;
+    name: string;
+    availability?: AgentAvailability;
+  }>;
   members: Array<{
     slug: string;
     name: string;

@@ -3,11 +3,18 @@
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Hint, KeyValueRow, Mono, Stack, TextLink } from "@/components/ui";
-import type { AgentAvailability } from "@/lib/core/agent-availability";
+import {
+  type AgentAvailability,
+  reachesAnybody,
+} from "@/lib/core/agent-availability";
 import type { OperatorAgentDto } from "@/lib/core/agents";
 import { useResource } from "@/lib/use-resource";
 
-import { availabilityStanding, leadReach } from "./canvas-availability";
+import {
+  availabilityStanding,
+  leadReach,
+  reachTotal,
+} from "./canvas-availability";
 import { accessOf } from "./canvas-model";
 import { channelTypeLabel } from "./canvas-nodes";
 import { getAgentTeam, type TeamAsking, teamAsking } from "./canvas-team-api";
@@ -48,6 +55,32 @@ export function AvailabilityRows({
             : channels.map(channelTypeLabel).join(", ")}
       </KeyValueRow>
     </div>
+  );
+}
+
+/** One way to an agent, short: who, and under it the channels. */
+function WayValue({ availability }: { availability: AgentAvailability }) {
+  const t = useTranslations("agent_org");
+  const { everyone, principals, channels } = availability;
+  return (
+    <span className="flex flex-col items-end gap-2">
+      {everyone
+        ? t("availability.everyone")
+        : principals.length === 0
+          ? t("availability.no_one")
+          : principals.map((principal) => (
+              <Mono key={principal} size={13}>
+                {principal}
+              </Mono>
+            ))}
+      <span className="text-12 text-meta">
+        {channels === null
+          ? t("availability.all_channels")
+          : channels.length === 0
+            ? t("availability.no_channel")
+            : channels.map(channelTypeLabel).join(", ")}
+      </span>
+    </span>
   );
 }
 
@@ -94,6 +127,18 @@ export function AgentAvailabilitySummary({
       ),
     [leadKey, agent.slug],
   );
+  // The kernel names the agent's leads with whom each is available to; the
+  // agents list says the same and stands in where the kernel does not.
+  const ownTeam = useResource(
+    () =>
+      leadKey === ""
+        ? Promise.resolve(null)
+        : getAgentTeam(agent.slug).catch(() => null),
+    [leadKey, agent.slug],
+  );
+  const availabilityOf = (lead: OperatorAgentDto) =>
+    ownTeam.data?.leads?.find((entry) => entry.slug === lead.slug)
+      ?.availability ?? lead.availability;
   const access = accessOf(agent);
   const reaches = leads.map((lead, index) => ({
     lead,
@@ -128,28 +173,63 @@ export function AgentAvailabilitySummary({
         : listed(reaches, "conjunction"),
   };
   const overLead = open.length > 0;
+  // Every way to the agent, for the sum: itself, then each open lead.
+  const ways = [
+    ...(agent.availability && reachesAnybody(agent.availability)
+      ? [{ via: null as string | null, availability: agent.availability }]
+      : []),
+    ...open.flatMap((reach) => {
+      const availability = availabilityOf(reach.lead);
+      return availability ? [{ via: reach.lead.name, availability }] : [];
+    }),
+  ];
+  const total = reachTotal(ways.map((way) => way.availability));
   return (
     <Stack gap={8}>
       <span className="text-13 font-medium text-ink">
         {t("availability.title")}
       </span>
-      {standing === "direct" && agent.availability ? (
-        <AvailabilityRows availability={agent.availability} />
-      ) : (
-        standing !== "unreported" && (
+      {standing === "direct" && agent.availability
+        ? !overLead && <AvailabilityRows availability={agent.availability} />
+        : standing !== "unreported" && (
+            <div className="flex flex-col">
+              <KeyValueRow label={t("availability.who")}>
+                {t(
+                  standing === "via_lead"
+                    ? "availability.standing_via_lead"
+                    : standing === "nobody"
+                      ? "availability.no_one"
+                      : "availability.standing_not_direct",
+                  names,
+                )}
+              </KeyValueRow>
+            </div>
+          )}
+      {overLead && standing !== "unreported" && (
+        <Stack gap={4}>
+          <Hint>{t("availability.total_title", names)}</Hint>
           <div className="flex flex-col">
-            <KeyValueRow label={t("availability.who")}>
-              {t(
-                standing === "via_lead"
-                  ? "availability.standing_via_lead"
-                  : standing === "nobody"
-                    ? "availability.no_one"
-                    : "availability.standing_not_direct",
-                names,
-              )}
+            <KeyValueRow label={t("availability.total")}>
+              {total.everyone
+                ? t("availability.everyone")
+                : t("availability.total_named", {
+                    count: total.principals.length,
+                  })}
             </KeyValueRow>
+            {ways.map((way) => (
+              <KeyValueRow
+                key={way.via ?? ""}
+                label={
+                  way.via === null
+                    ? t("availability.way_direct")
+                    : t("availability.way_lead", { lead: way.via })
+                }
+              >
+                <WayValue availability={way.availability} />
+              </KeyValueRow>
+            ))}
           </div>
-        )
+        </Stack>
       )}
       {standing === "unreported" && <Hint>{t("availability.unreported")}</Hint>}
       {standing === "via_lead" && (

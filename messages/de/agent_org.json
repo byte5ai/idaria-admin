@@ -241,7 +241,12 @@
     "nobody_lead_hint": "Niemand kann {name} nutzen. Damit erreicht über {name} auch niemand sein Team: {members}.",
     "team_hint": "Wer {name} nutzen darf, erreicht darüber auch sein Team: {members}.",
     "unreported": "Diese Instanz meldet keine Verfügbarkeit.",
-    "edit": "Verfügbarkeit bearbeiten"
+    "edit": "Verfügbarkeit bearbeiten",
+    "total_title": "Wer {name} insgesamt erreicht",
+    "total": "Insgesamt",
+    "total_named": "{count, plural, =0 {niemand} one {# Person oder Rolle} other {# Personen oder Rollen}}",
+    "way_direct": "direkt",
+    "way_lead": "über {lead}"
   },
   "peer": {
     "title": "Was bedeutet die Linie von {from} zu {to}?",

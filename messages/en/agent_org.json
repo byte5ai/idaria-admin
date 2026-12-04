@@ -241,7 +241,12 @@
     "nobody_lead_hint": "Nobody can use {name}. So nobody reaches its team through {name} either: {members}.",
     "team_hint": "Whoever may use {name} also reaches its team that way: {members}.",
     "unreported": "This instance reports no availability.",
-    "edit": "Edit availability"
+    "edit": "Edit availability",
+    "total_title": "Who reaches {name} in total",
+    "total": "In total",
+    "total_named": "{count, plural, =0 {nobody} one {# person or role} other {# people or roles}}",
+    "way_direct": "directly",
+    "way_lead": "through {lead}"
   },
   "peer": {
     "title": "What does the line from {from} to {to} mean?",
