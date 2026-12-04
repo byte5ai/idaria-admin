@@ -181,6 +181,8 @@ function Relations({
   onChange: (plan: WorkforcePlan) => void;
 }) {
   const t = useTranslations("agent_workforce");
+  // What a team means is said once, in the words of the canvas.
+  const tOrg = useTranslations("agent_org");
   if (plan.teams.length === 0 && plan.consultations.length === 0) return null;
   return (
     <Stack gap={8}>
@@ -199,7 +201,7 @@ function Relations({
             })}
             {teamConsultation && (
               <span className="mt-4 block text-12 text-meta">
-                {t("preview.team_meaning", {
+                {tOrg("team.meaning", {
                   lead: names.agent(team.lead),
                   members: team.members.map(names.agent).join(", "),
                 })}

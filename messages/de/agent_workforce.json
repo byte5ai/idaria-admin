@@ -61,7 +61,6 @@
     "warnings_title": "Hinweise",
     "open_points_title": "Offen geblieben",
     "disclosure_label": "Was {to} weitergeben darf",
-    "team_meaning": "{lead} darf {members} fragen, und wer gefragt wird, antwortet mit seinen eigenen Zugriffen. Wer {lead} nutzen darf, bekommt darüber auch diese Antworten, selbst wenn er die Mitglieder nicht direkt ansprechen darf. {lead} selbst erhält keinen Zugriff auf deren Systeme.",
     "relations_hint_team": "Ein Team gibt kein Weisungsrecht. Jeder Agent antwortet als er selbst. Die Leitung fragt ihre Mitglieder ohne weitere Freigabe; Mitglieder müssen dafür niemandem direkt verfügbar sein. Mach die Leitung verfügbar, wenn Menschen das Team erreichen sollen."
   },
   "step": {
