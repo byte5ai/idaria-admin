@@ -21,28 +21,54 @@ export type TeamRelation = {
 const isSlug = (value: unknown): value is string =>
   typeof value === "string" && value !== "";
 
+type ReportedTeam = { lead?: unknown; leads?: unknown; members?: unknown };
+
+const reportedTeam = (agent: OperatorAgentDto): ReportedTeam | null => {
+  const team = (agent as { team?: unknown }).team;
+  return typeof team === "object" && team !== null ? team : null;
+};
+
+/**
+ * Whether the kernel lets an agent have several leads: it then reports
+ * `team.leads`. An older one knows `team.lead` only and refuses a second.
+ */
+export function supportsManyLeads(
+  agents: readonly OperatorAgentDto[],
+): boolean {
+  return agents.some((agent) => Array.isArray(reportedTeam(agent)?.leads));
+}
+
+/** The leads an agent reports for itself, the first one first. */
+function reportedLeads(team: ReportedTeam): string[] {
+  if (Array.isArray(team.leads)) return team.leads.filter(isSlug);
+  return isSlug(team.lead) ? [team.lead] : [];
+}
+
 /**
  * The team relations the agents list reports: every agent carries
- * `team: { lead, members }` in slugs. Read defensively, a kernel that
- * predates teams does not send the field and the canvas draws no team. A
- * pair named from both ends counts once.
+ * `team: { lead, leads, members }` in slugs. Read defensively: a kernel that
+ * predates teams sends no field and the canvas draws no team, one that
+ * predates several leads sends `lead` only. A pair named from both ends
+ * counts once. What an agent says about its own leads comes first, so its
+ * first lead stays its first here: that is the one it stands under.
  */
 export function teamsOfAgents(
   agents: readonly OperatorAgentDto[],
 ): TeamRelation[] {
-  const pairs = agents.flatMap((agent) => {
-    const team = (agent as { team?: unknown }).team;
-    if (typeof team !== "object" || team === null) return [];
-    const { lead, members } = team as { lead?: unknown; members?: unknown };
-    return [
-      ...(isSlug(lead) ? [{ lead, member: agent.slug }] : []),
-      ...(Array.isArray(members) ? members : [])
-        .filter(isSlug)
-        .map((member) => ({ lead: agent.slug, member })),
-    ];
+  const fromMembers = agents.flatMap((agent) => {
+    const team = reportedTeam(agent);
+    return team === null
+      ? []
+      : reportedLeads(team).map((lead) => ({ lead, member: agent.slug }));
+  });
+  const fromLeads = agents.flatMap((agent) => {
+    const members = reportedTeam(agent)?.members;
+    return (Array.isArray(members) ? members : [])
+      .filter(isSlug)
+      .map((member) => ({ lead: agent.slug, member }));
   });
   const seen = new Set<string>();
-  return pairs.filter(({ lead, member }) => {
+  return [...fromMembers, ...fromLeads].filter(({ lead, member }) => {
     const key = `${lead}\n${member}`;
     if (lead === member || seen.has(key)) return false;
     seen.add(key);
@@ -193,25 +219,41 @@ export function parseTeamErrorCode(err: unknown): TeamErrorCode | null {
 /** Why two agents cannot be lead and member; `null` = they can. */
 export type TeamRefusal = "self" | "facilitator" | "cycle" | "same";
 
-/** The lead of `slug`, when it has one. */
+/** Every lead of `slug`, the one it stands under first. */
+export function leadsOf(
+  slug: string,
+  teams: readonly TeamRelation[],
+): string[] {
+  return teams.filter((team) => team.member === slug).map((team) => team.lead);
+}
+
+/** The lead `slug` stands under in the chart, when it has one. */
 export function leadOf(
   slug: string,
   teams: readonly TeamRelation[],
 ): string | null {
-  return teams.find((team) => team.member === slug)?.lead ?? null;
+  return leadsOf(slug, teams)[0] ?? null;
 }
 
-/** Every lead above `slug`, nearest first. */
+/** The agents `slug` leads. */
+export function membersOf(
+  slug: string,
+  teams: readonly TeamRelation[],
+): string[] {
+  return teams.filter((team) => team.lead === slug).map((team) => team.member);
+}
+
+/** Every agent above `slug`, over all of its leads. */
 function leadsAbove(slug: string, teams: readonly TeamRelation[]): string[] {
-  const chain: string[] = [];
-  for (
-    let at = leadOf(slug, teams);
-    at !== null && !chain.includes(at);
-    at = leadOf(at, teams)
-  ) {
-    chain.push(at);
+  const above: string[] = [];
+  const open = [...leadsOf(slug, teams)];
+  while (open.length > 0) {
+    const at = open.shift() as string;
+    if (above.includes(at)) continue;
+    above.push(at);
+    open.push(...leadsOf(at, teams));
   }
-  return chain;
+  return above;
 }
 
 /**
@@ -228,6 +270,6 @@ export function teamRefusal(
   if (isFacilitatorAgent(lead) || isFacilitatorAgent(member)) {
     return "facilitator";
   }
-  if (leadOf(member.slug, teams) === lead.slug) return "same";
+  if (leadsOf(member.slug, teams).includes(lead.slug)) return "same";
   return leadsAbove(lead.slug, teams).includes(member.slug) ? "cycle" : null;
 }

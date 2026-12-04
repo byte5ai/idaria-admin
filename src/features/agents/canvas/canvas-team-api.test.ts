@@ -5,11 +5,15 @@ import { ApiError } from "@/lib/core/api";
 
 import {
   leadOf,
+  leadsOf,
+  membersOf,
   parseTeamErrorCode,
+  supportsManyLeads,
   teamAsking,
   type TeamConsultationDto,
   teamRefusal,
   type TeamRelation,
+  teamsOfAgents,
 } from "./canvas-team-api";
 
 const agent = (slug: string, patch: Record<string, unknown> = {}) =>
@@ -165,5 +169,68 @@ describe("teamAsking", () => {
         false,
       ),
     ).toBe("unknown");
+  });
+});
+
+describe("several leads", () => {
+  const MANY: TeamRelation[] = [
+    { lead: "top", member: "mid" },
+    { lead: "side", member: "mid" },
+    { lead: "mid", member: "leaf" },
+  ];
+
+  it("names every lead, the one the agent stands under first", () => {
+    expect(leadsOf("mid", MANY)).toEqual(["top", "side"]);
+    expect(leadOf("mid", MANY)).toBe("top");
+    expect(leadsOf("top", MANY)).toEqual([]);
+    expect(membersOf("mid", MANY)).toEqual(["leaf"]);
+  });
+
+  it("lets an agent take a further lead and refuses the one it has", () => {
+    expect(teamRefusal(agent("other"), agent("mid"), MANY)).toBeNull();
+    expect(teamRefusal(agent("side"), agent("mid"), MANY)).toBe("same");
+  });
+
+  it("refuses a circle over any of the leads", () => {
+    expect(teamRefusal(agent("leaf"), agent("side"), MANY)).toBe("cycle");
+    expect(teamRefusal(agent("mid"), agent("side"), MANY)).toBe("cycle");
+  });
+});
+
+describe("teamsOfAgents", () => {
+  it("reads every lead a newer kernel reports, the first one first", () => {
+    const agents = [
+      agent("side", { team: { lead: null, leads: [], members: ["mid"] } }),
+      agent("top", { team: { lead: null, leads: [], members: ["mid"] } }),
+      agent("mid", {
+        team: { lead: "top", leads: ["top", "side"], members: [] },
+      }),
+    ];
+    expect(teamsOfAgents(agents)).toEqual([
+      { lead: "top", member: "mid" },
+      { lead: "side", member: "mid" },
+    ]);
+    expect(supportsManyLeads(agents)).toBe(true);
+  });
+
+  it("reads the one lead of an older kernel", () => {
+    const agents = [
+      agent("top", { team: { lead: null, members: ["mid"] } }),
+      agent("mid", { team: { lead: "top", members: [] } }),
+    ];
+    expect(teamsOfAgents(agents)).toEqual([{ lead: "top", member: "mid" }]);
+    expect(supportsManyLeads(agents)).toBe(false);
+  });
+
+  it("draws no team where the kernel reports none", () => {
+    expect(teamsOfAgents([agent("top"), agent("mid")])).toEqual([]);
+    expect(supportsManyLeads([agent("top")])).toBe(false);
+  });
+
+  it("drops an agent named as its own lead and broken entries", () => {
+    const agents = [
+      agent("top", { team: { leads: ["top", 7, ""], members: [null, "mid"] } }),
+    ];
+    expect(teamsOfAgents(agents)).toEqual([{ lead: "top", member: "mid" }]);
   });
 });
