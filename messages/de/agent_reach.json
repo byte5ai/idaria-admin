@@ -14,7 +14,7 @@
     "default_yes": "Zum Standard machen",
     "acknowledge": "Mir ist klar, dass dieser Agent damit alle angebundenen Systeme erreicht.",
     "systems": "Betroffen: {systems}",
-    "several_title": "Diese Änderung für {agent} öffnet mehreres",
+    "several_title": "Diese Änderung öffnet mehreres",
     "several_body": "Der Kernel nennt {count} Dinge, die diese eine Änderung bewirkt. Eine Bestätigung gilt für alle; lies jedes davon.",
     "several_yes": "Alles bestätigen",
     "several_acknowledge": "Ich habe alle {count} Punkte gelesen und will, dass sie gelten.",

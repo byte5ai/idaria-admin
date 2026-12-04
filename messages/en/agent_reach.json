@@ -14,7 +14,7 @@
     "default_yes": "Make it the default",
     "acknowledge": "I understand that this agent then reaches every connected system.",
     "systems": "Affected: {systems}",
-    "several_title": "This change for {agent} opens several things",
+    "several_title": "This change opens several things",
     "several_body": "The kernel names {count} things this one change does. One confirmation covers them all; read each of them.",
     "several_yes": "Confirm all",
     "several_acknowledge": "I have read all {count} points and want them to apply.",

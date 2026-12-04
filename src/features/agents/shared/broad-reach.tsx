@@ -127,8 +127,10 @@ export function useBroadReachConfirm(
         ? "default"
         : "grant";
   const valuesOf = (check: BroadReachCheck) => ({
-    // A caller without the agent's name hands in its slug.
-    agent: pending ? nameOf(pending.agentName) : "",
+    // The agent this check is about. A write can concern several agents
+    // (a grant to a plugin many hold); a check without a slug is about the
+    // agent the caller named, which may itself be a slug.
+    agent: nameOf(check.slug || (pending?.agentName ?? "")),
     count: check.connectedSystems,
     leads: check.leads.map(nameOf).join(", "),
     members: check.exposed.map((entry) => nameOf(entry.member)).join(", "),
@@ -145,7 +147,7 @@ export function useBroadReachConfirm(
       width={520}
       title={
         several
-          ? t("confirm.several_title", { agent: firstValues?.agent ?? "" })
+          ? t("confirm.several_title")
           : first
             ? t(`confirm.${kindOf(first)}_title`, firstValues)
             : ""
