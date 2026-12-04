@@ -31,7 +31,6 @@ import {
 import {
   AGENT_IN,
   AGENT_OUT,
-  type AgentAccess,
   type AgentData,
   CHANNEL_HEAD,
   type ChannelData,
@@ -503,35 +502,6 @@ function SystemNodeView({ id, data, selected }: NodeProps<SystemNode>) {
         className={HIDDEN_HANDLE}
       />
     </>
-  );
-}
-
-/**
- * Who may use the agent, in one line: everyone or named people, and in
- * which channels. „Nobody“ is a warning: such an agent answers no one.
- */
-export function AccessLine({ access }: { access: AgentAccess }) {
-  const t = useTranslations("agent_org");
-  if (access.who === null) return null;
-  if (access.who === "nobody") {
-    return (
-      <Status tone="warn" size={12}>
-        {t("access.nobody")}
-      </Status>
-    );
-  }
-  const who =
-    access.who === "everyone"
-      ? t("access.everyone")
-      : t("access.named", { count: access.named });
-  const where =
-    access.channels === null
-      ? t("access.all_channels")
-      : access.channels.map(channelTypeLabel).join(", ");
-  return (
-    <span className="overflow-hidden text-11 text-ellipsis whitespace-nowrap text-meta">
-      {t("access.line", { who, where })}
-    </span>
   );
 }
 

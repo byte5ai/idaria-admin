@@ -15,7 +15,7 @@ import {
 export const CARD_WIDTH = 260;
 /** An agent in the org chart is a person's card: picture, name, role. */
 export const ORG_AGENT_WIDTH = 320;
-export const ORG_AGENT_HEIGHT = 144;
+export const ORG_AGENT_HEIGHT = 116;
 export const ENTRY_HEIGHT = 72;
 /** Between two cards under one lead, and between two trees. */
 export const SIBLING_GAP = 40;

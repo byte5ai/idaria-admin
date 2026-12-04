@@ -6,11 +6,7 @@
     "externals": "Third-party systems"
   },
   "access": {
-    "line": "{who} · {where}",
-    "everyone": "everyone",
-    "named": "{count, plural, one {# person or role} other {# people or roles}}",
-    "all_channels": "all channels",
-    "nobody": "nobody may use it"
+    "all_channels": "all channels"
   },
   "entry": {
     "trigger": "{count, plural, one {Trigger} other {# triggers}}",
@@ -200,6 +196,40 @@
     "line_lead_not_active": "{lead} is disabled and asks no one. Once {lead} is active again, the team also covers consultation.",
     "line_member_not_active": "{members} is disabled and is not asked. Once {members} is active again, the team also covers consultation.",
     "line_archetype": "A facilitator neither asks nor is asked, not through a grant of its own either. The team only shows in the org chart here and takes its members along into channels.",
-    "asking_members": "Consultation of the members"
+    "asking_members": "Consultation of the members",
+    "access_title": "Who reaches {member} this way",
+    "access_body": "Whoever may use {lead} also gets answers from {members} through {lead}. Today these are:",
+    "access_nobody": "Nobody may use {lead} today. So nobody reaches {members} through the team yet; that changes as soon as {lead} becomes available.",
+    "access_broad": {
+      "everyone_all_channels_title": "Everyone may use {lead}, in all channels",
+      "everyone_all_channels": "With this assignment every person in every channel also reaches {members} through {lead}. Check whether that is intended, or narrow {lead}'s availability first.",
+      "everyone_title": "Everyone may use {lead}",
+      "everyone": "With this assignment every person also reaches {members} through {lead}. Check whether that is intended, or name the people and roles that may use {lead} first.",
+      "all_channels_title": "{lead} is available in all channels",
+      "all_channels": "With this assignment {members} is reached through {lead} in every channel, including ones added later. Check whether that is intended."
+    }
+  },
+  "person": {
+    "label": "{name}, {place}"
+  },
+  "availability": {
+    "title": "Availability",
+    "who": "For whom",
+    "channels": "Channels",
+    "everyone": "everyone",
+    "no_one": "nobody",
+    "all_channels": "all channels",
+    "no_channel": "none",
+    "standing_via_lead": "not available directly · reached through {lead}",
+    "standing_not_direct": "not available directly",
+    "via_lead_hint": "Whoever may use {lead} also reaches {name} that way. {name} answers with its own access.",
+    "also_via_lead": "Whoever may use {lead} also reaches {name} through the team.",
+    "lead_unused_hint": "{name} belongs to {lead}'s team, but nobody may use {lead} itself. So nobody reaches {name} through the team yet.",
+    "lead_cannot_ask_hint": "{name} belongs to {lead}'s team but is not reached that way. Consultation by {lead}: {reason}.",
+    "nobody_hint": "Nobody can use this agent: it is available to no one and belongs to no team.",
+    "nobody_lead_hint": "Nobody can use {name}. So nobody reaches its team through {name} either: {members}.",
+    "team_hint": "Whoever may use {name} also reaches its team that way: {members}.",
+    "unreported": "This instance reports no availability.",
+    "edit": "Edit availability"
   }
 }

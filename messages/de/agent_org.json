@@ -6,11 +6,7 @@
     "externals": "Drittsysteme"
   },
   "access": {
-    "line": "{who} · {where}",
-    "everyone": "alle",
-    "named": "{count, plural, one {# Person oder Rolle} other {# Personen oder Rollen}}",
-    "all_channels": "alle Kanäle",
-    "nobody": "niemand darf ihn nutzen"
+    "all_channels": "alle Kanäle"
   },
   "entry": {
     "trigger": "{count, plural, one {Trigger} other {# Trigger}}",
@@ -200,6 +196,40 @@
     "line_lead_not_active": "{lead} ist deaktiviert und fragt niemanden. Sobald {lead} wieder aktiv ist, gilt das Team auch für Rückfragen.",
     "line_member_not_active": "{members} ist deaktiviert und wird nicht gefragt. Sobald {members} wieder aktiv ist, gilt das Team auch für Rückfragen.",
     "line_archetype": "Ein Facilitator fragt nicht und wird nicht gefragt, auch nicht über eine eigene Freigabe. Das Team wirkt hier nur im Organigramm und bei der Mit-Einladung in Kanäle.",
-    "asking_members": "Rückfragen an die Mitglieder"
+    "asking_members": "Rückfragen an die Mitglieder",
+    "access_title": "Wer dadurch {member} erreicht",
+    "access_body": "Wer {lead} nutzen darf, bekommt über {lead} auch Antworten von {members}. Das sind heute:",
+    "access_nobody": "Niemand darf {lead} heute nutzen. Über das Team erreicht {members} also noch niemand; das ändert sich, sobald {lead} verfügbar wird.",
+    "access_broad": {
+      "everyone_all_channels_title": "Alle dürfen {lead} nutzen, in allen Kanälen",
+      "everyone_all_channels": "Mit der Zuordnung erreicht jede Person in jedem Kanal über {lead} auch {members}. Prüf, ob das gewollt ist, oder grenz zuerst die Verfügbarkeit von {lead} ein.",
+      "everyone_title": "Alle dürfen {lead} nutzen",
+      "everyone": "Mit der Zuordnung erreicht jede Person über {lead} auch {members}. Prüf, ob das gewollt ist, oder nenn zuerst die Personen und Rollen, die {lead} nutzen dürfen.",
+      "all_channels_title": "{lead} ist in allen Kanälen verfügbar",
+      "all_channels": "Mit der Zuordnung ist {members} über {lead} in jedem Kanal erreichbar, auch in solchen, die später dazukommen. Prüf, ob das gewollt ist."
+    }
+  },
+  "person": {
+    "label": "{name}, {place}"
+  },
+  "availability": {
+    "title": "Verfügbarkeit",
+    "who": "Für wen",
+    "channels": "Kanäle",
+    "everyone": "alle",
+    "no_one": "niemand",
+    "all_channels": "alle Kanäle",
+    "no_channel": "keiner",
+    "standing_via_lead": "nicht direkt verfügbar · über {lead} erreichbar",
+    "standing_not_direct": "nicht direkt verfügbar",
+    "via_lead_hint": "Wer {lead} nutzen darf, erreicht darüber auch {name}. {name} antwortet mit seinen eigenen Zugriffen.",
+    "also_via_lead": "Wer {lead} nutzen darf, erreicht {name} außerdem über das Team.",
+    "lead_unused_hint": "{name} gehört zum Team von {lead}, aber {lead} darf selbst niemand nutzen. Über das Team erreicht {name} deshalb noch niemand.",
+    "lead_cannot_ask_hint": "{name} gehört zum Team von {lead}, ist darüber aber nicht erreichbar. Rückfragen von {lead}: {reason}.",
+    "nobody_hint": "Niemand kann diesen Agenten nutzen: Er ist für niemanden verfügbar und gehört zu keinem Team.",
+    "nobody_lead_hint": "Niemand kann {name} nutzen. Damit erreicht über {name} auch niemand sein Team: {members}.",
+    "team_hint": "Wer {name} nutzen darf, erreicht darüber auch sein Team: {members}.",
+    "unreported": "Diese Instanz meldet keine Verfügbarkeit.",
+    "edit": "Verfügbarkeit bearbeiten"
   }
 }
