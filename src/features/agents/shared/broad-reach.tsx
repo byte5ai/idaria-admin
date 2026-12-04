@@ -7,6 +7,7 @@ import { ConfirmDialog, Hint, Stack } from "@/components/ui";
 import { listAgentPluginCatalog, listOperatorAgents } from "@/lib/core/agents";
 
 import {
+  type BroadReachCheck,
   type BroadReachRefusal,
   broadReachRefusalOf,
   grantLabel,
@@ -57,7 +58,10 @@ export type BroadReachGuard = <T>(
  *
  * The same confirmation covers a team (ADR 0384 in the core): where everyone
  * may use a lead, everyone gets what its members deliver with their own
- * rights. The dialog then names the members and the systems.
+ * rights. The dialog then names the members and the systems. A write can
+ * meet several checks at once (a grant that gives an agent every system and
+ * reaches everyone through its lead): the kernel lists them all, and the
+ * dialog shows each one before the one confirmation that passes them.
  *
  * `guard(agentName, write)` runs `write(false)`. On the refusal it asks and
  * resolves with `write(true)`, or with `undefined` when the operator
@@ -85,9 +89,10 @@ export function useBroadReachConfirm(
     if (first.ok) return first.value;
     const refusal = broadReachRefusalOf(first.cause);
     if (!refusal) throw first.cause;
-    // A team refusal names agents by slug and grants by id: read their
-    // names before asking, so the question is in the operator's words.
-    const labels = isTeamReach(refusal) ? await readLabels() : NO_LABELS;
+    // The kernel names agents by slug and grants by id, and a caller may
+    // know only the slug: read the names before asking, so the question is
+    // in the operator's words.
+    const labels = await readLabels();
     const confirmed = await new Promise<boolean>((resolve) => {
       const next = {
         refusal,
@@ -108,25 +113,29 @@ export function useBroadReachConfirm(
     current?.answer(confirmed);
   };
 
-  const refusal = pending?.refusal;
   const labels = pending?.labels ?? NO_LABELS;
   const nameOf = (slug: string): string =>
     knownName?.(slug) ?? labels.agents.get(slug) ?? slug;
-  const team = refusal !== undefined && isTeamReach(refusal);
-  const kind = team
-    ? (refusal?.change ?? "grant")
-    : refusal?.change === "default_agent"
-      ? "default"
-      : "grant";
-  const values = {
+  // One confirmation passes every check of the write, so every check the
+  // kernel names is shown before the operator can confirm.
+  const checks = pending?.refusal.checks ?? [];
+  const several = checks.length > 1;
+  const kindOf = (check: BroadReachCheck): string =>
+    isTeamReach(check)
+      ? check.change
+      : check.change === "default_agent"
+        ? "default"
+        : "grant";
+  const valuesOf = (check: BroadReachCheck) => ({
     // A caller without the agent's name hands in its slug.
     agent: pending ? nameOf(pending.agentName) : "",
-    count: refusal?.connectedSystems ?? 0,
-    leads: (refusal?.leads ?? []).map(nameOf).join(", "),
-    members: (refusal?.exposed ?? [])
-      .map((entry) => nameOf(entry.member))
-      .join(", "),
-  };
+    count: check.connectedSystems,
+    leads: check.leads.map(nameOf).join(", "),
+    members: check.exposed.map((entry) => nameOf(entry.member)).join(", "),
+  });
+  const first = checks[0];
+  const firstValues = first ? valuesOf(first) : undefined;
+  const firstTeam = first !== undefined && isTeamReach(first);
 
   const dialog = (
     <ConfirmDialog
@@ -134,47 +143,80 @@ export function useBroadReachConfirm(
       level={2}
       tone="warn"
       width={520}
-      title={t(`confirm.${kind}_title`, values)}
-      confirmLabel={t(team ? "confirm.team_yes" : `confirm.${kind}_yes`)}
+      title={
+        several
+          ? t("confirm.several_title", { agent: firstValues?.agent ?? "" })
+          : first
+            ? t(`confirm.${kindOf(first)}_title`, firstValues)
+            : ""
+      }
+      confirmLabel={
+        several
+          ? t("confirm.several_yes")
+          : first
+            ? t(firstTeam ? "confirm.team_yes" : `confirm.${kindOf(first)}_yes`)
+            : ""
+      }
       confirmVariant="primary"
-      acknowledgeLabel={t(
-        team ? "confirm.team_acknowledge" : "confirm.acknowledge",
-        values,
-      )}
+      acknowledgeLabel={
+        several
+          ? t("confirm.several_acknowledge", { count: checks.length })
+          : t(
+              firstTeam ? "confirm.team_acknowledge" : "confirm.acknowledge",
+              firstValues,
+            )
+      }
       onConfirm={() => settle(true)}
       onCancel={() => settle(false)}
       onClose={() => settle(false)}
     >
-      <Stack gap={8}>
-        <span className="text-14 leading-[1.5] text-text">
-          {t(`confirm.${kind}_body`, values)}
-        </span>
-        {team && refusal && (
-          // What exactly everyone would reach, member by member.
-          <ul className="m-0 flex list-none flex-col gap-4 p-0">
-            {refusal.exposed.map((entry) => (
-              <li key={entry.member} className="text-13 text-text">
-                {t("confirm.team_exposed", {
-                  member: nameOf(entry.member),
-                  what: (entry.systems.length > 0
-                    ? entry.systems
-                    : entry.grants.map((grant) =>
-                        grantLabel(grant, labels.plugins),
-                      )
-                  ).join(", "),
-                })}
-              </li>
-            ))}
-          </ul>
+      <Stack gap={16}>
+        {several && (
+          <span className="text-14 leading-[1.5] text-text">
+            {t("confirm.several_body", { count: checks.length })}
+          </span>
         )}
-        {team && <Hint>{t("confirm.team_hint", values)}</Hint>}
-        {!team && pending && pending.refusal.systems.length > 0 && (
-          <Hint>
-            {t("confirm.systems", {
-              systems: pending.refusal.systems.join(", "),
-            })}
-          </Hint>
-        )}
+        {checks.map((check, index) => {
+          const kind = kindOf(check);
+          const values = valuesOf(check);
+          const team = isTeamReach(check);
+          return (
+            <Stack key={`${check.change}:${String(index)}`} gap={8}>
+              {several && (
+                <span className="text-14 font-medium text-ink">
+                  {t(`confirm.${kind}_title`, values)}
+                </span>
+              )}
+              <span className="text-14 leading-[1.5] text-text">
+                {t(`confirm.${kind}_body`, values)}
+              </span>
+              {team && (
+                // What exactly everyone would reach, member by member.
+                <ul className="m-0 flex list-none flex-col gap-4 p-0">
+                  {check.exposed.map((entry) => (
+                    <li key={entry.member} className="text-13 text-text">
+                      {t("confirm.team_exposed", {
+                        member: nameOf(entry.member),
+                        what: (entry.systems.length > 0
+                          ? entry.systems
+                          : entry.grants.map((grant) =>
+                              grantLabel(grant, labels.plugins),
+                            )
+                        ).join(", "),
+                      })}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {team && <Hint>{t("confirm.team_hint", values)}</Hint>}
+              {!team && check.systems.length > 0 && (
+                <Hint>
+                  {t("confirm.systems", { systems: check.systems.join(", ") })}
+                </Hint>
+              )}
+            </Stack>
+          );
+        })}
       </Stack>
     </ConfirmDialog>
   );
