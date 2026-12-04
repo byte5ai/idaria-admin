@@ -127,6 +127,7 @@ function PersonNodeView({ id, data, selected }: NodeProps<AgentNode>) {
         }
         selected={selected || focus === data.slug}
         dimmed={!data.enabled}
+        variant={draft ? "draft" : "agent"}
         state={
           draft ? (
             <Status tone={draft === "new" ? "ok" : "neutral"} size={12}>
