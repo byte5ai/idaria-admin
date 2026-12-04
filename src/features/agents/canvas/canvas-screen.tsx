@@ -993,6 +993,7 @@ function CanvasBoard() {
                 consultations: consultations.data?.grants ?? [],
                 teams: teamList,
                 identities: identityMap ?? NO_IDENTITIES,
+                catalog: catalog.data?.items ?? [],
               }}
               actions={{
                 busy,

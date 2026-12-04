@@ -35,11 +35,8 @@ import { ConnectSystemModal } from "../connect-system/connect-system-modal";
 import { useBroadReachConfirm } from "../shared/broad-reach";
 import { useErrorText } from "../shared/use-error-text";
 import { countOverrides, PluginConfigModal } from "./plugin-config-modal";
-import {
-  dependencyNeedsAction,
-  pluginDependencies,
-  type PluginDependency,
-} from "./plugin-dependency";
+import { pluginDependencies, type PluginDependency } from "./plugin-dependency";
+import { PluginDependencyLines } from "./plugin-dependency-lines";
 
 type Selected = { enabled: boolean; config: Record<string, unknown> };
 type Ordered = { id: string; depth: 0 | 1 };
@@ -115,51 +112,6 @@ function groupByDependency(
     { id: root, depth: 0 as const },
     ...(children.get(root) ?? []).map((id) => ({ id, depth: 1 as const })),
   ]);
-}
-
-/**
- * What a plugin depends on, said for the instance: the kernel resolves the
- * parent's service for every installed plugin, so a parent that is installed
- * and connected is a fact, not a warning, whether the agent holds it or not.
- */
-function Dependencies({
-  dependencies,
-  disabled,
-  onConnect,
-}: {
-  dependencies: readonly PluginDependency[];
-  disabled: boolean;
-  onConnect: (id: string) => void;
-}) {
-  const t = useTranslations("agents");
-  return (
-    <>
-      {dependencies.map((dependency) =>
-        dependencyNeedsAction(dependency) ? (
-          <span
-            key={dependency.id}
-            className="flex flex-wrap items-center gap-x-6 text-status-warning"
-          >
-            {t(`plugin.dependency.${dependency.stage}`, {
-              parent: dependency.name,
-            })}
-            <TextLink
-              onClick={() => onConnect(dependency.id)}
-              disabled={disabled}
-            >
-              {t("plugin.dependency.connect")}
-            </TextLink>
-          </span>
-        ) : (
-          <span key={dependency.id} title={t("plugin.dependency.tooltip")}>
-            {t(`plugin.dependency.${dependency.stage}`, {
-              parent: dependency.name,
-            })}
-          </span>
-        ),
-      )}
-    </>
-  );
 }
 
 function PluginRow({
@@ -262,7 +214,7 @@ function PluginRow({
             {t("overview.network_label")} {entry.network_outbound.join(", ")}
           </span>
         )}
-        <Dependencies
+        <PluginDependencyLines
           dependencies={dependencies}
           disabled={disabled}
           onConnect={onConnect}
