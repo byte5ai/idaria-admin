@@ -7,6 +7,8 @@ import {
   initialRuns,
   newAgentSlugs,
   personaAxes,
+  proposalText,
+  withConfirmedChange,
   withoutAgent,
   withoutCapability,
   withRunState,
@@ -106,5 +108,45 @@ describe("workforce step runs", () => {
   it("maps a kernel path to the path the api layer takes", () => {
     expect(stepPath("/api/v1/operator/agents")).toBe("/v1/operator/agents");
     expect(stepPath("/v1/operator/agents")).toBe("/v1/operator/agents");
+  });
+});
+
+describe("overwriting an existing identity", () => {
+  const plan = {
+    version: 1,
+    summary: "",
+    agents: [
+      {
+        slug: "hr",
+        name: "HR",
+        capabilities: [],
+        available_to_everyone: false,
+      },
+    ],
+    teams: [],
+    consultations: [],
+    open_points: [],
+  } as WorkforcePlan;
+
+  it("confirms and withdraws one field at a time", () => {
+    const one = withConfirmedChange(plan, "hr", "persona", true);
+    const two = withConfirmedChange(one, "hr", "instructions", true);
+    expect(two.agents[0]?.confirmed_changes).toEqual([
+      "persona",
+      "instructions",
+    ]);
+    expect(
+      withConfirmedChange(two, "hr", "persona", false).agents[0]
+        ?.confirmed_changes,
+    ).toEqual(["instructions"]);
+    expect(plan.agents[0]?.confirmed_changes).toBeUndefined();
+  });
+
+  it("writes a persona as readable text", () => {
+    expect(
+      proposalText({ axes: { warmth: 80 }, custom_notes: "freundlich" }),
+    ).toBe("warmth 80 · freundlich");
+    expect(proposalText("Alt")).toBe("Alt");
+    expect(proposalText(null)).toBe("");
   });
 });

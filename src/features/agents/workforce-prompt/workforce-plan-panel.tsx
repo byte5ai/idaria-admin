@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   AgentDot,
   Button,
+  Checkbox,
   ErrorBlock,
   Field,
   Hint,
@@ -30,6 +31,7 @@ import { WorkforceAgentCard } from "./workforce-agent-card";
 import {
   WORKFORCE_DISCLOSURES,
   type WorkforcePlan,
+  type WorkforceProposal,
   type WorkforceStep,
 } from "./workforce-plan-api";
 import {
@@ -37,8 +39,10 @@ import {
   hasBlockingIssue,
   type PlanSystem,
   planSystems,
+  proposalText,
   type StepRun,
   updateAgent,
+  withConfirmedChange,
   withDisclosure,
   withoutAgent,
   withoutCapability,
@@ -232,6 +236,63 @@ function Relations({
         ))}
       </ul>
       <Hint>{t("preview.relations_hint")}</Hint>
+    </Stack>
+  );
+}
+
+/**
+ * What the plan would replace on an agent that exists, old beside new. No
+ * field is ticked until the operator ticks it, and only ticked fields are
+ * written.
+ */
+function Proposals({
+  proposals,
+  disabled,
+  onConfirm,
+}: {
+  proposals: readonly WorkforceProposal[];
+  disabled: boolean;
+  onConfirm: (field: string, confirmed: boolean) => void;
+}) {
+  const t = useTranslations("agent_workforce");
+  if (proposals.length === 0) return null;
+  return (
+    <Stack gap={8}>
+      <span className="text-13 font-medium text-ink">
+        {t("proposals.title")}
+      </span>
+      <Hint>{t("proposals.hint")}</Hint>
+      <ul className="m-0 flex list-none flex-col p-0">
+        {proposals.map((proposal) => (
+          <li
+            key={proposal.field}
+            className="flex flex-col gap-6 border-b border-line py-8"
+          >
+            <Checkbox
+              checked={proposal.confirmed}
+              disabled={disabled}
+              onChange={(event) =>
+                onConfirm(proposal.field, event.target.checked)
+              }
+              label={t("proposals.overwrite", {
+                field: t.has(`field.${proposal.field}`)
+                  ? t(`field.${proposal.field}`)
+                  : proposal.field,
+              })}
+            />
+            {(["before", "after"] as const).map((side) => (
+              <div key={side} className="flex flex-col gap-2">
+                <span className="text-12 text-meta">
+                  {t(`proposals.${side}`)}
+                </span>
+                <span className="line-clamp-4 text-13 whitespace-pre-wrap text-text">
+                  {proposalText(proposal[side]) || t("proposals.empty")}
+                </span>
+              </div>
+            ))}
+          </li>
+        ))}
+      </ul>
     </Stack>
   );
 }
@@ -454,6 +515,15 @@ export function WorkforcePlanPanel({
                     state.drafts?.get(agent.slug) === "new",
                   ),
                 )
+              }
+            />
+            <Proposals
+              proposals={(result.proposals ?? []).filter(
+                (proposal) => proposal.agent === agent.slug,
+              )}
+              disabled={locked}
+              onConfirm={(field, confirmed) =>
+                change(withConfirmedChange(plan, agent.slug, field, confirmed))
               }
             />
           </Stack>

@@ -149,5 +149,13 @@
     "connect": "Connect",
     "review": "Review",
     "hint": "You can apply the plan before every system is connected. The agents are then created without that system, and you connect it later from here or at the system on the canvas."
+  },
+  "proposals": {
+    "title": "Overwrite what exists",
+    "hint": "This agent already exists. The plan proposes changes but writes only what you tick here. Everything else stays as it is.",
+    "overwrite": "Overwrite {field}",
+    "before": "Today",
+    "after": "New",
+    "empty": "(empty)"
   }
 }

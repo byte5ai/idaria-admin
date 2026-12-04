@@ -19,6 +19,11 @@ export type WorkforcePlanAgent = {
   capabilities: string[];
   /** The agent template of a capability plugin this entry started from. */
   template?: { capability: string; id: string };
+  /**
+   * For an agent that exists: the identity fields the operator confirmed to
+   * overwrite. Absent means none.
+   */
+  confirmed_changes?: string[];
   available_to_everyone: boolean;
 };
 
@@ -107,11 +112,22 @@ export type WorkforceCapability = {
   templates?: { id: string; name: string }[];
 };
 
+/** A stored identity value of an existing agent the plan would replace. */
+export type WorkforceProposal = {
+  agent: string;
+  field: string;
+  before: unknown;
+  after: unknown;
+  confirmed: boolean;
+};
+
 export type WorkforcePlanResult = {
   plan: WorkforcePlan | null;
   issues: WorkforceIssue[];
   steps: WorkforceStep[];
   capabilities?: WorkforceCapability[];
+  /** What the plan would overwrite on agents that exist; absent on an older kernel. */
+  proposals?: WorkforceProposal[];
 };
 
 /** A model writes a plan from the prompt; `plan` is the draft a follow-up changes. */

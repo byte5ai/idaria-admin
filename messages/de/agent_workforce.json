@@ -149,5 +149,13 @@
     "connect": "Verbinden",
     "review": "Ansehen",
     "hint": "Du kannst den Plan auch anwenden, bevor alle Systeme verbunden sind. Die Agenten entstehen dann ohne dieses System, und du verbindest es später von hier oder am System im Canvas."
+  },
+  "proposals": {
+    "title": "Bestehendes überschreiben",
+    "hint": "Dieser Agent existiert schon. Der Plan schlägt Änderungen vor, schreibt aber nur, was du hier anhakst. Alles andere bleibt, wie es ist.",
+    "overwrite": "{field} überschreiben",
+    "before": "Heute",
+    "after": "Neu",
+    "empty": "(leer)"
   }
 }

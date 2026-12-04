@@ -175,3 +175,37 @@ export function planSystems(
     }))
     .filter((system) => system.agents.length > 0);
 }
+
+/** Confirm or withdraw the overwrite of one identity field of an existing agent. */
+export function withConfirmedChange(
+  plan: WorkforcePlan,
+  slug: string,
+  field: string,
+  confirmed: boolean,
+): WorkforcePlan {
+  const agent = plan.agents.find((entry) => entry.slug === slug);
+  if (!agent) return plan;
+  const others = (agent.confirmed_changes ?? []).filter(
+    (entry) => entry !== field,
+  );
+  return updateAgent(plan, slug, {
+    confirmed_changes: confirmed ? [...others, field] : others,
+  });
+}
+
+/** An identity value as a line of text: persona sliders as "axis value" pairs. */
+export function proposalText(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "string") return value;
+  if (typeof value === "object") {
+    const persona = value as {
+      axes?: Record<string, number>;
+      custom_notes?: string;
+    };
+    const axes = Object.entries(persona.axes ?? {})
+      .map(([axis, level]) => `${axis} ${String(level)}`)
+      .join(", ");
+    return [axes, persona.custom_notes ?? ""].filter(Boolean).join(" · ");
+  }
+  return JSON.stringify(value);
+}
