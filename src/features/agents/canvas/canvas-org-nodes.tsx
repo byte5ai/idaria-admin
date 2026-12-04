@@ -38,7 +38,8 @@ function EntryNodeView({ data, selected }: NodeProps<EntryNode>) {
         className={cn(
           CARD,
           CATEGORY.channel.bar,
-          "flex flex-col gap-4 px-12 py-10",
+          // Takes the pointer back: a click here is not a click on the canvas.
+          "pointer-events-auto flex flex-col gap-4 px-12 py-10",
           cardFrame(selected),
         )}
       >

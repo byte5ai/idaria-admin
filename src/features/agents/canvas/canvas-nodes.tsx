@@ -659,7 +659,8 @@ function ExternalNodeView({ data }: NodeProps<ExternalNode>) {
         className={cn(
           CARD,
           CATEGORY.external.bar,
-          "flex flex-col gap-4 border border-dashed border-line-strong bg-surface px-12 py-10 shadow-none",
+          // Takes the pointer back: a click here is not a click on the canvas.
+          "pointer-events-auto flex flex-col gap-4 border border-dashed border-line-strong bg-surface px-12 py-10 shadow-none",
         )}
       >
         <CardHead

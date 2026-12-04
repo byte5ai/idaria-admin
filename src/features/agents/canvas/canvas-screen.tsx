@@ -9,7 +9,7 @@ import {
 } from "@xyflow/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   Button,
@@ -176,9 +176,11 @@ function CanvasBoard() {
   // Systems that reach no third-party system are built-in tools: left out
   // of the picture until somebody asks for all of them.
   const [allSystems, setAllSystems] = useState(false);
+  // An agent in focus shows everything it reaches, built-in tools included.
   const pictured = useMemo(
-    () => (allSystems ? graph : withoutInternalSystems(graph)),
-    [graph, allSystems],
+    () =>
+      allSystems || focus !== null ? graph : withoutInternalSystems(graph),
+    [graph, allSystems, focus],
   );
   const internalSystems = useMemo(() => countInternalSystems(graph), [graph]);
 
@@ -271,22 +273,48 @@ function CanvasBoard() {
     [activity.activities],
   );
 
-  const onNodesChange = useCallback(
-    (changes: NodeChangeset<CanvasNode>) => {
-      setNodes((current) => changes.applyTo(current));
-      // Selecting an agent puts it in focus; selecting one of its channels
-      // or systems afterwards keeps it there.
-      for (const change of changes.toArray()) {
-        if (change.type !== "select" || !change.selected) continue;
-        if (!change.id.startsWith(AGENT_ID_PREFIX)) continue;
-        setFocused(change.id.slice(AGENT_ID_PREFIX.length));
-        fitSoon();
-      }
-    },
-    // fitSoon only reads the flow instance, which is stable.
+  const onNodesChange = useCallback((changes: NodeChangeset<CanvasNode>) => {
+    setNodes((current) => changes.applyTo(current));
+    // Selecting an agent puts it in focus; selecting one of its channels
+    // or systems afterwards keeps it there.
+    for (const change of changes.toArray()) {
+      if (change.type !== "select" || !change.selected) continue;
+      if (!change.id.startsWith(AGENT_ID_PREFIX)) continue;
+      setFocused(change.id.slice(AGENT_ID_PREFIX.length));
+    }
+  }, []);
+
+  // A new focus moves the view: onto the agent, what it reaches and the
+  // colleagues it is linked to; without one, back onto the whole workforce.
+  const focusKey = focus ?? "";
+  useEffect(() => {
+    const muted = drawing.layout === "org" ? drawing.graph.muted : undefined;
+    const inView =
+      focusKey === ""
+        ? undefined
+        : drawing.graph.nodes
+            .filter((node) => !muted?.has(node.id))
+            .map((node) => ({ id: node.id }));
+    // Two frames: the cards that just appeared are measured after the first.
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(
+        () =>
+          void flow.fitView({
+            padding: FIT_VIEW_PADDING,
+            maxZoom: 1,
+            duration: 300,
+            nodes: inView,
+          }),
+      );
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+    // Only a change of focus moves the view, not every redraw.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
+  }, [focusKey]);
 
   /** Back to the agents and the lines between them. */
   function clearFocus() {
@@ -297,7 +325,6 @@ function CanvasBoard() {
         node.selected ? { ...node, selected: false } : node,
       ),
     );
-    fitSoon();
   }
 
   const onEdgesChange = useCallback((changes: EdgeChangeset<CanvasEdge>) => {
@@ -628,25 +655,24 @@ function CanvasBoard() {
                 {t(anyFoldOpen ? "button.collapse_all" : "button.expand_all")}
               </Button>
             )}
-            {internalSystems > 0 &&
-              (layout === "columns" || focus !== null) && (
-                <Button
-                  variant="ghost"
-                  icon={allSystems ? "chevron-right" : "chevron-down"}
-                  aria-pressed={allSystems}
-                  onClick={() => {
-                    setAllSystems((current) => !current);
-                    fitSoon();
-                  }}
-                >
-                  {t(
-                    allSystems
-                      ? "button.hide_internal_systems"
-                      : "button.show_all_systems",
-                    { count: internalSystems },
-                  )}
-                </Button>
-              )}
+            {internalSystems > 0 && layout === "columns" && (
+              <Button
+                variant="ghost"
+                icon={allSystems ? "chevron-right" : "chevron-down"}
+                aria-pressed={allSystems}
+                onClick={() => {
+                  setAllSystems((current) => !current);
+                  fitSoon();
+                }}
+              >
+                {t(
+                  allSystems
+                    ? "button.hide_internal_systems"
+                    : "button.show_all_systems",
+                  { count: internalSystems },
+                )}
+              </Button>
+            )}
             {layout === "columns" && (
               <Button variant="ghost" icon="undo" onClick={resetLayout}>
                 {t("button.reset_layout")}
