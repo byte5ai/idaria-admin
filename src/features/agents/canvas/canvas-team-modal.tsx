@@ -13,9 +13,12 @@ import {
   Select,
   Stack,
 } from "@/components/ui";
+import { reachesAnybody } from "@/lib/core/agent-availability";
 import { isFacilitatorAgent, type OperatorAgentDto } from "@/lib/core/agents";
 import { useResource } from "@/lib/use-resource";
 
+import { broadAvailability } from "./canvas-availability";
+import { AvailabilityRows } from "./canvas-availability-view";
 import {
   addTeamMember,
   getAgentTeam,
@@ -68,6 +71,10 @@ export function CanvasTeamModal({
   const formerLead = memberSlug ? leadOf(memberSlug, teams) : null;
   const moves = formerLead !== null && formerLead !== leadSlug;
   const defaultLead = lead !== undefined && lead.slug === defaultSlug;
+  // What the assignment hands on: whoever may use the lead reaches the member.
+  const broad = lead?.availability
+    ? broadAvailability(lead.availability)
+    : null;
 
   // ADR 0277: each write carries the revision the lead's team was read at.
   const leadTeam = useResource(
@@ -187,6 +194,29 @@ export function CanvasTeamModal({
               {!defaultLead && <span>{t("team.meaning", names)}</span>}
               <span>{t("team.meaning_channels", names)}</span>
             </Stack>
+          </InlineNotice>
+        )}
+        {lead && member && !refusal && !defaultLead && lead.availability && (
+          <Stack gap={8}>
+            <span className="text-13 font-medium text-ink">
+              {t("team.access_title", { member: member.name })}
+            </span>
+            {reachesAnybody(lead.availability) ? (
+              <>
+                <Hint>{t("team.access_body", names)}</Hint>
+                <AvailabilityRows availability={lead.availability} />
+              </>
+            ) : (
+              <Hint>{t("team.access_nobody", names)}</Hint>
+            )}
+          </Stack>
+        )}
+        {lead && member && !refusal && !defaultLead && broad && (
+          <InlineNotice
+            tone="warn"
+            title={t(`team.access_broad.${broad}_title`, names)}
+          >
+            {t(`team.access_broad.${broad}`, names)}
           </InlineNotice>
         )}
         {lead && member && !refusal && defaultLead && (

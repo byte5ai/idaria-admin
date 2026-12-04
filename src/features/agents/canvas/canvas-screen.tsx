@@ -870,6 +870,7 @@ function CanvasBoard() {
               agents: agentList,
               consultations: consultations.data?.grants ?? [],
               teams: teamList,
+              identities: identityMap ?? NO_IDENTITIES,
             }}
             actions={{
               busy,

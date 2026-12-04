@@ -22,6 +22,8 @@ import { useResource } from "@/lib/use-resource";
 import { effectiveLevel } from "../detail/consultation-logic";
 import { ConsultationReach } from "../detail/consultation-reach";
 import { AgentReachSummary } from "../shared/agent-reach";
+import type { CanvasIdentity } from "./canvas-api";
+import { AgentAvailabilitySummary } from "./canvas-availability-view";
 import {
   type AgentData,
   type CanvasEdgeSpec,
@@ -70,6 +72,7 @@ type Lookup = {
   agents: readonly OperatorAgentDto[];
   consultations: readonly ConsultationGrantDto[];
   teams: readonly TeamRelation[];
+  identities: ReadonlyMap<string, CanvasIdentity>;
 };
 
 const agentHref = (slug: string, tab?: string) =>
@@ -496,6 +499,10 @@ function AgentDetails({
 }) {
   const link = (open: () => void) => (actions.busy ? undefined : open);
   const t = useTranslations("agent_canvas");
+  // What the card no longer says: what the agent is there for.
+  const role =
+    lookup.identities.get(data.slug)?.shortDescription ?? data.description;
+  const leadSlug = leadOf(data.slug, lookup.teams);
   return (
     <Pane
       pad={16}
@@ -519,9 +526,27 @@ function AgentDetails({
           <span className="tabular-nums">{agent?.bindings.length ?? 0}</span>
         </KeyValueRow>
       </Rows>
+      {role && <span className="text-13 leading-20 text-text">{role}</span>}
       {data.isDefault && <Hint>{t("inspector.default_hint")}</Hint>}
       {data.facilitator && <Hint>{t("inspector.facilitator_hint")}</Hint>}
       <AgentReachSummary reach={agent?.reach} />
+      {agent && !data.facilitator && (
+        <AgentAvailabilitySummary
+          agent={agent}
+          lead={lookup.agents.find((other) => other.slug === leadSlug) ?? null}
+          members={lookup.teams
+            .filter((team) => team.lead === data.slug)
+            .map(
+              (team) =>
+                lookup.agents.find((other) => other.slug === team.member)
+                  ?.name ?? team.member,
+            )}
+          leadIsDefault={
+            leadSlug !== null && defaultAgentSlug(lookup.graph) === leadSlug
+          }
+          href={agentHref(data.slug, "availability")}
+        />
+      )}
       {!data.facilitator && (
         <AgentTeam slug={data.slug} lookup={lookup} actions={actions} />
       )}
