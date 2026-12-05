@@ -43,7 +43,8 @@
       "access_listed": "Er darf diesen Kanal bereits nutzen.",
       "access_unknown": "Diese Instanz meldet keine Verfügbarkeit.",
       "facilitator": "Ein Facilitator wird nie über Zuordnungen erreicht."
-    }
+    },
+    "conversation_room_hint": "Die Linie gibt allen, die jetzt im Gespräch sind, den Agenten dort, nur dort und nur wenn du ihn selbst nutzen darfst. Wer später dazukommt, bekommt ihn nicht."
   },
   "permissions": {
     "title": "Berechtigungen von {agent}",
@@ -149,7 +150,7 @@
     "add_member": "Mitglied hinzufügen",
     "pick_lead": "Agent wählen, der das Team leitet",
     "pick_member": "Agent wählen, der dazukommt",
-    "asks_members": "Darf seine Mitglieder über das Team fragen; sie antworten mit ihren eigenen Zugriffen.",
+    "asks_members": "Darf die Mitglieder des Teams fragen; sie antworten mit ihren eigenen Zugriffen.",
     "assign_title": "Einem Team zuordnen",
     "assign_description": "Ein Team ist eine Freigabe, keine Zeichnung. Eine weitere Leitung kommt hinzu, die bisherigen bleiben. Gespeichert wird erst, wenn du bestätigst.",
     "assign_submit": "Zuordnen",
@@ -234,20 +235,21 @@
     "no_channel": "keiner",
     "standing_via_lead": "nicht direkt verfügbar · über {lead} erreichbar",
     "standing_not_direct": "nicht direkt verfügbar",
-    "via_lead_hint": "Wer {lead} nutzen darf, erreicht darüber auch {name}. {name} antwortet mit seinen eigenen Zugriffen.",
+    "via_lead_hint": "Wer {lead} nutzen darf, erreicht darüber auch {name}. Dabei gelten die eigenen Zugriffe von {name}.",
     "also_via_lead": "Wer {lead} nutzen darf, erreicht {name} außerdem über das Team.",
     "lead_unused_hint": "{name} gehört zum Team von {lead}, aber {lead} darf selbst niemand nutzen. Über das Team erreicht {name} deshalb noch niemand.",
     "lead_cannot_ask_hint": "{name} gehört zum Team von {lead}, ist darüber aber nicht erreichbar. Rückfragen von {lead}: {reason}.",
     "nobody_hint": "Niemand kann diesen Agenten nutzen: Er ist für niemanden verfügbar und gehört zu keinem Team.",
-    "nobody_lead_hint": "Niemand kann {name} nutzen. Damit erreicht über {name} auch niemand sein Team: {members}.",
-    "team_hint": "Wer {name} nutzen darf, erreicht darüber auch sein Team: {members}.",
+    "nobody_lead_hint": "Niemand kann {name} nutzen. Damit erreicht über {name} auch niemand das Team: {members}.",
+    "team_hint": "Wer {name} nutzen darf, erreicht darüber auch das Team: {members}.",
     "unreported": "Diese Instanz meldet keine Verfügbarkeit.",
     "edit": "Verfügbarkeit bearbeiten",
     "total_title": "Wer {name} insgesamt erreicht",
     "total": "Insgesamt",
     "total_named": "{count, plural, =0 {niemand} one {# Person oder Rolle} other {# Personen oder Rollen}}",
     "way_direct": "direkt",
-    "way_lead": "über {lead}"
+    "way_lead": "über {lead}",
+    "rooms_not_counted": "Freigaben in Räumen gelten nur im jeweiligen Raum und sind hier nicht mitgezählt."
   },
   "peer": {
     "title": "Was bedeutet die Linie von {from} zu {to}?",
@@ -257,5 +259,60 @@
     "ask": "Darf fragen: {from} darf {to} fragen",
     "ask_hint": "Eine einzelne Rückfrage-Freigabe mit eigenen Regeln für Kanäle, Gedächtnis, Offenlegung und Budgets. Kein Team.",
     "submit": "Weiter"
+  },
+  "room_access": {
+    "title": "Freigaben in Räumen",
+    "label": "In Räumen",
+    "total": "{rooms, plural, one {in # Raum} other {in # Räumen}} freigegeben · {people, plural, one {# Person} other {# Personen}}",
+    "total_none": "in keinem Raum freigegeben",
+    "hint": "Wer in einem Raum ist, in den {name} eingeladen oder mit einer Linie verbunden wurde, darf {name} dort nutzen, nur dort.",
+    "people": "{count, plural, =0 {niemand} one {# Person} other {# Personen}}",
+    "source": {
+      "invitation": "über die Einladung",
+      "binding": "über die Linie",
+      "both": "über Einladung und Linie"
+    },
+    "given_by": "freigegeben von {givers}",
+    "resting": "ruht für {count, plural, one {# weitere Person} other {# weitere Personen}}: Wer freigegeben hat ({givers}), darf den Agenten nicht mehr nutzen",
+    "refusal": {
+      "inviter_unknown": "Die letzte Einladung gab niemandem Zugriff: Wer eingeladen hat, ist nicht bekannt.",
+      "inviter_not_available": "Die letzte Einladung gab niemandem Zugriff: Wer eingeladen hat, darf {name} selbst nicht nutzen.",
+      "roster_unavailable": "Die letzte Einladung gab niemandem Zugriff: Die Teilnehmerliste konnte nicht oder nicht vollständig gelesen werden."
+    },
+    "not_covered": "Nicht abgedeckt ({count}):",
+    "unnamed": "ohne Namen",
+    "reason": {
+      "no_email": "keine E-Mail-Adresse in der Teilnehmerliste",
+      "joined_later": "später hinzugekommen",
+      "other": "Grund nicht gemeldet"
+    },
+    "unavailable": "nicht lesbar",
+    "refresh": "Aktualisieren",
+    "refresh_title": "Teilnehmerliste von {room} jetzt lesen?",
+    "refresh_body": "Alle, die jetzt im Raum sind, bekommen {name} dort, in deinem Namen. Wer später dazukommt, nicht.",
+    "refresh_confirm": "Mitglieder neu einlesen",
+    "revoke": "Zurücknehmen",
+    "revoke_title": "Zugriff in {room} zurücknehmen?",
+    "revoke_body": "{count, plural, one {# Person verliert} other {# Personen verlieren}} {name} in diesem Raum. Das bleibt so bis zur nächsten Einladung oder Aktualisierung.",
+    "revoke_confirm": "Zugriff zurücknehmen",
+    "feedback": {
+      "granted_title": "{room}: {name} für {count, plural, one {# Person} other {# Personen}} freigegeben",
+      "line_none_title": "Die Linie steht, gibt aber niemandem {name}",
+      "refresh_none_title": "Die Aktualisierung gab niemandem {name}",
+      "granted": "Wer jetzt im Gespräch ist, darf {name} dort nutzen.",
+      "granted_none": "In der Teilnehmerliste fand sich niemand mit E-Mail-Adresse.",
+      "inviter_not_available": "Du selbst darfst {name} nicht nutzen. Nur wer den Agenten nutzen darf, kann ihn an einen Raum weitergeben.",
+      "roster_unavailable": "Die Teilnehmerliste konnte nicht oder nicht vollständig gelesen werden. Dort nutzen den Agenten weiterhin nur die, die ihn ohnehin nutzen dürfen.",
+      "inviter_unknown": "idaria konnte nicht feststellen, wer du bist: Deine Anmeldung nennt keine E-Mail-Adresse.",
+      "not_covered": "{not_covered, plural, one {# Person ist} other {# Personen sind}} nicht abgedeckt, siehe Verfügbarkeit.",
+      "detail": "Meldung des Kernels"
+    },
+    "total_resting": "{resting} ruhend",
+    "team_hint": "In diesen Räumen kann {name} auch das Team fragen; die Mitglieder antworten mit ihren eigenen Zugriffen. Mitgezählt wird das bei den Mitgliedern nicht.",
+    "resting_only": "ruht für {count, plural, one {# Person} other {# Personen}}",
+    "resting_why": "Wer freigegeben hat ({givers}), darf den Agenten nicht mehr nutzen. Bekommt die Person ihn zurück, gilt die Freigabe wieder.",
+    "full_id": "Volle Kennung kopieren",
+    "revoke_line_stays": "Die Linie zu diesem Gespräch bleibt bestehen; neu gezogen gibt sie den Agenten wieder.",
+    "revoked": "Zugriff in {room} zurückgenommen: {count, plural, =0 {keine Freigabe war mehr offen} one {# Freigabe beendet} other {# Freigaben beendet}}."
   }
 }

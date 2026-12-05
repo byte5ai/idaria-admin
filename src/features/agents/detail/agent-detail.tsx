@@ -68,6 +68,7 @@ function StandardPanel({
     return (
       <AvailabilityTab
         slug={slug}
+        name={agent.name}
         availability={agent.availability}
         reloadAgent={reloadAgent}
       />

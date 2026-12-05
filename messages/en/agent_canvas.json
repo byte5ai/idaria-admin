@@ -193,7 +193,8 @@
     "key_hint_empty": "No conversation is known for this channel yet. The key under which the channel holds the conversation is enough.",
     "rebind_title": "This conversation is currently bound to {agent}",
     "rebind_body": "Binding moves it. Each conversation has exactly one binding.",
-    "submit": "Bind"
+    "submit": "Bind",
+    "room_access_hint": "The line gives everyone in the conversation now the agent there, only there, and only if you may use it yourself. People who join later do not get it."
   },
   "teams_search": {
     "label": "Search Teams chats",

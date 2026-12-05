@@ -7,6 +7,7 @@ import {
   Button,
   Checkbox,
   ErrorBlock,
+  Hint,
   InlineNotice,
   Modal,
   Radio,
@@ -29,6 +30,7 @@ import {
   reachesNobody,
   withChannel,
 } from "./canvas-channel-logic";
+import { TEAMS_CHANNEL_TYPE } from "./canvas-dialogs";
 import { channelTypeLabel } from "./canvas-nodes";
 
 const MEANINGS: readonly ChannelMeaning[] = [
@@ -178,6 +180,10 @@ export function CanvasChannelModal({
             label={t("channel.allow_first", { channel })}
             description={t("channel.allow_first_hint")}
           />
+        )}
+        {/* Only Teams reports a room's members to the kernel (ADR 0389). */}
+        {meaning === "conversation" && channelType === TEAMS_CHANNEL_TYPE && (
+          <Hint>{t("channel.conversation_room_hint")}</Hint>
         )}
         {reachesNobody(agent) && (
           <InlineNotice tone="warn" title={t("channel.nobody_title")}>

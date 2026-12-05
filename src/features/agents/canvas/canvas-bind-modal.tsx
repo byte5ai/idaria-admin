@@ -242,6 +242,10 @@ export function CanvasBindModal({
             onChange={setAgentSlug}
           />
         </Field>
+        {/* Only Teams reports a room's members to the kernel (ADR 0389). */}
+        {channelType === TEAMS_CHANNEL_TYPE && (
+          <Hint>{t("bind.room_access_hint")}</Hint>
+        )}
         {rebinds && current?.boundName && (
           <InlineNotice
             tone="info"
