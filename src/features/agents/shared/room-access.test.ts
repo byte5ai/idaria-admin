@@ -21,6 +21,7 @@ const {
   roomAccessLines,
   roomAccessTotal,
   roomLabelIndex,
+  roomPeople,
   shortConversationId,
 } = await import("./room-access-lines");
 
@@ -272,6 +273,58 @@ describe("roomAccessLine", () => {
     expect(
       roomAccessLines(rooms, noLabels).map((line) => line.conversationId),
     ).toEqual([BOUND, "a-empty"]);
+  });
+});
+
+describe("people of a room", () => {
+  it("counts a person invited and bound once", () => {
+    const [room] = parseRoomAccess({
+      rooms: [
+        {
+          channel_type: "teams",
+          conversation_id: CHAT,
+          sources: ["binding", "invitation"],
+          // The kernel's covered_count would say 4.
+          covered_count: 4,
+          covered: [
+            person("user:a@x", "invited", "user:m@x"),
+            person("user:a@x", "bound", "user:o@x"),
+            person("user:b@x", "invited", "user:m@x"),
+            person("user:c@x", "bound", "user:o@x"),
+          ],
+        },
+      ],
+    });
+    expect(roomPeople(room!.covered)).toEqual({
+      active: ["user:a@x", "user:b@x", "user:c@x"],
+      resting: [],
+    });
+    expect(roomAccessLine(room!, noLabels)).toMatchObject({
+      active: 3,
+      resting: 0,
+    });
+    expect(roomAccessTotal([room!])).toMatchObject({ people: 3 });
+  });
+
+  it("does not count as resting whom another access still holds", () => {
+    const [room] = parseRoomAccess({
+      rooms: [
+        {
+          channel_type: "teams",
+          conversation_id: CHAT,
+          covered: [
+            person("user:a@x", "invited", "user:m@x", false),
+            person("user:a@x", "bound", "user:o@x"),
+            person("user:b@x", "invited", "user:m@x", false),
+            person("user:b@x", "joined", "user:m@x", false),
+          ],
+        },
+      ],
+    });
+    expect(roomAccessLine(room!, noLabels)).toMatchObject({
+      active: 1,
+      resting: 1,
+    });
   });
 });
 

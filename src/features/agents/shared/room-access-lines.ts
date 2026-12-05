@@ -81,6 +81,31 @@ const SOURCE_ORDER: readonly RoomAccessSource[] = ["invitation", "binding"];
 
 const unique = (values: readonly string[]) => [...new Set(values)];
 
+/** The people of a room, each once, though one may hold several rows. */
+export type RoomPeople = {
+  /** Principals with at least one access that holds. */
+  active: string[];
+  /** Principals whose every access rests. */
+  resting: string[];
+};
+
+/**
+ * The kernel keeps one row per person and source: someone invited and bound
+ * holds two. People are counted by principal.
+ */
+export function roomPeople(covered: RoomAccessRoom["covered"]): RoomPeople {
+  const active = unique(
+    covered.filter((row) => row.giverHolds).map((row) => row.principal),
+  );
+  const holding = new Set(active);
+  const resting = unique(
+    covered
+      .filter((row) => !row.giverHolds && !holding.has(row.principal))
+      .map((row) => row.principal),
+  );
+  return { active, resting };
+}
+
 export function roomAccessLine(
   room: RoomAccessRoom,
   labelOf: RoomLabelOf,
@@ -91,14 +116,15 @@ export function roomAccessLine(
   const giverOf = (person: RoomAccessRoom["covered"][number]) =>
     person.givenBy ?? person.operator ?? [];
   const outcome = room.lastInvitation?.outcome ?? null;
+  const people = roomPeople(room.covered);
   return {
     channelType: room.channelType,
     conversationId: room.conversationId,
     label: known ?? shortConversationId(room.conversationId),
     named: known !== undefined,
     sources: SOURCE_ORDER.filter((source) => room.sources.includes(source)),
-    active: holding.length,
-    resting: resting.length,
+    active: people.active.length,
+    resting: people.resting.length,
     givers: unique(holding.flatMap(giverOf)),
     restingGivers: unique(resting.flatMap(giverOf)),
     notCovered: room.lastInvitation?.notCovered ?? [],
@@ -133,19 +159,13 @@ export type RoomAccessTotal = {
 export function roomAccessTotal(
   rooms: readonly RoomAccessRoom[],
 ): RoomAccessTotal {
-  const open = rooms.map((room) =>
-    room.covered
-      .filter((person) => person.giverHolds)
-      .map((person) => person.principal),
-  );
+  const people = rooms.map((room) => roomPeople(room.covered));
   return {
-    rooms: open.filter((people) => people.length > 0).length,
-    resting: rooms.filter(
-      (room, index) =>
-        open[index]?.length === 0 &&
-        room.covered.some((person) => !person.giverHolds),
+    rooms: people.filter((room) => room.active.length > 0).length,
+    resting: people.filter(
+      (room) => room.active.length === 0 && room.resting.length > 0,
     ).length,
-    people: new Set(open.flat()).size,
+    people: new Set(people.flatMap((room) => room.active)).size,
   };
 }
 
