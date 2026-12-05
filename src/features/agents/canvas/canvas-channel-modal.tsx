@@ -30,6 +30,7 @@ import {
   reachesNobody,
   withChannel,
 } from "./canvas-channel-logic";
+import { TEAMS_CHANNEL_TYPE } from "./canvas-dialogs";
 import { channelTypeLabel } from "./canvas-nodes";
 
 const MEANINGS: readonly ChannelMeaning[] = [
@@ -180,7 +181,8 @@ export function CanvasChannelModal({
             description={t("channel.allow_first_hint")}
           />
         )}
-        {meaning === "conversation" && (
+        {/* Only Teams reports a room's members to the kernel (ADR 0389). */}
+        {meaning === "conversation" && channelType === TEAMS_CHANNEL_TYPE && (
           <Hint>{t("channel.conversation_room_hint")}</Hint>
         )}
         {reachesNobody(agent) && (

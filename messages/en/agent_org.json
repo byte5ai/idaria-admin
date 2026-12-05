@@ -248,7 +248,8 @@
     "total": "In total",
     "total_named": "{count, plural, =0 {nobody} one {# person or role} other {# people or roles}}",
     "way_direct": "directly",
-    "way_lead": "through {lead}"
+    "way_lead": "through {lead}",
+    "rooms_not_counted": "Access shared in rooms holds only in that room and is not counted here."
   },
   "peer": {
     "title": "What does the line from {from} to {to} mean?",
@@ -272,11 +273,11 @@
       "both": "through invitation and line"
     },
     "given_by": "shared by {givers}",
-    "resting": "resting for {count, plural, one {# person} other {# people}}: {givers} may no longer use {name}",
+    "resting": "resting for {count, plural, one {# more person} other {# more people}}: whoever shared it ({givers}) may no longer use the agent",
     "refusal": {
       "inviter_unknown": "The last invitation gave nobody access: who invited is not known.",
       "inviter_not_available": "The last invitation gave nobody access: whoever invited may not use {name} themselves.",
-      "roster_unavailable": "The last invitation gave nobody access: the participant list could not be read in full."
+      "roster_unavailable": "The last invitation gave nobody access: the participant list could not be read, or not in full."
     },
     "not_covered": "Not covered ({count}):",
     "unnamed": "no name",
@@ -289,10 +290,10 @@
     "refresh": "Refresh",
     "refresh_title": "Read the participant list of {room} now?",
     "refresh_body": "Everyone in the room now gets {name} there, with you as the one who shared it. People who join later do not.",
-    "refresh_confirm": "Cover them now",
+    "refresh_confirm": "Read members again",
     "revoke": "Take back",
     "revoke_title": "Take back access in {room}?",
-    "revoke_body": "{count, plural, one {# person loses} other {# people lose}} {name} in this room. It stays that way until the next invitation or refresh. A line to this conversation stays in place.",
+    "revoke_body": "{count, plural, one {# person loses} other {# people lose}} {name} in this room. It stays that way until the next invitation or refresh.",
     "revoke_confirm": "Take back access",
     "feedback": {
       "granted_title": "{room}: {name} shared with {count, plural, one {# person} other {# people}}",
@@ -301,9 +302,17 @@
       "granted": "Whoever is in the conversation now may use {name} there.",
       "granted_none": "Nobody on the participant list has an e-mail address.",
       "inviter_not_available": "You may not use {name} yourself. Only someone who may use the agent can pass it on to a room.",
-      "roster_unavailable": "The participant list could not be read in full. There, {name} is still used only by those who may use it anyway.",
+      "roster_unavailable": "The participant list could not be read, or not in full. There, the agent is still used only by those who may use it anyway.",
       "inviter_unknown": "idaria could not tell who you are: your sign-in carries no e-mail address.",
-      "not_covered": "{not_covered, plural, one {# person is} other {# people are}} not covered, see availability."
-    }
+      "not_covered": "{not_covered, plural, one {# person is} other {# people are}} not covered, see availability.",
+      "detail": "Message from the kernel"
+    },
+    "total_resting": "{resting} resting",
+    "team_hint": "In these rooms {name} can also ask the team; the members answer with their own access. The members' counts do not include it.",
+    "resting_only": "resting for {count, plural, one {# person} other {# people}}",
+    "resting_why": "Whoever shared it ({givers}) may no longer use the agent. Once they may again, the access holds again.",
+    "full_id": "Copy full ID",
+    "revoke_line_stays": "The line to this conversation stays in place; drawn again, it gives the agent again.",
+    "revoked": "Access in {room} taken back: {count, plural, =0 {nothing was open any more} one {# access ended} other {# accesses ended}}."
   }
 }

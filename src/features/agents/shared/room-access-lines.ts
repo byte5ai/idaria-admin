@@ -32,13 +32,25 @@ export function roomLabelIndex(
     byKey.get(`${channelType}\u0000${conversationId}`);
 }
 
-const SHORT_HEAD = 10;
-const SHORT_TAIL = 4;
+const SHORT_HEAD = 6;
+const SHORT_TAIL = 6;
 
-/** A conversation id short enough for a line: head … tail. */
+/**
+ * What every id of a channel shares and so tells nothing apart: the Teams
+ * prefix `19:` and the thread suffixes (`@thread.v2`, `@thread.tacv2`, …).
+ */
+const SHARED_PREFIX = /^19:/;
+const SHARED_SUFFIX = /@(?:thread\.(?:v2|tacv2|skype)|unq\.gbl\.spaces)$/;
+
+/**
+ * A conversation id short enough for a line and still telling rooms apart:
+ * the shared prefix and suffix dropped, then head … tail. The full id goes
+ * into a title and a copy button.
+ */
 export function shortConversationId(id: string): string {
-  if (id.length <= SHORT_HEAD + SHORT_TAIL + 1) return id;
-  return `${id.slice(0, SHORT_HEAD)}…${id.slice(-SHORT_TAIL)}`;
+  const core = id.replace(SHARED_SUFFIX, "").replace(SHARED_PREFIX, "");
+  if (core.length <= SHORT_HEAD + SHORT_TAIL + 1) return core || id;
+  return `${core.slice(0, SHORT_HEAD)}…${core.slice(-SHORT_TAIL)}`;
 }
 
 /** One room as the availability words it. */
@@ -112,6 +124,8 @@ export function roomAccessLines(
 export type RoomAccessTotal = {
   /** Rooms where somebody has the agent now. */
   rooms: number;
+  /** Rooms where the access only rests: nobody has it now. */
+  resting: number;
   /** People who have it in at least one room, each once. */
   people: number;
 };
@@ -126,6 +140,11 @@ export function roomAccessTotal(
   );
   return {
     rooms: open.filter((people) => people.length > 0).length,
+    resting: rooms.filter(
+      (room, index) =>
+        open[index]?.length === 0 &&
+        room.covered.some((person) => !person.giverHolds),
+    ).length,
     people: new Set(open.flat()).size,
   };
 }

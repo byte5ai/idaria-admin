@@ -214,6 +214,7 @@ export function AgentAvailabilitySummary({
         slug={agent.slug}
         agentName={agent.name}
         labelOf={roomLabelOf}
+        leadsTeam={members.length > 0}
         // A line drawn or removed changes the agent's bindings.
         reloadKey={agent.bindings
           .map((binding) => `${binding.channel_type}:${binding.channel_key}`)
@@ -243,6 +244,7 @@ export function AgentAvailabilitySummary({
               </KeyValueRow>
             ))}
           </div>
+          <Hint>{t("availability.rooms_not_counted")}</Hint>
         </Stack>
       )}
       {standing === "unreported" && <Hint>{t("availability.unreported")}</Hint>}

@@ -5,6 +5,7 @@ import { type ReactNode, useState } from "react";
 
 import {
   ConfirmAction,
+  CopyValue,
   Hint,
   InlineNotice,
   KeyValueRow,
@@ -33,20 +34,34 @@ import {
 const channelName = (type: string) =>
   type.charAt(0).toUpperCase() + type.slice(1);
 
-/** „Teams · Gruppenchat“; an unnamed room shows its id, shortened, in mono. */
+/**
+ * „Teams · Gruppenchat“. An unnamed room shows its id, shortened, with the
+ * full id as title and to copy.
+ */
 export function RoomName({
   channelType,
+  conversationId,
   label,
   named,
 }: {
   channelType: string;
+  conversationId: string;
   label: string;
   named: boolean;
 }) {
+  const t = useTranslations("agent_org");
   return (
-    <span className="text-13 font-medium text-ink">
-      {channelName(channelType)} ·{" "}
-      {named ? label : <Mono size={13}>{label}</Mono>}
+    <span className="flex flex-wrap items-center gap-x-6 text-13 font-medium text-ink">
+      <span>
+        {channelName(channelType)} ·{named && ` ${label}`}
+      </span>
+      {!named && (
+        <CopyValue
+          value={conversationId}
+          label={t("room_access.full_id")}
+          display={<span title={conversationId}>{label}</span>}
+        />
+      )}
     </span>
   );
 }
@@ -94,9 +109,15 @@ export function RoomAccessFeedbackNotice({
             ` ${t("room_access.feedback.not_covered", values)}`}
         </span>
         {feedback.detail && (
-          <Mono size={12} color="meta">
-            {feedback.detail}
-          </Mono>
+          // The kernel's own words, in English: only on request.
+          <details>
+            <summary className="cursor-pointer text-12 text-meta">
+              {t("room_access.feedback.detail")}
+            </summary>
+            <Mono size={12} color="meta">
+              {feedback.detail}
+            </Mono>
+          </details>
         )}
       </Stack>
     </InlineNotice>
@@ -126,16 +147,21 @@ function NotCovered({ people }: { people: readonly UncoveredPerson[] }) {
   );
 }
 
+/** What a revoke ended, for the confirmation above the list. */
+type Revoked = { room: string; ended: number };
+
 function RoomLine({
   slug,
   agentName,
   line,
   onChanged,
+  onRevoked,
 }: {
   slug: string;
   agentName: string;
   line: RoomAccessLine;
   onChanged: () => Promise<void>;
+  onRevoked: (revoked: Revoked) => void;
 }) {
   const t = useTranslations("agent_org");
   const format = useFormatter();
@@ -152,30 +178,39 @@ function RoomLine({
       { type: "conjunction" },
     );
   const held = line.active + line.resting;
+  // A room whose access only rests says so once, instead of „nobody“.
+  const restsOnly = line.active === 0 && line.resting > 0;
+  const restingGivers = givers(line.restingGivers);
   return (
     <Stack gap={4}>
       <RoomName
         channelType={line.channelType}
+        conversationId={line.conversationId}
         label={line.label}
         named={line.named}
       />
       <span className="text-13 text-text">
         <span className="tabular-nums">
-          {t("room_access.people", { count: line.active })}
+          {restsOnly
+            ? t("room_access.resting_only", { count: line.resting })
+            : t("room_access.people", { count: line.active })}
         </span>
         {" · "}
         {t(`room_access.source.${sourceKey}`)}
         {line.givers.length > 0 &&
           ` · ${t("room_access.given_by", { givers: givers(line.givers) })}`}
       </span>
-      {line.resting > 0 && (
-        <span className="text-13 text-meta">
-          {t("room_access.resting", {
-            count: line.resting,
-            givers: givers(line.restingGivers),
-            name: agentName,
-          })}
-        </span>
+      {restsOnly ? (
+        <Hint>{t("room_access.resting_why", { givers: restingGivers })}</Hint>
+      ) : (
+        line.resting > 0 && (
+          <Hint>
+            {t("room_access.resting", {
+              count: line.resting,
+              givers: restingGivers,
+            })}
+          </Hint>
+        )
       )}
       {line.refusal && (
         <Hint>{t(`room_access.refusal.${line.refusal}`, values)}</Hint>
@@ -221,11 +256,12 @@ function RoomLine({
             confirmLabel={t("room_access.revoke_confirm")}
             onConfirm={async () => {
               setFeedback(null);
-              await revokeRoomAccess(
+              const ended = await revokeRoomAccess(
                 slug,
                 line.channelType,
                 line.conversationId,
               );
+              onRevoked({ room: roomText, ended });
               await onChanged();
             }}
             trigger={({ start, busy }) => (
@@ -235,6 +271,8 @@ function RoomLine({
             )}
           >
             {t("room_access.revoke_body", { ...values, count: held })}
+            {line.sources.includes("binding") &&
+              ` ${t("room_access.revoke_line_stays")}`}
           </ConfirmAction>
         )}
       </div>
@@ -252,11 +290,14 @@ export function RoomAccessSection({
   agentName,
   labelOf,
   reloadKey,
+  leadsTeam = false,
   frame = (content) => content,
 }: {
   slug: string;
   agentName: string;
   labelOf: RoomLabelOf;
+  /** The agent leads a team: in its rooms it may ask the team as well. */
+  leadsTeam?: boolean;
   /** Changes when something the list depends on was written elsewhere. */
   reloadKey?: string;
   /** Wraps the section, e.g. in a pane; not called when it shows nothing. */
@@ -264,6 +305,17 @@ export function RoomAccessSection({
 }) {
   const t = useTranslations("agent_org");
   const rooms = useResource(() => getAgentRoomAccess(slug), [slug, reloadKey]);
+  const [revoked, setRevoked] = useState<Revoked | null>(null);
+  const revokedNotice = revoked && (
+    <InlineNotice
+      tone="info"
+      title={t("room_access.revoked", {
+        room: revoked.room,
+        count: revoked.ended,
+      })}
+      onDismiss={() => setRevoked(null)}
+    />
+  );
   if (rooms.error !== undefined) {
     return frame(
       <KeyValueRow label={t("room_access.label")}>
@@ -271,20 +323,36 @@ export function RoomAccessSection({
       </KeyValueRow>,
     );
   }
-  // Loading, an older kernel (null) and no room at all show nothing.
-  if (!rooms.data || rooms.data.length === 0) return null;
+  // Loading, an older kernel (null) and no room at all show nothing, but
+  // the last room taken back still says so.
+  if (!rooms.data || rooms.data.length === 0) {
+    return revokedNotice ? frame(revokedNotice) : null;
+  }
   const total = roomAccessTotal(rooms.data);
   const lines = roomAccessLines(rooms.data, labelOf);
   return frame(
     <Stack gap={8}>
-      <KeyValueRow label={t("room_access.label")}>
+      {revokedNotice}
+      <KeyValueRow
+        label={
+          <span className="whitespace-nowrap">{t("room_access.label")}</span>
+        }
+      >
         <span className="tabular-nums">
-          {total.rooms === 0
-            ? t("room_access.total_none")
-            : t("room_access.total", total)}
+          {[
+            total.rooms === 0
+              ? t("room_access.total_none")
+              : t("room_access.total", total),
+            ...(total.resting > 0
+              ? [t("room_access.total_resting", total)]
+              : []),
+          ].join(" · ")}
         </span>
       </KeyValueRow>
       <Hint>{t("room_access.hint", { name: agentName })}</Hint>
+      {leadsTeam && total.rooms > 0 && (
+        <Hint>{t("room_access.team_hint", { name: agentName })}</Hint>
+      )}
       {lines.map((line) => (
         <RoomLine
           key={`${line.channelType}\u0000${line.conversationId}`}
@@ -292,6 +360,7 @@ export function RoomAccessSection({
           agentName={agentName}
           line={line}
           onChanged={rooms.reload}
+          onRevoked={setRevoked}
         />
       ))}
     </Stack>,

@@ -279,6 +279,7 @@ describe("roomAccessTotal", () => {
   it("counts rooms and people that hold now, each person once", () => {
     expect(roomAccessTotal(parseRoomAccess(BODY))).toEqual({
       rooms: 2,
+      resting: 0,
       people: 2,
     });
   });
@@ -293,14 +294,38 @@ describe("roomAccessTotal", () => {
         },
       ],
     });
-    expect(roomAccessTotal(rooms)).toEqual({ rooms: 0, people: 0 });
+    expect(roomAccessTotal(rooms)).toEqual({
+      rooms: 0,
+      resting: 1,
+      people: 0,
+    });
   });
 });
 
 describe("shortConversationId", () => {
-  it("keeps short ids and shortens long ones", () => {
+  it("keeps short ids", () => {
     expect(shortConversationId("C123")).toBe("C123");
-    expect(shortConversationId(CHAT)).toBe("19:a1b2c3d…d.v2");
+  });
+
+  it("drops what every Teams id shares, then keeps head and tail", () => {
+    expect(shortConversationId(CHAT)).toBe("a1b2c3…b8c9d0");
+    expect(shortConversationId("19:meeting_abc@thread.v2")).toBe("meeting_abc");
+    expect(
+      shortConversationId("19:0f1e2d3c4b5a69788796a5b4c3d2e1f0@thread.tacv2"),
+    ).toBe("0f1e2d…d2e1f0");
+  });
+
+  it("tells apart rooms that differ only before the suffix", () => {
+    const ids = [
+      "19:4c1a7e0b9f2d4e6a8b3c5d7e9f1a2b3c@thread.v2",
+      "19:4c1a7e0b9f2d4e6a8b3c5d7e9f1a2bff@thread.v2",
+      "19:9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a@thread.v2",
+    ];
+    expect(new Set(ids.map(shortConversationId)).size).toBe(3);
+  });
+
+  it("keeps an id that is nothing but the shared parts", () => {
+    expect(shortConversationId("@thread.v2")).toBe("@thread.v2");
   });
 });
 
