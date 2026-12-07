@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import de from "../../../messages/de/workbench.json";
 import en from "../../../messages/en/workbench.json";
 import {
+  failureRecordText,
   resolveRawFailure,
   resolveStreamFailure,
   turnFailureStage,
@@ -45,7 +46,8 @@ describe("resolveStreamFailure", () => {
     const failure = resolveStreamFailure(kernelEvent, t);
     expect(failure.text).toBe(de.error.turn_failed.model);
     expect(failure.text).not.toContain("0b5c-ref");
-    expect(failure.kind).toBe("generic");
+    // A refused key is one of the causes: the notice keeps the LLM-access jump.
+    expect(failure.kind).toBe("model");
   });
 
   it.each(["model", "limit", "internal"] as const)(
@@ -69,7 +71,7 @@ describe("resolveStreamFailure", () => {
       },
       t,
     );
-    expect(failure.kind).toBe("generic");
+    expect(failure.kind).toBe("model");
     expect(failure.text).toBe(de.error.turn_failed.model);
   });
 
@@ -112,5 +114,29 @@ describe("resolveRawFailure", () => {
       text: de.error.provider_overloaded,
       kind: "overloaded",
     });
+  });
+});
+
+describe("failureRecordText", () => {
+  const ref = (id: string) => `Support-ID: ${id}`;
+
+  it("names the reference exactly once, as the last paragraph", () => {
+    const failure = resolveStreamFailure(
+      {
+        message: "Deine Anfrage ist fehlgeschlagen. Referenz: r-42",
+        stage: "internal",
+      },
+      t,
+    );
+    const text = failureRecordText(failure, "r-42", ref);
+    expect(text.split("r-42")).toHaveLength(2);
+    expect(text).toBe(`${de.error.turn_failed.internal}\n\nSupport-ID: r-42`);
+  });
+
+  it("is the failure text alone without a reference", () => {
+    const failure = resolveStreamFailure({ message: "x", stage: "limit" }, t);
+    expect(failureRecordText(failure, undefined, ref)).toBe(
+      de.error.turn_failed.limit,
+    );
   });
 });

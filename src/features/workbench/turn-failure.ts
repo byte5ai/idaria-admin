@@ -59,7 +59,11 @@ export function resolveStreamFailure(
 ): ResolvedTurnFailure {
   const stage = turnFailureStage(event);
   if (stage !== undefined) {
-    return { text: t(`error.turn_failed.${stage}`), kind: "generic" };
+    // `model` keeps the jump to LLM access: a refused key is one of its causes.
+    return {
+      text: t(`error.turn_failed.${stage}`),
+      kind: stage === "model" ? "model" : "generic",
+    };
   }
   return resolveRawFailure(event.message, t);
 }
@@ -75,4 +79,19 @@ export function resolveRawFailure(
     ),
     kind: classifyProviderError(raw),
   };
+}
+
+/**
+ * The text a failed turn stores and shows: the failure, then the support id
+ * once. `errorLead` in `turn-notices.tsx` cuts that last paragraph off again
+ * and shows the id as a code chip.
+ */
+export function failureRecordText(
+  failure: ResolvedTurnFailure,
+  supportId: string | undefined,
+  supportRef: (id: string) => string,
+): string {
+  return supportId
+    ? `${failure.text}\n\n${supportRef(supportId)}`
+    : failure.text;
 }

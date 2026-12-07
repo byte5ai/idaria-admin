@@ -17,6 +17,7 @@ import {
 import type { ChatMessage, TurnError } from "./chat-model";
 import { classifyStreamRefusal } from "./chat-send";
 import {
+  failureRecordText,
   type ResolvedTurnFailure,
   resolveRawFailure,
   resolveStreamFailure,
@@ -114,9 +115,9 @@ function applyError(
 ): string {
   const { t, sessions } = deps;
   const clean = failure.text;
-  const text = supportId
-    ? `${clean}\n\n${t("error.support_ref", { id: supportId })}`
-    : clean;
+  const text = failureRecordText(failure, supportId, (id) =>
+    t("error.support_ref", { id }),
+  );
   applyStreamEvent(sessions, sessionId, messageId, {
     type: "error",
     message: text,

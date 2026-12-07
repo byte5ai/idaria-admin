@@ -106,9 +106,9 @@
     "provider_rate_limit": "Der KI-Anbieter bremst gerade die Anfragen. Kurz warten und erneut versuchen, an den Einstellungen muss nichts geändert werden.",
     "provider_overloaded": "Der KI-Anbieter ist gerade überlastet. Versuch es gleich noch einmal.",
     "turn_failed": {
-      "model": "Die Anfrage ist fehlgeschlagen, es wurde keine Aktion abgeschlossen. Das KI-Modell war nicht erreichbar oder hat nicht geantwortet. Versuch es gleich noch einmal.",
-      "limit": "Die Anfrage ist fehlgeschlagen, es wurde keine Aktion abgeschlossen. Sie hat eine Verarbeitungsgrenze erreicht. Teil sie auf oder formulier sie enger.",
-      "internal": "Die Anfrage ist fehlgeschlagen, es wurde keine Aktion abgeschlossen. Es ist ein interner Fehler aufgetreten; die Support-ID führt zur Ursache in den Middleware-Logs."
+      "model": "Der Aufruf beim KI-Anbieter ist fehlgeschlagen: nicht erreichbar, überlastet, ausgebremst oder abgelehnt. Es wurde keine Aktion abgeschlossen. Versuch es gleich noch einmal. Scheitert es wieder, prüf den Anbieter unter LLM-Zugang.",
+      "limit": "Die Anfrage hat eine Grenze ihres Durchlaufs erreicht, etwa zu viele Schritte oder zu viel Zeit. Es wurde keine Aktion abgeschlossen. Formulier die Anfrage enger oder prüf die Middleware-Logs.",
+      "internal": "In der Middleware ist ein interner Fehler aufgetreten. Es wurde keine Aktion abgeschlossen. Prüf die Middleware-Logs."
     }
   },
   "meta": {

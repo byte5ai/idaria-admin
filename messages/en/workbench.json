@@ -106,9 +106,9 @@
     "provider_rate_limit": "The AI provider is throttling requests right now. Wait a moment and try again, no settings need changing.",
     "provider_overloaded": "The AI provider is overloaded right now. Try again shortly.",
     "turn_failed": {
-      "model": "The request failed; no action was completed. The AI model could not be reached or did not answer. Try again in a moment.",
-      "limit": "The request failed; no action was completed. It reached a processing limit. Split it up or narrow it down.",
-      "internal": "The request failed; no action was completed. An internal error occurred; the support ID leads to the cause in the middleware logs."
+      "model": "The call to the AI provider failed: unreachable, overloaded, throttled or refused. No action was completed. Try again shortly. If it fails again, check the provider under LLM access.",
+      "limit": "The request hit a bound of its run, such as too many steps or too much time. No action was completed. Narrow the request or check the middleware logs.",
+      "internal": "An internal error occurred in the middleware. No action was completed. Check the middleware logs."
     }
   },
   "meta": {
