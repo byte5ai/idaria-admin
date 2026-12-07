@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  connectTeamsLinks,
   hasCapability,
   parseCapabilities,
+  pluginCatalogueHref,
   teamsSignInHref,
 } from "./operator-capabilities";
 
@@ -62,5 +64,33 @@ describe("teamsSignInHref", () => {
 
   it("drops the anchor without the connector", () => {
     expect(teamsSignInHref(ALL_FALSE)).toBe("/access/auth");
+  });
+});
+
+describe("connectTeamsLinks (ADR 0412)", () => {
+  it("shows no card while the summary is not known", () => {
+    expect(connectTeamsLinks(null)).toBeNull();
+  });
+
+  it("shows no card where the Teams surfaces show", () => {
+    expect(
+      connectTeamsLinks({ ...ALL_FALSE, teamsProvisioner: true }),
+    ).toBeNull();
+  });
+
+  it("links both plugins on an instance without Teams", () => {
+    expect(connectTeamsLinks(ALL_FALSE)).toEqual(["channel", "connector"]);
+  });
+
+  it("links only the connector when the channel is there", () => {
+    expect(connectTeamsLinks({ ...ALL_FALSE, teamsChannel: true })).toEqual([
+      "connector",
+    ]);
+  });
+
+  it("links to the catalogue entry of a plugin id", () => {
+    expect(pluginCatalogueHref("@idaria/channel-teams")).toBe(
+      "/capabilities/plugins/%40idaria%2Fchannel-teams",
+    );
   });
 });

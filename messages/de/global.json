@@ -561,6 +561,12 @@
     "stale": "Quittung veraltet",
     "too_large_to_scan": "zu groß zum Scannen"
   },
+  "connect_teams": {
+    "title": "Microsoft Teams verbinden",
+    "body": "Microsoft Teams ist auf dieser Instanz nicht eingerichtet. Dafür braucht es zwei Plugins: den Teams-Kanal und den Microsoft-365-Connector. Installiert und eingerichtet werden sie im Plugin-Katalog.",
+    "link_channel": "Teams-Kanal im Katalog",
+    "link_connector": "Microsoft-365-Connector im Katalog"
+  },
   "not_set_up": {
     "message": "Auf dieser Instanz nicht eingerichtet.",
     "hint": "Das dafür nötige Plugin ist nicht installiert oder nicht aktiv.",

@@ -105,3 +105,31 @@ export function teamsSignInHref(
     ? "/access/auth#teams"
     : "/access/auth";
 }
+
+/** The plugins Teams needs (ADR 0412 in the core), by catalogue id. */
+export const TEAMS_PLUGINS = {
+  channel: "@idaria/channel-teams",
+  connector: "@idaria/integration-microsoft365",
+} as const;
+
+export type TeamsPlugin = keyof typeof TEAMS_PLUGINS;
+
+/**
+ * ADR 0412 — what the "Connect Microsoft Teams" card links to, `null` when
+ * no card shows. It shows exactly where ADR 0398 hides the Teams surfaces:
+ * when the summary says `teamsProvisioner` is `false`. A summary that is not
+ * known shows the surfaces (fail open), so no card. The channel plugin is
+ * linked only while no plugin serves the Teams channel; the connector always,
+ * since it is the one whose capability is missing.
+ */
+export function connectTeamsLinks(
+  capabilities: OperatorCapabilities | null,
+): TeamsPlugin[] | null {
+  if (capabilities === null || capabilities.teamsProvisioner) return null;
+  return capabilities.teamsChannel ? ["connector"] : ["channel", "connector"];
+}
+
+/** Where a plugin's catalogue entry lives in this UI. */
+export function pluginCatalogueHref(pluginId: string): string {
+  return `/capabilities/plugins/${encodeURIComponent(pluginId)}`;
+}

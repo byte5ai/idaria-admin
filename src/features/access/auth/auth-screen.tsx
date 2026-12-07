@@ -22,6 +22,7 @@ import {
   Tr,
 } from "@/components/ui";
 import { TeamsSignInSection } from "@/features/agents/teams/teams-sign-in-section";
+import { ConnectTeamsCard } from "@/features/shared/connect-teams-card";
 import {
   type AdminAuthProvider,
   ApiError,
@@ -71,7 +72,8 @@ export function AuthScreen() {
   const { provider: ownProvider } = useSelf();
   // ADR 0398 — the tenant Teams sign-in needs the Microsoft 365 connector.
   // Gated on the connector, not `teamsSignIn`: an old connector without the
-  // delegated sign-in still gets its upgrade hint in this section.
+  // delegated sign-in still gets its upgrade hint in this section. Without
+  // the connector, ADR 0412's card points to the plugins instead.
   const teamsSignIn = useHasCapability("teamsProvisioner");
   const [pending, setPending] = useState<string | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -175,7 +177,7 @@ export function AuthScreen() {
           </TableScroll>
         </Pane>
       )}
-      {teamsSignIn && <TeamsSignInSection />}
+      {teamsSignIn ? <TeamsSignInSection /> : <ConnectTeamsCard />}
     </Page>
   );
 }
