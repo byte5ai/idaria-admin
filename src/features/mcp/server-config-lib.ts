@@ -68,18 +68,19 @@ export function refusedEnvKeys(
 }
 
 /**
- * Core #2532 — `what` and `todo` for a refused catalog import or a Discover
- * the kernel refused because the registry declares a refused variable; empty
- * for any other error. `context` picks the next step the operator can take.
+ * Core #2532 — `what` and `todo` for a catalog import the kernel refused
+ * because the entry declares a variable it refuses; empty for any other
+ * error. The next step only fits a refused key, not a malformed schema.
  */
-export function refusedSchemaText(
+export function importRefusalText(
   error: unknown,
-  context: "import" | "discover",
   t: (key: string, values?: { key: string }) => string,
 ): { what?: string; todo?: string } {
   const what = configErrorWhat(error, t);
   if (!what.what) return {};
-  return { ...what, todo: t(`config.refused_${context}_next`) };
+  const keyRefused =
+    error instanceof ApiError && (error.code ?? "").startsWith("config_key_");
+  return keyRefused ? { ...what, todo: t("config.refused_import_next") } : what;
 }
 
 /** `{name}` placeholders of a command line, as the kernel reads them. */

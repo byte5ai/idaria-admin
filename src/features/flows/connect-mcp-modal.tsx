@@ -26,6 +26,7 @@ import {
   setMcpServerDelegation,
   setMcpServerStatus,
 } from "@/lib/core/agent-builder";
+import { ApiError } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
 import {
@@ -66,12 +67,17 @@ function ToolStep({
 }) {
   const t = useTranslations("workflows");
   const tGlobal = useTranslations("global");
+  const tMcp = useTranslations("mcp");
   const [attempt, setAttempt] = useState(0);
   const [delegation, setDelegation] = useState<string | undefined>();
   const [delegationBusy, setDelegationBusy] = useState(false);
   const [delegationError, setDelegationError] = useState<unknown>();
   const found = useResource(() => connectAndDiscover(server), [attempt]);
   const notice = found.error ? discoverNotice(found.error, server.id) : null;
+  // Core #2530 — the server config could not be read; nothing was started.
+  const envUnavailable =
+    found.error instanceof ApiError &&
+    found.error.code === "config_env_unavailable";
   const auth = useResource(
     () =>
       notice?.kind === "auth"
@@ -128,9 +134,11 @@ function ToolStep({
               ? t("chat.mcp_config_required", {
                   fields: notice.missing.join(", ") || "?",
                 })
-              : t("chat.mcp_placeholder", {
-                  placeholders: notice.placeholders.join(", ") || "?",
-                })}
+              : notice.kind === "refused"
+                ? tMcp(`config.error.${notice.code}`, { key: notice.key })
+                : t("chat.mcp_placeholder", {
+                    placeholders: notice.placeholders.join(", ") || "?",
+                  })}
             <TextLink
               href={`/capabilities/mcp?server=${encodeURIComponent(server.id)}`}
               external
@@ -141,7 +149,16 @@ function ToolStep({
         )}
         {found.error !== undefined && !notice && (
           <ErrorBlock
-            what={t("chat.mcp_discover_error")}
+            what={
+              envUnavailable
+                ? tMcp("error_code.config_env_unavailable.what")
+                : t("chat.mcp_discover_error")
+            }
+            todo={
+              envUnavailable
+                ? tMcp("error_code.config_env_unavailable.next")
+                : undefined
+            }
             error={found.error}
             onRetry={() => setAttempt(attempt + 1)}
           />

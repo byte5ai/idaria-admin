@@ -33,8 +33,8 @@ import { supportDetail } from "@/lib/core/scan-failure";
 import { useResource } from "@/lib/use-resource";
 
 import { McpError } from "./mcp-error";
-import { refusedSchemaText } from "./server-config-lib";
 import { safeHttpUrl } from "./mcp-lib";
+import { importRefusalText } from "./server-config-lib";
 
 const SEARCH_DELAY_MS = 400;
 const SKELETON_CARDS = [0, 1, 2, 3, 4, 5];
@@ -284,7 +284,7 @@ export function MarketplacePane({
       {Boolean(connectError) && (
         <McpError
           error={connectError}
-          {...refusedSchemaText(connectError, "import", t)}
+          {...importRefusalText(connectError, t)}
         />
       )}
 

@@ -42,8 +42,8 @@ import {
   isDeprecatedTransport,
   worstTool,
 } from "./mcp-lib";
+import { refusedEnvKeys } from "./server-config-lib";
 import { ServerDetail } from "./server-detail";
-import { refusedEnvKeys, refusedSchemaText } from "./server-config-lib";
 
 /**
  * Servers that cannot have shown their tools yet: ask whether a login blocks.
@@ -139,7 +139,7 @@ function ServerRow({
         ) : !enabled ? (
           <Status tone="rest">{t("status.disabled")}</Status>
         ) : refusedEnvKeys(server).length > 0 ? (
-          <Status tone="down">{t("status.env_refused")}</Status>
+          <Status tone="warn">{t("status.env_refused")}</Status>
         ) : loginNeeded ? (
           <Status tone="warn">{t("status.needs_auth")}</Status>
         ) : (
@@ -295,9 +295,7 @@ export function ServersPane({
 
   return (
     <Stack gap={24}>
-      {Boolean(error) && (
-        <McpError error={error} {...refusedSchemaText(error, "discover", t)} />
-      )}
+      {Boolean(error) && <McpError error={error} />}
       <Pane flush>
         <TableScroll>
           <Table className="min-w-860">

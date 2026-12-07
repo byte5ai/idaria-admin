@@ -26,7 +26,7 @@ import { useResource } from "@/lib/use-resource";
 import { type DiscoverNotice, flowSteps, safeHttpUrl } from "./mcp-lib";
 import { ServerAuth, ServerDelegation } from "./server-auth";
 import { ServerConfig } from "./server-config";
-import { refusedEnvKeys } from "./server-config-lib";
+import { commandPlaceholders, refusedEnvKeys } from "./server-config-lib";
 import { ServerHeaders } from "./server-headers";
 import { ServerTools } from "./server-tools";
 
@@ -82,8 +82,17 @@ export function ServerDetail({
   const unauthorized = Boolean(status?.protected && !status.connected);
   const delegation = status?.delegation ?? server.delegation;
   const tools = server.discoveredTools.length;
+  // Core #2529 — a refused key that is a command-line placeholder cannot be
+  // removed in the form: the command line itself would have to change.
+  const placeholders = commandPlaceholders(server.endpoint);
   const refused = refusedEnvKeys(server);
+  const removable = refused.filter((key) => !placeholders.has(key));
+  const refusedPlaceholders = refused.filter((key) => placeholders.has(key));
   const configRef = useRef<HTMLDivElement>(null);
+  const toEnvironment = () => {
+    configRef.current?.scrollIntoView({ block: "start" });
+    configRef.current?.focus({ preventScroll: true });
+  };
 
   const noticeHost =
     notice?.kind === "auth" ? notice.host || status?.issuerHost : undefined;
@@ -109,13 +118,7 @@ export function ServerDetail({
       </Pane>
       <Pane
         title={server.name}
-        tone={
-          refused.length > 0
-            ? "down"
-            : unauthorized || notice
-              ? "warn"
-              : undefined
-        }
+        tone={unauthorized || notice || refused.length > 0 ? "warn" : undefined}
         description={
           notice?.kind !== "auth"
             ? undefined
@@ -146,25 +149,48 @@ export function ServerDetail({
             </Fact>
           </FactGrid>
 
-          {refused.length > 0 && (
+          {removable.length > 0 && (
             <InlineNotice
-              tone="down"
-              title={t("server.env_refused_title")}
+              tone="warn"
+              title={t("server.env_refused_title", {
+                count: removable.length,
+              })}
               actions={
-                <TextLink
-                  icon="arrow-right"
-                  onClick={() =>
-                    configRef.current?.scrollIntoView({ block: "start" })
-                  }
-                >
+                <TextLink icon="arrow-right" onClick={toEnvironment}>
                   {t("server.env_refused_action")}
                 </TextLink>
               }
             >
               {t("server.env_refused_text", {
-                count: refused.length,
-                keys: refused.join(", "),
+                count: removable.length,
+                keys: format.list(removable, { type: "conjunction" }),
               })}
+            </InlineNotice>
+          )}
+          {refusedPlaceholders.length > 0 && (
+            <InlineNotice
+              tone="warn"
+              title={t("server.env_refused_placeholder_title", {
+                count: refusedPlaceholders.length,
+              })}
+            >
+              {t("server.env_refused_placeholder_text", {
+                count: refusedPlaceholders.length,
+                keys: format.list(refusedPlaceholders, { type: "conjunction" }),
+              })}
+            </InlineNotice>
+          )}
+          {notice?.kind === "refused" && (
+            <InlineNotice
+              tone="down"
+              title={t(`config.error.${notice.code}`, { key: notice.key })}
+              actions={
+                <TextLink icon="arrow-right" onClick={toEnvironment}>
+                  {t("server.env_refused_action")}
+                </TextLink>
+              }
+            >
+              {t("config.refused_discover_next")}
             </InlineNotice>
           )}
           {notice?.kind === "placeholder" && (
@@ -238,7 +264,7 @@ export function ServerDetail({
         }}
       />
 
-      <div ref={configRef} className="scroll-mt-24">
+      <div ref={configRef} tabIndex={-1} className="scroll-mt-24 outline-none">
         <ServerConfig
           key={configKey}
           serverId={server.id}

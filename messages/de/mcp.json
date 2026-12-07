@@ -144,9 +144,11 @@
     "kg_raw": "KG-Ingest: Weil der Server zugleich unmaskiert ist, landen erfolgreiche Ergebnisse roh im Wissensgraphen, abrufbar und an den Inhaber gebunden.",
     "assign_prompt": "{count, plural, one {# Tool gefunden} other {# Tools gefunden}}, ohne Freigabe nicht nutzbar.",
     "discover_needs_auth_unknown": "Discover meldete 409: braucht Autorisierung",
-    "env_refused_title": "Dieser Server startet nicht.",
-    "env_refused_text": "{count, plural, one {Die Variable {keys} steuert} other {Die Variablen {keys} steuern}}, wie der Prozess startet, und {count, plural, one {lässt} other {lassen}} sich nicht setzen. Entferne sie in der Konfiguration und starte Discover erneut.",
-    "env_refused_action": "Zur Konfiguration"
+    "env_refused_title": "{count, plural, one {Eine Umgebungsvariable lässt sich nicht setzen.} other {Umgebungsvariablen lassen sich nicht setzen.}}",
+    "env_refused_text": "Der Kernel lehnt {keys} als Umgebungsvariable ab. {count, plural, one {Hat sie} other {Haben sie}} einen Wert, startet der Server nicht, und die Umgebungsvariablen lassen sich erst ohne sie speichern. Entferne sie unter Umgebungsvariablen.",
+    "env_refused_action": "Zu den Umgebungsvariablen",
+    "env_refused_placeholder_title": "{count, plural, one {Ein Platzhalter der Kommandozeile ist reserviert.} other {Platzhalter der Kommandozeile sind reserviert.}}",
+    "env_refused_placeholder_text": "Der Kernel lehnt {keys} als Umgebungsvariable ab. Die Kommandozeile lässt sich nicht ändern: Lösche den Server und lege ihn mit {count, plural, one {einem anderen Platzhalternamen} other {anderen Platzhalternamen}} neu an."
   },
   "auth": {
     "title": "Autorisierung",
@@ -212,7 +214,7 @@
     "secret_dropped": "Der gespeicherte geheime Wert wird beim Speichern gelöscht. Trag ihn hier als Klartext neu ein.",
     "key_empty": "Ohne Variablennamen wird dieser Wert nicht gespeichert.",
     "refused_import_next": "Der Katalogeintrag wurde nicht übernommen. Lege den Server von Hand an und lass diese Variable weg.",
-    "refused_discover_next": "Der Katalogeintrag des Servers verlangt diese Variable. Trage die Variablen, die der Server braucht, in der Konfiguration von Hand ein und starte Discover erneut."
+    "refused_discover_next": "Der Katalogeintrag des Servers verlangt diese Variable. Trage unter Umgebungsvariablen mindestens eine Variable von Hand ein, die der Server braucht, und starte Discover erneut."
   },
   "tool": {
     "title": "Gefundene Tools ({count})",
