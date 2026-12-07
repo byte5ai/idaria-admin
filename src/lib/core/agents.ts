@@ -133,6 +133,36 @@ export interface AgentReachDto {
   /** #2319 — the named credentials granted to the agent and their declared
    *  hosts (`credentialBroker@1`). Absent on an older middleware. */
   credential_hosts?: AgentCredentialHostDto[];
+  /** #2423, ADR-0366 — granted kernel capabilities (`kernel:<capability>`),
+   *  listed next to the systems; never a connected system. Absent on an
+   *  older middleware. */
+  kernel_capabilities?: AgentReachKernelCapabilityDto[];
+  /** #2423 — the tools every agent holds without a grant. Absent on an older middleware. */
+  base_modules?: string[];
+  /** #2423 — the agent is the instance default: base modules only, `systems`
+   *  empty. Absent on an older middleware. */
+  instance_default?: boolean;
+  /** #2423 — grants the instance default has stored but does not use. */
+  inactive_grants?: AgentReachInactiveGrantDto[];
+}
+
+/** #2423 — one granted kernel capability in an agent's reach. */
+export interface AgentReachKernelCapabilityDto {
+  /** `kernel:<capability>`. */
+  id: string;
+  name: string;
+  tools: string[];
+}
+
+/** #2423 — a grant the instance default keeps but does not use (ADR-0366). */
+export interface AgentReachInactiveGrantDto {
+  /** `plugin:<id>`, `kernel:<capability>` or `mcp:<server id>/<tool>`. */
+  key: string;
+  type: "plugin" | "kernel_capability" | "mcp_tool";
+  ref: string;
+  name: string;
+  /** `mcp_tool`: the tool. */
+  tool?: string;
 }
 
 /** #2319 — one credential in an agent's reach; `host` is null for `personal`. */
