@@ -6,7 +6,6 @@ import { useId } from "react";
 import {
   Button,
   Checkbox,
-  Field,
   Hint,
   IconButton,
   Row,
@@ -53,22 +52,22 @@ export function EnvRowsEditor({
         {rows.map((row) => {
           const problem = problems[row.id];
           return (
-            <Row key={row.id} gap={10} align="end">
-              <Field
-                error={problem ? t(`config.key_${problem}`) : undefined}
-                className="w-200"
-              >
-                <TextInput
-                  mono
-                  aria-label={t("config.new_key")}
-                  placeholder={t("config.new_key_placeholder")}
-                  value={row.key}
-                  disabled={disabled}
-                  onChange={(event) =>
-                    update(row.id, { key: event.target.value })
-                  }
-                />
-              </Field>
+            <div
+              key={row.id}
+              className="grid grid-cols-[minmax(0,9fr)_minmax(0,10fr)_auto_auto] items-center gap-x-8 gap-y-6"
+            >
+              <TextInput
+                mono
+                aria-label={t("config.new_key")}
+                placeholder={t("config.new_key_placeholder")}
+                value={row.key}
+                invalid={Boolean(problem)}
+                aria-describedby={problem ? `${titleId}-${row.id}` : undefined}
+                disabled={disabled}
+                onChange={(event) =>
+                  update(row.id, { key: event.target.value })
+                }
+              />
               {row.secret ? (
                 <SecretInput
                   aria-label={t("add.env_value")}
@@ -103,7 +102,15 @@ export function EnvRowsEditor({
                 disabled={disabled}
                 onClick={() => onChange(rows.filter((r) => r.id !== row.id))}
               />
-            </Row>
+              {problem && (
+                <span
+                  id={`${titleId}-${row.id}`}
+                  className="col-span-4 text-13 text-status-danger"
+                >
+                  {t(`config.key_${problem}`)}
+                </span>
+              )}
+            </div>
           );
         })}
         <Hint>{t("add.env_hint")}</Hint>
