@@ -540,5 +540,10 @@
     "scan_failed": "Scan fehlgeschlagen",
     "stale": "Quittung veraltet",
     "too_large_to_scan": "zu groß zum Scannen"
+  },
+  "not_set_up": {
+    "message": "Auf dieser Instanz nicht eingerichtet.",
+    "hint": "Das dafür nötige Plugin ist nicht installiert oder nicht aktiv.",
+    "link": "Zum Plugin-Katalog"
   }
 }

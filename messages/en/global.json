@@ -540,5 +540,10 @@
     "scan_failed": "Scan failed",
     "stale": "Receipt out of date",
     "too_large_to_scan": "too large to scan"
+  },
+  "not_set_up": {
+    "message": "Not set up on this instance.",
+    "hint": "The plugin it needs is not installed or not active.",
+    "link": "Open the plugin catalogue"
   }
 }

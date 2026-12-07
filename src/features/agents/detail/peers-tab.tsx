@@ -27,6 +27,7 @@ import {
   setAgentAgentToAgent,
   setAgentPeerChannel,
 } from "@/lib/core/agents";
+import { useHasCapability } from "@/lib/operator-capabilities-context";
 import { useResource } from "@/lib/use-resource";
 
 import { useErrorText } from "../shared/use-error-text";
@@ -43,6 +44,9 @@ function candidateLabel(candidate: PeerChatCandidateDto): string {
 
 export function PeersTab({ slug }: { slug: string }) {
   const t = useTranslations("agents");
+  // ADR 0398 — Teams-specific hints only where Teams is there.
+  const teamsChats = useHasCapability("teamsChannel");
+  const teamsIdentity = useHasCapability("teamsProvisioner");
   const loadErrorText = useErrorText();
   const errorText = useAgentErrorText();
   const [conflict, setConflict] = useState(false);
@@ -130,13 +134,15 @@ export function PeersTab({ slug }: { slug: string }) {
       <Pane
         flush
         title={t("peer.chats_heading")}
-        description={t("peer.chats_hint")}
+        description={t(
+          teamsChats ? "peer.chats_hint" : "peer.chats_hint_generic",
+        )}
       >
         {channels.length === 0 ? (
           <div className="p-18">
             <Hint>
               {channelTypes.length === 0
-                ? t("peer.no_bot")
+                ? t(teamsIdentity ? "peer.no_bot" : "peer.no_bot_generic")
                 : t("peer.chats_empty")}
             </Hint>
           </div>
@@ -247,7 +253,13 @@ export function PeersTab({ slug }: { slug: string }) {
         <Pane title={t("peer.add")} pad={20} gap={16}>
           <Stack>
             {offered.length === 0 ? (
-              <Hint>{t("peer.no_known_chats")}</Hint>
+              <Hint>
+                {t(
+                  teamsChats
+                    ? "peer.no_known_chats"
+                    : "peer.no_known_chats_generic",
+                )}
+              </Hint>
             ) : (
               <Row align="end">
                 {channelTypes.length > 1 && (

@@ -17,6 +17,7 @@ import {
   issueAxis,
   loadFacilitationEngineStatus,
 } from "@/lib/core/facilitators";
+import { useHasCapability } from "@/lib/operator-capabilities-context";
 
 import {
   channelLabel,
@@ -34,8 +35,12 @@ export function pluginHref(pluginId: string): string {
 }
 
 export function useFacilitatorTeams(slug: string): TeamsReadiness {
+  // ADR 0398 — without the Microsoft 365 connector there is no Teams identity
+  // to ask for; the own bots on other channels still count.
+  const teamsIdentity = useHasCapability("teamsProvisioner");
   const [state, setState] = useState<TeamsReadiness>("loading");
   useEffect(() => {
+    if (!teamsIdentity) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const tick = async () => {
@@ -62,8 +67,8 @@ export function useFacilitatorTeams(slug: string): TeamsReadiness {
       cancelled = true;
       if (timer !== undefined) clearTimeout(timer);
     };
-  }, [slug]);
-  return state;
+  }, [slug, teamsIdentity]);
+  return teamsIdentity ? state : "missing";
 }
 
 /** One read of the instance's engine status; `revision` reads it again. */
@@ -157,6 +162,7 @@ export function FacilitatorReadiness({
 }) {
   const t = useTranslations("agent_detail");
   const format = useFormatter();
+  const teamsIdentity = useHasCapability("teamsProvisioner");
   if (teams === "loading" || engine.phase === "loading") {
     return <Hint>{t("facilitator.readiness.checking")}</Hint>;
   }
@@ -181,7 +187,11 @@ export function FacilitatorReadiness({
           <li>
             {teams === "provisioning" || teams === "failed"
               ? t(`facilitator.readiness.teams_${teams}`)
-              : t("facilitator.readiness.no_identity")}{" "}
+              : t(
+                  teamsIdentity
+                    ? "facilitator.readiness.no_identity"
+                    : "facilitator.readiness.no_identity_without_teams",
+                )}{" "}
             <TextLink onClick={() => onOpenTab("teams")}>
               {t("facilitator.readiness.open_channels")}
             </TextLink>

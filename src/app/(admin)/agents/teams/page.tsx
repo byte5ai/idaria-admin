@@ -1,6 +1,11 @@
 import { redirect } from "next/navigation";
 
-/** Merged into Anmeldeverfahren; old links keep working. */
-export default function TeamsSignInPage() {
-  redirect("/access/auth#teams");
+import {
+  fetchOperatorCapabilities,
+  teamsSignInHref,
+} from "@/lib/operator-capabilities";
+
+/** Merged into Anmeldeverfahren; old links keep working (ADR 0398 fallback). */
+export default async function TeamsSignInPage() {
+  redirect(teamsSignInHref(await fetchOperatorCapabilities()));
 }
