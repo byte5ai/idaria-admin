@@ -352,6 +352,7 @@
     "avatar_busy": "Wird übertragen…",
     "avatar_remove": "Bild entfernen",
     "avatar_hint": "PNG, JPEG oder WebP bis 2 MB. Daraus entsteht das 192×192-Farbsymbol des Teams-Pakets; ein 32×32-Umrisssymbol nur dann, wenn das Bild transparente Flächen hat, sonst bleibt das Standardsymbol.",
+    "avatar_hint_plain": "PNG, JPEG oder WebP bis 2 MB.",
     "fields": {
       "display_name": "Anzeigename",
       "display_name_hint": "So heißt der Agent in Teams, und so stellt er sich im Chat vor. Leer lassen heißt: Name aus der Registry.",

@@ -34,8 +34,10 @@ import {
 } from "@/lib/core/boundary-presets";
 import type { QualityConfig, SycophancyLevel } from "@/lib/core/builder-types";
 import { FACILITATOR_DEFAULT_SYCOPHANCY } from "@/lib/core/facilitators";
+import { useHasCapability } from "@/lib/operator-capabilities-context";
 
 import { snakeKey } from "../shared/use-error-text";
+import { avatarHintKey } from "./avatar-hint";
 
 export type ProfileForm = {
   display_name: string;
@@ -87,6 +89,7 @@ export function ProfileEditor({
   onRemoveAvatar: () => void;
 }) {
   const t = useTranslations("agents");
+  const teamsIdentity = useHasCapability("teamsProvisioner");
   const input = useRef<HTMLInputElement>(null);
   const preview = avatarPreviewUrl(dto.identity);
   const name = dto.resolved.display_name;
@@ -141,7 +144,7 @@ export function ProfileEditor({
               </Button>
             )}
           </Row>
-          <Hint>{t("identity.avatar_hint")}</Hint>
+          <Hint>{t(avatarHintKey(teamsIdentity))}</Hint>
           {avatarError && <ErrorBlock what={avatarError} />}
         </Stack>
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-16">

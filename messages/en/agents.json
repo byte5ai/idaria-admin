@@ -352,6 +352,7 @@
     "avatar_busy": "Uploading…",
     "avatar_remove": "Remove the picture",
     "avatar_hint": "PNG, JPEG or WebP up to 2 MB. It becomes the 192×192 colour icon of the Teams package; a 32×32 outline icon follows only if the picture has transparent areas, otherwise the default outline stays.",
+    "avatar_hint_plain": "PNG, JPEG or WebP up to 2 MB.",
     "fields": {
       "display_name": "Display name",
       "display_name_hint": "What the agent is called in Teams, and the name it introduces itself with in chat. Leave it empty to use the registry name.",
