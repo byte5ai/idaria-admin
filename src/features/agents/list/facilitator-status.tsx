@@ -17,6 +17,7 @@ import {
   parseTeamsIdentityErrorCode,
 } from "@/lib/core/agents";
 import { loadFacilitationEngineStatus } from "@/lib/core/facilitators";
+import { useHasCapability } from "@/lib/operator-capabilities-context";
 
 import {
   channelLabel,
@@ -30,6 +31,8 @@ import {
 const READINESS_POLL_MS = 15_000;
 
 export function useFacilitatorTeamsState(slug: string): FacilitatorTeamsState {
+  // ADR 0398 — no Teams identity request without the Microsoft 365 connector.
+  const teamsIdentity = useHasCapability("teamsProvisioner");
   const [state, setState] = useState<FacilitatorTeamsState>("loading");
 
   const check = useCallback(
@@ -48,6 +51,7 @@ export function useFacilitatorTeamsState(slug: string): FacilitatorTeamsState {
   );
 
   useEffect(() => {
+    if (!teamsIdentity) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const tick = async () => {
@@ -62,9 +66,9 @@ export function useFacilitatorTeamsState(slug: string): FacilitatorTeamsState {
       cancelled = true;
       if (timer !== undefined) clearTimeout(timer);
     };
-  }, [check]);
+  }, [check, teamsIdentity]);
 
-  return state;
+  return teamsIdentity ? state : "missing";
 }
 
 /** One read of the instance's engine. A failed read is "cannot tell". */

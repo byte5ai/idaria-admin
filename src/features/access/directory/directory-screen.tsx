@@ -34,10 +34,12 @@ import {
   listDirectory,
   syncDirectory,
 } from "@/lib/core/api";
+import { useHasCapability } from "@/lib/operator-capabilities-context";
 import { useResource } from "@/lib/use-resource";
 
 import { rowProps } from "../../privacy/row-props";
 import { shortDateTime } from "../../shared/date-text";
+import { NotSetUp } from "../../shared/not-set-up";
 import { useDebounced } from "../../shared/use-debounced";
 import { DIRECTORY_PATH } from "../paths";
 import { PersonDetail } from "./person-detail";
@@ -141,7 +143,33 @@ function PersonRow({
   );
 }
 
+/** ADR 0398 — a bookmarked link on an instance without a directory source. */
+function DirectoryNotSetUp() {
+  const t = useTranslations("directory");
+  return (
+    <Page>
+      <PageHeader
+        title={t("page.title")}
+        breadcrumbs={[
+          { label: t("page.section") },
+          { label: t("page.title"), href: DIRECTORY_PATH },
+        ]}
+        description={t("page.description")}
+      />
+      <NotSetUp />
+    </Page>
+  );
+}
+
 export function DirectoryScreen() {
+  return useHasCapability("entraDirectory") ? (
+    <DirectoryContent />
+  ) : (
+    <DirectoryNotSetUp />
+  );
+}
+
+function DirectoryContent() {
   const t = useTranslations("directory");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");

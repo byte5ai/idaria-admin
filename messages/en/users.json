@@ -2,7 +2,8 @@
   "page": {
     "section": "Access",
     "title": "Users",
-    "description": "Manage local accounts. Entra identities appear on their own after the first sign-in."
+    "description": "Manage local accounts. Entra identities appear on their own after the first sign-in.",
+    "description_local_only": "Manage local accounts."
   },
   "situation": {
     "count": "{total, plural, one {# account} other {# accounts}}, {active, number} active.",

@@ -29,6 +29,7 @@ import {
   enableAdminAuthProvider,
   getAdminAuthProviders,
 } from "@/lib/core/api";
+import { useHasCapability } from "@/lib/operator-capabilities-context";
 import { useHashScroll } from "@/lib/use-hash-scroll";
 import { useResource } from "@/lib/use-resource";
 
@@ -68,6 +69,8 @@ export function AuthScreen() {
   const t = useTranslations("auth_methods");
   const providers = useResource(getAdminAuthProviders);
   const { provider: ownProvider } = useSelf();
+  // ADR 0398 — the tenant Teams sign-in needs the Microsoft 365 connector.
+  const teamsSignIn = useHasCapability("teamsProvisioner");
   const [pending, setPending] = useState<string | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
 
@@ -170,7 +173,7 @@ export function AuthScreen() {
           </TableScroll>
         </Pane>
       )}
-      <TeamsSignInSection />
+      {teamsSignIn && <TeamsSignInSection />}
     </Page>
   );
 }

@@ -21,6 +21,7 @@ import {
   Tr,
 } from "@/components/ui";
 import { type AdminUser, listAdminUsers } from "@/lib/core/api";
+import { useHasCapability } from "@/lib/operator-capabilities-context";
 import { useResource } from "@/lib/use-resource";
 
 import { rowProps } from "../../privacy/row-props";
@@ -86,6 +87,8 @@ function UserRow({
 
 export function UsersScreen() {
   const t = useTranslations("users");
+  // ADR 0398 — Entra accounts appear only where Entra sign-in is active.
+  const entraSignIn = useHasCapability("entraSignIn");
   const users = useResource(listAdminUsers);
   const { isSelf } = useSelf();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -137,7 +140,9 @@ export function UsersScreen() {
           { label: t("page.section") },
           { label: t("page.title"), href: USERS_PATH },
         ]}
-        description={t("page.description")}
+        description={t(
+          entraSignIn ? "page.description" : "page.description_local_only",
+        )}
         actions={
           <Button
             variant="primary"
