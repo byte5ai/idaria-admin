@@ -1,0 +1,156 @@
+/**
+ * #51 — a public path revoked elsewhere between loading the grants panel and
+ * saving it does not come back: the save carries the view's revision, the
+ * kernel refuses the stale one, and the panel shows the stored state.
+ */
+import { NextIntlClientProvider } from "next-intl";
+import { act, type ComponentProps, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import de from "../../../messages/de/plugins.json";
+import { GrantsPane } from "./grants-pane";
+
+type Grants = { paths: string[]; revision: string };
+
+function grantsView(grants: Grants) {
+  return {
+    id: "p",
+    declared: { sql: null, public_paths: ["/a", "/b"], optional_requires: [] },
+    granted: { sql: false, sql_ledger: null, public_paths: grants.paths },
+    state: "active",
+    missing: [],
+    orphaned_public_paths: [],
+    last_activation_error: null,
+    last_activation_error_at: null,
+    revision: grants.revision,
+  };
+}
+
+/** The kernel side of idaria#2541: a PUT with a stale revision is a 409. */
+function installKernel(stored: Grants) {
+  const puts: Record<string, unknown>[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (_input: string, init?: RequestInit) => {
+      const json = (body: unknown, status = 200) =>
+        new Response(JSON.stringify(body), {
+          status,
+          headers: { "content-type": "application/json" },
+        });
+      if ((init?.method ?? "GET") === "GET") return json(grantsView(stored));
+      const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      puts.push(body);
+      if (body["expected_revision"] !== stored.revision) {
+        return json(
+          {
+            code: "runtime.grants_revision_conflict",
+            message: "stale",
+            expected_revision: body["expected_revision"],
+            current_revision: stored.revision,
+          },
+          409,
+        );
+      }
+      stored.paths = body["public_paths"] as string[];
+      stored.revision = `${stored.revision}+`;
+      return json(grantsView(stored));
+    }),
+  );
+  return puts;
+}
+
+// The pane is passed as the third argument of `createElement`, which
+// replaces this placeholder.
+const INTL: ComponentProps<typeof NextIntlClientProvider> = {
+  locale: "de",
+  messages: { plugins: de },
+  onError: () => undefined,
+  children: null,
+};
+
+let root: Root;
+let container: HTMLElement;
+
+async function settle() {
+  for (let i = 0; i < 5; i += 1) {
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+  }
+}
+
+async function render(onChanged: () => void) {
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  await act(async () => {
+    root.render(
+      createElement(
+        NextIntlClientProvider,
+        INTL,
+        createElement(GrantsPane, { pluginId: "p", onChanged }),
+      ),
+    );
+  });
+  await settle();
+}
+
+function applyButton(): HTMLButtonElement {
+  const button = [...container.querySelectorAll("button")].find(
+    (b) => b.textContent?.trim() === de.grant.apply,
+  );
+  if (!button) throw new Error("no apply button");
+  return button;
+}
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  (
+    globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+  ).IS_REACT_ACT_ENVIRONMENT = true;
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+  vi.unstubAllGlobals();
+});
+
+describe("GrantsPane on a stale view", () => {
+  it("does not grant a path revoked since the view loaded", async () => {
+    const stored = { paths: ["/a", "/b"], revision: "r1" };
+    const puts = installKernel(stored);
+    const onChanged = vi.fn();
+    await render(onChanged);
+
+    // Revoked in another tab after this panel loaded.
+    stored.paths = ["/a"];
+    stored.revision = "r2";
+
+    await act(async () => applyButton().click());
+    await settle();
+
+    expect(puts).toEqual([
+      { public_paths: ["/a", "/b"], expected_revision: "r1" },
+    ]);
+    expect(stored.paths).toEqual(["/a"]);
+    expect(onChanged).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(de.grant.conflict_title);
+    expect(container.textContent).not.toContain(de.grant.save_failed);
+
+    // The reloaded view saves against the current revision.
+    await act(async () => applyButton().click());
+    await settle();
+    expect(puts[1]).toEqual({ public_paths: ["/a"], expected_revision: "r2" });
+    expect(onChanged).toHaveBeenCalledTimes(1);
+    expect(container.textContent).not.toContain(de.grant.conflict_title);
+  });
+});

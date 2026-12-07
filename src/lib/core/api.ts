@@ -3558,6 +3558,10 @@ export interface PluginGrantsView {
    *  instance keeps its previous consent until the next instance restart.
    *  Absent means false. */
   restart_pending?: boolean;
+  /** idaria-admin#51 — a digest of the consent on record, sent back as
+   *  `expected_revision`; `null` when the kernel could not read it, absent
+   *  on an older kernel. */
+  revision?: string | null;
 }
 
 function grantsUrl(pluginId: string): string {
@@ -3610,6 +3614,9 @@ export async function setPluginGrants(
     kernel_capabilities?: string[];
     /** ADR-0395: the complete set, like `public_paths`. */
     tls_trust?: { host: string; ca_pem: string }[];
+    /** idaria-admin#51 — the `revision` of the view the change was made on;
+     *  a stale one is refused with 409 `runtime.grants_revision_conflict`. */
+    expected_revision?: string;
   },
 ): Promise<PluginGrantsView> {
   const forwarded = await forwardCookieHeader();

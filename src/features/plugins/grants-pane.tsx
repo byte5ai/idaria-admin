@@ -8,6 +8,7 @@ import {
   Code,
   ErrorBlock,
   Hint,
+  InlineNotice,
   Pane,
   Prose,
   Row,
@@ -34,7 +35,9 @@ import {
   type GrantsSelection,
   grantsSelectionOf,
   isEmptyGrantsPayload,
+  isGrantsRevisionConflict,
   toggled,
+  withExpectedRevision,
 } from "./grants-selection";
 import { kernelCapabilityGrants } from "./kernel-capability-grants";
 import { useKernelCapabilityText } from "./kernel-capability-text";
@@ -99,6 +102,8 @@ export function GrantsPane({
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<unknown>(undefined);
+  /** idaria-admin#51 — the save was refused because the view was stale. */
+  const [conflict, setConflict] = useState(false);
 
   const load = useCallback(async () => {
     await getPluginGrants(pluginId)
@@ -126,7 +131,8 @@ export function GrantsPane({
     setSaving(true);
     setSaved(false);
     setError(undefined);
-    await setPluginGrants(pluginId, payload)
+    setConflict(false);
+    await setPluginGrants(pluginId, withExpectedRevision(view, payload))
       .then((next) => {
         setView(next);
         setSelection(grantsSelectionOf(next));
@@ -134,7 +140,13 @@ export function GrantsPane({
         onChanged();
         return next;
       })
-      .catch((cause: unknown) => setError(cause));
+      .catch(async (cause: unknown) => {
+        if (!isGrantsRevisionConflict(cause)) return setError(cause);
+        // Changed elsewhere since this view loaded: show the stored state;
+        // the operator makes the change again on it.
+        setConflict(true);
+        await load();
+      });
     setSaving(false);
   };
 
@@ -352,6 +364,11 @@ export function GrantsPane({
           </Button>
           <Hint>{saved ? t("grant.saved") : t("grant.apply_hint")}</Hint>
         </Row>
+        {conflict && (
+          <InlineNotice tone="warn" title={t("grant.conflict_title")}>
+            {t("grant.conflict_body")}
+          </InlineNotice>
+        )}
         {error !== undefined && (
           <Stack gap={6}>
             <ErrorBlock error={error} what={t("grant.save_failed")} />

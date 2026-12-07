@@ -243,6 +243,8 @@
     "column_declared": "Deklariert",
     "column_granted": "Gewährt",
     "column_permission": "Berechtigung",
+    "conflict_body": "Jemand hat die Freigaben dieses Plugins gespeichert, seit du sie geöffnet hast. Deine Änderung wurde deshalb nicht gespeichert. Oben steht jetzt der aktuelle Stand; nimm deine Änderung darauf erneut vor.",
+    "conflict_title": "An anderer Stelle geändert",
     "drift_cleared_by_apply": "wirkt nicht mehr",
     "grant_and_activate": "Gewähren und aktivieren",
     "granted": "gewährt",

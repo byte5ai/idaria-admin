@@ -243,6 +243,8 @@
     "column_declared": "Declared",
     "column_granted": "Granted",
     "column_permission": "Permission",
+    "conflict_body": "Someone saved the grants of this plugin since you opened them, so your change was not saved. The current state is shown above; make your change again on it.",
+    "conflict_title": "Changed elsewhere",
     "drift_cleared_by_apply": "no longer in effect",
     "grant_and_activate": "Grant and activate",
     "granted": "granted",

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import type { PluginGrantsView, PluginTlsTrustView } from "@/lib/core/api";
+import {
+  ApiError,
+  type PluginGrantsView,
+  type PluginTlsTrustView,
+} from "@/lib/core/api";
 
 import {
   grantsPayload,
@@ -8,7 +12,9 @@ import {
   grantsSelectionOf,
   installGrantsPayload,
   isEmptyGrantsPayload,
+  isGrantsRevisionConflict,
   toggled,
+  withExpectedRevision,
 } from "./grants-selection";
 
 const NO_CAPABILITIES = { capabilities: [], capabilitiesTouched: false };
@@ -275,5 +281,46 @@ describe("toggled", () => {
     expect(toggled(["a"], "a", true)).toEqual(["a"]);
     expect(toggled(["a"], "b", true)).toEqual(["a", "b"]);
     expect(toggled(["a", "b"], "a", false)).toEqual(["b"]);
+  });
+});
+
+describe("stale grants view (#51)", () => {
+  const paths = view({
+    declared: { public_paths: ["/a", "/b"] },
+    granted: { public_paths: ["/a", "/b"] },
+  });
+
+  it("sends the revision of the view the change was made on", () => {
+    const loaded = { ...paths, revision: "rev-1" };
+    const selection = grantsSelectionOf(loaded);
+    expect(
+      withExpectedRevision(loaded, grantsPayload(loaded, selection)),
+    ).toEqual({ public_paths: ["/a", "/b"], expected_revision: "rev-1" });
+  });
+
+  it("sends none when the kernel named none", () => {
+    for (const revision of [undefined, null, ""]) {
+      const loaded = { ...paths, revision };
+      expect(withExpectedRevision(loaded, { public_paths: ["/a"] })).toEqual({
+        public_paths: ["/a"],
+      });
+    }
+  });
+
+  it("knows the kernel's stale-view refusal, nothing else", () => {
+    const refusal = (status: number, code: string) =>
+      new ApiError(status, "refused", JSON.stringify({ code }));
+    expect(
+      isGrantsRevisionConflict(
+        refusal(409, "runtime.grants_revision_conflict"),
+      ),
+    ).toBe(true);
+    expect(
+      isGrantsRevisionConflict(refusal(409, "runtime.invalid_grants")),
+    ).toBe(false);
+    expect(
+      isGrantsRevisionConflict(refusal(503, "runtime.grants_unreadable")),
+    ).toBe(false);
+    expect(isGrantsRevisionConflict(new Error("x"))).toBe(false);
   });
 });
