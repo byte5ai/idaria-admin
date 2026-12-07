@@ -17,10 +17,13 @@ import {
   listCredentialGrants,
   revokeCredentialGrant,
 } from "@/lib/core/admin-credentials";
+import { listOperatorAgents } from "@/lib/core/agents";
 import { useResource } from "@/lib/use-resource";
 
 import { CodedError } from "../../shared/coded-error";
 import { shortDateTime } from "../../shared/date-text";
+import { agentBinding } from "./agent-binding";
+import { AgentLabel } from "./agent-label";
 
 function GrantState({ grant }: { grant: CredentialGrantDto }) {
   const t = useTranslations("credentials");
@@ -53,6 +56,13 @@ export function GrantList({ credentialId }: { credentialId: string }) {
     [credentialId],
   );
   const data = resource.data;
+  // Agent names only make the list readable; ids stand in without them.
+  const agents = useResource(() =>
+    listOperatorAgents().then(
+      (list) => new Map(list.agents.map((agent) => [agent.id, agent.name])),
+      () => new Map<string, string>(),
+    ),
+  );
 
   if (resource.error != null && !data) {
     return (
@@ -71,11 +81,25 @@ export function GrantList({ credentialId }: { credentialId: string }) {
     <Stack gap={10}>
       {data.grants.map((grant) => {
         const live = !grant.revoked_at && !grant.consumed_at;
+        const binding = agentBinding(
+          grant.agent_id,
+          grant.agent_id ? agents.data?.get(grant.agent_id) : undefined,
+        );
+        // ADR-0394: a personal credential is only served under a grant bound
+        // to the calling agent; one without an agent cannot be used.
+        const unusable =
+          live && binding.kind === "none" && data.credential.kind !== "service";
         return (
           <Row key={grant.id} gap={12} justify="between">
             <div className="flex min-w-0 flex-col gap-3">
               <span className="text-14 text-ink">
                 <Code color="text">{grant.principal}</Code>
+                {binding.kind === "agent" && (
+                  <>
+                    {" · "}
+                    {t("grant.via_agent")} <AgentLabel binding={binding} />
+                  </>
+                )}
                 {" · "}
                 {t(`grant.mode.${grant.mode}`)}
                 {" · "}
@@ -90,6 +114,7 @@ export function GrantList({ credentialId }: { credentialId: string }) {
                     : t("grant.no_expiry"),
                 })}
               </Hint>
+              {unusable && <Hint>{t("grant.no_agent")}</Hint>}
             </div>
             <Row gap={12}>
               <GrantState grant={grant} />
