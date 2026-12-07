@@ -13,6 +13,7 @@ import {
   installGrantsPayload,
   isEmptyGrantsPayload,
   isGrantsRevisionConflict,
+  isRevisionReadable,
   toggled,
   withExpectedRevision,
 } from "./grants-selection";
@@ -298,8 +299,15 @@ describe("stale grants view (#51)", () => {
     ).toEqual({ public_paths: ["/a", "/b"], expected_revision: "rev-1" });
   });
 
+  it("does not save a view whose revision the kernel could not read", () => {
+    expect(isRevisionReadable({ ...paths, revision: null })).toBe(false);
+    expect(isRevisionReadable({ ...paths, revision: "rev-1" })).toBe(true);
+    // An older kernel names none: saved unchecked, as before.
+    expect(isRevisionReadable(paths)).toBe(true);
+  });
+
   it("sends none when the kernel named none", () => {
-    for (const revision of [undefined, null, ""]) {
+    for (const revision of [undefined, ""]) {
       const loaded = { ...paths, revision };
       expect(withExpectedRevision(loaded, { public_paths: ["/a"] })).toEqual({
         public_paths: ["/a"],

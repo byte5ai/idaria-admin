@@ -142,7 +142,8 @@ describe("GrantsPane on a stale view", () => {
       { public_paths: ["/a", "/b"], expected_revision: "r1" },
     ]);
     expect(stored.paths).toEqual(["/a"]);
-    expect(onChanged).not.toHaveBeenCalled();
+    // Reloaded after the refusal: the page reads the plugin again too.
+    expect(onChanged).toHaveBeenCalledTimes(1);
     expect(container.textContent).toContain(de.grant.conflict_title);
     expect(container.textContent).not.toContain(de.grant.save_failed);
 
@@ -150,7 +151,7 @@ describe("GrantsPane on a stale view", () => {
     await act(async () => applyButton().click());
     await settle();
     expect(puts[1]).toEqual({ public_paths: ["/a"], expected_revision: "r2" });
-    expect(onChanged).toHaveBeenCalledTimes(1);
+    expect(onChanged).toHaveBeenCalledTimes(2);
     expect(container.textContent).not.toContain(de.grant.conflict_title);
   });
 });

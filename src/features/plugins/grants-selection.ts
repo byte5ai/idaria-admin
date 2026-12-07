@@ -129,9 +129,10 @@ export function toggled(
 /**
  * idaria-admin#51 — the body with the revision of the view it was made on, so
  * the kernel refuses it once the consent changed elsewhere (a public path
- * revoked in another tab would otherwise come back). A view without a
- * revision (older kernel, or one it could not read) sends none: the change is
- * applied unchecked, as before.
+ * revoked in another tab would otherwise come back). A view without one
+ * (older kernel) sends none: the change is applied unchecked, as before. A
+ * view whose revision the kernel could not read is not saved at all
+ * ({@link isRevisionReadable}).
  */
 export function withExpectedRevision<T extends GrantsPayload>(
   view: PluginGrantsView,
@@ -141,6 +142,15 @@ export function withExpectedRevision<T extends GrantsPayload>(
   return typeof revision === "string" && revision !== ""
     ? { ...payload, expected_revision: revision }
     : payload;
+}
+
+/**
+ * `false` when the kernel said it could not read the consent on record
+ * (`revision: null`): a save from this view could not be checked against it,
+ * so it waits for a reload. Absent (older kernel) saves unchecked, as before.
+ */
+export function isRevisionReadable(view: PluginGrantsView): boolean {
+  return view.revision !== null;
 }
 
 /** The kernel refused a change made on a stale view (idaria-admin#51). */

@@ -243,7 +243,7 @@
     "column_declared": "Deklariert",
     "column_granted": "Gewährt",
     "column_permission": "Berechtigung",
-    "conflict_body": "Jemand hat die Freigaben dieses Plugins gespeichert, seit du sie geöffnet hast. Deine Änderung wurde deshalb nicht gespeichert. Oben steht jetzt der aktuelle Stand; nimm deine Änderung darauf erneut vor.",
+    "conflict_body": "Jemand hat die Berechtigungen dieses Plugins gespeichert, seit du sie geöffnet hast. Deine Änderung wurde deshalb nicht gespeichert. Oben steht jetzt der aktuelle Stand; nimm deine Änderung darauf erneut vor.",
     "conflict_title": "An anderer Stelle geändert",
     "drift_cleared_by_apply": "wirkt nicht mehr",
     "grant_and_activate": "Gewähren und aktivieren",
@@ -261,6 +261,7 @@
     "public_path_body": "Wird nach deiner Zustimmung ohne Sitzung ausgeliefert. Bis dahin ist der Pfad gar nicht erreichbar, auch nicht mit Anmeldung.",
     "public_path_row": "Öffentlicher Pfad",
     "public_paths_intro": "Diese Pfade antworten ohne idaria-Anmeldung, weil der Aufrufer keine vorweisen kann. Authentifiziert wird trotzdem, vom Plugin selbst.",
+    "reload": "Aktuellen Stand laden",
     "restart_pending": "Gespeichert. Wirksam wird die Änderung beim nächsten Neustart der Instanz. Bis dahin arbeitet das laufende Plugin noch mit dem vorherigen Stand.",
     "save_failed": "Grants nicht gespeichert.",
     "saved": "gespeichert",
@@ -277,6 +278,8 @@
     "step_intro": "Dieses Plugin bittet um Zugriffe, die nur du erteilen kannst. Die Installation hat davon nichts erteilt, und jeder Grant lässt sich später auf der Seite des Plugins zurücknehmen.",
     "step_title": "Grants",
     "title": "Grants",
+    "unreadable_body": "idaria konnte den gespeicherten Stand gerade nicht lesen. Ohne ihn lässt sich nicht prüfen, ob inzwischen etwas widerrufen wurde, deshalb ist Anwenden gesperrt. Lade den aktuellen Stand.",
+    "unreadable_title": "Stand nicht lesbar",
     "yes": "ja"
   },
   "grant_agents": {
