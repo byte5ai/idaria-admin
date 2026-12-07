@@ -155,6 +155,10 @@
       }
     },
     "package": {
+      "grant_cleanup_failed": {
+        "what": "Die Freigaben eingebauter Fähigkeiten ließen sich nicht an die neue Version anpassen. Es wurde nichts geändert.",
+        "next": "Versuch es erneut."
+      },
       "id_conflict_bundled": {
         "what": "Diese Plugin-ID gehört zu einem Plugin, das mit idaria ausgeliefert wird — der Upload wurde abgelehnt.",
         "next": "Vergib dem Paket in manifest.yaml und package.json eine eigene ID und lade es erneut hoch."

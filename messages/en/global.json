@@ -155,6 +155,10 @@
       }
     },
     "package": {
+      "grant_cleanup_failed": {
+        "what": "The built-in capability grants could not be brought in line with the new version. Nothing was changed.",
+        "next": "Try again."
+      },
       "id_conflict_bundled": {
         "what": "This plugin id belongs to a plugin that ships with idaria, so the upload was refused.",
         "next": "Give your package its own id in manifest.yaml and package.json, then upload it again."

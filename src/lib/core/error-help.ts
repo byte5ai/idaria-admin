@@ -122,6 +122,9 @@ export const ERROR_HELP_CODES = [
   // Registered in NON_ROUTE_CODES for the same reason
   // `providers.key_rejected` is: the ingest service builds the envelope and
   // routes/packages.ts + builder/installCommit.ts only forward it.
+  // ADR-0407 — the ingest could not bring the kernel-capability grants in
+  // line with the new version; it changed nothing.
+  "package.grant_cleanup_failed",
   "package.id_conflict_bundled",
   // The compat.core check — emitted by packageUploadService.ts as well, so
   // it is registered in NON_ROUTE_CODES the same way.
