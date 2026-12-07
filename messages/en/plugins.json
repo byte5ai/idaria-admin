@@ -684,7 +684,7 @@
     "title": "Upload plugin ZIP"
   },
   "upload_error": {
-    "archetype_confirmation_required": "Version {toVersion} of {pluginId} changes more than the version of the installed {fromVersion}: it makes the plugin an archetype plugin or a system module (infrastructure of idaria itself), changes what agents of its archetype may do, or moves its tables into its own database schema for good. Confirm the update explicitly.",
+    "archetype_confirmation_required": "Version {toVersion} of {pluginId} changes more than the version of the installed {fromVersion}. Confirm the update explicitly.",
     "downgrade_blocked": "Version {toVersion} of {pluginId} is older than the installed version {fromVersion}. A downgrade swaps out the running plugin – confirm it explicitly.",
     "duplicate_version": "Version {version} of {pluginId} is already uploaded. Bump the version, or remove the uploaded package on its Plugin page first.",
     "entry_missing": "The lifecycle entry {entry} is not in the zip.",

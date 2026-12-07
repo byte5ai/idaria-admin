@@ -684,7 +684,7 @@
     "title": "Plugin-ZIP hochladen"
   },
   "upload_error": {
-    "archetype_confirmation_required": "Version {toVersion} von {pluginId} ändert mehr als die Version der installierten {fromVersion}: Sie macht das Plugin zum Archetyp-Plugin oder zum Systemmodul (Infrastruktur von idaria), ändert, was Agenten seines Archetyps dürfen, oder verschiebt seine Tabellen endgültig in ein eigenes Datenbankschema. Bestätige das Update ausdrücklich.",
+    "archetype_confirmation_required": "Version {toVersion} von {pluginId} ändert mehr als die Version der installierten {fromVersion}. Bestätige das Update ausdrücklich.",
     "downgrade_blocked": "Version {toVersion} von {pluginId} ist älter als die installierte Version {fromVersion}. Ein Downgrade tauscht das laufende Plugin aus – es muss ausdrücklich bestätigt werden.",
     "duplicate_version": "Version {version} von {pluginId} ist bereits hochgeladen. Hebe die Version an oder entferne zuerst das hochgeladene Paket auf seiner Plugin-Seite.",
     "entry_missing": "Der lifecycle-Entry {entry} ist im Zip nicht vorhanden.",
