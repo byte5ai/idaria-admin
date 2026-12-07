@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   Button,
@@ -158,6 +158,12 @@ function PasswordForm({
   const [error, setError] = useState<unknown>(undefined);
   const since = belowPolicySince(user);
   const lengthHint = passwordHintText(policy, tGlobal);
+  // The account as it is when the reset comes back, not as it was when the
+  // reset started: a profile save may land in between.
+  const current = useRef(user);
+  useEffect(() => {
+    current.current = user;
+  }, [user]);
 
   const reset = async () => {
     setDone(false);
@@ -173,7 +179,9 @@ function PasswordForm({
         setDone(true);
         setPassword("");
         // The kernel clears the mark with the reset.
-        if (since) onReset({ ...user, password_below_policy_since: null });
+        if (since) {
+          onReset({ ...current.current, password_below_policy_since: null });
+        }
         return undefined;
       })
       .catch((cause: unknown) => {

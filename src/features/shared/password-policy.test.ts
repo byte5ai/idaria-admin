@@ -1,7 +1,7 @@
 import type { useTranslations } from "next-intl";
 import { describe, expect, it } from "vitest";
 
-import { ApiError } from "@/lib/core/api";
+import { type AdminPasswordPolicyResponse, ApiError } from "@/lib/core/api";
 
 import {
   belowPolicySince,
@@ -36,6 +36,21 @@ describe("passwordLength (ADR 0396 counting units)", () => {
   it("counts an emoji 1 towards the minimum and 2 towards the maximum", () => {
     expect(passwordLength("😀")).toEqual({ codePoints: 1, codeUnits: 2 });
   });
+
+  it("never counts more than was typed", () => {
+    // U+0958 is excluded from composition: NFC makes two code points of it.
+    expect([..."क़".normalize("NFC")].length).toBe(2);
+    expect(passwordLength("क़").codePoints).toBe(1);
+    expect(passwordLengthProblem("क़".repeat(8), STRICT)).toBe("too_short");
+  });
+});
+
+describe("passwordRejectionOf with a hostile code", () => {
+  it("does not take an inherited object key for a refusal", () => {
+    for (const code of ["constructor", "toString", "__proto__"]) {
+      expect(passwordRejectionOf(rejection(400, { code }), STRICT)).toBeNull();
+    }
+  });
 });
 
 describe("passwordLengthProblem", () => {
@@ -66,10 +81,23 @@ describe("resolvePasswordPolicy / older kernel fallback", () => {
     });
   });
 
-  it("falls back on a malformed policy", () => {
+  it("a policy that is there and unusable is unknown, never the legacy 8", () => {
+    // A relaxed kernel whose lengths the UI cannot read must not turn into
+    // "8 characters, no warning", and a strict one must not advertise 8.
     expect(
       resolvePasswordPolicy({ min_length: "15" as unknown as number }),
-    ).toMatchObject({ min_length: 8, mode: null });
+    ).toBeUndefined();
+    expect(
+      resolvePasswordPolicy({
+        mode: "relaxed",
+        min_length: "8" as unknown as number,
+        max_length: 1024,
+      }),
+    ).toBeUndefined();
+    expect(resolvePasswordPolicy({})).toBeUndefined();
+    expect(
+      resolvePasswordPolicy({ min_length: 5000, max_length: 1024 }),
+    ).toBeUndefined();
   });
 
   it("takes the public limits without a mode", () => {
@@ -103,7 +131,14 @@ describe("loadAdminPasswordPolicy", () => {
       Promise.reject(new ApiError(404, "not found")),
     );
     expect(policy).toMatchObject({ min_length: 8, max_length: 1024 });
-    expect(policy.mode).toBeNull();
+    expect(policy?.mode).toBeNull();
+  });
+
+  it("an answer without a policy is unknown, not an older kernel", async () => {
+    const empty = {} as unknown as AdminPasswordPolicyResponse;
+    await expect(
+      loadAdminPasswordPolicy(() => Promise.resolve(empty)),
+    ).resolves.toBeUndefined();
   });
 
   it("rethrows any other failure", async () => {

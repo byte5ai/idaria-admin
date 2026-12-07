@@ -9,8 +9,8 @@ import {
 
 /**
  * The active local password policy for signed-in screens. `undefined` while
- * loading or when the kernel could not answer; an older kernel yields the
- * legacy limits (see `resolvePasswordPolicy`).
+ * loading, when the kernel could not answer, or when its answer is unusable;
+ * an older kernel yields the legacy limits (see `resolvePasswordPolicy`).
  */
 export function useAdminPasswordPolicy(): PasswordPolicy | undefined {
   return useResource(() => loadAdminPasswordPolicy(), []).data;

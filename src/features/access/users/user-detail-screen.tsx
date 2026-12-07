@@ -18,6 +18,7 @@ import { userHref, USERS_PATH } from "../paths";
 import { useSelf } from "../use-self";
 import { UserEditor } from "./user-editor";
 import { providerLabel } from "./user-text";
+import { WeakPasswordsNotice } from "./weak-passwords-notice";
 
 export function UserDetailScreen({ id }: { id: string }) {
   const t = useTranslations("users");
@@ -48,6 +49,9 @@ export function UserDetailScreen({ id }: { id: string }) {
           </Button>
         }
       />
+      {passwordPolicy?.mode === "relaxed" && (
+        <WeakPasswordsNotice policy={passwordPolicy} />
+      )}
       {resource.loading && !user && <Skeleton height={420} />}
       {resource.error != null && !user && (
         <ErrorBlock

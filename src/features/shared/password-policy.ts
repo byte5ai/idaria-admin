@@ -2,6 +2,7 @@ import type { useTranslations } from "next-intl";
 
 import {
   type AdminPasswordPolicy,
+  type AdminPasswordPolicyResponse,
   type AdminUser,
   ApiError,
   getAdminPasswordPolicy,
@@ -35,12 +36,23 @@ function isLength(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value > 0;
 }
 
-/** Reads a policy from a kernel answer; older kernels get the legacy limits. */
+/**
+ * Reads a policy from a kernel answer. No policy at all is an older kernel
+ * and gets the legacy limits. A policy that is there and unusable (lengths
+ * missing, not numbers, minimum above maximum) is `undefined`: the forms then
+ * show no number and check nothing, and the kernel's refusal carries the real
+ * limits. It must not turn into "8 characters, no warning".
+ */
 export function resolvePasswordPolicy(
   source: Partial<AdminPasswordPolicy> | null | undefined,
-): PasswordPolicy {
-  if (!source || !isLength(source.min_length) || !isLength(source.max_length)) {
-    return LEGACY_PASSWORD_POLICY;
+): PasswordPolicy | undefined {
+  if (source === null || source === undefined) return LEGACY_PASSWORD_POLICY;
+  if (
+    !isLength(source.min_length) ||
+    !isLength(source.max_length) ||
+    source.min_length > source.max_length
+  ) {
+    return undefined;
   }
   const mode =
     source.mode === "strict" || source.mode === "relaxed" ? source.mode : null;
@@ -59,9 +71,15 @@ export function resolvePasswordPolicy(
 /** `GET /admin/auth/password-policy`; a 404 is an older kernel, not a fault. */
 export async function loadAdminPasswordPolicy(
   load: typeof getAdminPasswordPolicy = getAdminPasswordPolicy,
-): Promise<PasswordPolicy> {
+): Promise<PasswordPolicy | undefined> {
   return load()
-    .then((response) => resolvePasswordPolicy(response.password_policy))
+    .then((response: Partial<AdminPasswordPolicyResponse> | null) =>
+      // This endpoint exists only on a kernel that has a policy: an answer
+      // without one is unusable, not "older".
+      response?.password_policy
+        ? resolvePasswordPolicy(response.password_policy)
+        : undefined,
+    )
     .catch((error: unknown) => {
       if (error instanceof ApiError && error.status === 404) {
         return resolvePasswordPolicy(undefined);
@@ -71,15 +89,20 @@ export async function loadAdminPasswordPolicy(
 }
 
 /**
- * The kernel's counting units: the minimum counts code points after NFC, the
- * maximum counts UTF-16 code units.
+ * The kernel's counting units: the minimum counts code points after NFC, or
+ * as typed where that is fewer (NFC splits a few characters in two, and
+ * normalising must not make a password count as longer); the maximum counts
+ * UTF-16 code units.
  */
 export function passwordLength(password: string): {
   codePoints: number;
   codeUnits: number;
 } {
   return {
-    codePoints: [...password.normalize("NFC")].length,
+    codePoints: Math.min(
+      [...password].length,
+      [...password.normalize("NFC")].length,
+    ),
     codeUnits: password.length,
   };
 }
@@ -92,9 +115,12 @@ export function passwordLengthProblem(
   password: string,
   limits: PasswordLimits,
 ): PasswordReason | null {
-  const { codePoints, codeUnits } = passwordLength(password);
-  if (codePoints < limits.min_length) return "too_short";
-  if (codeUnits > limits.max_length) return "too_long";
+  // The maximum first, as the kernel does: nothing normalises a pasted
+  // megabyte on every keystroke.
+  if (password.length > limits.max_length) return "too_long";
+  if (passwordLength(password).codePoints < limits.min_length) {
+    return "too_short";
+  }
   return null;
 }
 
@@ -130,6 +156,9 @@ export function passwordRejectionOf(
   policy: PasswordLimits | undefined,
 ): PasswordRejection | null {
   if (!(error instanceof ApiError) || error.code === null) return null;
+  // `hasOwn`: the code comes from the kernel, and "constructor" is a key of
+  // every object.
+  if (!Object.hasOwn(REASON_BY_CODE, error.code)) return null;
   const reason = REASON_BY_CODE[error.code];
   if (reason === undefined) return null;
   const known = policy ?? LEGACY_PASSWORD_POLICY;

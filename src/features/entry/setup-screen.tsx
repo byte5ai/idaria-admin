@@ -27,7 +27,12 @@ import { EntryFrame, EntryHeading } from "./entry-frame";
 
 type View =
   | { kind: "loading" }
-  | { kind: "ready"; tokenRequired: boolean; policy: PasswordPolicy }
+  | {
+      kind: "ready";
+      tokenRequired: boolean;
+      /** `undefined`: the kernel sent a policy the UI cannot read. */
+      policy: PasswordPolicy | undefined;
+    }
   | { kind: "failed"; error: unknown };
 
 function SetupForm({
@@ -36,7 +41,7 @@ function SetupForm({
   returnPath,
 }: {
   tokenRequired: boolean;
-  policy: PasswordPolicy;
+  policy: PasswordPolicy | undefined;
   returnPath: string;
 }) {
   const t = useTranslations("setup");
@@ -50,7 +55,10 @@ function SetupForm({
   const [failure, setFailure] = useState<ReactNode>(null);
 
   const mismatch = repeat.length > 0 && repeat !== password;
-  const tooLong = passwordLengthProblem(password, policy) === "too_long";
+  // Without a readable policy nothing is pre-checked; the kernel refuses with
+  // the real limits.
+  const lengthProblem = policy ? passwordLengthProblem(password, policy) : null;
+  const tooLong = lengthProblem === "too_long";
 
   const notice = (text: string, actions?: ReactNode) => (
     <InlineNotice tone="down" title={t("error.title")} actions={actions}>
@@ -87,7 +95,7 @@ function SetupForm({
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (mismatch || tooLong || password !== repeat) return;
-    if (passwordLengthProblem(password, policy) === "too_short") {
+    if (policy && lengthProblem === "too_short") {
       setFailure(notice(passwordReasonText("too_short", policy, tGlobal)));
       return;
     }
@@ -151,7 +159,7 @@ function SetupForm({
           required
           hint={tooLong ? undefined : passwordHintText(policy, tGlobal)}
           error={
-            tooLong
+            tooLong && policy
               ? passwordReasonText("too_long", policy, tGlobal)
               : undefined
           }

@@ -46,7 +46,8 @@ export const ERROR_HELP_CODES = [
   // policy refusals (middleware/src/auth/passwordPolicy.ts, ADR 0396). The
   // forms show their own per-reason text with the policy's real minimum
   // (features/shared/password-policy.ts); this copy is the generic fallback
-  // and names no number, because the minimum depends on the policy mode.
+  // and names no minimum, because the minimum depends on the policy mode
+  // (the maximum of 1024 is the same in both).
   "admin_users.password_common",
   "admin_users.password_contains_identifier",
   "admin_users.password_too_long",

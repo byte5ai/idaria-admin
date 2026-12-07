@@ -58,7 +58,7 @@
   },
   "weak_passwords": {
     "title": "Schwache lokale Passwörter erlaubt.",
-    "body": "Diese Instanz nimmt für lokale Konten Passwörter ab {min} Zeichen an, ohne häufige Passwörter abzulehnen. {source, select, setting {AUTH_PASSWORD_POLICY steht auf relaxed.} node_env {Die Middleware läuft mit NODE_ENV=development.} other {}} Dieser Modus ist für die Entwicklung gedacht. Setze AUTH_PASSWORD_POLICY=strict oder starte mit NODE_ENV=production.",
+    "body": "Diese Instanz nimmt für lokale Konten Passwörter ab {min} Zeichen an, ohne häufige Passwörter abzulehnen.{source, select, setting { AUTH_PASSWORD_POLICY steht auf relaxed.} node_env { Die Middleware läuft mit NODE_ENV=development.} other {}} Dieser Modus ist für die Entwicklung gedacht. Setze AUTH_PASSWORD_POLICY=strict oder starte mit NODE_ENV=production.",
     "action": "Benutzer öffnen"
   }
 }

@@ -499,7 +499,7 @@
   "password_policy": {
     "hint": {
       "length": "Mindestens {min} Zeichen, höchstens {max}.",
-      "strict": "Häufig genutzte Passwörter zählen nicht, E-Mail-Adresse und Name des Kontos zählen nicht zur Länge."
+      "strict": "Häufig genutzte Passwörter und Wiederholungsmuster werden abgelehnt. E-Mail-Adresse, Name, Produkt- und Hostname zählen nicht zur Länge."
     },
     "reason": {
       "too_short": "Das Passwort ist zu kurz. Nimm mindestens {min} Zeichen.",

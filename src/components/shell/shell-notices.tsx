@@ -114,8 +114,10 @@ export function useShellNotice(): ShellNotice | null {
   const devKeys = devMasterKeysOf(vault.data ?? null);
   const passwordPolicy = useAdminPasswordPolicy();
   const [weakPasswordsDismissed, setWeakPasswordsDismissed] = useState(false);
-  // The users page explains the relaxed policy in its own content.
-  const ownsWeakPasswords = pathname === USERS_PATH;
+  // The users pages (list and account) explain the relaxed policy in their
+  // own content, where passwords are set.
+  const ownsWeakPasswords =
+    pathname === USERS_PATH || pathname.startsWith(`${USERS_PATH}/`);
 
   if (cause) {
     const notice = NOTICE[cause];

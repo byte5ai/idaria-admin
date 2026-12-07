@@ -58,7 +58,7 @@
   },
   "weak_passwords": {
     "title": "Weak local passwords accepted.",
-    "body": "This instance accepts passwords of {min} characters or more for local accounts, without refusing common ones. {source, select, setting {AUTH_PASSWORD_POLICY is set to relaxed.} node_env {The middleware runs with NODE_ENV=development.} other {}} This mode is meant for development. Set AUTH_PASSWORD_POLICY=strict or run with NODE_ENV=production.",
+    "body": "This instance accepts passwords of {min} characters or more for local accounts, without refusing common ones.{source, select, setting { AUTH_PASSWORD_POLICY is set to relaxed.} node_env { The middleware runs with NODE_ENV=development.} other {}} This mode is meant for development. Set AUTH_PASSWORD_POLICY=strict or run with NODE_ENV=production.",
     "action": "Open users"
   }
 }
