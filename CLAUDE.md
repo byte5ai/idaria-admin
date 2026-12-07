@@ -43,6 +43,8 @@ Dateien und Ordner kebab-case. Komponenten PascalCase, benannte Exporte; nur `pa
 
 ## Daten
 
+- **Microsoft-Funktionen (ADR 0398 im Core):** Directory, Teams-Anmeldung, Teams-Identität eines Agenten und Entra-Hinweise erscheinen nur, wenn der Kernel sie meldet (`GET /api/v1/operator/capabilities`, `src/lib/operator-capabilities.ts`). Die Shell lädt die Zusammenfassung einmal (Layout, danach bei jeder Navigation) und reicht sie über `useHasCapability` weiter; Nav-Einträge tragen `requires`. Unbekannt (älterer Kernel, Fehler) heißt: alles zeigen. Ein Direktlink auf eine ausgeblendete Seite zeigt `NotSetUp` (`src/features/shared/not-set-up.tsx`).
+
 - Alles läuft im Browser über `src/lib/core/api.ts` und die Geschwister dort (`/bot-api/*` → Middleware `/api/*`). Fehlt eine Funktion, in der neuen Feature-Datei mit derselben Form ergänzen, `src/lib/core/` nicht ändern.
 - Laden: `useResource(() => api.fn(), [deps])`. Jede Datenquelle fällt einzeln aus. „Status nicht verfügbar“ ist nicht „leer“; Ersteinrichtung ist kein Fehler (Muster „Degradiert ist nicht leer“).
 - Details einer Tabellenzeile öffnen sich immer direkt unter der Zeile, nie unter der Tabelle: `<Tr detail={…}>`. Eigene Detailzeilen nicht bauen.
@@ -65,7 +67,7 @@ Dateien und Ordner kebab-case. Komponenten PascalCase, benannte Exporte; nur `pa
 | Anmelden / Ersteinrichtung | `/login`, `/setup` | login, setup |
 | Dashboard | `/` | dashboard |
 | Alle Agenten | `/agents/all`, `/agents/all/[slug]` (`/agents/orchestrators/*` leitet dorthin) | orchestratoren, orchestrator-charakter, orchestrator-teams, orchestrator-werkzeuge |
-| Kanal-Routing | `/agents/channels` (`/agents/teams` leitet auf `/access/auth#teams`) | kanal-routing |
+| Kanal-Routing | `/agents/channels` (`/agents/teams` leitet auf `/access/auth#teams`, ohne Microsoft-365-Connector auf `/access/auth`) | kanal-routing |
 | Canvas (Belegschaft: Organigramm von oben nach unten, Teams als Baum mit der Leitung über ihren Mitgliedern, Agenten als Personenkarten mit Bild; „darf fragen“ als gestrichelte Linie. Erst ein gewählter Agent zeigt links seine Kanäle, Trigger und Routinen und rechts seine Systeme. `?view=connections`: Kanäle, Agenten und Systeme als Spalten. Linien ziehen verbindet; Testchats docken unten an, je Agent ein Fenster; „Belegschaft aus Prompt“ erzeugt einen Plan, den der Kernel in Schritte übersetzt, `src/features/agents/workforce-prompt/`) | `/agents/canvas` | – (abgeleitet aus workflow-designer) |
 | Plugins | `/capabilities/plugins`, `/capabilities/plugins/[id]`, `/capabilities/plugins/[id]/install` | plugins, plugin-detail, plugin-installation |
 | Builder | `/capabilities/builder`, `/capabilities/builder/[id]` | builder, builder-erweitert |

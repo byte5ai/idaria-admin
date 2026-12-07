@@ -202,7 +202,10 @@
     "switch_label": "Agent-zu-Agent-Gespräche erlauben",
     "table_chat": "Chat",
     "table_partners": "Partner",
-    "table_state": "Freigegeben"
+    "table_state": "Freigegeben",
+    "chats_hint_generic": "Eine Zeile je Chat. Angeboten werden nur Chats, in denen der eigene Bot dieses Agenten wirklich ist, den Bot zuerst zum Gruppenchat hinzufügen, dann erscheint er hier. Das Relay berücksichtigt nur Bots, die anwesend sind.",
+    "no_bot_generic": "Dieser Agent hat noch keinen eigenen Bot. Zuerst unter Kanäle einen eigenen Bot einrichten, ohne Bot gibt es keinen Chat zum Freischalten.",
+    "no_known_chats_generic": "Dieser Bot ist in keinem Gruppenchat, der nicht schon gelistet ist. Den Bot zu einem Gruppenchat hinzufügen, dann taucht er hier auf."
   },
   "context_memory": {
     "heading": "Chat-Kontext-Gedächtnis",

@@ -431,7 +431,8 @@
       "engine_not_ready": "This instance has no usable moderation engine. Addressed in a group, this facilitator only says that moderations are not set up yet.",
       "engine_missing": "The moderation engine is not attached to this facilitator, although that normally happens automatically.",
       "engine_disabled": "The moderation engine is switched off for this facilitator.",
-      "fix": "Fix"
+      "fix": "Fix",
+      "no_identity_without_teams": "No identity of its own on any channel yet (an own bot on Slack, Discord or Telegram)."
     },
     "engine": {
       "title": "Moderation engine",

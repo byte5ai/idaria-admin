@@ -134,7 +134,7 @@ export type WorkforceCapability = {
   templates?: { id: string; name: string }[];
 };
 
-/** A stored identity value of an existing agent the plan would replace. */
+/** An identity value of an existing agent the plan would replace or fill. */
 export type WorkforceProposal = {
   agent: string;
   field: string;
@@ -146,6 +146,11 @@ export type WorkforceProposal = {
    */
   token?: string;
   confirmed: boolean;
+  /**
+   * The field is empty today and the plan fills it without a tick
+   * (`before` is null, ADR-0400 in the core). Shown, not confirmed.
+   */
+  fills_empty?: boolean;
 };
 
 export type WorkforcePlanResult = {
@@ -157,7 +162,7 @@ export type WorkforcePlanResult = {
   team_consultation?: boolean;
   /** An agent may be a member of several teams on this instance. */
   team_multiple_leads?: boolean;
-  /** What the plan would overwrite on agents that exist; absent on an older kernel. */
+  /** What the plan would overwrite or fill on agents that exist; absent on an older kernel. */
   proposals?: WorkforceProposal[];
 };
 

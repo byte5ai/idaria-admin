@@ -202,7 +202,10 @@
     "switch_label": "Allow agent-to-agent conversations",
     "table_chat": "Chat",
     "table_partners": "Partners",
-    "table_state": "Enabled"
+    "table_state": "Enabled",
+    "chats_hint_generic": "One row per chat. Only chats this agent's own bot is actually in are offered, add the bot to a group chat first and it appears here. The relay only ever considers bots that are present.",
+    "no_bot_generic": "This agent has no bot of its own yet. Set one up under Channels first, without a bot there is no chat to enable.",
+    "no_known_chats_generic": "This bot is not in any group chat that is not already listed. Add the bot to a group chat; it then shows up here."
   },
   "context_memory": {
     "heading": "Chat-context memory",
