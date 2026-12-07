@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 
-import { Hint, Prose, Stack } from "@/components/ui";
+import { Code, Hint, Prose, Row, Stack } from "@/components/ui";
 import {
   archetypeText,
   isKnownCode,
@@ -151,11 +151,35 @@ export function useRefusalConfirmLabel(): (refusal: InstallRefusal) => string {
       : t("system_module_confirm.confirm");
 }
 
+/** ADR-0407: the capabilities an update newly requests, granted later. */
+function KernelCapabilitiesReason({
+  capabilities,
+}: {
+  capabilities: readonly string[];
+}) {
+  const t = useTranslations("plugins");
+  return (
+    <Stack gap={4}>
+      <span>{t("update_confirm.reason_adds_kernel_capabilities")}</span>
+      {capabilities.length > 0 && (
+        <Row gap={6}>
+          {capabilities.map((id) => (
+            <Code key={id}>{id}</Code>
+          ))}
+        </Row>
+      )}
+      <Hint>{t("update_confirm.kernel_capabilities_not_granted")}</Hint>
+    </Stack>
+  );
+}
+
 /** The reasons an update needs a confirmation. */
 export function UpdateReasonList({
   reasons,
+  kernelCapabilities = [],
 }: {
   reasons: readonly UpdateReason[];
+  kernelCapabilities?: readonly string[];
 }) {
   const t = useTranslations("plugins");
   return (
@@ -164,7 +188,13 @@ export function UpdateReasonList({
       {reasons.length > 0 && (
         <ul className="m-0 flex list-disc flex-col gap-4 pl-20 text-14 leading-[1.5] text-text">
           {reasons.map((reason) => (
-            <li key={reason}>{t(`update_confirm.reason_${reason}`)}</li>
+            <li key={reason}>
+              {reason === "adds_kernel_capabilities" ? (
+                <KernelCapabilitiesReason capabilities={kernelCapabilities} />
+              ) : (
+                t(`update_confirm.reason_${reason}`)
+              )}
+            </li>
           ))}
         </ul>
       )}

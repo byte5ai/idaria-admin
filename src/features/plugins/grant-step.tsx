@@ -19,11 +19,21 @@ import {
   setPluginGrants,
 } from "@/lib/core/api";
 
+import {
+  installGrantsBody,
+  kernelCapabilityDetail,
+  kernelCapabilityGrants,
+  toggled,
+} from "./grant-selection";
 import { useActivationLabel } from "./plugin-text";
 import { pluginHref } from "./plugins-api";
 
 export function hasGrantsToAsk(view: PluginGrantsView): boolean {
-  return view.declared.sql !== null || view.declared.public_paths.length > 0;
+  return (
+    view.declared.sql !== null ||
+    view.declared.public_paths.length > 0 ||
+    kernelCapabilityGrants(view).declared.length > 0
+  );
 }
 
 /** What the plugin ended up as. Shared by the install step and the pane. */
@@ -63,7 +73,10 @@ export function OptionalRequires({ view }: { view: PluginGrantsView }) {
   );
 }
 
-/** Last step of the install. Every grant starts on: the manifest asked. */
+/**
+ * Last step of the install. Database and paths start on: the manifest asked.
+ * Kernel capabilities start off (ADR-0407): each one is an explicit opt-in.
+ */
 export function GrantStep({
   grants,
   onFinish,
@@ -75,6 +88,8 @@ export function GrantStep({
   const declared = grants.declared;
   const [sql, setSql] = useState(declared.sql !== null);
   const [paths, setPaths] = useState<string[]>([...declared.public_paths]);
+  const capabilities = kernelCapabilityGrants(grants).declared;
+  const [chosen, setChosen] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(undefined);
   const [done, setDone] = useState<{
@@ -85,10 +100,10 @@ export function GrantStep({
   const grant = async () => {
     setBusy(true);
     setError(undefined);
-    await setPluginGrants(grants.id, {
-      ...(declared.sql ? { sql } : {}),
-      ...(declared.public_paths.length > 0 ? { public_paths: paths } : {}),
-    })
+    await setPluginGrants(
+      grants.id,
+      installGrantsBody(grants, { sql, paths, capabilities: chosen }),
+    )
       .then((view) => {
         setDone({ view, skipped: false });
         return view;
@@ -154,16 +169,50 @@ export function GrantStep({
               checked={paths.includes(path)}
               disabled={busy}
               onChange={(event) =>
-                setPaths(
-                  event.target.checked
-                    ? [...paths, path]
-                    : paths.filter((entry) => entry !== path),
-                )
+                setPaths(toggled(paths, path, event.target.checked))
               }
               label={<span className="font-mono text-13">{path}</span>}
               description={t("grant.public_path_body")}
             />
           ))}
+        </Stack>
+      )}
+      {capabilities.length > 0 && (
+        <Stack gap={8}>
+          <Hint>{t("grant.kernel_capabilities_intro")}</Hint>
+          {capabilities.map((id) => {
+            const detail = kernelCapabilityDetail(grants, id);
+            return (
+              <Checkbox
+                key={id}
+                checked={chosen.includes(id)}
+                disabled={busy}
+                onChange={(event) =>
+                  setChosen(toggled(chosen, id, event.target.checked))
+                }
+                label={
+                  <>
+                    {detail.name}{" "}
+                    <span className="font-mono text-12 text-meta">{id}</span>
+                  </>
+                }
+                description={
+                  <>
+                    {t("grant.kernel_capability_body")}
+                    {detail.tools.length > 0 && (
+                      <>
+                        {" "}
+                        {t("grant.kernel_capability_tools")}{" "}
+                        <span className="font-mono">
+                          {detail.tools.join(", ")}
+                        </span>
+                      </>
+                    )}
+                  </>
+                }
+              />
+            );
+          })}
         </Stack>
       )}
       <OptionalRequires view={grants} />

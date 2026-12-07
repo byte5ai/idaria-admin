@@ -33,7 +33,11 @@ import {
 import { deriveInitials } from "@/lib/core/plugin-initials";
 import type { Plugin, StoreGetResponse } from "@/lib/core/store-types";
 
-import { type UpdateReason, updateRefusalReasons } from "./install-confirm";
+import {
+  type UpdateReason,
+  updateRefusalKernelCapabilities,
+  updateRefusalReasons,
+} from "./install-confirm";
 import { UpdateReasonList } from "./install-confirm-body";
 import type { PluginSituation } from "./plugin-situation";
 import {
@@ -145,6 +149,7 @@ export function PluginHeader({
   const [updateReasons, setUpdateReasons] = useState<UpdateReason[] | null>(
     null,
   );
+  const [updateCapabilities, setUpdateCapabilities] = useState<string[]>([]);
   const [armUpdate, setArmUpdate] = useState(false);
   const [alsoDelete, setAlsoDelete] = useState(false);
 
@@ -187,6 +192,7 @@ export function PluginHeader({
         const reasons = confirmArchetype ? null : updateRefusalReasons(cause);
         if (reasons) {
           setUpdateReasons(reasons);
+          setUpdateCapabilities(updateRefusalKernelCapabilities(cause));
           setArmUpdate(true);
           return;
         }
@@ -440,7 +446,10 @@ export function PluginHeader({
         )}
         onConfirm={() => update(true)}
       >
-        <UpdateReasonList reasons={updateReasons ?? []} />
+        <UpdateReasonList
+          reasons={updateReasons ?? []}
+          kernelCapabilities={updateCapabilities}
+        />
       </ConfirmAction>
       <ConfirmAction
         level={2}

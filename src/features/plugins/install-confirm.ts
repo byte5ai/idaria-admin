@@ -15,6 +15,7 @@ export const UPDATE_REASONS = [
   "becomes_archetype",
   "descriptor_changed",
   "moves_database",
+  "adds_kernel_capabilities",
 ] as const;
 
 export type UpdateReason = (typeof UPDATE_REASONS)[number];
@@ -43,12 +44,36 @@ export function installRefusal(error: unknown): InstallRefusal | null {
  * dropped, an empty list still asks (the confirmation is required either way).
  */
 export function updateRefusalReasons(error: unknown): UpdateReason[] | null {
-  if (!(error instanceof ApiError) || error.status !== 409) return null;
-  const body = parseErrorBody(error);
-  if (body?.code !== "package.archetype_confirmation_required") return null;
-  const raw = (body.details as { reasons?: unknown } | undefined)?.reasons;
+  const refusal = updateRefusal(error);
+  if (!refusal) return null;
+  const raw = refusal.details?.reasons;
   if (!Array.isArray(raw)) return [];
   return raw.filter((reason): reason is UpdateReason =>
     (UPDATE_REASONS as readonly unknown[]).includes(reason),
   );
+}
+
+/**
+ * ADR-0407: the kernel capabilities a refused update newly asks to run
+ * without an agent. Confirming the update grants none of them.
+ */
+export function updateRefusalKernelCapabilities(error: unknown): string[] {
+  const raw = updateRefusal(error)?.details?.kernel_capabilities;
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (entry): entry is string => typeof entry === "string" && entry !== "",
+  );
+}
+
+type UpdateRefusalDetails =
+  { reasons?: unknown; kernel_capabilities?: unknown } | null | undefined;
+
+/** `null` when the error is not an update confirmation refusal. */
+function updateRefusal(
+  error: unknown,
+): { details: UpdateRefusalDetails } | null {
+  if (!(error instanceof ApiError) || error.status !== 409) return null;
+  const body = parseErrorBody(error);
+  if (body?.code !== "package.archetype_confirmation_required") return null;
+  return { details: body.details as UpdateRefusalDetails };
 }
