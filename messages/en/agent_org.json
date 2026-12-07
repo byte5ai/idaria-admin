@@ -62,7 +62,8 @@
     "reads": "reads",
     "writes": "reads and writes",
     "no_access": "no access",
-    "open": "Permissions"
+    "open": "Permissions",
+    "kernel_capability": "kernel capability"
   },
   "page": {
     "description": "Your workforce as an org chart from top to bottom: teams stand as a tree, the lead above its members; whoever belongs to no team stands beside them. Select an agent to see what reaches it and what it reaches: channels, triggers, routines and systems. Agents stay peers: a line means „team“ or „may ask“, never „reports to“."

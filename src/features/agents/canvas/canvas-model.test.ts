@@ -18,6 +18,9 @@ import {
   CONSULT_OUT,
   CONVERSATION_LIMIT,
   conversationHandle,
+  grantState,
+  holdersOf,
+  isKernelCapabilityRef,
   layoutCanvas,
   mcpNodeId,
   pluginNodeId,
@@ -235,6 +238,64 @@ describe("buildCanvasGraph", () => {
       ["@idaria/jira", false],
       ["@idaria/lost", true],
     ]);
+  });
+
+  it("#2423 marks the instance default's grants as not in effect and does not count it as a holder", () => {
+    const reach = {
+      systems: [],
+      connected_systems: 1,
+      covers_every_system: false,
+      broad: false,
+      instance_default: true,
+      inactive_grants: [
+        {
+          key: "plugin:@idaria/odoo",
+          type: "plugin" as const,
+          ref: "@idaria/odoo",
+          name: "Odoo",
+        },
+      ],
+    };
+    const graph = buildCanvasGraph(
+      sources({
+        agents: [
+          agent("fallback", {
+            plugins: [{ id: "@idaria/odoo", config: {}, enabled: true }],
+            reach,
+          }),
+          agent("mira", {
+            plugins: [{ id: "@idaria/odoo", config: {}, enabled: true }],
+          }),
+        ],
+        catalog: [plugin("@idaria/odoo", { name: "Odoo" })],
+      }),
+    );
+    const grants = graph.edges.filter((edge) => edge.data.kind === "grant");
+    expect(
+      grants.map((edge) => [edge.data.agentSlug, edge.data.inactive ?? false]),
+    ).toEqual([
+      ["fallback", true],
+      ["mira", false],
+    ]);
+    const odoo = graph.nodes.find(
+      (node) => node.id === pluginNodeId("@idaria/odoo"),
+    );
+    expect(odoo?.type === "system" && odoo.data.agents).toBe(1);
+  });
+
+  it("#2423 an older middleware without instance_default reads as before", () => {
+    const graph = buildCanvasGraph(
+      sources({
+        agents: [
+          agent("fallback", {
+            plugins: [{ id: "@idaria/odoo", config: {}, enabled: true }],
+          }),
+        ],
+        catalog: [plugin("@idaria/odoo", { name: "Odoo" })],
+      }),
+    );
+    const grant = graph.edges.find((edge) => edge.data.kind === "grant");
+    expect(grant?.data.inactive).toBeUndefined();
   });
 
   it("falls back to the manifest kind on a middleware without the capability flag", () => {
@@ -512,5 +573,44 @@ describe("layoutCanvas", () => {
     expect(open.get(channelNodeId("zulip"))?.y).toBeGreaterThan(
       closed.get(channelNodeId("zulip"))?.y ?? 0,
     );
+  });
+});
+
+describe("#2423 grant state and holders", () => {
+  it("tells an enabled, a switched-off and a not-in-effect grant apart", () => {
+    expect(grantState({ enabled: true })).toEqual({
+      status: "enabled",
+      showAccess: true,
+    });
+    expect(grantState({ enabled: false, inactive: true })).toEqual({
+      status: "off",
+      showAccess: false,
+    });
+    expect(grantState({ enabled: true, inactive: true })).toEqual({
+      status: "inactive",
+      showAccess: false,
+    });
+  });
+
+  it("does not count the instance default as a plugin holder; a kernel ref is no system", () => {
+    const row = [{ id: "@idaria/odoo", config: {}, enabled: true }];
+    const agents = [
+      agent("fallback", {
+        plugins: row,
+        reach: {
+          systems: [],
+          connected_systems: 1,
+          covers_every_system: false,
+          broad: false,
+          instance_default: true,
+        },
+      }),
+      agent("mira", { plugins: row }),
+    ];
+    expect(
+      holdersOf(agents, "@idaria/odoo", "plugin").map((a) => a.slug),
+    ).toEqual(["mira"]);
+    expect(isKernelCapabilityRef("kernel:sandbox")).toBe(true);
+    expect(isKernelCapabilityRef("@idaria/odoo")).toBe(false);
   });
 });

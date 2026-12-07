@@ -62,7 +62,8 @@
     "reads": "liest",
     "writes": "liest und schreibt",
     "no_access": "kein Zugriff",
-    "open": "Berechtigungen"
+    "open": "Berechtigungen",
+    "kernel_capability": "Fähigkeit des Kernels"
   },
   "page": {
     "description": "Deine Belegschaft als Organigramm von oben nach unten: Teams stehen als Baum, die Leitung über ihren Mitgliedern; wer zu keinem Team gehört, steht daneben. Wähle einen Agenten, um zu sehen, was ihn erreicht und was er erreicht: Kanäle, Trigger, Routinen und Systeme. Agenten bleiben Kollegen: Eine Linie heißt „Team“ oder „darf fragen“, nie „berichtet an“."

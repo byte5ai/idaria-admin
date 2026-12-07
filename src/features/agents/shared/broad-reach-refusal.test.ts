@@ -3,8 +3,11 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/core/api";
 
 import {
+  accessKind,
   broadReachRefusalOf,
+  exposureLabels,
   grantLabel,
+  isKernelGrant,
   isTeamReach,
 } from "./broad-reach-refusal";
 
@@ -45,6 +48,8 @@ describe("broadReachRefusalOf", () => {
       change: "grant",
       connectedSystems: 2,
       systems: ["Odoo", "Jira"],
+      systemAccess: [{ name: "Odoo" }, { name: "Jira" }],
+      capabilities: [],
       leads: [],
       exposed: [],
       checks: [
@@ -53,6 +58,8 @@ describe("broadReachRefusalOf", () => {
           change: "grant",
           connectedSystems: 2,
           systems: ["Odoo", "Jira"],
+          systemAccess: [{ name: "Odoo" }, { name: "Jira" }],
+          capabilities: [],
           leads: [],
           exposed: [],
         },
@@ -85,6 +92,7 @@ describe("broadReachRefusalOf", () => {
         member: "buchhalter",
         grants: ["plugin:@idaria/agent-odoo-accounting"],
         systems: ["Odoo"],
+        systemAccess: [{ name: "Odoo" }],
       },
     ]);
     expect(read && isTeamReach(read)).toBe(true);
@@ -183,5 +191,94 @@ describe("the token of a refusal", () => {
   it("is absent on a kernel that sends none", () => {
     const read = broadReachRefusalOf(refusal({ change: "grant", slug: "m" }));
     expect(read?.confirmToken).toBeUndefined();
+  });
+});
+
+describe("#2423 kernel capabilities in a refusal", () => {
+  it("reads the kernel capabilities of the reach; none on an older middleware", () => {
+    const withCaps = broadReachRefusalOf(
+      refusal({
+        slug: "mira",
+        reach: {
+          connected_systems: 2,
+          systems: [{ name: "Odoo" }],
+          kernel_capabilities: [{ id: "kernel:sandbox", name: "Code sandbox" }],
+        },
+      }),
+    );
+    expect(withCaps?.capabilities).toEqual(["Code sandbox"]);
+    expect(
+      broadReachRefusalOf(refusal({ slug: "mira", reach: {} }))?.capabilities,
+    ).toEqual([]);
+  });
+
+  it("names a member's kernel grants next to its systems", () => {
+    const names = new Map([["kernel:sandbox", "Code sandbox"]]);
+    expect(isKernelGrant("plugin:kernel:sandbox")).toBe(true);
+    expect(isKernelGrant("plugin:@idaria/odoo")).toBe(false);
+    expect(
+      exposureLabels(
+        {
+          member: "hr",
+          grants: ["plugin:@idaria/odoo", "plugin:kernel:sandbox"],
+          systems: ["Odoo"],
+          systemAccess: [{ name: "Odoo", read: true, write: false }],
+        },
+        names,
+      ),
+    ).toEqual(["Odoo", "Code sandbox"]);
+    expect(
+      exposureLabels(
+        {
+          member: "hr",
+          grants: ["mcp:s1/search"],
+          systems: [],
+          systemAccess: [],
+        },
+        names,
+      ),
+    ).toEqual(["mcp:s1/search"]);
+  });
+});
+
+describe("ADR-0401 read and write in the confirmation", () => {
+  it("reads what each system is reached for, also per exposed member", () => {
+    const parsed = broadReachRefusalOf(
+      refusal({
+        slug: "hr",
+        change: "member_grant",
+        reach: {
+          connected_systems: 2,
+          systems: [{ name: "Odoo", read: true, write: true }],
+        },
+        exposed: [
+          {
+            member: "hr",
+            grants: ["plugin:@idaria/jira"],
+            systems: [
+              {
+                key: "plugin:@idaria/jira",
+                name: "Jira",
+                read: true,
+                write: false,
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(parsed?.systemAccess).toEqual([
+      { name: "Odoo", read: true, write: true },
+    ]);
+    expect(parsed?.exposed[0]?.systemAccess).toEqual([
+      { name: "Jira", read: true, write: false },
+    ]);
+    expect(accessKind({ name: "Odoo", read: true, write: true })).toBe(
+      "writes",
+    );
+    expect(accessKind({ name: "Jira", read: true, write: false })).toBe(
+      "reads",
+    );
+    expect(accessKind({ name: "Old" })).toBe("unknown");
   });
 });

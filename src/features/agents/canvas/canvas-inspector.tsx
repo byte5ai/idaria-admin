@@ -36,6 +36,9 @@ import {
   type CanvasNodeSpec,
   type ChannelData,
   defaultAgentSlug,
+  grantState,
+  holdersOf,
+  isKernelCapabilityRef,
   type SystemData,
 } from "./canvas-model";
 import {
@@ -54,6 +57,18 @@ import {
   teamAsking,
   type TeamRelation,
 } from "./canvas-team-api";
+
+const GRANT_STATUS_KEY = {
+  enabled: "inspector.enabled",
+  off: "inspector.grant_off",
+  inactive: "inspector.grant_inactive",
+} as const;
+
+const GRANT_HINT_KEY = {
+  enabled: "inspector.grant_hint",
+  off: "inspector.grant_off_hint",
+  inactive: "inspector.grant_inactive_hint",
+} as const;
 
 export type CanvasSelection =
   | { kind: "node"; node: CanvasNodeSpec }
@@ -813,6 +828,9 @@ function EdgeDetails({
   if (data.kind === "grant") {
     const pluginId = data.systemRef ?? "";
     const enabled = data.enabled !== false;
+    // #2423, ADR-0366 — stored on the instance default, not in effect.
+    const state = grantState(data);
+    const kernel = isKernelCapabilityRef(pluginId);
     return (
       <Pane pad={16} gap={12} title={t("inspector.grant_title")}>
         <Rows>
@@ -821,19 +839,27 @@ function EdgeDetails({
             <Mono size={13}>{pluginId}</Mono>
           </KeyValueRow>
           <KeyValueRow label={t("inspector.status")}>
-            <Status tone={enabled ? "ok" : "rest"}>
-              {t(enabled ? "inspector.enabled" : "inspector.grant_off")}
+            <Status
+              tone={
+                state.status === "enabled"
+                  ? "ok"
+                  : state.status === "inactive"
+                    ? "warn"
+                    : "rest"
+              }
+            >
+              {t(GRANT_STATUS_KEY[state.status])}
             </Status>
           </KeyValueRow>
-          {enabled && (
+          {state.showAccess && (
             <KeyValueRow label={t("inspector.access")}>
-              {accessText(t, data.read, data.write)}
+              {kernel
+                ? t("inspector.kernel_capability_access")
+                : accessText(t, data.read, data.write)}
             </KeyValueRow>
           )}
         </Rows>
-        <Hint>
-          {t(enabled ? "inspector.grant_hint" : "inspector.grant_off_hint")}
-        </Hint>
+        <Hint>{t(GRANT_HINT_KEY[state.status])}</Hint>
         <Row>
           <Button
             size={32}
@@ -979,15 +1005,9 @@ export function CanvasInspector({
     );
   }
   const { ref, type } = node.data;
-  const holders = lookup.agents
-    .filter((agent) =>
-      type === "plugin"
-        ? agent.plugins.some((p) => p.id === ref && p.enabled)
-        : (agent.reach?.systems ?? []).some(
-            (s) => s.type === "mcp_server" && s.ref === ref,
-          ),
-    )
-    .map((agent) => agent.name);
+  const holders = holdersOf(lookup.agents, ref, type).map(
+    (agent) => agent.name,
+  );
   return (
     <SystemDetails
       data={node.data}
