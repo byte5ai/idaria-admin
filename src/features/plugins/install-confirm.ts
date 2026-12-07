@@ -16,6 +16,7 @@ export const UPDATE_REASONS = [
   "descriptor_changed",
   "moves_database",
   "adds_kernel_capabilities",
+  "becomes_system_module",
 ] as const;
 
 export type UpdateReason = (typeof UPDATE_REASONS)[number];

@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { ApiError } from "@/lib/core/api";
 
+import de from "../../../messages/de/plugins.json";
+import en from "../../../messages/en/plugins.json";
 import {
   installRefusal,
+  UPDATE_REASONS,
   updateRefusalKernelCapabilities,
   updateRefusalReasons,
 } from "./install-confirm";
@@ -97,6 +100,28 @@ describe("updateRefusalReasons", () => {
         }),
       ),
     ).toEqual(["adds_kernel_capabilities"]);
+  });
+
+  it("knows the system-module reason (#50)", () => {
+    expect(
+      updateRefusalReasons(
+        refusal(409, {
+          code: "package.archetype_confirmation_required",
+          details: { reasons: ["becomes_system_module"] },
+        }),
+      ),
+    ).toEqual(["becomes_system_module"]);
+  });
+});
+
+describe("UPDATE_REASONS", () => {
+  it("has a text for every reason in both languages", () => {
+    for (const catalog of [de, en]) {
+      const texts = catalog.update_confirm as Record<string, string>;
+      for (const reason of UPDATE_REASONS) {
+        expect(texts[`reason_${reason}`]).toBeTruthy();
+      }
+    }
   });
 });
 

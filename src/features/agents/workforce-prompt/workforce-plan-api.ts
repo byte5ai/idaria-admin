@@ -166,14 +166,20 @@ export type WorkforcePlanResult = {
   proposals?: WorkforceProposal[];
 };
 
-/** A model writes a plan from the prompt; `plan` is the draft a follow-up changes. */
+/**
+ * A model writes a plan from the prompt; `plan` is the draft a follow-up
+ * changes. Aborting `signal` closes the request, and the kernel stops the
+ * plan (idaria#2486).
+ */
 export function generateWorkforcePlan(
   prompt: string,
   plan?: WorkforcePlan,
+  signal?: AbortSignal,
 ): Promise<WorkforcePlanResult> {
   return callJson<WorkforcePlanResult>("/v1/operator/workforce/plan", {
     method: "POST",
     body: JSON.stringify({ prompt, ...(plan ? { plan } : {}) }),
+    ...(signal ? { signal } : {}),
   });
 }
 
