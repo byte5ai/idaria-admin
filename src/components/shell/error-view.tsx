@@ -9,17 +9,30 @@ import { cn } from "@/lib/cn";
 
 import { errorReference } from "./error-reference";
 
-// The keys of `chat-sessions.ts`, inline so this boundary does not depend on
-// a module that may be the one that threw.
+// The keys of `chat-sessions.ts` / `chat-cache-key.ts`, inline so this
+// boundary does not depend on a module that may be the one that threw. Since
+// #2461 the cache is keyed per installation and account; every keyed entry
+// goes.
 const LOCAL_CHAT_KEYS = [
   "odoo-bot-chat-sessions",
   "odoo-bot-chat-active-id",
   "odoo-bot-scope",
 ];
+const LOCAL_CHAT_KEY_PREFIXES = [
+  "idaria-chat-sessions:",
+  "idaria-chat-active-id:",
+];
 
 function resetLocalChat() {
   try {
-    for (const key of LOCAL_CHAT_KEYS) window.localStorage.removeItem(key);
+    const storage = window.localStorage;
+    const keyed: string[] = [];
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (key && LOCAL_CHAT_KEY_PREFIXES.some((p) => key.startsWith(p)))
+        keyed.push(key);
+    }
+    for (const key of [...LOCAL_CHAT_KEYS, ...keyed]) storage.removeItem(key);
   } catch {
     // Storage can be blocked; the reload is still what the operator asked for.
   }
