@@ -12,6 +12,7 @@ import {
   isQuietConversation,
   isStaleBinding,
 } from "../channels/conversation-state";
+import { holdsBaseModulesOnly } from "../shared/agent-reach-lines";
 
 /** Conversations a channel shows before „alle zeigen“. */
 export const CONVERSATION_LIMIT = 6;
@@ -142,6 +143,11 @@ export type CanvasEdgeData = {
   systemRef?: string;
   /** grant: `false` = the row exists, switched off. */
   enabled?: boolean;
+  /**
+   * grant: #2423, ADR-0366 — the row is stored on the instance default, which
+   * holds the base modules only: it is not in effect.
+   */
+  inactive?: boolean;
   /** mcp: plugin ids through which the agent reaches the server. */
   via?: string[];
   read?: boolean;
@@ -320,13 +326,7 @@ function agentNodes(sources: CanvasSources): CanvasNodeSpec[] {
 function systemNodes(sources: CanvasSources): CanvasNodeSpec[] {
   const agents = sources.agents;
   const holders = (ref: string, type: SystemData["type"]) =>
-    agents.filter((agent) =>
-      type === "plugin"
-        ? agent.plugins.some((p) => p.id === ref && p.enabled)
-        : (agent.reach?.systems ?? []).some(
-            (s) => s.type === "mcp_server" && s.ref === ref,
-          ),
-    ).length;
+    holdersOf(agents, ref, type).length;
 
   const plugins = new Map<string, SystemData>();
   for (const entry of sources.catalog ?? []) {
@@ -457,6 +457,50 @@ function channelEdges(
   });
 }
 
+/**
+ * #2423 — the agent is the instance default and holds the base modules only
+ * (ADR-0366). Known from the reach; an older middleware does not say so.
+ */
+export function isBaseOnly(agent: CanvasSources["agents"][number]): boolean {
+  return holdsBaseModulesOnly(agent);
+}
+
+/**
+ * The agents that hold a system: an enabled plugin row, or an MCP server in
+ * the reach. The instance default's stored rows do not count (ADR-0366).
+ */
+export function holdersOf<A extends CanvasSources["agents"][number]>(
+  agents: readonly A[],
+  ref: string,
+  type: SystemData["type"],
+): A[] {
+  return agents.filter((agent) =>
+    type === "plugin"
+      ? !isBaseOnly(agent) &&
+        agent.plugins.some((p) => p.id === ref && p.enabled)
+      : (agent.reach?.systems ?? []).some(
+          (s) => s.type === "mcp_server" && s.ref === ref,
+        ),
+  );
+}
+
+/** #2423 — a kernel capability grant (`kernel:<capability>`): reach, not a system. */
+export function isKernelCapabilityRef(ref: string): boolean {
+  return ref.startsWith("kernel:");
+}
+
+/** What the inspector says about a grant line, decided apart from rendering. */
+export function grantState(
+  data: Pick<CanvasEdgeData, "enabled" | "inactive">,
+): {
+  status: "enabled" | "off" | "inactive";
+  showAccess: boolean;
+} {
+  if (data.enabled === false) return { status: "off", showAccess: false };
+  if (data.inactive === true) return { status: "inactive", showAccess: false };
+  return { status: "enabled", showAccess: true };
+}
+
 function systemEdges(
   sources: CanvasSources,
   systems: readonly CanvasNodeSpec[],
@@ -480,6 +524,7 @@ function systemEdges(
             agentSlug: agent.slug,
             systemRef: row.id,
             enabled: row.enabled,
+            ...(isBaseOnly(agent) && row.enabled ? { inactive: true } : {}),
             read: reach?.read,
             write: reach?.write,
           },

@@ -2,7 +2,8 @@
   "page": {
     "section": "Zugang",
     "title": "Benutzer",
-    "description": "Lokale Konten verwalten. Entra-Identitäten erscheinen nach der ersten Anmeldung von selbst."
+    "description": "Lokale Konten verwalten. Entra-Identitäten erscheinen nach der ersten Anmeldung von selbst.",
+    "description_local_only": "Lokale Konten verwalten."
   },
   "situation": {
     "count": "{total, plural, one {# Konto} other {# Konten}}, {active, number} aktiv.",

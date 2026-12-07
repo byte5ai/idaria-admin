@@ -39,6 +39,7 @@ import { useResource } from "@/lib/use-resource";
 import { PluginAssignment } from "../detail/plugin-assignment";
 import { deriveChannelType, isDefaultAgent } from "../shared/agent-format";
 import { AgentReachSummary } from "../shared/agent-reach";
+import { holdsBaseModulesOnly } from "../shared/agent-reach-lines";
 import { AgentRuntimeSetupState } from "../shared/agent-runtime-setup-state";
 import { useBroadReachConfirm } from "../shared/broad-reach";
 import { AgentAdvanced } from "./agent-advanced";
@@ -408,7 +409,10 @@ export function AgentListScreen({
                             <ModelCell agent={agent} />
                           </Td>
                           <Td>
-                            {agent.plugins.filter((p) => p.enabled).length}
+                            {/* ADR-0366 — the instance default's rows are not in effect. */}
+                            {holdsBaseModulesOnly(agent)
+                              ? 0
+                              : agent.plugins.filter((p) => p.enabled).length}
                           </Td>
                           <Td>{agent.bindings.length}</Td>
                           <Td>

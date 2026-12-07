@@ -14,13 +14,18 @@ import {
 import { IconButton, Mark } from "@/components/ui";
 import { initDiagnosticsCapture } from "@/lib/core/diagnostics-buffer";
 import { fetchNavEntries, type NavEntryDto } from "@/lib/core/navigation";
+import {
+  fetchOperatorCapabilities,
+  type OperatorCapabilities,
+} from "@/lib/operator-capabilities";
+import { CapabilitiesProvider } from "@/lib/operator-capabilities-context";
 
 import { AccountPanel } from "./account-panel";
 import { lightForPath } from "./appearance";
 import { CommandPalette } from "./command-palette";
 import { ContentCone } from "./content-cone";
 import { Nav } from "./nav";
-import { mergePluginEntries } from "./nav-model";
+import { gateByCapabilities, mergePluginEntries } from "./nav-model";
 import { PageTransition } from "./page-transition";
 import { ReportDialog } from "./report-dialog";
 import { SessionProvider, useSession } from "./session-provider";
@@ -48,11 +53,36 @@ function usePluginEntries(
   return entries;
 }
 
+/**
+ * ADR 0398 — refreshed on navigation like the plugin entries: plugins are
+ * installed and removed while the UI is open. A failed refresh keeps the last
+ * known answer rather than falling back to "not known".
+ */
+function useCapabilitiesState(
+  initial: OperatorCapabilities | null,
+  refreshKey: unknown,
+) {
+  const [capabilities, setCapabilities] = useState(initial);
+  useEffect(() => {
+    let cancelled = false;
+    void fetchOperatorCapabilities().then((next) => {
+      if (!cancelled && next) setCapabilities(next);
+      return next;
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshKey]);
+  return capabilities;
+}
+
 function Frame({
   initialEntries,
+  initialCapabilities,
   children,
 }: {
   initialEntries: readonly NavEntryDto[];
+  initialCapabilities: OperatorCapabilities | null;
   children: ReactNode;
 }) {
   const t = useTranslations("shell");
@@ -73,7 +103,11 @@ function Frame({
   );
 
   const entries = usePluginEntries(initialEntries, pathname);
-  const groups = useMemo(() => mergePluginEntries(entries), [entries]);
+  const capabilities = useCapabilitiesState(initialCapabilities, pathname);
+  const groups = useMemo(
+    () => gateByCapabilities(mergePluginEntries(entries), capabilities),
+    [entries, capabilities],
+  );
   // After a confirmed session probe and on every page, so a dead session
   // reaches its overlay before any count runs into the 401 redirect.
   const counts = useNavCounts(`${probeCount}:${pathname}`);
@@ -147,7 +181,9 @@ function Frame({
               </div>
             )}
           </div>
-          <PageTransition>{children}</PageTransition>
+          <CapabilitiesProvider capabilities={capabilities}>
+            <PageTransition>{children}</PageTransition>
+          </CapabilitiesProvider>
         </main>
       </div>
       <SessionWatch />
@@ -165,14 +201,21 @@ function Frame({
 /** Everything around a page of the admin area. */
 export function Shell({
   initialEntries,
+  initialCapabilities,
   children,
 }: {
   initialEntries: readonly NavEntryDto[];
+  initialCapabilities: OperatorCapabilities | null;
   children: ReactNode;
 }) {
   return (
     <SessionProvider>
-      <Frame initialEntries={initialEntries}>{children}</Frame>
+      <Frame
+        initialEntries={initialEntries}
+        initialCapabilities={initialCapabilities}
+      >
+        {children}
+      </Frame>
     </SessionProvider>
   );
 }
