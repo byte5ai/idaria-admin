@@ -126,6 +126,8 @@
       "model_unavailable": "No model access is set up for this instance. Set it up under System, LLM access.",
       "malformed": "The model did not return a readable plan. Try again or word it differently.",
       "model_failed": "The model call failed. Try again.",
+      "plan_running": "A plan of yours is still being written. Wait until it is done, then ask again.",
+      "prompt_too_large": "The draft or the instance is too large for one plan. Shorten the draft or plan in parts.",
       "unavailable": "The agent runtime is not ready.",
       "invalid_plan": "The draft does not have the expected shape.",
       "invalid_body": "The request did not have the expected form. Reload the page and try again.",
@@ -167,9 +169,10 @@
     "hint": "You can apply the plan before every system is connected. The agents are then created without that system, and you connect it later from here or at the system on the canvas."
   },
   "proposals": {
-    "title": "Overwrite what exists",
-    "hint": "This agent already exists. The plan proposes changes but writes only what you tick here. Everything else stays as it is.",
+    "title": "Changes to what exists",
+    "hint": "This agent already exists. The plan proposes changes but overwrites only what you tick here. Fields that are empty today are filled without a tick; they are listed here for you to see. Everything else stays as it is.",
     "overwrite": "Overwrite {field}",
+    "fill": "{field} will be filled (empty today)",
     "before": "Today",
     "after": "New",
     "empty": "(empty)"

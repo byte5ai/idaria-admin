@@ -366,7 +366,9 @@ function Relations({
 /**
  * What the plan would replace on an agent that exists, old beside new. No
  * field is ticked until the operator ticks it, and only ticked fields are
- * written.
+ * overwritten. A field that is empty today is filled without a tick
+ * (`fills_empty`): it is listed without a checkbox, so nothing suggests
+ * that unticking it would keep it empty.
  */
 function Proposals({
   proposals,
@@ -379,6 +381,8 @@ function Proposals({
 }) {
   const t = useTranslations("agent_workforce");
   if (proposals.length === 0) return null;
+  const fieldLabel = (field: string): string =>
+    t.has(`field.${field}`) ? t(`field.${field}`) : field;
   return (
     <Stack gap={8}>
       <span className="text-13 font-medium text-ink">
@@ -391,16 +395,20 @@ function Proposals({
             key={proposal.field}
             className="flex flex-col gap-6 border-b border-line py-8"
           >
-            <Checkbox
-              checked={proposal.confirmed}
-              disabled={disabled}
-              onChange={(event) => onConfirm(proposal, event.target.checked)}
-              label={t("proposals.overwrite", {
-                field: t.has(`field.${proposal.field}`)
-                  ? t(`field.${proposal.field}`)
-                  : proposal.field,
-              })}
-            />
+            {proposal.fills_empty ? (
+              <span className="text-13 text-text">
+                {t("proposals.fill", { field: fieldLabel(proposal.field) })}
+              </span>
+            ) : (
+              <Checkbox
+                checked={proposal.confirmed}
+                disabled={disabled}
+                onChange={(event) => onConfirm(proposal, event.target.checked)}
+                label={t("proposals.overwrite", {
+                  field: fieldLabel(proposal.field),
+                })}
+              />
+            )}
             {(["before", "after"] as const).map((side) => (
               <div key={side} className="flex flex-col gap-2">
                 <span className="text-12 text-meta">

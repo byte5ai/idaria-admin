@@ -126,6 +126,8 @@
       "model_unavailable": "Für diese Instanz ist kein Modellzugang eingerichtet. Richte ihn unter System, LLM-Zugang ein.",
       "malformed": "Das Modell hat keinen lesbaren Plan geliefert. Versuche es erneut oder formuliere anders.",
       "model_failed": "Der Modellaufruf ist fehlgeschlagen. Versuche es erneut.",
+      "plan_running": "Ein Plan von dir wird gerade noch erstellt. Warte, bis er fertig ist, und frag dann erneut.",
+      "prompt_too_large": "Entwurf oder Instanz sind zu groß für einen Plan. Kürze den Entwurf oder plane in Teilen.",
       "unavailable": "Die Agentenlaufzeit ist nicht bereit.",
       "invalid_plan": "Der Entwurf hat nicht die erwartete Form.",
       "invalid_body": "Die Anfrage hatte nicht die erwartete Form. Lade die Seite neu und versuche es erneut.",
@@ -167,9 +169,10 @@
     "hint": "Du kannst den Plan auch anwenden, bevor alle Systeme verbunden sind. Die Agenten entstehen dann ohne dieses System, und du verbindest es später von hier oder am System im Canvas."
   },
   "proposals": {
-    "title": "Bestehendes überschreiben",
-    "hint": "Dieser Agent existiert schon. Der Plan schlägt Änderungen vor, schreibt aber nur, was du hier anhakst. Alles andere bleibt, wie es ist.",
+    "title": "Änderungen an Bestehendem",
+    "hint": "Dieser Agent existiert schon. Der Plan schlägt Änderungen vor, überschreibt aber nur, was du hier anhakst. Felder, die heute leer sind, füllt er ohne Haken; das steht hier zur Ansicht. Alles andere bleibt, wie es ist.",
     "overwrite": "{field} überschreiben",
+    "fill": "{field} wird gefüllt (heute leer)",
     "before": "Heute",
     "after": "Neu",
     "empty": "(leer)"
