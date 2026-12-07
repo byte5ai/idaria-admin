@@ -14,14 +14,27 @@ import {
 } from "@/components/ui";
 import { type AdminUser, ApiError, createAdminUser } from "@/lib/core/api";
 
-import { EMAIL_PATTERN, passwordError } from "./user-text";
+import {
+  passwordHintText,
+  passwordLengthText,
+  type PasswordPolicy,
+  passwordReasonText,
+  passwordRejectionOf,
+} from "../../shared/password-policy";
+import { EMAIL_PATTERN } from "./user-text";
 
 export type CreateUserModalProps = {
+  /** `undefined` while loading or unavailable: the kernel still checks. */
+  passwordPolicy: PasswordPolicy | undefined;
   onClose: () => void;
   onCreated: (user: AdminUser) => void;
 };
 
-export function CreateUserModal({ onClose, onCreated }: CreateUserModalProps) {
+export function CreateUserModal({
+  passwordPolicy,
+  onClose,
+  onCreated,
+}: CreateUserModalProps) {
   const t = useTranslations("users");
   const tGlobal = useTranslations("global");
   const [email, setEmail] = useState("");
@@ -39,7 +52,9 @@ export function CreateUserModal({ onClose, onCreated }: CreateUserModalProps) {
       : EMAIL_PATTERN.test(mail)
         ? null
         : t("validation.email_invalid");
-    const passProblem = passwordError(password, t);
+    const passProblem = password
+      ? passwordLengthText(password, passwordPolicy, tGlobal)
+      : t("validation.password_required");
     setEmailError(mailProblem);
     setPasswordProblem(passProblem);
     return mailProblem === null && passProblem === null;
@@ -47,14 +62,15 @@ export function CreateUserModal({ onClose, onCreated }: CreateUserModalProps) {
 
   const mapError = (cause: unknown) => {
     const code = cause instanceof ApiError ? cause.code : null;
+    const rejection = passwordRejectionOf(cause, passwordPolicy);
     if (code === "admin_users.email_in_use") {
       setEmailError(t("validation.email_in_use"));
     } else if (code === "admin_users.invalid_email") {
       setEmailError(t("validation.email_invalid"));
-    } else if (code === "admin_users.password_too_short") {
-      setPasswordProblem(t("validation.password_short"));
-    } else if (code === "admin_users.password_too_long") {
-      setPasswordProblem(t("validation.password_long"));
+    } else if (rejection) {
+      setPasswordProblem(
+        passwordReasonText(rejection.reason, rejection.limits, tGlobal),
+      );
     } else {
       setError(cause);
     }
@@ -121,7 +137,7 @@ export function CreateUserModal({ onClose, onCreated }: CreateUserModalProps) {
         <Field
           label={t("field.password")}
           required
-          hint={t("field.password_hint")}
+          hint={passwordHintText(passwordPolicy, tGlobal)}
           error={passwordProblem ?? undefined}
         >
           <TextInput

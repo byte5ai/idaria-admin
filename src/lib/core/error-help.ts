@@ -42,15 +42,24 @@
  * fails as an orphan.
  */
 export const ERROR_HELP_CODES = [
-  // admin_users.ts — single codes, not the whole file: a password over the
-  // shared maximum (middleware/src/auth/passwordPolicy.ts), which sign-in
-  // would refuse after the admin stored it.
+  // admin_users.ts — single codes, not the whole file: the four password
+  // policy refusals (middleware/src/auth/passwordPolicy.ts, ADR 0396). The
+  // forms show their own per-reason text with the policy's real minimum
+  // (features/shared/password-policy.ts); this copy is the generic fallback
+  // and names no minimum, because the minimum depends on the policy mode
+  // (the maximum of 1024 is the same in both).
+  "admin_users.password_common",
+  "admin_users.password_contains_identifier",
   "admin_users.password_too_long",
+  "admin_users.password_too_short",
   // auth.ts — a sign-out the server could not record: the session is still
   // valid everywhere, and the browser kept its cookie for the retry.
   "auth.logout_revocation_failed",
-  // authSetup.ts — the first-run wizard's side of the same password maximum.
+  // authSetup.ts — the first-run wizard's side of the same four refusals.
+  "auth.setup_password_common",
+  "auth.setup_password_contains_identifier",
   "auth.setup_password_too_long",
+  "auth.setup_password_too_short",
   // install.ts — the four it emits as literals, plus the eleven its handleError
   // re-emits from an InstallError thrown in plugins/installService.ts.
   "install.already_installed",
