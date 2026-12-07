@@ -8,6 +8,7 @@ import {
   Code,
   ErrorBlock,
   Hint,
+  InlineNotice,
   Pane,
   Prose,
   Row,
@@ -34,7 +35,10 @@ import {
   type GrantsSelection,
   grantsSelectionOf,
   isEmptyGrantsPayload,
+  isGrantsRevisionConflict,
+  isRevisionReadable,
   toggled,
+  withExpectedRevision,
 } from "./grants-selection";
 import { kernelCapabilityGrants } from "./kernel-capability-grants";
 import { useKernelCapabilityText } from "./kernel-capability-text";
@@ -99,34 +103,41 @@ export function GrantsPane({
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<unknown>(undefined);
+  /** idaria-admin#51 — the save was refused because the view was stale. */
+  const [conflict, setConflict] = useState(false);
 
-  const load = useCallback(async () => {
-    await getPluginGrants(pluginId)
-      .then((next) => {
-        setView(next);
-        setSelection(grantsSelectionOf(next));
-        setError(undefined);
-        setLoading(false);
-        return next;
-      })
-      .catch((cause: unknown) => {
-        setError(cause);
-        setLoading(false);
-      });
-  }, [pluginId]);
+  /** `true` when the stored state was read. */
+  const load = useCallback(
+    async (): Promise<boolean> =>
+      getPluginGrants(pluginId)
+        .then((next) => {
+          setView(next);
+          setSelection(grantsSelectionOf(next));
+          setError(undefined);
+          setLoading(false);
+          return true;
+        })
+        .catch((cause: unknown) => {
+          setError(cause);
+          setLoading(false);
+          return false;
+        }),
+    [pluginId],
+  );
 
   useEffect(() => {
     void load();
   }, [load]);
 
   const save = async () => {
-    if (!view) return;
+    if (!view || !isRevisionReadable(view)) return;
     const payload = grantsPayload(view, selection);
     if (isEmptyGrantsPayload(payload)) return;
     setSaving(true);
     setSaved(false);
     setError(undefined);
-    await setPluginGrants(pluginId, payload)
+    setConflict(false);
+    await setPluginGrants(pluginId, withExpectedRevision(view, payload))
       .then((next) => {
         setView(next);
         setSelection(grantsSelectionOf(next));
@@ -134,7 +145,16 @@ export function GrantsPane({
         onChanged();
         return next;
       })
-      .catch((cause: unknown) => setError(cause));
+      .catch(async (cause: unknown) => {
+        if (!isGrantsRevisionConflict(cause)) return setError(cause);
+        // Changed elsewhere since this view loaded: show the stored state;
+        // the operator makes the change again on it. Should the reload
+        // fail, the error says so instead of claiming a fresh view.
+        if (await load()) {
+          setConflict(true);
+          onChanged();
+        }
+      });
     setSaving(false);
   };
 
@@ -345,13 +365,34 @@ export function GrantsPane({
             variant="primary"
             size={32}
             loading={saving}
-            disabled={isEmptyGrantsPayload(grantsPayload(view, selection))}
+            disabled={
+              !isRevisionReadable(view) ||
+              isEmptyGrantsPayload(grantsPayload(view, selection))
+            }
             onClick={() => void save()}
           >
             {t("grant.apply")}
           </Button>
           <Hint>{saved ? t("grant.saved") : t("grant.apply_hint")}</Hint>
         </Row>
+        {!isRevisionReadable(view) && (
+          <InlineNotice
+            tone="warn"
+            title={t("grant.unreadable_title")}
+            actions={
+              <Button size={32} onClick={() => void load()}>
+                {t("grant.reload")}
+              </Button>
+            }
+          >
+            {t("grant.unreadable_body")}
+          </InlineNotice>
+        )}
+        {conflict && (
+          <InlineNotice tone="warn" title={t("grant.conflict_title")}>
+            {t("grant.conflict_body")}
+          </InlineNotice>
+        )}
         {error !== undefined && (
           <Stack gap={6}>
             <ErrorBlock error={error} what={t("grant.save_failed")} />

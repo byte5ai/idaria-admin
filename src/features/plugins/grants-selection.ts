@@ -1,4 +1,4 @@
-import type { PluginGrantsView } from "@/lib/core/api";
+import { ApiError, type PluginGrantsView } from "@/lib/core/api";
 
 import { kernelCapabilityGrants } from "./kernel-capability-grants";
 import {
@@ -124,4 +124,40 @@ export function toggled(
 ): string[] {
   const rest = list.filter((item) => item !== entry);
   return on ? [...rest, entry] : rest;
+}
+
+/**
+ * idaria-admin#51 — the body with the revision of the view it was made on, so
+ * the kernel refuses it once the consent changed elsewhere (a public path
+ * revoked in another tab would otherwise come back). A view without one
+ * (older kernel) sends none: the change is applied unchecked, as before. A
+ * view whose revision the kernel could not read is not saved at all
+ * ({@link isRevisionReadable}).
+ */
+export function withExpectedRevision<T extends GrantsPayload>(
+  view: PluginGrantsView,
+  payload: T,
+): T & { expected_revision?: string } {
+  const revision = view.revision;
+  return typeof revision === "string" && revision !== ""
+    ? { ...payload, expected_revision: revision }
+    : payload;
+}
+
+/**
+ * `false` when the kernel said it could not read the consent on record
+ * (`revision: null`): a save from this view could not be checked against it,
+ * so it waits for a reload. Absent (older kernel) saves unchecked, as before.
+ */
+export function isRevisionReadable(view: PluginGrantsView): boolean {
+  return view.revision !== null;
+}
+
+/** The kernel refused a change made on a stale view (idaria-admin#51). */
+export function isGrantsRevisionConflict(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.status === 409 &&
+    error.code === "runtime.grants_revision_conflict"
+  );
 }
