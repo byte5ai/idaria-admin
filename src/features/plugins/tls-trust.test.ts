@@ -7,6 +7,7 @@ import {
   isNamedHost,
   looksLikeCertificate,
   normalizeTrustHost,
+  tlsTrustChanged,
   tlsTrustRows,
   withoutTlsTrust,
   withTlsTrust,
@@ -117,5 +118,35 @@ describe("tlsTrustRows", () => {
       ["removed", "a"],
       ["no_effect", "old"],
     ]);
+  });
+});
+
+describe("tlsTrustChanged", () => {
+  it("is false for the stored set and ignores host case", () => {
+    expect(
+      tlsTrustChanged(
+        [stored("Fd00::1")],
+        [{ host: "fd00::1", ca_pem: "pem-Fd00::1" }],
+      ),
+    ).toBe(false);
+  });
+
+  it("is true when an entry without effect is dropped", () => {
+    expect(tlsTrustChanged([stored("old", "p", false)], [])).toBe(true);
+  });
+
+  it("is true for an added entry", () => {
+    expect(tlsTrustChanged([], [{ host: "a", ca_pem: "p" }])).toBe(true);
+  });
+});
+
+describe("withTlsTrust host case", () => {
+  it("replaces an entry whose host differs only in case", () => {
+    expect(
+      withTlsTrust([{ host: "FD00::1", ca_pem: "1" }], {
+        host: "fd00::1",
+        ca_pem: "2",
+      }),
+    ).toEqual([{ host: "fd00::1", ca_pem: "2" }]);
   });
 });

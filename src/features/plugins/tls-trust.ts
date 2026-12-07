@@ -41,6 +41,12 @@ export function hostMatches(pattern: string, host: string): boolean {
   return label.length > 0 && !label.includes(".");
 }
 
+/** Hosts compare case-insensitively: the kernel stores IPv6 hosts in
+ *  canonical lower-case form, not as typed. */
+export function sameHost(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase();
+}
+
 export function isWildcardHost(pattern: string): boolean {
   return pattern.trim().startsWith("*.");
 }
@@ -73,14 +79,17 @@ export function withTlsTrust(
   selection: readonly TlsTrustEntry[],
   entry: TlsTrustEntry,
 ): TlsTrustEntry[] {
-  return [...selection.filter((item) => item.host !== entry.host), entry];
+  return [
+    ...selection.filter((item) => !sameHost(item.host, entry.host)),
+    entry,
+  ];
 }
 
 export function withoutTlsTrust(
   selection: readonly TlsTrustEntry[],
   host: string,
 ): TlsTrustEntry[] {
-  return selection.filter((item) => item.host !== host);
+  return selection.filter((item) => !sameHost(item.host, host));
 }
 
 export type TlsTrustRow =
@@ -98,21 +107,36 @@ export function tlsTrustRows(
   stored: readonly PluginTlsTrustView[],
   selection: readonly TlsTrustEntry[],
 ): TlsTrustRow[] {
-  const byHost = new Map(stored.map((entry) => [entry.host, entry]));
-  const chosen = new Set(selection.map((entry) => entry.host));
+  const byHost = new Map(
+    stored.map((entry) => [entry.host.toLowerCase(), entry]),
+  );
+  const chosen = new Set(selection.map((entry) => entry.host.toLowerCase()));
   const current: TlsTrustRow[] = selection.map((entry) => {
-    const record = byHost.get(entry.host);
+    const record = byHost.get(entry.host.toLowerCase());
     if (record?.applies && record.ca_pem === entry.ca_pem) {
       return { kind: "kept", host: entry.host, stored: record };
     }
     return { kind: "added", host: entry.host, replaces: record ?? null };
   });
   const leaving: TlsTrustRow[] = stored
-    .filter((entry) => !chosen.has(entry.host))
+    .filter((entry) => !chosen.has(entry.host.toLowerCase()))
     .map((entry) =>
       entry.applies
         ? { kind: "removed", host: entry.host, stored: entry }
         : { kind: "no_effect", host: entry.host, stored: entry },
     );
   return [...current, ...leaving];
+}
+
+/**
+ * Whether a save has to send `tls_trust`: the operator added, replaced or
+ * removed an entry, or stored entries that no longer apply are dropped. An
+ * unchanged set stays out of the body, because the kernel re-checks every
+ * certificate it is sent and would refuse one that expired since.
+ */
+export function tlsTrustChanged(
+  stored: readonly PluginTlsTrustView[],
+  selection: readonly TlsTrustEntry[],
+): boolean {
+  return tlsTrustRows(stored, selection).some((row) => row.kind !== "kept");
 }

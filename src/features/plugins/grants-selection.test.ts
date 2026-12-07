@@ -90,6 +90,52 @@ describe("grantsPayload", () => {
     expect(grantsPayload(v, grantsSelectionOf(v))).toEqual({ tls_trust: [] });
   });
 
+  it("leaves an unchanged TLS set out of a public path save", () => {
+    const v = view({
+      declared: { public_paths: ["/p/a"], network_hosts: ["a.test"] },
+      granted: { tls_trust: [trust("a.test")] },
+    });
+    const payload = grantsPayload(v, {
+      ...grantsSelectionOf(v),
+      paths: ["/p/a"],
+    });
+    expect(payload).toEqual({ public_paths: ["/p/a"] });
+  });
+
+  it("sends the TLS set when an entry was removed or replaced", () => {
+    const v = view({
+      declared: { public_paths: ["/p/a"], network_hosts: ["a.test", "b.test"] },
+      granted: { tls_trust: [trust("a.test"), trust("b.test")] },
+    });
+    const removed = grantsPayload(v, {
+      paths: [],
+      tls: [{ host: "a.test", ca_pem: "pem-a.test" }],
+    });
+    expect(removed.tls_trust).toEqual([
+      { host: "a.test", ca_pem: "pem-a.test" },
+    ]);
+    const replaced = grantsPayload(v, {
+      paths: [],
+      tls: [
+        { host: "a.test", ca_pem: "new" },
+        { host: "b.test", ca_pem: "pem-b.test" },
+      ],
+    });
+    expect(replaced.tls_trust).toHaveLength(2);
+  });
+
+  it("treats a host spelled in another case as unchanged", () => {
+    const v = view({
+      declared: { public_paths: ["/p/a"], network_hosts: ["fd00::1"] },
+      granted: { tls_trust: [trust("fd00::1")] },
+    });
+    const payload = grantsPayload(v, {
+      paths: [],
+      tls: [{ host: "FD00::1", ca_pem: "pem-fd00::1" }],
+    });
+    expect(payload).not.toHaveProperty("tls_trust");
+  });
+
   it("keeps the sql and public path rules", () => {
     const v = view({
       declared: {

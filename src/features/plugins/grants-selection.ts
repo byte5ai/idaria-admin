@@ -2,7 +2,9 @@ import type { PluginGrantsView } from "@/lib/core/api";
 
 import {
   showsTlsTrust,
+  storedTlsTrustOf,
   type TlsTrustEntry,
+  tlsTrustChanged,
   tlsTrustSelectionOf,
 } from "./tls-trust";
 
@@ -30,6 +32,10 @@ export function grantsSelectionOf(view: PluginGrantsView): GrantsSelection {
 /**
  * The PUT body. A key is sent only when the pane speaks to that grant: an
  * absent key leaves it alone, a present list is the complete set.
+ *
+ * `tls_trust` goes only when it changed. Should nothing else be in the body
+ * (a plugin with network hosts only), the complete set goes as before: the
+ * kernel refuses a body without any key.
  */
 export function grantsPayload(
   view: PluginGrantsView,
@@ -38,7 +44,7 @@ export function grantsPayload(
   const declaredPaths = view.declared.public_paths;
   const hasPaths =
     declaredPaths.length > 0 || view.orphaned_public_paths.length > 0;
-  return {
+  const base: GrantsPayload = {
     ...(selection.sql === undefined ? {} : { sql: selection.sql }),
     ...(hasPaths
       ? {
@@ -47,13 +53,14 @@ export function grantsPayload(
           ),
         }
       : {}),
-    ...(showsTlsTrust(view)
-      ? {
-          tls_trust: selection.tls.map(({ host, ca_pem }) => ({
-            host,
-            ca_pem,
-          })),
-        }
-      : {}),
+  };
+  const sendTls =
+    showsTlsTrust(view) &&
+    (tlsTrustChanged(storedTlsTrustOf(view), selection.tls) ||
+      Object.keys(base).length === 0);
+  if (!sendTls) return base;
+  return {
+    ...base,
+    tls_trust: selection.tls.map(({ host, ca_pem }) => ({ host, ca_pem })),
   };
 }

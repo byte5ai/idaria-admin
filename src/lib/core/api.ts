@@ -3502,6 +3502,10 @@ export interface PluginGrantsView {
   last_activation_error_at: string | null;
   /** #1456 — classified reason; absent on an older middleware. */
   last_activation_error_code?: string | null;
+  /** ADR-0395: the plugin could not be restarted in place; the running
+   *  instance keeps its previous consent until the next instance restart.
+   *  Absent means false. */
+  restart_pending?: boolean;
 }
 
 function grantsUrl(pluginId: string): string {
