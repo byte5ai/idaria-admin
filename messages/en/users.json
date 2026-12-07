@@ -46,9 +46,8 @@
     "id": "ID",
     "display_name": "Display name",
     "password": "Password",
-    "password_hint": "8 to 1024 characters.",
     "new_password": "New password",
-    "new_password_hint": "At least 8 characters. Ends all sessions. The user is not notified, pass it on securely.",
+    "new_password_hint": "Ends all sessions. The user is not notified, pass it on securely.",
     "active": "Active",
     "active_hint": "Disabling ends all sessions at once.",
     "idaria_user_id": "idaria user id:",
@@ -82,9 +81,12 @@
     "email_required": "Enter an email address.",
     "email_invalid": "This is not a valid email address.",
     "email_in_use": "This email is already taken.",
-    "password_short": "At least 8 characters.",
-    "password_long": "At most 1024 characters.",
+    "password_required": "Enter a password.",
     "not_local": "Only local accounts have a password. The identity provider manages federated identities."
+  },
+  "below_policy": {
+    "label": "Password below policy",
+    "text": "Seen at the sign-in on {date}: the password was set before the current password policy. Sign-in still works. Resetting the password clears the mark."
   },
   "error": {
     "list": "Users",

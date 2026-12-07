@@ -55,5 +55,10 @@
     "title": "Development master key in use.",
     "body": "{which, select, vault {VAULT_KEY is} keychain {CREDENTIAL_KEYCHAIN_KEY is} other {VAULT_KEY and CREDENTIAL_KEYCHAIN_KEY are}} not set. The key therefore sits in a dev file next to the data it encrypts. Fine for local development, not for production.",
     "action": "Open platform"
+  },
+  "weak_passwords": {
+    "title": "Weak local passwords accepted.",
+    "body": "This instance accepts passwords of {min} characters or more for local accounts, without refusing common ones.{source, select, setting { AUTH_PASSWORD_POLICY is set to relaxed.} node_env { The middleware runs with NODE_ENV=development.} other {}} This mode is meant for development. Set AUTH_PASSWORD_POLICY=strict or run with NODE_ENV=production.",
+    "action": "Open users"
   }
 }

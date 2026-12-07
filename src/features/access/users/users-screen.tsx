@@ -25,11 +25,15 @@ import { useHasCapability } from "@/lib/operator-capabilities-context";
 import { useResource } from "@/lib/use-resource";
 
 import { rowProps } from "../../privacy/row-props";
+import { shortDateTime } from "../../shared/date-text";
+import { belowPolicySince } from "../../shared/password-policy";
+import { useAdminPasswordPolicy } from "../../shared/use-password-policy";
 import { USERS_PATH } from "../paths";
 import { useSelf } from "../use-self";
 import { CreateUserModal } from "./create-user-modal";
 import { UserEditor } from "./user-editor";
 import { lastLoginText, providerLabel } from "./user-text";
+import { WeakPasswordsNotice } from "./weak-passwords-notice";
 
 function UserCell({ user, self }: { user: AdminUser; self: boolean }) {
   const t = useTranslations("users");
@@ -65,6 +69,7 @@ function UserRow({
   const format = useFormatter();
   const now = useNow();
   const active = user.status === "active";
+  const belowSince = belowPolicySince(user);
   return (
     <Tr selected={selected} muted={!active} {...rowProps(onSelect)}>
       <Td strong>
@@ -75,6 +80,20 @@ function UserRow({
         <Status tone={active ? "ok" : "rest"}>
           {t(`status.${user.status}`)}
         </Status>
+        {belowSince && (
+          <>
+            <br />
+            <span
+              title={t("below_policy.text", {
+                date: shortDateTime(belowSince, format),
+              })}
+            >
+              <Status tone="warn" size={12}>
+                {t("below_policy.label")}
+              </Status>
+            </span>
+          </>
+        )}
       </Td>
       <Td>
         <Code color="text">
@@ -93,6 +112,7 @@ export function UsersScreen() {
   const { isSelf } = useSelf();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const passwordPolicy = useAdminPasswordPolicy();
 
   const list = users.data?.users;
   const selected = list?.find((u) => u.id === selectedId) ?? list?.[0];
@@ -169,6 +189,9 @@ export function UsersScreen() {
           </span>
         </div>
       </div>
+      {passwordPolicy?.mode === "relaxed" && (
+        <WeakPasswordsNotice policy={passwordPolicy} />
+      )}
       {users.error != null && !list ? (
         <ErrorBlock
           title={t("error.list")}
@@ -209,6 +232,7 @@ export function UsersScreen() {
               <UserEditor
                 key={selected.id}
                 user={selected}
+                passwordPolicy={passwordPolicy}
                 self={isSelf(selected)}
                 lastActive={activeCount === 1}
                 onSaved={replaceUser}
@@ -220,6 +244,7 @@ export function UsersScreen() {
       )}
       {creating && (
         <CreateUserModal
+          passwordPolicy={passwordPolicy}
           onClose={() => setCreating(false)}
           onCreated={created}
         />
