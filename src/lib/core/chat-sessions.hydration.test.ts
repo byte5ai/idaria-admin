@@ -136,6 +136,7 @@ async function hydrate(): Promise<UseChatSessionsResult> {
 }
 
 const hereKey = `idaria-chat-sessions:${HERE}:${ME}`;
+const hereActiveKey = `idaria-chat-active-id:${HERE}:${ME}`;
 const oldKey = `idaria-chat-sessions:${OLD}:${ME}`;
 const readCache = (key: string) =>
   JSON.parse(window.localStorage.getItem(key) ?? "[]") as Array<{
@@ -277,9 +278,30 @@ describe("#2461 — chat hydration and the installation", () => {
       await new Promise((r) => setTimeout(r, 300));
     });
     expect(window.localStorage.getItem(hereKey)).toBeNull();
-    expect(
-      window.localStorage.getItem(`idaria-chat-active-id:${HERE}:${ME}`),
-    ).toBeNull();
+    expect(window.localStorage.getItem(hereActiveKey)).toBeNull();
+  });
+
+  it("stops writing once another tab removed the cache (#53)", async () => {
+    installServer({ sessions: [chat("mine")] });
+    const result = await hydrate();
+    await act(async () => {
+      // Another tab signed out: its removal reaches this tab as an event.
+      window.localStorage.removeItem(hereKey);
+      window.localStorage.removeItem(hereActiveKey);
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: hereKey,
+          oldValue: "[]",
+          newValue: null,
+          storageArea: window.localStorage,
+        }),
+      );
+      // A new chat becomes the active one, which is written at once.
+      result.setActive(result.createSession().id);
+      await new Promise((r) => setTimeout(r, 300));
+    });
+    expect(window.localStorage.getItem(hereKey)).toBeNull();
+    expect(window.localStorage.getItem(hereActiveKey)).toBeNull();
   });
 
   it("takes over the legacy active chat", async () => {

@@ -37,6 +37,7 @@ import {
   publishConductorWorkflow,
   resolveConductorText,
 } from "@/lib/core/api";
+import { FLOWS_CHAT_DRAFT_KEY } from "@/lib/core/chat-cache-key";
 import { useResource } from "@/lib/use-resource";
 
 import { apiCode, codedErrors, type CodedMessage, safeJson } from "./api";
@@ -85,7 +86,7 @@ type Draft = {
   picked: Record<string, PickedPerson>;
 };
 
-const STORE_KEY = "idaria.flows.chat-draft";
+const STORE_KEY = FLOWS_CHAT_DRAFT_KEY;
 
 const EMPTY_DRAFT: Draft = {
   items: [],

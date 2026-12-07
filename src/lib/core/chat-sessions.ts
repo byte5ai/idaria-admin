@@ -1418,8 +1418,21 @@ export function useChatSessions(): UseChatSessionsResult {
       releasedRef.current = true;
       cacheKeysRef.current = null;
     };
+    // Another tab signed out or another account took over: the cache this
+    // page writes was removed there, and must not come back from here.
+    const onStorage = (event: StorageEvent) => {
+      const keys = cacheKeysRef.current;
+      if (!keys || event.storageArea !== window.localStorage) return;
+      if (event.key === null) release();
+      else if (event.key === keys.sessions && event.newValue === null)
+        release();
+    };
     window.addEventListener(CHAT_CACHE_RELEASE_EVENT, release);
-    return () => window.removeEventListener(CHAT_CACHE_RELEASE_EVENT, release);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(CHAT_CACHE_RELEASE_EVENT, release);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
 
   // #2461 — a PUT the installation acknowledged: remember who stored the chat,
@@ -1678,7 +1691,7 @@ export function useChatSessions(): UseChatSessionsResult {
         }
       }
 
-      if (cancelled) return;
+      if (cancelled || releasedRef.current) return;
 
       if (merged.length === 0) {
         const initial = emptySession();

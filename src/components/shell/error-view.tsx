@@ -24,6 +24,8 @@ const LOCAL_CHAT_KEY_PREFIXES = [
 ];
 
 function resetLocalChat() {
+  // `CHAT_CACHE_RELEASE_EVENT`: a mounted chat store stops writing first.
+  window.dispatchEvent(new Event("idaria:chat-cache-release"));
   try {
     const storage = window.localStorage;
     const keyed: string[] = [];

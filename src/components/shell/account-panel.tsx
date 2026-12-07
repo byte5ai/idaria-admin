@@ -211,6 +211,12 @@ function SignOut() {
         return result;
       })
       .catch((error: unknown) => {
+        // A session that already ended is signed out all the same.
+        if (error instanceof ApiError && error.status === 401) {
+          releaseChatCachesOnSignOut();
+          window.location.href = new URL("/login", window.location.origin).href;
+          return;
+        }
         // Without confirmation the session lives on, so no way to /login.
         setFailed(error instanceof ApiError ? error.code : null);
         setBusy(false);

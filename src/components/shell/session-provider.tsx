@@ -18,6 +18,7 @@ import {
   SESSION_RENEWED_EVENT,
   type SessionEndReason,
 } from "@/lib/core/api";
+import { removeOtherAccountsChatCaches } from "@/lib/core/chat-cache-key";
 
 /** The warning appears this long before the session ends. */
 const WARN_BEFORE_MS = 5 * 60 * 1000;
@@ -260,6 +261,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       return result;
     });
   }, [applyServerExpiry, recover]);
+
+  // #53 — the browser keeps the chats of the signed-in account only, also
+  // when the previous one's session ended without signing out.
+  const signedInId = identity.kind === "authed" ? identity.user.id : null;
+  useEffect(() => {
+    if (signedInId === null) return;
+    try {
+      removeOtherAccountsChatCaches(window.localStorage, signedInId);
+    } catch {
+      /* storage blocked — nothing cached either */
+    }
+  }, [signedInId]);
 
   const value = useMemo<SessionValue>(
     () => ({

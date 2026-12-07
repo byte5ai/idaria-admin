@@ -7,6 +7,7 @@ import {
   localOnlyAction,
   mayReloadForIdentity,
   releaseChatCachesOnSignOut,
+  removeOtherAccountsChatCaches,
   removeOtherChatCaches,
 } from "./chat-cache-key";
 
@@ -67,6 +68,25 @@ describe("chat cache housekeeping", () => {
     ]);
   });
 
+  it("keeps the chats of the signed-in account only (#53)", () => {
+    window.localStorage.clear();
+    window.localStorage.setItem("idaria-chat-sessions:i1:a1", "[]");
+    window.localStorage.setItem("idaria-chat-active-id:i1:a1", "x");
+    window.localStorage.setItem("idaria-chat-sessions:i1:a2", "[]");
+    window.localStorage.setItem("idaria-chat-active-id:i1:a2", "y");
+    window.localStorage.setItem("idaria-chat-sessions:i1:xa1", "[]");
+    window.localStorage.setItem("unrelated", "keep");
+    removeOtherAccountsChatCaches(window.localStorage, "a1");
+    expect(Object.keys(window.localStorage).sort()).toEqual([
+      "idaria-chat-active-id:i1:a1",
+      "idaria-chat-sessions:i1:a1",
+      "unrelated",
+    ]);
+    // Without a usable account nothing is removed.
+    removeOtherAccountsChatCaches(window.localStorage, "");
+    expect(Object.keys(window.localStorage)).toHaveLength(3);
+  });
+
   it("leaves no chat cache behind on sign-out (#53)", () => {
     window.localStorage.clear();
     window.localStorage.setItem("idaria-chat-sessions:i1:a1", "[]");
@@ -76,6 +96,7 @@ describe("chat cache housekeeping", () => {
     window.localStorage.setItem("odoo-bot-chat-sessions", "[]");
     window.localStorage.setItem("odoo-bot-chat-active-id", "x");
     window.localStorage.setItem("odoo-bot-scope", "s");
+    window.localStorage.setItem("idaria.flows.chat-draft", "{}");
     window.localStorage.setItem("unrelated", "keep");
     const released = vi.fn();
     window.addEventListener("idaria:chat-cache-release", released);
