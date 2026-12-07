@@ -122,6 +122,9 @@ export const ERROR_HELP_CODES = [
   // Registered in NON_ROUTE_CODES for the same reason
   // `providers.key_rejected` is: the ingest service builds the envelope and
   // routes/packages.ts + builder/installCommit.ts only forward it.
+  // ADR-0407 — the ingest could not bring the kernel-capability grants in
+  // line with the new version; it changed nothing.
+  "package.grant_cleanup_failed",
   "package.id_conflict_bundled",
   // The compat.core check — emitted by packageUploadService.ts as well, so
   // it is registered in NON_ROUTE_CODES the same way.
@@ -159,6 +162,9 @@ export const ERROR_HELP_CODES = [
   "runtime.invalid_public_paths",
   "runtime.ledger_already_owned",
   "runtime.invalid_secrets_body",
+  // ADR-0395: a TLS trust entry the kernel refused: not a certificate,
+  // expired, too many, or a host the plugin does not name.
+  "runtime.invalid_tls_trust",
   "runtime.json_file_bad_extract_path",
   "runtime.json_file_invalid_spec",
   "runtime.json_file_missing_value",
@@ -166,6 +172,10 @@ export const ERROR_HELP_CODES = [
   "runtime.json_file_not_json",
   "runtime.json_file_too_large",
   "runtime.json_file_unexpected_document",
+  // ADR-0407 — the kernel-capability grant: capped by the declaration like
+  // `public_path_not_declared`, and held in the database like the paths.
+  "runtime.kernel_capabilities_unavailable",
+  "runtime.kernel_capability_not_declared",
   "runtime.unknown_json_file_field",
   "runtime.no_options_provider",
   "runtime.not_active",
@@ -182,6 +192,7 @@ export const ERROR_HELP_CODES = [
   "runtime.public_paths_unavailable",
   "runtime.sql_grants_unavailable",
   "runtime.sql_not_declared",
+  "runtime.tls_trust_host_not_allowed",
   "runtime.setup_field_invalid",
   "runtime.update_failed",
   "runtime.value_not_offered",

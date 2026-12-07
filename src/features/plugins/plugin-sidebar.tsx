@@ -76,17 +76,21 @@ export function ManifestSection({
   const paths = perms.public_paths ?? [];
   const memoryTrees = perms.memory_trees ?? [];
   const entitySystems = perms.graph_entity_systems ?? [];
+  const kernelCapabilities = perms.kernel_capabilities ?? [];
+  const budget = perms.network_rate_limit_per_minute;
   const empty =
     !memory &&
     !graph &&
     perms.network_outbound.length === 0 &&
+    budget === undefined &&
     !perms.secrets_runtime_write &&
     !perms.flows &&
     !perms.acquires_oauth &&
     !perms.sql &&
     memoryTrees.length === 0 &&
     entitySystems.length === 0 &&
-    paths.length === 0;
+    paths.length === 0 &&
+    kernelCapabilities.length === 0;
   return (
     <SideSection title={t("permission.title")}>
       {empty ? (
@@ -123,6 +127,11 @@ export function ManifestSection({
               })}
             </PermissionRow>
           )}
+          {budget !== undefined && (
+            <PermissionRow icon="clock">
+              {t("permission.rate_limit", { count: budget })}
+            </PermissionRow>
+          )}
           {perms.secrets_runtime_write && (
             <PermissionRow icon="key">
               {t("permission.secrets_runtime")}
@@ -148,6 +157,20 @@ export function ManifestSection({
                   <Code key={path}>{path}</Code>
                 ))}
                 <span>{t("permission.public_paths_not_granted")}</span>
+              </Stack>
+            </InlineNotice>
+          )}
+          {kernelCapabilities.length > 0 && (
+            <InlineNotice
+              tone="warn"
+              title={t("permission.kernel_capabilities")}
+            >
+              <Stack gap={6}>
+                <span>{t("permission.kernel_capabilities_body")}</span>
+                {kernelCapabilities.map((id) => (
+                  <Code key={id}>{id}</Code>
+                ))}
+                <span>{t("permission.kernel_capabilities_not_granted")}</span>
               </Stack>
             </InlineNotice>
           )}

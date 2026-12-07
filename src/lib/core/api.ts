@@ -3476,7 +3476,40 @@ export interface DeclaredSqlPermission {
 
 /** One thing the manifest asked for that the operator has not granted. */
 export type MissingGrant =
-  { kind: "sql"; ledger: string } | { kind: "public_path"; path: string };
+  | { kind: "sql"; ledger: string }
+  | { kind: "public_path"; path: string }
+  | { kind: "kernel_capability"; capability: string };
+
+/** ADR-0407: a kernel capability the plugin may run without an agent. */
+export interface KernelCapabilityDetail {
+  id: string;
+  /** English display name from the kernel. */
+  name: string;
+  tools: string[];
+}
+
+/** ADR-0395: what the kernel read out of one trusted certificate. */
+export interface PluginTlsTrustCertificate {
+  subject: string;
+  issuer: string;
+  fingerprint_sha256: string;
+  not_before: string;
+  not_after: string;
+  self_signed: boolean;
+}
+
+/** ADR-0395: operator-set TLS trust of `ctx.http` for one exact host. */
+export interface PluginTlsTrustView {
+  host: string;
+  /** Certificates only, public material. Sent back unchanged to keep it. */
+  ca_pem: string;
+  certificates: PluginTlsTrustCertificate[];
+  granted_by: string;
+  granted_at: string;
+  /** `false`: the plugin no longer names this host. Stored, no effect, and
+   *  refused by the kernel when sent back. */
+  applies: boolean;
+}
 
 /**
  * The whole consent question for one plugin: what the manifest asks for, what
@@ -3491,6 +3524,11 @@ export interface PluginGrantsView {
     sql: DeclaredSqlPermission | null;
     public_paths: string[];
     optional_requires: string[];
+    /** ADR-0407 — absent on an older kernel. */
+    kernel_capabilities?: string[];
+    /** ADR-0395: hosts `ctx.http` names, may hold `*.suffix` patterns.
+     *  Absent on an older middleware. */
+    network_hosts?: string[];
   };
   granted: {
     sql: boolean;
@@ -3499,14 +3537,27 @@ export interface PluginGrantsView {
      *  different problems with different fixes. */
     sql_ledger: string | null;
     public_paths: string[];
+    /** ADR-0407 — in effect: declared and granted. Absent on an older kernel. */
+    kernel_capabilities?: string[];
+    /** ADR-0395: absent on an older middleware. */
+    tls_trust?: PluginTlsTrustView[];
   };
   state: "active" | "inactive" | "errored";
   missing: MissingGrant[];
   orphaned_public_paths: string[];
+  /** ADR-0407 — granted but no longer declared; not in effect, removed at the
+   *  next activation. Absent on an older kernel. */
+  orphaned_kernel_capabilities?: string[];
+  /** ADR-0407 — name and tools for every capability id above. */
+  kernel_capability_details?: KernelCapabilityDetail[];
   last_activation_error: string | null;
   last_activation_error_at: string | null;
   /** #1456 — classified reason; absent on an older middleware. */
   last_activation_error_code?: string | null;
+  /** ADR-0395: the plugin could not be restarted in place; the running
+   *  instance keeps its previous consent until the next instance restart.
+   *  Absent means false. */
+  restart_pending?: boolean;
 }
 
 function grantsUrl(pluginId: string): string {
@@ -3552,7 +3603,14 @@ export async function getPluginGrants(
  */
 export async function setPluginGrants(
   pluginId: string,
-  body: { sql?: boolean; public_paths?: string[] },
+  body: {
+    sql?: boolean;
+    public_paths?: string[];
+    /** ADR-0407 — the complete granted set, like `public_paths`. */
+    kernel_capabilities?: string[];
+    /** ADR-0395: the complete set, like `public_paths`. */
+    tls_trust?: { host: string; ca_pem: string }[];
+  },
 ): Promise<PluginGrantsView> {
   const forwarded = await forwardCookieHeader();
   const res = await fetch(grantsUrl(pluginId), {

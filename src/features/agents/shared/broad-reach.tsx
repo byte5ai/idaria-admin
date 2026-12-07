@@ -11,11 +11,13 @@ import {
 } from "@/lib/core/agents";
 
 import {
+  accessKind,
   type BroadReachCheck,
   type BroadReachRefusal,
   broadReachRefusalOf,
-  grantLabel,
+  exposureLabels,
   isTeamReach,
+  type SystemAccess,
 } from "./broad-reach-refusal";
 
 /** What the dialog calls agents and grants; empty until it could be read. */
@@ -83,6 +85,15 @@ export function useBroadReachConfirm(
   dialog: ReactElement;
 } {
   const t = useTranslations("agent_reach");
+  // ADR-0401 — what each system is reached for, as the token binds it.
+  const systemLabel = (system: SystemAccess): string => {
+    const kind = accessKind(system);
+    return kind === "writes"
+      ? t("confirm.system_writes", { name: system.name })
+      : kind === "reads"
+        ? t("confirm.system_reads", { name: system.name })
+        : t("confirm.system_access_unknown", { name: system.name });
+  };
   const [pending, setPending] = useState<Pending | null>(null);
   // One dialog per question: a new refusal starts with an empty tick.
   const [asked, setAsked] = useState(0);
@@ -217,11 +228,10 @@ export function useBroadReachConfirm(
                     <li key={entry.member} className="text-13 text-text">
                       {t("confirm.team_exposed", {
                         member: nameOf(entry.member),
-                        what: (entry.systems.length > 0
-                          ? entry.systems
-                          : entry.grants.map((grant) =>
-                              grantLabel(grant, labels.plugins),
-                            )
+                        what: exposureLabels(
+                          entry,
+                          labels.plugins,
+                          systemLabel,
                         ).join(", "),
                       })}
                     </li>
@@ -231,7 +241,19 @@ export function useBroadReachConfirm(
               {team && <Hint>{t("confirm.team_hint", values)}</Hint>}
               {!team && check.systems.length > 0 && (
                 <Hint>
-                  {t("confirm.systems", { systems: check.systems.join(", ") })}
+                  {t("confirm.systems", {
+                    systems: (check.systemAccess.length > 0
+                      ? check.systemAccess.map(systemLabel)
+                      : check.systems
+                    ).join(", "),
+                  })}
+                </Hint>
+              )}
+              {!team && check.capabilities.length > 0 && (
+                <Hint>
+                  {t("confirm.capabilities", {
+                    capabilities: check.capabilities.join(", "),
+                  })}
                 </Hint>
               )}
             </Stack>

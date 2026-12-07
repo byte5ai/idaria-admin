@@ -22,6 +22,7 @@ import {
   TextLink,
   Th,
 } from "@/components/ui";
+import { holdsBaseModulesOnly } from "@/features/agents/shared/agent-reach-lines";
 import { listOperatorAgents } from "@/lib/core/agents";
 import { ApiError, getStorePlugin } from "@/lib/core/api";
 import { pickLocalized } from "@/lib/core/localized";
@@ -379,10 +380,13 @@ export function PluginDetailScreen({
     agents.error !== undefined
       ? null
       : (agents.data?.agents ?? [])
-          .filter((agent) =>
-            agent.plugins.some(
-              (entry) => entry.id === plugin.id && entry.enabled,
-            ),
+          .filter(
+            (agent) =>
+              // ADR-0366 — the instance default does not use its stored rows.
+              !holdsBaseModulesOnly(agent) &&
+              agent.plugins.some(
+                (entry) => entry.id === plugin.id && entry.enabled,
+              ),
           )
           .map((agent) => agent.name);
   const attachable = installed && ATTACHABLE.has(plugin.kind);

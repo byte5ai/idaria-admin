@@ -155,6 +155,10 @@
       }
     },
     "package": {
+      "grant_cleanup_failed": {
+        "what": "The built-in capability grants could not be brought in line with the new version. Nothing was changed.",
+        "next": "Try again."
+      },
       "id_conflict_bundled": {
         "what": "This plugin id belongs to a plugin that ships with idaria, so the upload was refused.",
         "next": "Give your package its own id in manifest.yaml and package.json, then upload it again."
@@ -288,6 +292,10 @@
         "what": "The credential change was sent in a shape the server rejected.",
         "next": "Reload the page and enter the credentials again."
       },
+      "invalid_tls_trust": {
+        "what": "The CA certificate was not accepted: unreadable, expired, too many certificates, or a private key included.",
+        "next": "Paste only CA certificates in PEM format, without a private key, and apply again."
+      },
       "json_file_bad_extract_path": {
         "what": "The plugin declares an upload path the server does not support, so the file could not be read.",
         "next": "This is a fault in the plugin, not in your file — report it to the plugin author."
@@ -315,6 +323,14 @@
       "json_file_unexpected_document": {
         "what": "The uploaded file is the wrong kind of credential — its contents do not match what this field expects.",
         "next": "Check the message below for which value disagreed, then upload the right file."
+      },
+      "kernel_capabilities_unavailable": {
+        "what": "Built-in capability grants live in the database, and this deployment has none wired.",
+        "next": "Set up a database for the deployment, then set the grants again."
+      },
+      "kernel_capability_not_declared": {
+        "what": "One of those capabilities is not something this plugin asks for in its manifest, and consent can never reach further than the request.",
+        "next": "Consent only to the capabilities the plugin requests, or install a version that requests the one you want."
       },
       "no_options_provider": {
         "what": "This field has no live option source, so nothing can be fetched for it.",
@@ -356,6 +372,10 @@
       "setup_field_invalid": {
         "what": "One of the values does not match the format this field expects.",
         "next": "Correct the flagged field and save again."
+      },
+      "tls_trust_host_not_allowed": {
+        "what": "No certificate can be added for this host, because the plugin does not name it.",
+        "next": "Choose a host the plugin names, or remove the entry and apply again."
       },
       "unknown_json_file_field": {
         "what": "The upload names a setup field this plugin does not offer as a file upload.",

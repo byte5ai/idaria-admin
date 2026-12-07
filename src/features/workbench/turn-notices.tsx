@@ -96,7 +96,7 @@ export function TurnFailed({
       tone="down"
       title={t("error.title")}
       actions={
-        error?.kind === "auth" ? (
+        error?.kind === "auth" || error?.kind === "model" ? (
           <TextLink href="/system/llm" icon="arrow-right">
             {t("error.open_llm")}
           </TextLink>

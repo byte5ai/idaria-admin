@@ -155,6 +155,10 @@
       }
     },
     "package": {
+      "grant_cleanup_failed": {
+        "what": "Die Freigaben eingebauter Fähigkeiten ließen sich nicht an die neue Version anpassen. Es wurde nichts geändert.",
+        "next": "Versuch es erneut."
+      },
       "id_conflict_bundled": {
         "what": "Diese Plugin-ID gehört zu einem Plugin, das mit idaria ausgeliefert wird — der Upload wurde abgelehnt.",
         "next": "Vergib dem Paket in manifest.yaml und package.json eine eigene ID und lade es erneut hoch."
@@ -288,6 +292,10 @@
         "what": "Die Zugangsdaten kamen in einer Form an, die der Server ablehnt.",
         "next": "Lade die Seite neu und trage die Zugangsdaten erneut ein."
       },
+      "invalid_tls_trust": {
+        "what": "Das CA-Zertifikat wurde nicht angenommen: nicht lesbar, abgelaufen, zu viele Zertifikate oder ein privater Schlüssel dabei.",
+        "next": "Füge nur CA-Zertifikate im PEM-Format ein, ohne privaten Schlüssel, und wende erneut an."
+      },
       "json_file_bad_extract_path": {
         "what": "Das Plugin deklariert einen Upload-Pfad, den der Server nicht unterstützt — die Datei konnte nicht gelesen werden.",
         "next": "Das liegt am Plugin, nicht an deiner Datei — melde es dem Plugin-Autor."
@@ -315,6 +323,14 @@
       "json_file_unexpected_document": {
         "what": "Die hochgeladene Datei ist die falsche Art von Zugangsdatei — ihr Inhalt passt nicht zu dem, was dieses Feld erwartet.",
         "next": "Die Meldung unten nennt den abweichenden Wert; lade anschließend die richtige Datei hoch."
+      },
+      "kernel_capabilities_unavailable": {
+        "what": "Die Freigabe eingebauter Fähigkeiten liegt in der Datenbank, und in diesem Deployment ist keine verdrahtet.",
+        "next": "Richte im Deployment eine Datenbank ein und setze die Freigaben danach erneut."
+      },
+      "kernel_capability_not_declared": {
+        "what": "Eine dieser Fähigkeiten fordert das Plugin in seinem Manifest gar nicht an, und eine Freigabe kann nie weiter reichen als die Anforderung.",
+        "next": "Gib nur die Fähigkeiten frei, die das Plugin anfordert, oder installiere eine Version, die die gewünschte anfordert."
       },
       "no_options_provider": {
         "what": "Dieses Feld hat keine Live-Quelle für Optionen, es lässt sich also nichts nachladen.",
@@ -356,6 +372,10 @@
       "setup_field_invalid": {
         "what": "Einer der Werte passt nicht zum Format, das dieses Feld erwartet.",
         "next": "Korrigiere das markierte Feld und speichere erneut."
+      },
+      "tls_trust_host_not_allowed": {
+        "what": "Für diesen Host lässt sich kein Zertifikat hinterlegen, weil das Plugin ihn nicht nennt.",
+        "next": "Wähle einen Host, den das Plugin nennt, oder entferne den Eintrag und wende erneut an."
       },
       "unknown_json_file_field": {
         "what": "Der Upload nennt ein Setup-Feld, das dieses Plugin nicht als Datei-Upload anbietet.",
