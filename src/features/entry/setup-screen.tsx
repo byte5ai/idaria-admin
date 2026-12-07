@@ -15,24 +15,32 @@ import {
 } from "@/components/ui";
 import { ApiError, getAuthProviders, postAuthSetup } from "@/lib/core/api";
 
+import {
+  passwordHintText,
+  passwordLengthProblem,
+  type PasswordPolicy,
+  passwordReasonText,
+  passwordRejectionOf,
+  resolvePasswordPolicy,
+} from "../shared/password-policy";
 import { EntryFrame, EntryHeading } from "./entry-frame";
-
-const MIN_PASSWORD = 8;
-const MAX_PASSWORD = 1024;
 
 type View =
   | { kind: "loading" }
-  | { kind: "ready"; tokenRequired: boolean }
+  | { kind: "ready"; tokenRequired: boolean; policy: PasswordPolicy }
   | { kind: "failed"; error: unknown };
 
 function SetupForm({
   tokenRequired,
+  policy,
   returnPath,
 }: {
   tokenRequired: boolean;
+  policy: PasswordPolicy;
   returnPath: string;
 }) {
   const t = useTranslations("setup");
+  const tGlobal = useTranslations("global");
   const [token, setToken] = useState("");
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -42,7 +50,7 @@ function SetupForm({
   const [failure, setFailure] = useState<ReactNode>(null);
 
   const mismatch = repeat.length > 0 && repeat !== password;
-  const tooLong = password.length > MAX_PASSWORD;
+  const tooLong = passwordLengthProblem(password, policy) === "too_long";
 
   const notice = (text: string, actions?: ReactNode) => (
     <InlineNotice tone="down" title={t("error.title")} actions={actions}>
@@ -66,17 +74,21 @@ function SetupForm({
       );
     }
     if (error.code === "auth.busy") return notice(t("error.busy"));
-    if (error.status === 400 && error.code !== "auth.setup_password_too_long") {
-      return notice(t("error.rejected"));
+    const rejection = passwordRejectionOf(error, policy);
+    if (rejection) {
+      return notice(
+        passwordReasonText(rejection.reason, rejection.limits, tGlobal),
+      );
     }
+    if (error.status === 400) return notice(t("error.rejected"));
     return <ErrorBlock error={error} />;
   };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (mismatch || tooLong || password !== repeat) return;
-    if (password.length < MIN_PASSWORD) {
-      setFailure(notice(t("error.password_too_short")));
+    if (passwordLengthProblem(password, policy) === "too_short") {
+      setFailure(notice(passwordReasonText("too_short", policy, tGlobal)));
       return;
     }
     setFailure(null);
@@ -137,8 +149,12 @@ function SetupForm({
         <Field
           label={t("label.password")}
           required
-          hint={tooLong ? undefined : t("hint.password")}
-          error={tooLong ? t("error.password_too_long") : undefined}
+          hint={tooLong ? undefined : passwordHintText(policy, tGlobal)}
+          error={
+            tooLong
+              ? passwordReasonText("too_long", policy, tGlobal)
+              : undefined
+          }
         >
           <TextInput
             type="password"
@@ -187,7 +203,11 @@ export function SetupScreen({ returnPath }: { returnPath: string }) {
       .then((auth) => {
         if (cancelled) return auth;
         if (auth.setup_required) {
-          setView({ kind: "ready", tokenRequired: auth.setup_token_required });
+          setView({
+            kind: "ready",
+            tokenRequired: auth.setup_token_required,
+            policy: resolvePasswordPolicy(auth.password_policy),
+          });
         } else {
           const query = new URLSearchParams({
             return: returnPath,
@@ -232,7 +252,11 @@ export function SetupScreen({ returnPath }: { returnPath: string }) {
         />
       )}
       {view.kind === "ready" && (
-        <SetupForm tokenRequired={view.tokenRequired} returnPath={returnPath} />
+        <SetupForm
+          tokenRequired={view.tokenRequired}
+          policy={view.policy}
+          returnPath={returnPath}
+        />
       )}
     </EntryFrame>
   );

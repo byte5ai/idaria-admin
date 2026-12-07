@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -30,8 +30,17 @@ import {
 } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
+import { shortDateTime } from "../../shared/date-text";
+import {
+  belowPolicySince,
+  passwordHintText,
+  passwordLengthText,
+  type PasswordPolicy,
+  passwordReasonText,
+  passwordRejectionOf,
+} from "../../shared/password-policy";
 import { USERS_PATH } from "../paths";
-import { passwordError, providerLabel } from "./user-text";
+import { providerLabel } from "./user-text";
 
 function ProfileForm({
   user,
@@ -117,18 +126,45 @@ function ProfileForm({
   );
 }
 
-function PasswordForm({ user }: { user: AdminUser }) {
+/** The mark for a password set before the current policy, with its date. */
+function BelowPolicyNotice({ since }: { since: string }) {
   const t = useTranslations("users");
+  const format = useFormatter();
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <Status tone="warn">{t("below_policy.label")}</Status>
+      <Hint>
+        {t("below_policy.text", { date: shortDateTime(since, format) })}
+      </Hint>
+    </div>
+  );
+}
+
+function PasswordForm({
+  user,
+  policy,
+  onReset,
+}: {
+  user: AdminUser;
+  policy: PasswordPolicy | undefined;
+  onReset: (user: AdminUser) => void;
+}) {
+  const t = useTranslations("users");
+  const tGlobal = useTranslations("global");
   const [password, setPassword] = useState("");
   const [invalid, setInvalid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<unknown>(undefined);
+  const since = belowPolicySince(user);
+  const lengthHint = passwordHintText(policy, tGlobal);
 
   const reset = async () => {
     setDone(false);
     setError(undefined);
-    const problem = passwordError(password, t);
+    const problem = password
+      ? passwordLengthText(password, policy, tGlobal)
+      : t("validation.password_required");
     setInvalid(problem);
     if (problem) return;
     setBusy(true);
@@ -136,6 +172,8 @@ function PasswordForm({ user }: { user: AdminUser }) {
       .then(() => {
         setDone(true);
         setPassword("");
+        // The kernel clears the mark with the reset.
+        if (since) onReset({ ...user, password_below_policy_since: null });
         return undefined;
       })
       .catch((cause: unknown) => {
@@ -146,11 +184,11 @@ function PasswordForm({ user }: { user: AdminUser }) {
           setInvalid(t("validation.not_local"));
           return;
         }
-        if (
-          cause instanceof ApiError &&
-          cause.code === "admin_users.password_too_short"
-        ) {
-          setInvalid(t("validation.password_short"));
+        const rejection = passwordRejectionOf(cause, policy);
+        if (rejection) {
+          setInvalid(
+            passwordReasonText(rejection.reason, rejection.limits, tGlobal),
+          );
           return;
         }
         setError(cause);
@@ -160,9 +198,14 @@ function PasswordForm({ user }: { user: AdminUser }) {
 
   return (
     <>
+      {since && <BelowPolicyNotice since={since} />}
       <Field
         label={t("field.new_password")}
-        hint={t("field.new_password_hint")}
+        hint={
+          lengthHint
+            ? `${lengthHint} ${t("field.new_password_hint")}`
+            : t("field.new_password_hint")
+        }
         error={invalid ?? undefined}
       >
         <TextInput
@@ -241,6 +284,8 @@ function DeleteRow({
 
 export type UserEditorProps = {
   user: AdminUser;
+  /** `undefined` while loading or unavailable: the kernel still checks. */
+  passwordPolicy: PasswordPolicy | undefined;
   self: boolean;
   /** The only active account left: it is the one signed in. */
   lastActive: boolean;
@@ -250,6 +295,7 @@ export type UserEditorProps = {
 
 export function UserEditor({
   user,
+  passwordPolicy,
   self,
   lastActive,
   onSaved,
@@ -289,7 +335,7 @@ export function UserEditor({
       {local && (
         <>
           <Divider />
-          <PasswordForm user={user} />
+          <PasswordForm user={user} policy={passwordPolicy} onReset={onSaved} />
         </>
       )}
       <Divider />

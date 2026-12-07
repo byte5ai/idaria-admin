@@ -55,5 +55,10 @@
     "title": "Entwicklungs-Master-Key in Verwendung.",
     "body": "{which, select, vault {VAULT_KEY ist} keychain {CREDENTIAL_KEYCHAIN_KEY ist} other {VAULT_KEY und CREDENTIAL_KEYCHAIN_KEY sind}} nicht gesetzt. Der Key liegt deshalb in einer Dev-Datei neben den Daten, die er verschlüsselt. Für lokale Entwicklung in Ordnung, nicht für Produktion.",
     "action": "Plattform öffnen"
+  },
+  "weak_passwords": {
+    "title": "Schwache lokale Passwörter erlaubt.",
+    "body": "Diese Instanz nimmt für lokale Konten Passwörter ab {min} Zeichen an, ohne häufige Passwörter abzulehnen. {source, select, setting {AUTH_PASSWORD_POLICY steht auf relaxed.} node_env {Die Middleware läuft mit NODE_ENV=development.} other {}} Dieser Modus ist für die Entwicklung gedacht. Setze AUTH_PASSWORD_POLICY=strict oder starte mit NODE_ENV=production.",
+    "action": "Benutzer öffnen"
   }
 }

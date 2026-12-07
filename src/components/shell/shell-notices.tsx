@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { IconButton, StatusSign, TextLink } from "@/components/ui";
+import { USERS_PATH } from "@/features/access/paths";
+import { useAdminPasswordPolicy } from "@/features/shared/use-password-policy";
 import { getVaultStatus } from "@/lib/core/api";
 import { devMasterKeysOf } from "@/lib/core/platform-health";
 import {
@@ -110,6 +112,10 @@ export function useShellNotice(): ShellNotice | null {
   const pathname = usePathname();
   const ownsDevKey = pathname === "/system/platform";
   const devKeys = devMasterKeysOf(vault.data ?? null);
+  const passwordPolicy = useAdminPasswordPolicy();
+  const [weakPasswordsDismissed, setWeakPasswordsDismissed] = useState(false);
+  // The users page explains the relaxed policy in its own content.
+  const ownsWeakPasswords = pathname === USERS_PATH;
 
   if (cause) {
     const notice = NOTICE[cause];
@@ -132,6 +138,24 @@ export function useShellNotice(): ShellNotice | null {
       action: t("dev_key.action"),
       href: "/system/platform",
       dismiss: () => setDevKeyDismissed(true),
+    };
+  }
+
+  if (
+    !ownsWeakPasswords &&
+    passwordPolicy?.mode === "relaxed" &&
+    !weakPasswordsDismissed
+  ) {
+    return {
+      tone: "warn",
+      title: t("weak_passwords.title"),
+      body: t("weak_passwords.body", {
+        min: passwordPolicy.min_length,
+        source: passwordPolicy.modeSource ?? "unknown",
+      }),
+      action: t("weak_passwords.action"),
+      href: USERS_PATH,
+      dismiss: () => setWeakPasswordsDismissed(true),
     };
   }
 
