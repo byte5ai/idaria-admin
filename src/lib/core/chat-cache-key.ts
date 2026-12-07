@@ -92,27 +92,66 @@ export function adoptLegacyChats<T extends AckedChat>(
     .map((chat) => ({ ...chat, ackedBy: instanceId }));
 }
 
-/**
- * Once an installation is confirmed, the caches this browser holds for other
- * installations go: their chats are on those servers, and a transcript of a
- * replaced installation should not stay readable in the browser.
- */
-export function removeOtherInstallationCaches(
-  storage: Storage,
-  identity: ChatCacheIdentity,
-): void {
+function isKeyedChatCache(key: string): boolean {
+  return key.startsWith(SESSIONS_PREFIX) || key.startsWith(ACTIVE_PREFIX);
+}
+
+function removeKeys(storage: Storage, keep: (key: string) => boolean): void {
   try {
     const stale: string[] = [];
     for (let i = 0; i < storage.length; i += 1) {
       const key = storage.key(i);
-      if (!key) continue;
-      const prefix = [SESSIONS_PREFIX, ACTIVE_PREFIX].find((p) =>
-        key.startsWith(p),
-      );
-      if (!prefix) continue;
-      if (!key.startsWith(`${prefix}${identity.instanceId}:`)) stale.push(key);
+      if (key && isKeyedChatCache(key) && !keep(key)) stale.push(key);
     }
     for (const key of stale) storage.removeItem(key);
+  } catch {
+    /* storage blocked — nothing cached either */
+  }
+}
+
+/**
+ * Once an installation and account are confirmed, every other chat cache in
+ * this browser goes: those of other installations (their chats are on those
+ * servers, and a transcript of a replaced installation should not stay
+ * readable) and, since #53, those of other accounts of this installation (a
+ * shared browser keeps one person's chats, not everyone's who signed in).
+ */
+export function removeOtherChatCaches(
+  storage: Storage,
+  identity: ChatCacheIdentity,
+): void {
+  const own = chatCacheKeys(identity);
+  removeKeys(storage, (key) => key === own.sessions || key === own.active);
+}
+
+/**
+ * The event a sign-out dispatches before it clears the cache, so a mounted
+ * chat store stops writing it (a pending debounced write would bring it back).
+ */
+export const CHAT_CACHE_RELEASE_EVENT = "idaria:chat-cache-release";
+
+/**
+ * #53 — signing out leaves no chat in this browser: every keyed cache of
+ * every account and the cache from before #2461 go. A chat whose last write
+ * never reached the server is lost with it; the browser is about to be left
+ * to whoever uses it next.
+ */
+export function releaseChatCachesOnSignOut(target: Window = window): void {
+  target.dispatchEvent(new Event(CHAT_CACHE_RELEASE_EVENT));
+  let storage: Storage;
+  try {
+    storage = target.localStorage;
+  } catch {
+    return;
+  }
+  removeKeys(storage, () => false);
+  try {
+    for (const key of [
+      LEGACY_SESSIONS_KEY,
+      LEGACY_ACTIVE_KEY,
+      LEGACY_SCOPE_KEY,
+    ])
+      storage.removeItem(key);
   } catch {
     /* storage blocked — nothing cached either */
   }

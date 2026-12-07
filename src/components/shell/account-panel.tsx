@@ -14,6 +14,7 @@ import {
 import { type Locale, LOCALE_LABELS, LOCALES } from "@/i18n/locales";
 import { cn } from "@/lib/cn";
 import { ApiError, getAuthProviders, postAuthLogout } from "@/lib/core/api";
+import { releaseChatCachesOnSignOut } from "@/lib/core/chat-cache-key";
 import { resolveBrowserTimeZone } from "@/lib/core/time-zone";
 import type { Appearance } from "@/lib/core/ui-prefs";
 import { useResource } from "@/lib/use-resource";
@@ -203,6 +204,8 @@ function SignOut() {
     setFailed(undefined);
     await postAuthLogout()
       .then((result) => {
+        // #53 — the browser keeps no chat of anyone once signed out.
+        releaseChatCachesOnSignOut();
         const idp = result.logout_urls.find((entry) => entry.url);
         window.location.href = idp ? idp.url : "/login";
         return result;

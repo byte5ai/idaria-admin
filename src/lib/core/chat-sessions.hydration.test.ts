@@ -7,6 +7,7 @@ import { act, createElement, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { releaseChatCachesOnSignOut } from "./chat-cache-key";
 import { useChatSessions, type UseChatSessionsResult } from "./chat-sessions";
 
 const HERE = "inst-here";
@@ -248,6 +249,37 @@ describe("#2461 — chat hydration and the installation", () => {
     const result = await hydrate();
     expect(result.sessions.map((s) => s.id)).toEqual(["unreadable-in-list"]);
     expect(puts.map((p) => p.id)).not.toContain("unreadable-in-list");
+  });
+
+  it("removes the caches of other accounts of this installation (#53)", async () => {
+    const otherKey = `idaria-chat-sessions:${HERE}:acct-2`;
+    const otherActive = `idaria-chat-active-id:${HERE}:acct-2`;
+    window.localStorage.setItem(otherKey, JSON.stringify([chat("theirs")]));
+    window.localStorage.setItem(otherActive, "theirs");
+    window.localStorage.setItem(hereKey, JSON.stringify([chat("mine")]));
+    const puts = installServer({ sessions: [chat("mine")] });
+    const result = await hydrate();
+    expect(result.sessions.map((s) => s.id)).toEqual(["mine"]);
+    expect(puts.map((p) => p.id)).not.toContain("theirs");
+    expect(window.localStorage.getItem(otherKey)).toBeNull();
+    expect(window.localStorage.getItem(otherActive)).toBeNull();
+    expect(readCache(hereKey).map((s) => s.id)).toEqual(["mine"]);
+  });
+
+  it("writes no cache after a sign-out released it (#53)", async () => {
+    installServer({ sessions: [chat("mine")] });
+    const result = await hydrate();
+    expect(window.localStorage.getItem(hereKey)).not.toBeNull();
+    await act(async () => {
+      releaseChatCachesOnSignOut();
+      // A change after the sign-out would be written 250 ms later.
+      result.createSession();
+      await new Promise((r) => setTimeout(r, 300));
+    });
+    expect(window.localStorage.getItem(hereKey)).toBeNull();
+    expect(
+      window.localStorage.getItem(`idaria-chat-active-id:${HERE}:${ME}`),
+    ).toBeNull();
   });
 
   it("takes over the legacy active chat", async () => {

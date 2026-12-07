@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   adoptLegacyChats,
@@ -6,7 +6,8 @@ import {
   identityFromList,
   localOnlyAction,
   mayReloadForIdentity,
-  removeOtherInstallationCaches,
+  releaseChatCachesOnSignOut,
+  removeOtherChatCaches,
 } from "./chat-cache-key";
 
 /** #2461 — the browser chat cache belongs to one installation and one account. */
@@ -44,15 +45,17 @@ describe("chat cache key", () => {
 });
 
 describe("chat cache housekeeping", () => {
-  it("removes the caches of other installations only", () => {
+  it("keeps only the cache of the confirmed installation and account", () => {
     window.localStorage.clear();
     window.localStorage.setItem("idaria-chat-sessions:i1:a1", "[]");
     window.localStorage.setItem("idaria-chat-sessions:i1:a2", "[]");
     window.localStorage.setItem("idaria-chat-active-id:i1:a1", "x");
+    window.localStorage.setItem("idaria-chat-active-id:i1:a2", "z");
     window.localStorage.setItem("idaria-chat-sessions:i0:a1", "[]");
     window.localStorage.setItem("idaria-chat-active-id:i0:a1", "y");
+    window.localStorage.setItem("idaria-chat-sessions:i1:a1:x", "[]");
     window.localStorage.setItem("unrelated", "keep");
-    removeOtherInstallationCaches(window.localStorage, {
+    removeOtherChatCaches(window.localStorage, {
       instanceId: "i1",
       accountId: "a1",
     });
@@ -60,9 +63,26 @@ describe("chat cache housekeeping", () => {
     expect(keys).toEqual([
       "idaria-chat-active-id:i1:a1",
       "idaria-chat-sessions:i1:a1",
-      "idaria-chat-sessions:i1:a2",
       "unrelated",
     ]);
+  });
+
+  it("leaves no chat cache behind on sign-out (#53)", () => {
+    window.localStorage.clear();
+    window.localStorage.setItem("idaria-chat-sessions:i1:a1", "[]");
+    window.localStorage.setItem("idaria-chat-sessions:i1:a2", "[]");
+    window.localStorage.setItem("idaria-chat-active-id:i1:a1", "x");
+    window.localStorage.setItem("idaria-chat-sessions:i0:a1", "[]");
+    window.localStorage.setItem("odoo-bot-chat-sessions", "[]");
+    window.localStorage.setItem("odoo-bot-chat-active-id", "x");
+    window.localStorage.setItem("odoo-bot-scope", "s");
+    window.localStorage.setItem("unrelated", "keep");
+    const released = vi.fn();
+    window.addEventListener("idaria:chat-cache-release", released);
+    releaseChatCachesOnSignOut();
+    window.removeEventListener("idaria:chat-cache-release", released);
+    expect(released).toHaveBeenCalledTimes(1);
+    expect(Object.keys(window.localStorage)).toEqual(["unrelated"]);
   });
 
   it("allows a reload for a changed identity at most once a minute", () => {
