@@ -34,7 +34,7 @@ import { type Resource, useResource } from "@/lib/use-resource";
 
 import { CodedError } from "../../shared/coded-error";
 import { shortDateTime } from "../../shared/date-text";
-import { agentBinding } from "./agent-binding";
+import { agentBinding, approvalBlocked } from "./agent-binding";
 import { AgentLabel } from "./agent-label";
 import { askFocusId } from "./ask-focus";
 
@@ -76,6 +76,9 @@ function AskActions({
   const t = useTranslations("credentials");
   if (ask.status !== "pending") return null;
   const binding = agentBinding(ask.agent_id, ask.agent_name);
+  // ADR-0394: the kernel would close the ask as expired instead of creating
+  // a grant, so approving is not offered; only denying is.
+  const blocked = approvalBlocked(binding, credential?.host);
 
   if (role === "requester") {
     return (
@@ -90,35 +93,45 @@ function AskActions({
   }
   return (
     <Row gap={8}>
-      <ConfirmAction
-        level={1}
-        confirmVariant="primary"
-        title={t("ask.approve_title")}
-        confirmLabel={t("ask.approve")}
-        onConfirm={() => onApprove(() => resolveAsk(ask.id, "approve"))}
-        trigger={({ start }) => (
-          <Button size={32} variant="primary" onClick={start}>
-            {t("ask.approve")}
-          </Button>
-        )}
-      >
-        <span className="text-14 leading-[1.5] text-text">
-          {binding.kind === "agent"
-            ? t("ask.approve_text_agent", {
-                requester: ask.requester,
-                agent: binding.name ?? binding.id,
-                mode: t(`grant.mode.${ask.mode}`),
-              })
-            : t("ask.approve_text", {
-                requester: ask.requester,
-                mode: t(`grant.mode.${ask.mode}`),
-              })}
-          {credential?.host && (
-            <> {t("ask.approve_service", { host: credential.host })}</>
-          )}
-          {binding.kind === "none" && <> {t("ask.approve_no_agent")}</>}
+      {blocked ? (
+        <span
+          className="text-13 leading-[1.45] text-meta"
+          title={t(`ask.blocked.${blocked}`)}
+        >
+          {t("ask.blocked.label")}
         </span>
-      </ConfirmAction>
+      ) : (
+        <ConfirmAction
+          level={1}
+          confirmVariant="primary"
+          title={t("ask.approve_title")}
+          confirmLabel={t("ask.approve")}
+          onConfirm={() => onApprove(() => resolveAsk(ask.id, "approve"))}
+          trigger={({ start }) => (
+            <Button size={32} variant="primary" onClick={start}>
+              {t("ask.approve")}
+            </Button>
+          )}
+        >
+          <span className="text-14 leading-[1.5] text-text">
+            {binding.kind === "agent"
+              ? t("ask.approve_text_agent", {
+                  requester: ask.requester,
+                  agent: binding.name ?? binding.id,
+                  mode: t(`grant.mode.${ask.mode}`),
+                })
+              : t("ask.approve_text", {
+                  requester: ask.requester,
+                  mode: t(`grant.mode.${ask.mode}`),
+                })}
+            {credential?.host ? (
+              <> {t("ask.approve_service", { host: credential.host })}</>
+            ) : (
+              !credential && <> {t("ask.approve_service_unknown")}</>
+            )}
+          </span>
+        </ConfirmAction>
+      )}
       <Button
         size={32}
         loading={busy}
@@ -171,7 +184,10 @@ function AskTable({
       {error != null && <CodedError error={error} codes={errorCodes} />}
       <Pane flush>
         <TableScroll>
-          <Table rowHeight={52} className="min-w-1040">
+          <Table
+            rowHeight={52}
+            className={showAgent ? "min-w-1040" : "min-w-860"}
+          >
             <thead>
               <tr>
                 <Th>{t("ask.credential")}</Th>
@@ -248,7 +264,17 @@ function AskTable({
                         role={role}
                         busy={busyId === ask.id}
                         onPlain={(run) => void plain(ask.id, run)}
-                        onApprove={(run) => run().then(() => onChanged())}
+                        onApprove={(run) =>
+                          run().then(
+                            () => onChanged(),
+                            // The ask may have closed meanwhile: refresh the
+                            // list, the dialog still shows the failure.
+                            (cause: unknown) => {
+                              void onChanged();
+                              throw cause;
+                            },
+                          )
+                        }
                       />
                     </Td>
                   </Tr>

@@ -24,3 +24,28 @@ export function agentBinding(
     ? { kind: "agent", id: agentId, name: label }
     : { kind: "agent", id: agentId };
 }
+
+/**
+ * Why the broker would not serve a live grant because of its agent binding,
+ * or `null`. A personal credential is only served under a grant bound to the
+ * calling agent; a service credential only under one bound to no agent.
+ */
+export function grantBindingProblem(
+  credentialKind: string,
+  binding: AgentBinding,
+): "no_agent" | "service_with_agent" | null {
+  if (credentialKind === "service")
+    return binding.kind === "agent" ? "service_with_agent" : null;
+  return binding.kind === "none" ? "no_agent" : null;
+}
+
+/** Whether an approval could create a usable grant (ADR-0394). `host` is
+ *  `undefined` when the credential could not be loaded. */
+export function approvalBlocked(
+  binding: AgentBinding,
+  host: string | null | undefined,
+): "no_agent" | "no_service" | null {
+  if (binding.kind === "none") return "no_agent";
+  if (host === null) return "no_service";
+  return null;
+}

@@ -22,7 +22,7 @@ import { useResource } from "@/lib/use-resource";
 
 import { CodedError } from "../../shared/coded-error";
 import { shortDateTime } from "../../shared/date-text";
-import { agentBinding } from "./agent-binding";
+import { agentBinding, grantBindingProblem } from "./agent-binding";
 import { AgentLabel } from "./agent-label";
 
 function GrantState({ grant }: { grant: CredentialGrantDto }) {
@@ -52,7 +52,12 @@ export function GrantList({ credentialId }: { credentialId: string }) {
   const t = useTranslations("credentials");
   const format = useFormatter();
   const resource = useResource(
-    () => listCredentialGrants(credentialId),
+    // `loadedAt` is "now" for the expiry check, read outside render.
+    () =>
+      listCredentialGrants(credentialId).then((body) => ({
+        ...body,
+        loadedAt: Date.now(),
+      })),
     [credentialId],
   );
   const data = resource.data;
@@ -79,16 +84,19 @@ export function GrantList({ credentialId }: { credentialId: string }) {
 
   return (
     <Stack gap={10}>
+      {!data.credential.broker && <Hint>{t("grant.unusable.no_service")}</Hint>}
       {data.grants.map((grant) => {
         const live = !grant.revoked_at && !grant.consumed_at;
+        const current =
+          live &&
+          (!grant.expires_at || Date.parse(grant.expires_at) > data.loadedAt);
         const binding = agentBinding(
           grant.agent_id,
           grant.agent_id ? agents.data?.get(grant.agent_id) : undefined,
         );
-        // ADR-0394: a personal credential is only served under a grant bound
-        // to the calling agent; one without an agent cannot be used.
-        const unusable =
-          live && binding.kind === "none" && data.credential.kind !== "service";
+        const problem = current
+          ? grantBindingProblem(data.credential.kind, binding)
+          : null;
         return (
           <Row key={grant.id} gap={12} justify="between">
             <div className="flex min-w-0 flex-col gap-3">
@@ -97,7 +105,9 @@ export function GrantList({ credentialId }: { credentialId: string }) {
                 {binding.kind === "agent" && (
                   <>
                     {" · "}
-                    {t("grant.via_agent")} <AgentLabel binding={binding} />
+                    {t.rich("grant.via_agent", {
+                      agent: () => <AgentLabel binding={binding} />,
+                    })}
                   </>
                 )}
                 {" · "}
@@ -114,7 +124,7 @@ export function GrantList({ credentialId }: { credentialId: string }) {
                     : t("grant.no_expiry"),
                 })}
               </Hint>
-              {unusable && <Hint>{t("grant.no_agent")}</Hint>}
+              {problem && <Hint>{t(`grant.unusable.${problem}`)}</Hint>}
             </div>
             <Row gap={12}>
               <GrantState grant={grant} />
