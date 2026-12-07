@@ -162,6 +162,9 @@ export const ERROR_HELP_CODES = [
   "runtime.invalid_public_paths",
   "runtime.ledger_already_owned",
   "runtime.invalid_secrets_body",
+  // ADR-0395: a TLS trust entry the kernel refused: not a certificate,
+  // expired, too many, or a host the plugin does not name.
+  "runtime.invalid_tls_trust",
   "runtime.json_file_bad_extract_path",
   "runtime.json_file_invalid_spec",
   "runtime.json_file_missing_value",
@@ -189,6 +192,7 @@ export const ERROR_HELP_CODES = [
   "runtime.public_paths_unavailable",
   "runtime.sql_grants_unavailable",
   "runtime.sql_not_declared",
+  "runtime.tls_trust_host_not_allowed",
   "runtime.setup_field_invalid",
   "runtime.update_failed",
   "runtime.value_not_offered",

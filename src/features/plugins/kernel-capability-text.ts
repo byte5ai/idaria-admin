@@ -4,7 +4,10 @@ import { useTranslations } from "next-intl";
 
 import type { PluginGrantsView } from "@/lib/core/api";
 
-import { kernelCapabilityDetail, kernelCapabilityKey } from "./grant-selection";
+import {
+  kernelCapabilityDetail,
+  kernelCapabilityKey,
+} from "./kernel-capability-grants";
 
 export interface KernelCapabilityText {
   name: string;

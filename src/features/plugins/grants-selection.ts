@@ -1,0 +1,127 @@
+import type { PluginGrantsView } from "@/lib/core/api";
+
+import { kernelCapabilityGrants } from "./kernel-capability-grants";
+import {
+  showsTlsTrust,
+  storedTlsTrustOf,
+  tlsTrustChanged,
+  type TlsTrustEntry,
+  tlsTrustSelectionOf,
+} from "./tls-trust";
+
+/** What the grants pane will write. Starts from what is actually granted. */
+export type GrantsSelection = {
+  sql?: boolean;
+  paths: string[];
+  tls: TlsTrustEntry[];
+  /** ADR-0407: kernel capabilities switched on. */
+  capabilities: string[];
+  /** A capability switch was changed since the view was loaded. */
+  capabilitiesTouched: boolean;
+};
+
+export type GrantsPayload = {
+  sql?: boolean;
+  public_paths?: string[];
+  tls_trust?: TlsTrustEntry[];
+  kernel_capabilities?: string[];
+};
+
+export function grantsSelectionOf(view: PluginGrantsView): GrantsSelection {
+  return {
+    ...(view.declared.sql ? { sql: view.granted.sql } : {}),
+    paths: [...view.granted.public_paths],
+    tls: tlsTrustSelectionOf(view),
+    capabilities: [...kernelCapabilityGrants(view).granted],
+    capabilitiesTouched: false,
+  };
+}
+
+/**
+ * The PUT body. A key is sent only when the pane speaks to that grant: an
+ * absent key leaves it alone, a present list is the complete set.
+ *
+ * `kernel_capabilities` goes only when a switch changed or an orphan is to
+ * go, so a pane loaded before a revoke in another tab cannot grant it again.
+ *
+ * `tls_trust` goes only when it changed. Should nothing else be in the body
+ * (a plugin with network hosts only), the complete set goes as before: the
+ * kernel refuses a body without any key.
+ */
+export function grantsPayload(
+  view: PluginGrantsView,
+  selection: GrantsSelection,
+): GrantsPayload {
+  const declaredPaths = view.declared.public_paths;
+  const hasPaths =
+    declaredPaths.length > 0 || view.orphaned_public_paths.length > 0;
+  const capabilities = kernelCapabilityGrants(view);
+  const sendCapabilities =
+    selection.capabilitiesTouched || capabilities.orphaned.length > 0;
+  const base: GrantsPayload = {
+    ...(selection.sql === undefined ? {} : { sql: selection.sql }),
+    ...(hasPaths
+      ? {
+          public_paths: selection.paths.filter((path) =>
+            declaredPaths.includes(path),
+          ),
+        }
+      : {}),
+    ...(sendCapabilities
+      ? {
+          kernel_capabilities: selection.capabilities.filter((id) =>
+            capabilities.declared.includes(id),
+          ),
+        }
+      : {}),
+  };
+  const sendTls =
+    showsTlsTrust(view) &&
+    (tlsTrustChanged(storedTlsTrustOf(view), selection.tls) ||
+      isEmptyGrantsPayload(base));
+  if (!sendTls) return base;
+  return {
+    ...base,
+    tls_trust: selection.tls.map(({ host, ca_pem }) => ({ host, ca_pem })),
+  };
+}
+
+/**
+ * The install step's body: only the kinds the manifest declares. Nothing is
+ * granted at install time, so the ticked capabilities (possibly none) are a
+ * complete answer; the kernel refuses a body without any grant.
+ */
+export function installGrantsPayload(
+  view: PluginGrantsView,
+  answer: { sql: boolean; paths: string[]; capabilities: string[] },
+): GrantsPayload {
+  const declared = kernelCapabilityGrants(view).declared;
+  return {
+    ...(view.declared.sql ? { sql: answer.sql } : {}),
+    ...(view.declared.public_paths.length > 0
+      ? { public_paths: answer.paths }
+      : {}),
+    ...(declared.length > 0
+      ? {
+          kernel_capabilities: answer.capabilities.filter((id) =>
+            declared.includes(id),
+          ),
+        }
+      : {}),
+  };
+}
+
+/** The kernel refuses a grants body that sets nothing. */
+export function isEmptyGrantsPayload(payload: GrantsPayload): boolean {
+  return Object.keys(payload).length === 0;
+}
+
+/** `list` with `entry` switched on or off, as a new array. */
+export function toggled(
+  list: readonly string[],
+  entry: string,
+  on: boolean,
+): string[] {
+  const rest = list.filter((item) => item !== entry);
+  return on ? [...rest, entry] : rest;
+}

@@ -19,11 +19,8 @@ import {
   setPluginGrants,
 } from "@/lib/core/api";
 
-import {
-  installGrantsBody,
-  kernelCapabilityGrants,
-  toggled,
-} from "./grant-selection";
+import { installGrantsPayload, toggled } from "./grants-selection";
+import { kernelCapabilityGrants } from "./kernel-capability-grants";
 import { useKernelCapabilityText } from "./kernel-capability-text";
 import { useActivationLabel } from "./plugin-text";
 import { pluginHref } from "./plugins-api";
@@ -50,6 +47,9 @@ export function GrantState({ view }: { view: PluginGrantsView }) {
       )}
       {view.state !== "active" && view.last_activation_error && (
         <Hint>{view.last_activation_error}</Hint>
+      )}
+      {view.restart_pending === true && (
+        <Hint>{t("grant.restart_pending")}</Hint>
       )}
     </Stack>
   );
@@ -103,7 +103,7 @@ export function GrantStep({
     setError(undefined);
     await setPluginGrants(
       grants.id,
-      installGrantsBody(grants, { sql, paths, capabilities: chosen }),
+      installGrantsPayload(grants, { sql, paths, capabilities: chosen }),
     )
       .then((view) => {
         setDone({ view, skipped: false });

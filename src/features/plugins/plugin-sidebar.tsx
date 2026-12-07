@@ -77,10 +77,12 @@ export function ManifestSection({
   const memoryTrees = perms.memory_trees ?? [];
   const entitySystems = perms.graph_entity_systems ?? [];
   const kernelCapabilities = perms.kernel_capabilities ?? [];
+  const budget = perms.network_rate_limit_per_minute;
   const empty =
     !memory &&
     !graph &&
     perms.network_outbound.length === 0 &&
+    budget === undefined &&
     !perms.secrets_runtime_write &&
     !perms.flows &&
     !perms.acquires_oauth &&
@@ -123,6 +125,11 @@ export function ManifestSection({
               {t("permission.outbound", {
                 hosts: perms.network_outbound.join(", "),
               })}
+            </PermissionRow>
+          )}
+          {budget !== undefined && (
+            <PermissionRow icon="clock">
+              {t("permission.rate_limit", { count: budget })}
             </PermissionRow>
           )}
           {perms.secrets_runtime_write && (

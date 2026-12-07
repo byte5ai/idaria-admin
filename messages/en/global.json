@@ -292,6 +292,10 @@
         "what": "The credential change was sent in a shape the server rejected.",
         "next": "Reload the page and enter the credentials again."
       },
+      "invalid_tls_trust": {
+        "what": "The CA certificate was not accepted: unreadable, expired, too many certificates, or a private key included.",
+        "next": "Paste only CA certificates in PEM format, without a private key, and apply again."
+      },
       "json_file_bad_extract_path": {
         "what": "The plugin declares an upload path the server does not support, so the file could not be read.",
         "next": "This is a fault in the plugin, not in your file — report it to the plugin author."
@@ -368,6 +372,10 @@
       "setup_field_invalid": {
         "what": "One of the values does not match the format this field expects.",
         "next": "Correct the flagged field and save again."
+      },
+      "tls_trust_host_not_allowed": {
+        "what": "No certificate can be added for this host, because the plugin does not name it.",
+        "next": "Choose a host the plugin names, or remove the entry and apply again."
       },
       "unknown_json_file_field": {
         "what": "The upload names a setup field this plugin does not offer as a file upload.",
