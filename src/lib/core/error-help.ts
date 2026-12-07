@@ -166,6 +166,10 @@ export const ERROR_HELP_CODES = [
   "runtime.json_file_not_json",
   "runtime.json_file_too_large",
   "runtime.json_file_unexpected_document",
+  // ADR-0407 — the kernel-capability grant: capped by the declaration like
+  // `public_path_not_declared`, and held in the database like the paths.
+  "runtime.kernel_capabilities_unavailable",
+  "runtime.kernel_capability_not_declared",
   "runtime.unknown_json_file_field",
   "runtime.no_options_provider",
   "runtime.not_active",
