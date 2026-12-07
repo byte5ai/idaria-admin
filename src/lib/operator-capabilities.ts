@@ -91,3 +91,17 @@ export const fetchOperatorCapabilities: () => Promise<OperatorCapabilities | nul
     const body = (await res.json().catch(() => null)) as unknown;
     return parseCapabilities(body);
   });
+
+/**
+ * Where the old `/agents/teams` link lands. The Teams sign-in section on
+ * `/access/auth` is gated on `teamsProvisioner`, not `teamsSignIn`: a
+ * connector too old for the delegated sign-in still needs its upgrade hint
+ * there. Without the connector the anchor does not exist.
+ */
+export function teamsSignInHref(
+  capabilities: OperatorCapabilities | null,
+): string {
+  return hasCapability(capabilities, "teamsProvisioner")
+    ? "/access/auth#teams"
+    : "/access/auth";
+}

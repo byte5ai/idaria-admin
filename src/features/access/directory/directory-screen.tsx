@@ -154,7 +154,6 @@ function DirectoryNotSetUp() {
           { label: t("page.section") },
           { label: t("page.title"), href: DIRECTORY_PATH },
         ]}
-        description={t("page.description")}
       />
       <NotSetUp />
     </Page>

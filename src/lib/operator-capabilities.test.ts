@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { hasCapability, parseCapabilities } from "./operator-capabilities";
+import {
+  hasCapability,
+  parseCapabilities,
+  teamsSignInHref,
+} from "./operator-capabilities";
 
 const ALL_FALSE = {
   teamsChannel: false,
@@ -45,5 +49,18 @@ describe("hasCapability", () => {
     expect(
       hasCapability({ ...ALL_FALSE, entraDirectory: true }, "entraDirectory"),
     ).toBe(true);
+  });
+});
+
+describe("teamsSignInHref", () => {
+  it("keeps the anchor while unknown or with the connector", () => {
+    expect(teamsSignInHref(null)).toBe("/access/auth#teams");
+    expect(teamsSignInHref({ ...ALL_FALSE, teamsProvisioner: true })).toBe(
+      "/access/auth#teams",
+    );
+  });
+
+  it("drops the anchor without the connector", () => {
+    expect(teamsSignInHref(ALL_FALSE)).toBe("/access/auth");
   });
 });

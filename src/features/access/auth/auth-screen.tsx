@@ -70,6 +70,8 @@ export function AuthScreen() {
   const providers = useResource(getAdminAuthProviders);
   const { provider: ownProvider } = useSelf();
   // ADR 0398 — the tenant Teams sign-in needs the Microsoft 365 connector.
+  // Gated on the connector, not `teamsSignIn`: an old connector without the
+  // delegated sign-in still gets its upgrade hint in this section.
   const teamsSignIn = useHasCapability("teamsProvisioner");
   const [pending, setPending] = useState<string | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
