@@ -246,8 +246,7 @@
     "drift_cleared_by_apply": "no longer in effect",
     "grant_and_activate": "Grant and activate",
     "granted": "granted",
-    "kernel_capabilities_intro": "The plugin wants to use these built-in capabilities of idaria without an agent. The request alone grants nothing; each one takes effect only once you grant it.",
-    "kernel_capability_body": "Runs without an agent, from a job or route of the plugin, in a sandbox of the plugin's own, apart from agents and other plugins.",
+    "kernel_capabilities_intro": "The plugin wants to use these built-in capabilities of idaria without an agent, from its jobs or routes. The request alone grants nothing; each one takes effect only once you grant it.",
     "kernel_capability_row": "Built-in capability {name}",
     "kernel_capability_tools": "Tools:",
     "load_failed": "Grants not loaded.",
@@ -322,6 +321,15 @@
     "success": "Installation successful",
     "title": "Install {name}",
     "unexpected_state": "Unexpected job state: {state}"
+  },
+  "kernel_capability": {
+    "body": {
+      "generic": "The plugin runs this built-in capability from its jobs or routes, without an agent.",
+      "sandbox": "The plugin runs commands of its choosing, from its jobs or routes, without an agent. They run in a persistent container, a sandbox of the plugin's own, apart from agents and other plugins. The sandbox reaches the network as far as its profile allows, which can be more than the network access the plugin declares itself."
+    },
+    "name": {
+      "sandbox": "Sandbox"
+    }
   },
   "kind": {
     "agent": "Agent",
@@ -399,7 +407,7 @@
     "graph": "Graph {access}",
     "kernel_capabilities": "Requested built-in capabilities without an agent",
     "kernel_capabilities_body": "The plugin wants to use these capabilities of idaria from a job or route, without an agent holding them.",
-    "kernel_capabilities_not_granted": "Requested, not granted until you consent.",
+    "kernel_capabilities_not_granted": "Requested; in effect only after you grant it under Grants.",
     "memory": "Memory {access}",
     "memory_trees": "Own memory trees: {trees}",
     "none": "None.",

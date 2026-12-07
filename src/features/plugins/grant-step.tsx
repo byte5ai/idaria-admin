@@ -21,10 +21,10 @@ import {
 
 import {
   installGrantsBody,
-  kernelCapabilityDetail,
   kernelCapabilityGrants,
   toggled,
 } from "./grant-selection";
+import { useKernelCapabilityText } from "./kernel-capability-text";
 import { useActivationLabel } from "./plugin-text";
 import { pluginHref } from "./plugins-api";
 
@@ -89,6 +89,7 @@ export function GrantStep({
   const [sql, setSql] = useState(declared.sql !== null);
   const [paths, setPaths] = useState<string[]>([...declared.public_paths]);
   const capabilities = kernelCapabilityGrants(grants).declared;
+  const capabilityText = useKernelCapabilityText();
   const [chosen, setChosen] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(undefined);
@@ -181,7 +182,7 @@ export function GrantStep({
         <Stack gap={8}>
           <Hint>{t("grant.kernel_capabilities_intro")}</Hint>
           {capabilities.map((id) => {
-            const detail = kernelCapabilityDetail(grants, id);
+            const detail = capabilityText(grants, id);
             return (
               <Checkbox
                 key={id}
@@ -198,7 +199,7 @@ export function GrantStep({
                 }
                 description={
                   <>
-                    {t("grant.kernel_capability_body")}
+                    {detail.body}
                     {detail.tools.length > 0 && (
                       <>
                         {" "}

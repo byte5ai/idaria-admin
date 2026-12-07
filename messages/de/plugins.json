@@ -246,8 +246,7 @@
     "drift_cleared_by_apply": "wirkt nicht mehr",
     "grant_and_activate": "Gewähren und aktivieren",
     "granted": "gewährt",
-    "kernel_capabilities_intro": "Diese eingebauten Fähigkeiten von idaria will das Plugin ohne Agent nutzen. Die Anforderung allein gewährt nichts; jede wirkt erst, wenn du sie einzeln gewährst.",
-    "kernel_capability_body": "Läuft ohne Agent, aus einem Job oder einer Route des Plugins, in einer eigenen Sandbox des Plugins, getrennt von Agenten und anderen Plugins.",
+    "kernel_capabilities_intro": "Diese eingebauten Fähigkeiten von idaria will das Plugin ohne Agent nutzen, aus seinen Jobs oder Routen. Die Anforderung allein gewährt nichts; jede wirkt erst, wenn du sie einzeln gewährst.",
     "kernel_capability_row": "Eingebaute Fähigkeit {name}",
     "kernel_capability_tools": "Werkzeuge:",
     "load_failed": "Grants nicht geladen.",
@@ -322,6 +321,15 @@
     "success": "Installation erfolgreich",
     "title": "{name} installieren",
     "unexpected_state": "Unerwarteter Job-Zustand: {state}"
+  },
+  "kernel_capability": {
+    "body": {
+      "generic": "Das Plugin nutzt diese eingebaute Fähigkeit aus seinen Jobs oder Routen, ohne Agent.",
+      "sandbox": "Das Plugin führt Befehle seiner Wahl aus, aus seinen Jobs oder Routen, ohne Agent. Sie laufen in einem dauerhaften Container, einer eigenen Sandbox des Plugins, getrennt von Agenten und anderen Plugins. Ins Netz reicht die Sandbox so weit, wie ihr Profil erlaubt; das kann mehr sein als die Netzwerkzugriffe, die das Plugin selbst deklariert."
+    },
+    "name": {
+      "sandbox": "Sandbox"
+    }
   },
   "kind": {
     "agent": "Agent",
@@ -399,7 +407,7 @@
     "graph": "Graph {access}",
     "kernel_capabilities": "Angeforderte eingebaute Fähigkeiten ohne Agent",
     "kernel_capabilities_body": "Das Plugin will diese Fähigkeiten von idaria aus einem Job oder einer Route nutzen, ohne dass ein Agent sie hält.",
-    "kernel_capabilities_not_granted": "Angefordert, nicht gewährt bis zu deiner Zustimmung.",
+    "kernel_capabilities_not_granted": "Angefordert; wirkt erst, wenn du sie unter „Grants“ gewährst.",
     "memory": "Gedächtnis {access}",
     "memory_trees": "Eigene Memory-Ordner: {trees}",
     "none": "Keine.",

@@ -29,17 +29,17 @@ import {
 import {
   grantsBody,
   type GrantSelection,
-  kernelCapabilityDetail,
   kernelCapabilityGrants,
   selectionOf,
   toggled,
 } from "./grant-selection";
 import { GrantState, OptionalRequires } from "./grant-step";
+import { useKernelCapabilityText } from "./kernel-capability-text";
 
 /** ADR-0407: a kernel capability row, named by the kernel, id in mono. */
 function CapabilityLabel({ view, id }: { view: PluginGrantsView; id: string }) {
   const t = useTranslations("plugins");
-  const detail = kernelCapabilityDetail(view, id);
+  const detail = useKernelCapabilityText()(view, id);
   return (
     <>
       {t("grant.kernel_capability_row", { name: detail.name })}{" "}
@@ -49,6 +49,9 @@ function CapabilityLabel({ view, id }: { view: PluginGrantsView; id: string }) {
           {detail.tools.join(", ")}
         </span>
       )}
+      <span className="block max-w-[72ch] text-12 font-normal text-meta">
+        {detail.body}
+      </span>
     </>
   );
 }
@@ -66,6 +69,7 @@ export function GrantsPane({
   const [selection, setSelection] = useState<GrantSelection>({
     paths: [],
     capabilities: [],
+    capabilitiesTouched: false,
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -121,6 +125,7 @@ export function GrantsPane({
     setSelection((current) => ({
       ...current,
       capabilities: toggled(current.capabilities, id, on),
+      capabilitiesTouched: true,
     }));
   };
 

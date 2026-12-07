@@ -5,6 +5,21 @@ export interface GrantSelection {
   sql?: boolean;
   paths: string[];
   capabilities: string[];
+  /** A capability switch was changed since the view was loaded. */
+  capabilitiesTouched: boolean;
+}
+
+/** Capabilities with their own name and risk text in the catalogue. */
+const KNOWN_KERNEL_CAPABILITIES = { "kernel:sandbox": "sandbox" } as const;
+
+export type KnownKernelCapability =
+  (typeof KNOWN_KERNEL_CAPABILITIES)[keyof typeof KNOWN_KERNEL_CAPABILITIES];
+
+/** The catalogue key of a capability id, `null` for one this build does not know. */
+export function kernelCapabilityKey(id: string): KnownKernelCapability | null {
+  return Object.hasOwn(KNOWN_KERNEL_CAPABILITIES, id)
+    ? KNOWN_KERNEL_CAPABILITIES[id as keyof typeof KNOWN_KERNEL_CAPABILITIES]
+    : null;
 }
 
 /** The body of `PUT …/grants`. */
@@ -51,13 +66,16 @@ export function selectionOf(view: PluginGrantsView): GrantSelection {
     ...(view.declared.sql ? { sql: view.granted.sql } : {}),
     paths: [...view.granted.public_paths],
     capabilities: [...kernelCapabilityGrants(view).granted],
+    capabilitiesTouched: false,
   };
 }
 
 /**
- * The pane's Apply payload. A list is sent only when the plugin declares or
- * still holds an entry of that kind: a present list is the complete granted
- * set, so a missing entry is revoked and an orphan is dropped.
+ * The pane's Apply payload. A present list is the complete granted set, so a
+ * missing entry is revoked and an orphan is dropped. Paths are sent whenever
+ * the plugin declares or holds one. Kernel capabilities are sent only when a
+ * switch changed or an orphan is to go: a pane loaded before a revoke in
+ * another tab must not grant the capability again.
  */
 export function grantsBody(
   view: PluginGrantsView,
@@ -67,7 +85,7 @@ export function grantsBody(
   const capabilities = kernelCapabilityGrants(view);
   const hasPaths = paths.length > 0 || view.orphaned_public_paths.length > 0;
   const hasCapabilities =
-    capabilities.declared.length > 0 || capabilities.orphaned.length > 0;
+    selection.capabilitiesTouched || capabilities.orphaned.length > 0;
   return {
     ...(selection.sql === undefined ? {} : { sql: selection.sql }),
     ...(hasPaths
@@ -83,24 +101,22 @@ export function grantsBody(
   };
 }
 
-/** The install step's payload: only the kinds the manifest declares. */
+/**
+ * The install step's payload: only the kinds the manifest declares. Nothing
+ * is granted at install time, so kernel capabilities go out only when ticked.
+ */
 export function installGrantsBody(
   view: PluginGrantsView,
   answer: { sql: boolean; paths: string[]; capabilities: string[] },
 ): GrantsBody {
   const declared = kernelCapabilityGrants(view).declared;
+  const ticked = answer.capabilities.filter((id) => declared.includes(id));
   return {
     ...(view.declared.sql ? { sql: answer.sql } : {}),
     ...(view.declared.public_paths.length > 0
       ? { public_paths: answer.paths }
       : {}),
-    ...(declared.length > 0
-      ? {
-          kernel_capabilities: answer.capabilities.filter((id) =>
-            declared.includes(id),
-          ),
-        }
-      : {}),
+    ...(ticked.length > 0 ? { kernel_capabilities: ticked } : {}),
   };
 }
 

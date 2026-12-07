@@ -7,6 +7,7 @@ import {
   installGrantsBody,
   kernelCapabilityDetail,
   kernelCapabilityGrants,
+  kernelCapabilityKey,
   selectionOf,
   toggled,
 } from "./grant-selection";
@@ -76,19 +77,48 @@ describe("selectionOf", () => {
     expect(selectionOf(sandbox)).toEqual({
       paths: [],
       capabilities: ["kernel:sandbox"],
+      capabilitiesTouched: false,
     });
+  });
+});
+
+describe("kernelCapabilityKey", () => {
+  it("knows the sandbox and nothing else", () => {
+    expect(kernelCapabilityKey("kernel:sandbox")).toBe("sandbox");
+    expect(kernelCapabilityKey("kernel:publish")).toBeNull();
+    expect(kernelCapabilityKey("toString")).toBeNull();
   });
 });
 
 describe("grantsBody", () => {
   it("leaves kernel capabilities alone when none are declared or held", () => {
-    expect(grantsBody(view(), { paths: [], capabilities: [] })).toEqual({});
+    expect(
+      grantsBody(view(), {
+        paths: [],
+        capabilities: [],
+        capabilitiesTouched: false,
+      }),
+    ).toEqual({});
   });
 
-  it("sends the complete set, so an unticked capability is revoked", () => {
-    expect(grantsBody(sandbox, { paths: [], capabilities: [] })).toEqual({
-      kernel_capabilities: [],
-    });
+  it("leaves them alone when no switch changed, so a stale pane re-grants nothing", () => {
+    expect(
+      grantsBody(sandbox, {
+        paths: [],
+        capabilities: ["kernel:sandbox"],
+        capabilitiesTouched: false,
+      }),
+    ).toEqual({});
+  });
+
+  it("sends the complete set once a switch changed, so an unticked one is revoked", () => {
+    expect(
+      grantsBody(sandbox, {
+        paths: [],
+        capabilities: [],
+        capabilitiesTouched: true,
+      }),
+    ).toEqual({ kernel_capabilities: [] });
   });
 
   it("drops an orphan the plugin no longer declares", () => {
@@ -102,13 +132,17 @@ describe("grantsBody", () => {
       orphaned_kernel_capabilities: ["kernel:sandbox"],
     });
     expect(
-      grantsBody(orphaned, { paths: [], capabilities: ["kernel:sandbox"] }),
+      grantsBody(orphaned, {
+        paths: [],
+        capabilities: ["kernel:sandbox"],
+        capabilitiesTouched: false,
+      }),
     ).toEqual({ kernel_capabilities: [] });
   });
 });
 
 describe("installGrantsBody", () => {
-  it("sends kernel capabilities only when declared", () => {
+  it("sends kernel capabilities only when a declared one is ticked", () => {
     expect(
       installGrantsBody(view(), {
         sql: false,
@@ -118,7 +152,14 @@ describe("installGrantsBody", () => {
     ).toEqual({});
     expect(
       installGrantsBody(sandbox, { sql: false, paths: [], capabilities: [] }),
-    ).toEqual({ kernel_capabilities: [] });
+    ).toEqual({});
+    expect(
+      installGrantsBody(sandbox, {
+        sql: false,
+        paths: [],
+        capabilities: ["kernel:sandbox"],
+      }),
+    ).toEqual({ kernel_capabilities: ["kernel:sandbox"] });
   });
 });
 
