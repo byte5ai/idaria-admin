@@ -29,6 +29,7 @@ import {
 import {
   grantsBody,
   type GrantSelection,
+  isEmptyGrantsBody,
   kernelCapabilityGrants,
   selectionOf,
   toggled,
@@ -97,10 +98,12 @@ export function GrantsPane({
 
   const save = async () => {
     if (!view) return;
+    const body = grantsBody(view, selection);
+    if (isEmptyGrantsBody(body)) return;
     setSaving(true);
     setSaved(false);
     setError(undefined);
-    await setPluginGrants(pluginId, grantsBody(view, selection))
+    await setPluginGrants(pluginId, body)
       .then((next) => {
         setView(next);
         setSelection(selectionOf(next));
@@ -302,6 +305,7 @@ export function GrantsPane({
             variant="primary"
             size={32}
             loading={saving}
+            disabled={isEmptyGrantsBody(grantsBody(view, selection))}
             onClick={() => void save()}
           >
             {t("grant.apply")}

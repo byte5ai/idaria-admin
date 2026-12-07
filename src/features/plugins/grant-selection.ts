@@ -103,7 +103,8 @@ export function grantsBody(
 
 /**
  * The install step's payload: only the kinds the manifest declares. Nothing
- * is granted at install time, so kernel capabilities go out only when ticked.
+ * is granted at install time, so the ticked capabilities (possibly none)
+ * are a complete answer; the kernel refuses a body without any grant.
  */
 export function installGrantsBody(
   view: PluginGrantsView,
@@ -116,8 +117,13 @@ export function installGrantsBody(
     ...(view.declared.public_paths.length > 0
       ? { public_paths: answer.paths }
       : {}),
-    ...(ticked.length > 0 ? { kernel_capabilities: ticked } : {}),
+    ...(declared.length > 0 ? { kernel_capabilities: ticked } : {}),
   };
+}
+
+/** The kernel refuses a grants body that sets nothing. */
+export function isEmptyGrantsBody(body: GrantsBody): boolean {
+  return Object.keys(body).length === 0;
 }
 
 /** `list` with `entry` switched on or off, as a new array. */

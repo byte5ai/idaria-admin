@@ -5,6 +5,7 @@ import type { PluginGrantsView } from "@/lib/core/api";
 import {
   grantsBody,
   installGrantsBody,
+  isEmptyGrantsBody,
   kernelCapabilityDetail,
   kernelCapabilityGrants,
   kernelCapabilityKey,
@@ -142,7 +143,7 @@ describe("grantsBody", () => {
 });
 
 describe("installGrantsBody", () => {
-  it("sends kernel capabilities only when a declared one is ticked", () => {
+  it("answers every declared capability, unticked ones as an empty set", () => {
     expect(
       installGrantsBody(view(), {
         sql: false,
@@ -152,7 +153,7 @@ describe("installGrantsBody", () => {
     ).toEqual({});
     expect(
       installGrantsBody(sandbox, { sql: false, paths: [], capabilities: [] }),
-    ).toEqual({});
+    ).toEqual({ kernel_capabilities: [] });
     expect(
       installGrantsBody(sandbox, {
         sql: false,
@@ -160,6 +161,19 @@ describe("installGrantsBody", () => {
         capabilities: ["kernel:sandbox"],
       }),
     ).toEqual({ kernel_capabilities: ["kernel:sandbox"] });
+  });
+});
+
+describe("isEmptyGrantsBody", () => {
+  it("is true only for a body that sets nothing", () => {
+    expect(isEmptyGrantsBody({})).toBe(true);
+    expect(isEmptyGrantsBody({ kernel_capabilities: [] })).toBe(false);
+  });
+
+  it("marks an untouched capability-only pane as nothing to apply", () => {
+    expect(isEmptyGrantsBody(grantsBody(sandbox, selectionOf(sandbox)))).toBe(
+      true,
+    );
   });
 });
 
