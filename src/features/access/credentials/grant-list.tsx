@@ -17,10 +17,13 @@ import {
   listCredentialGrants,
   revokeCredentialGrant,
 } from "@/lib/core/admin-credentials";
+import { listOperatorAgents } from "@/lib/core/agents";
 import { useResource } from "@/lib/use-resource";
 
 import { CodedError } from "../../shared/coded-error";
 import { shortDateTime } from "../../shared/date-text";
+import { agentBinding, grantBindingProblem } from "./agent-binding";
+import { AgentLabel } from "./agent-label";
 
 function GrantState({ grant }: { grant: CredentialGrantDto }) {
   const t = useTranslations("credentials");
@@ -49,10 +52,22 @@ export function GrantList({ credentialId }: { credentialId: string }) {
   const t = useTranslations("credentials");
   const format = useFormatter();
   const resource = useResource(
-    () => listCredentialGrants(credentialId),
+    // `loadedAt` is "now" for the expiry check, read outside render.
+    () =>
+      listCredentialGrants(credentialId).then((body) => ({
+        ...body,
+        loadedAt: Date.now(),
+      })),
     [credentialId],
   );
   const data = resource.data;
+  // Agent names only make the list readable; ids stand in without them.
+  const agents = useResource(() =>
+    listOperatorAgents().then(
+      (list) => new Map(list.agents.map((agent) => [agent.id, agent.name])),
+      () => new Map<string, string>(),
+    ),
+  );
 
   if (resource.error != null && !data) {
     return (
@@ -69,13 +84,32 @@ export function GrantList({ credentialId }: { credentialId: string }) {
 
   return (
     <Stack gap={10}>
+      {!data.credential.broker && <Hint>{t("grant.unusable.no_service")}</Hint>}
       {data.grants.map((grant) => {
         const live = !grant.revoked_at && !grant.consumed_at;
+        const current =
+          live &&
+          (!grant.expires_at || Date.parse(grant.expires_at) > data.loadedAt);
+        const binding = agentBinding(
+          grant.agent_id,
+          grant.agent_id ? agents.data?.get(grant.agent_id) : undefined,
+        );
+        const problem = current
+          ? grantBindingProblem(data.credential.kind, binding)
+          : null;
         return (
           <Row key={grant.id} gap={12} justify="between">
             <div className="flex min-w-0 flex-col gap-3">
               <span className="text-14 text-ink">
                 <Code color="text">{grant.principal}</Code>
+                {binding.kind === "agent" && (
+                  <>
+                    {" · "}
+                    {t.rich("grant.via_agent", {
+                      agent: () => <AgentLabel binding={binding} />,
+                    })}
+                  </>
+                )}
                 {" · "}
                 {t(`grant.mode.${grant.mode}`)}
                 {" · "}
@@ -90,6 +124,7 @@ export function GrantList({ credentialId }: { credentialId: string }) {
                     : t("grant.no_expiry"),
                 })}
               </Hint>
+              {problem && <Hint>{t(`grant.unusable.${problem}`)}</Hint>}
             </div>
             <Row gap={12}>
               <GrantState grant={grant} />

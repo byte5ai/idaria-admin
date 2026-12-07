@@ -33,6 +33,9 @@ export interface CredentialGrantDto {
   readonly id: string;
   readonly credential_id: string;
   readonly principal: string;
+  /** ADR-0394 — the one agent the grant may be used through (`null` = none).
+   *  Absent on a kernel that predates it. */
+  readonly agent_id?: string | null;
   readonly mode: CredentialGrantMode;
   readonly purpose: string;
   readonly granted_by: string;
@@ -56,6 +59,12 @@ export interface CredentialAskDto {
   readonly id: string;
   readonly credential_id: string;
   readonly requester: string;
+  /** ADR-0394 — the agent the credential would be used through; `null` on an
+   *  ask from before it (approving that one yields no grant). Absent on a
+   *  kernel that predates it. */
+  readonly agent_id?: string | null;
+  /** The agent's name for display; `null` when it is gone or unreadable. */
+  readonly agent_name?: string | null;
   readonly owner: string;
   readonly purpose: string;
   readonly mode: CredentialGrantMode;

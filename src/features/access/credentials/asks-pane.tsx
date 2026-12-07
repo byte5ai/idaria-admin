@@ -34,9 +34,17 @@ import { type Resource, useResource } from "@/lib/use-resource";
 
 import { CodedError } from "../../shared/coded-error";
 import { shortDateTime } from "../../shared/date-text";
+import { agentBinding, approvalBlocked } from "./agent-binding";
+import { AgentLabel } from "./agent-label";
 import { askFocusId } from "./ask-focus";
 
 type Role = "owner" | "requester";
+
+/** What the inbox shows of a credential: its name and the declared service. */
+interface CredentialFacts {
+  readonly name: string;
+  readonly host: string | null;
+}
 
 const STATUS_TONE: Record<CredentialAskStatus, StatusTone> = {
   pending: "warn",
@@ -50,12 +58,14 @@ const rowId = (askId: string) => `credential-ask-${askId}`;
 
 function AskActions({
   ask,
+  credential,
   role,
   busy,
   onPlain,
   onApprove,
 }: {
   ask: CredentialAskDto;
+  credential: CredentialFacts | undefined;
   role: Role;
   busy: boolean;
   /** Deny and cancel: no dialog, the table shows a failure. */
@@ -65,6 +75,10 @@ function AskActions({
 }) {
   const t = useTranslations("credentials");
   if (ask.status !== "pending") return null;
+  const binding = agentBinding(ask.agent_id, ask.agent_name);
+  // ADR-0394: the kernel would close the ask as expired instead of creating
+  // a grant, so approving is not offered; only denying is.
+  const blocked = approvalBlocked(binding, credential?.host);
 
   if (role === "requester") {
     return (
@@ -79,25 +93,45 @@ function AskActions({
   }
   return (
     <Row gap={8}>
-      <ConfirmAction
-        level={1}
-        confirmVariant="primary"
-        title={t("ask.approve_title")}
-        confirmLabel={t("ask.approve")}
-        onConfirm={() => onApprove(() => resolveAsk(ask.id, "approve"))}
-        trigger={({ start }) => (
-          <Button size={32} variant="primary" onClick={start}>
-            {t("ask.approve")}
-          </Button>
-        )}
-      >
-        <span className="text-14 leading-[1.5] text-text">
-          {t("ask.approve_text", {
-            requester: ask.requester,
-            mode: t(`grant.mode.${ask.mode}`),
-          })}
+      {blocked ? (
+        <span
+          className="text-13 leading-[1.45] text-meta"
+          title={t(`ask.blocked.${blocked}`)}
+        >
+          {t("ask.blocked.label")}
         </span>
-      </ConfirmAction>
+      ) : (
+        <ConfirmAction
+          level={1}
+          confirmVariant="primary"
+          title={t("ask.approve_title")}
+          confirmLabel={t("ask.approve")}
+          onConfirm={() => onApprove(() => resolveAsk(ask.id, "approve"))}
+          trigger={({ start }) => (
+            <Button size={32} variant="primary" onClick={start}>
+              {t("ask.approve")}
+            </Button>
+          )}
+        >
+          <span className="text-14 leading-[1.5] text-text">
+            {binding.kind === "agent"
+              ? t("ask.approve_text_agent", {
+                  requester: ask.requester,
+                  agent: binding.name ?? binding.id,
+                  mode: t(`grant.mode.${ask.mode}`),
+                })
+              : t("ask.approve_text", {
+                  requester: ask.requester,
+                  mode: t(`grant.mode.${ask.mode}`),
+                })}
+            {credential?.host ? (
+              <> {t("ask.approve_service", { host: credential.host })}</>
+            ) : (
+              !credential && <> {t("ask.approve_service_unknown")}</>
+            )}
+          </span>
+        </ConfirmAction>
+      )}
       <Button
         size={32}
         loading={busy}
@@ -111,14 +145,14 @@ function AskActions({
 
 function AskTable({
   asks,
-  names,
+  credentials,
   role,
   focusId,
   loading,
   onChanged,
 }: {
   asks: readonly CredentialAskDto[] | undefined;
-  names: ReadonlyMap<string, string>;
+  credentials: ReadonlyMap<string, CredentialFacts>;
   role: Role;
   focusId: string | null;
   loading: boolean;
@@ -127,6 +161,8 @@ function AskTable({
   const t = useTranslations("credentials");
   const format = useFormatter();
   const [busyId, setBusyId] = useState<string | null>(null);
+  // A kernel before ADR-0394 reports no agent at all: no column then.
+  const showAgent = asks?.some((ask) => ask.agent_id !== undefined) ?? false;
   const [error, setError] = useState<unknown>(undefined);
   const errorCodes = {
     "credential_ask.forbidden": t("ask.error_forbidden"),
@@ -148,13 +184,17 @@ function AskTable({
       {error != null && <CodedError error={error} codes={errorCodes} />}
       <Pane flush>
         <TableScroll>
-          <Table rowHeight={52} className="min-w-860">
+          <Table
+            rowHeight={52}
+            className={showAgent ? "min-w-1040" : "min-w-860"}
+          >
             <thead>
               <tr>
                 <Th>{t("ask.credential")}</Th>
                 <Th className="w-200">
                   {role === "owner" ? t("ask.requester") : t("ask.owner")}
                 </Th>
+                {showAgent && <Th className="w-180">{t("ask.agent")}</Th>}
                 <Th>{t("ask.purpose")}</Th>
                 <Th className="w-110">{t("ask.mode")}</Th>
                 <Th className="w-110">{t("ask.status")}</Th>
@@ -163,46 +203,83 @@ function AskTable({
               </tr>
             </thead>
             <tbody>
-              {loading && !asks && <TableSkeletonRows rows={2} columns={7} />}
-              {asks?.map((ask) => (
-                <Tr
-                  key={ask.id}
-                  id={rowId(ask.id)}
-                  selected={ask.id === focusId}
-                >
-                  <Td strong>
-                    {names.get(ask.credential_id) ?? (
-                      <Code color="text">{ask.credential_id}</Code>
+              {loading && !asks && (
+                <TableSkeletonRows rows={2} columns={showAgent ? 8 : 7} />
+              )}
+              {asks?.map((ask) => {
+                const credential = credentials.get(ask.credential_id);
+                return (
+                  <Tr
+                    key={ask.id}
+                    id={rowId(ask.id)}
+                    selected={ask.id === focusId}
+                  >
+                    <Td strong>
+                      {credential?.name ?? (
+                        <Code color="text">{ask.credential_id}</Code>
+                      )}
+                      {credential && (
+                        <>
+                          <br />
+                          <span className="text-13 leading-[1.45] font-normal text-meta">
+                            {credential.host ? (
+                              <Code size={12} color="meta">
+                                {credential.host}
+                              </Code>
+                            ) : (
+                              t("ask.no_service")
+                            )}
+                          </span>
+                        </>
+                      )}
+                    </Td>
+                    <Td>
+                      <Code size={12} color="text">
+                        {role === "owner" ? ask.requester : ask.owner}
+                      </Code>
+                    </Td>
+                    {showAgent && (
+                      <Td>
+                        <AgentLabel
+                          binding={agentBinding(ask.agent_id, ask.agent_name)}
+                        />
+                      </Td>
                     )}
-                  </Td>
-                  <Td>
-                    <Code size={12} color="text">
-                      {role === "owner" ? ask.requester : ask.owner}
-                    </Code>
-                  </Td>
-                  <Td>{ask.purpose}</Td>
-                  <Td>{t(`grant.mode.${ask.mode}`)}</Td>
-                  <Td>
-                    <Status tone={STATUS_TONE[ask.status]}>
-                      {t(`ask.state.${ask.status}`)}
-                    </Status>
-                  </Td>
-                  <Td>
-                    <Code color="text">
-                      {shortDateTime(ask.ask_expires_at, format)}
-                    </Code>
-                  </Td>
-                  <Td>
-                    <AskActions
-                      ask={ask}
-                      role={role}
-                      busy={busyId === ask.id}
-                      onPlain={(run) => void plain(ask.id, run)}
-                      onApprove={(run) => run().then(() => onChanged())}
-                    />
-                  </Td>
-                </Tr>
-              ))}
+                    <Td>{ask.purpose}</Td>
+                    <Td>{t(`grant.mode.${ask.mode}`)}</Td>
+                    <Td>
+                      <Status tone={STATUS_TONE[ask.status]}>
+                        {t(`ask.state.${ask.status}`)}
+                      </Status>
+                    </Td>
+                    <Td>
+                      <Code color="text">
+                        {shortDateTime(ask.ask_expires_at, format)}
+                      </Code>
+                    </Td>
+                    <Td>
+                      <AskActions
+                        ask={ask}
+                        credential={credential}
+                        role={role}
+                        busy={busyId === ask.id}
+                        onPlain={(run) => void plain(ask.id, run)}
+                        onApprove={(run) =>
+                          run().then(
+                            () => onChanged(),
+                            // The ask may have closed meanwhile: refresh the
+                            // list, the dialog still shows the failure.
+                            (cause: unknown) => {
+                              void onChanged();
+                              throw cause;
+                            },
+                          )
+                        }
+                      />
+                    </Td>
+                  </Tr>
+                );
+              })}
             </tbody>
           </Table>
         </TableScroll>
@@ -219,12 +296,13 @@ export function AsksPane({
   const t = useTranslations("credentials");
   const focusId = askFocusId(useSearchParams().get("ask"));
   const mine = useResource(() => listMyAsks());
-  // Names only make the table readable; the inbox works without them.
-  const credentials = useResource(() => listCredentials().catch(() => []));
-  const names = new Map(
-    (credentials.data ?? []).map((credential) => [
+  // Names and declared services only make the table readable; the inbox
+  // works without them.
+  const credentialList = useResource(() => listCredentials().catch(() => []));
+  const credentials = new Map<string, CredentialFacts>(
+    (credentialList.data ?? []).map((credential) => [
       credential.id,
-      credential.name,
+      { name: credential.name, host: credential.broker?.host ?? null },
     ]),
   );
 
@@ -266,7 +344,7 @@ export function AsksPane({
         ) : (
           <AskTable
             asks={pending.data}
-            names={names}
+            credentials={credentials}
             role="owner"
             focusId={focusId}
             loading={pending.loading}
@@ -286,7 +364,7 @@ export function AsksPane({
         ) : (
           <AskTable
             asks={mine.data}
-            names={names}
+            credentials={credentials}
             role="requester"
             focusId={focusId}
             loading={mine.loading}
