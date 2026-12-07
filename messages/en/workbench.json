@@ -104,7 +104,12 @@
     "provider_generic": "Something went wrong reaching the AI provider. Please try again.",
     "provider_auth": "The AI provider rejected the stored API key. Check it under LLM access and store a new one if needed.",
     "provider_rate_limit": "The AI provider is throttling requests right now. Wait a moment and try again, no settings need changing.",
-    "provider_overloaded": "The AI provider is overloaded right now. Try again shortly."
+    "provider_overloaded": "The AI provider is overloaded right now. Try again shortly.",
+    "turn_failed": {
+      "model": "The request failed; no action was completed. The AI model could not be reached or did not answer. Try again in a moment.",
+      "limit": "The request failed; no action was completed. It reached a processing limit. Split it up or narrow it down.",
+      "internal": "The request failed; no action was completed. An internal error occurred; the support ID leads to the cause in the middleware logs."
+    }
   },
   "meta": {
     "triage": "Triage: {bucket} → {model}",

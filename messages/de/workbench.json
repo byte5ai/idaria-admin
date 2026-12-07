@@ -104,7 +104,12 @@
     "provider_generic": "Beim Zugriff auf den KI-Anbieter ist etwas schiefgelaufen. Bitte versuch es erneut.",
     "provider_auth": "Der KI-Anbieter hat den hinterlegten API-Schlüssel abgelehnt. Prüfe ihn unter LLM-Zugang und hinterlege gegebenenfalls einen neuen.",
     "provider_rate_limit": "Der KI-Anbieter bremst gerade die Anfragen. Kurz warten und erneut versuchen, an den Einstellungen muss nichts geändert werden.",
-    "provider_overloaded": "Der KI-Anbieter ist gerade überlastet. Versuch es gleich noch einmal."
+    "provider_overloaded": "Der KI-Anbieter ist gerade überlastet. Versuch es gleich noch einmal.",
+    "turn_failed": {
+      "model": "Die Anfrage ist fehlgeschlagen, es wurde keine Aktion abgeschlossen. Das KI-Modell war nicht erreichbar oder hat nicht geantwortet. Versuch es gleich noch einmal.",
+      "limit": "Die Anfrage ist fehlgeschlagen, es wurde keine Aktion abgeschlossen. Sie hat eine Verarbeitungsgrenze erreicht. Teil sie auf oder formulier sie enger.",
+      "internal": "Die Anfrage ist fehlgeschlagen, es wurde keine Aktion abgeschlossen. Es ist ein interner Fehler aufgetreten; die Support-ID führt zur Ursache in den Middleware-Logs."
+    }
   },
   "meta": {
     "triage": "Triage: {bucket} → {model}",
