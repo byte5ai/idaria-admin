@@ -3478,6 +3478,29 @@ export interface DeclaredSqlPermission {
 export type MissingGrant =
   { kind: "sql"; ledger: string } | { kind: "public_path"; path: string };
 
+/** ADR-0395: what the kernel read out of one trusted certificate. */
+export interface PluginTlsTrustCertificate {
+  subject: string;
+  issuer: string;
+  fingerprint_sha256: string;
+  not_before: string;
+  not_after: string;
+  self_signed: boolean;
+}
+
+/** ADR-0395: operator-set TLS trust of `ctx.http` for one exact host. */
+export interface PluginTlsTrustView {
+  host: string;
+  /** Certificates only, public material. Sent back unchanged to keep it. */
+  ca_pem: string;
+  certificates: PluginTlsTrustCertificate[];
+  granted_by: string;
+  granted_at: string;
+  /** `false`: the plugin no longer names this host. Stored, no effect, and
+   *  refused by the kernel when sent back. */
+  applies: boolean;
+}
+
 /**
  * The whole consent question for one plugin: what the manifest asks for, what
  * the operator answered, the install state that answer produced, and what is
@@ -3491,6 +3514,9 @@ export interface PluginGrantsView {
     sql: DeclaredSqlPermission | null;
     public_paths: string[];
     optional_requires: string[];
+    /** ADR-0395: hosts `ctx.http` names, may hold `*.suffix` patterns.
+     *  Absent on an older middleware. */
+    network_hosts?: string[];
   };
   granted: {
     sql: boolean;
@@ -3499,6 +3525,8 @@ export interface PluginGrantsView {
      *  different problems with different fixes. */
     sql_ledger: string | null;
     public_paths: string[];
+    /** ADR-0395: absent on an older middleware. */
+    tls_trust?: PluginTlsTrustView[];
   };
   state: "active" | "inactive" | "errored";
   missing: MissingGrant[];
@@ -3507,6 +3535,10 @@ export interface PluginGrantsView {
   last_activation_error_at: string | null;
   /** #1456 — classified reason; absent on an older middleware. */
   last_activation_error_code?: string | null;
+  /** ADR-0395: the plugin could not be restarted in place; the running
+   *  instance keeps its previous consent until the next instance restart.
+   *  Absent means false. */
+  restart_pending?: boolean;
 }
 
 function grantsUrl(pluginId: string): string {
@@ -3552,7 +3584,12 @@ export async function getPluginGrants(
  */
 export async function setPluginGrants(
   pluginId: string,
-  body: { sql?: boolean; public_paths?: string[] },
+  body: {
+    sql?: boolean;
+    public_paths?: string[];
+    /** ADR-0395: the complete set, like `public_paths`. */
+    tls_trust?: { host: string; ca_pem: string }[];
+  },
 ): Promise<PluginGrantsView> {
   const forwarded = await forwardCookieHeader();
   const res = await fetch(grantsUrl(pluginId), {

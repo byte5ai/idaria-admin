@@ -288,6 +288,10 @@
         "what": "Die Zugangsdaten kamen in einer Form an, die der Server ablehnt.",
         "next": "Lade die Seite neu und trage die Zugangsdaten erneut ein."
       },
+      "invalid_tls_trust": {
+        "what": "Das CA-Zertifikat wurde nicht angenommen: nicht lesbar, abgelaufen, zu viele Zertifikate oder ein privater Schlüssel dabei.",
+        "next": "Füge nur CA-Zertifikate im PEM-Format ein, ohne privaten Schlüssel, und wende erneut an."
+      },
       "json_file_bad_extract_path": {
         "what": "Das Plugin deklariert einen Upload-Pfad, den der Server nicht unterstützt — die Datei konnte nicht gelesen werden.",
         "next": "Das liegt am Plugin, nicht an deiner Datei — melde es dem Plugin-Autor."
@@ -356,6 +360,10 @@
       "setup_field_invalid": {
         "what": "Einer der Werte passt nicht zum Format, das dieses Feld erwartet.",
         "next": "Korrigiere das markierte Feld und speichere erneut."
+      },
+      "tls_trust_host_not_allowed": {
+        "what": "Für diesen Host lässt sich kein Zertifikat hinterlegen, weil das Plugin ihn nicht nennt.",
+        "next": "Wähle einen Host, den das Plugin nennt, oder entferne den Eintrag und wende erneut an."
       },
       "unknown_json_file_field": {
         "what": "Der Upload nennt ein Setup-Feld, das dieses Plugin nicht als Datei-Upload anbietet.",

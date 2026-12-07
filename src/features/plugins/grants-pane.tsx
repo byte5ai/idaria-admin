@@ -21,20 +21,38 @@ import {
   Th,
 } from "@/components/ui";
 import {
+  ApiError,
   getPluginGrants,
   type PluginGrantsView,
   setPluginGrants,
 } from "@/lib/core/api";
+import { serverErrorMessage } from "@/lib/core/api-error-message";
 
 import { GrantState, OptionalRequires } from "./grant-step";
+import {
+  grantsPayload,
+  type GrantsSelection,
+  grantsSelectionOf,
+} from "./grants-selection";
+import {
+  networkHostsOf,
+  showsTlsTrust,
+  storedTlsTrustOf,
+  type TlsTrustEntry,
+} from "./tls-trust";
+import { TlsTrustSection } from "./tls-trust-section";
 
-type Selection = { sql?: boolean; paths: string[] };
+/** Kernel refusals whose message names the exact problem (ADR-0395). */
+const TLS_TRUST_CODES = new Set([
+  "runtime.invalid_tls_trust",
+  "runtime.tls_trust_host_not_allowed",
+]);
 
-function selectionOf(view: PluginGrantsView): Selection {
-  return {
-    ...(view.declared.sql ? { sql: view.granted.sql } : {}),
-    paths: [...view.granted.public_paths],
-  };
+function tlsTrustDetail(error: unknown): string | null {
+  if (!(error instanceof ApiError) || !TLS_TRUST_CODES.has(error.code ?? "")) {
+    return null;
+  }
+  return serverErrorMessage(error);
 }
 
 /** Declared versus granted. Starts from what is actually granted. */
@@ -47,7 +65,10 @@ export function GrantsPane({
 }) {
   const t = useTranslations("plugins");
   const [view, setView] = useState<PluginGrantsView | null>(null);
-  const [selection, setSelection] = useState<Selection>({ paths: [] });
+  const [selection, setSelection] = useState<GrantsSelection>({
+    paths: [],
+    tls: [],
+  });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -57,7 +78,7 @@ export function GrantsPane({
     await getPluginGrants(pluginId)
       .then((next) => {
         setView(next);
-        setSelection(selectionOf(next));
+        setSelection(grantsSelectionOf(next));
         setError(undefined);
         setLoading(false);
         return next;
@@ -77,22 +98,10 @@ export function GrantsPane({
     setSaving(true);
     setSaved(false);
     setError(undefined);
-    const declaredPaths = view.declared.public_paths;
-    const hasPaths =
-      declaredPaths.length > 0 || view.orphaned_public_paths.length > 0;
-    await setPluginGrants(pluginId, {
-      ...(selection.sql === undefined ? {} : { sql: selection.sql }),
-      ...(hasPaths
-        ? {
-            public_paths: selection.paths.filter((path) =>
-              declaredPaths.includes(path),
-            ),
-          }
-        : {}),
-    })
+    await setPluginGrants(pluginId, grantsPayload(view, selection))
       .then((next) => {
         setView(next);
-        setSelection(selectionOf(next));
+        setSelection(grantsSelectionOf(next));
         setSaved(true);
         onChanged();
         return next;
@@ -109,6 +118,11 @@ export function GrantsPane({
         ? [...current.paths, path]
         : current.paths.filter((entry) => entry !== path),
     }));
+  };
+
+  const setTls = (tls: TlsTrustEntry[]) => {
+    setSaved(false);
+    setSelection((current) => ({ ...current, tls }));
   };
 
   const body = () => {
@@ -136,12 +150,13 @@ export function GrantsPane({
     const drift =
       granted.sql_ledger !== null &&
       granted.sql_ledger !== (declared.sql?.ledger ?? null);
-    const nothing =
-      declared.sql === null &&
-      declared.public_paths.length === 0 &&
-      view.orphaned_public_paths.length === 0 &&
-      !drift;
-    if (nothing) {
+    const hasTable =
+      declared.sql !== null ||
+      declared.public_paths.length > 0 ||
+      view.orphaned_public_paths.length > 0 ||
+      drift;
+    const hasTls = showsTlsTrust(view);
+    if (!hasTable && !hasTls) {
       return (
         <Stack>
           <Prose>{t("grant.nothing_declared")}</Prose>
@@ -155,90 +170,101 @@ export function GrantsPane({
     return (
       <Stack>
         <GrantState view={view} />
-        <TableScroll>
-          <Table>
-            <thead>
-              <tr>
-                <Th>{t("grant.column_permission")}</Th>
-                <Th>{t("grant.column_declared")}</Th>
-                <Th>{t("grant.column_granted")}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {declared.sql && (
+        {hasTable && (
+          <TableScroll>
+            <Table>
+              <thead>
                 <tr>
-                  <Td strong>
-                    {t("grant.sql_ledger_row")}{" "}
-                    <Code>{declared.sql.ledger}</Code>
-                  </Td>
-                  <Td>{t("grant.yes")}</Td>
-                  <Td>
-                    <Row gap={8}>
-                      <Switch
-                        aria-label={declared.sql.ledger}
-                        checked={selection.sql === true}
-                        disabled={saving}
-                        onChange={(sql) => {
-                          setSaved(false);
-                          setSelection((value) => ({ ...value, sql }));
-                        }}
-                      />
-                      {current(granted.sql)}
-                    </Row>
-                  </Td>
+                  <Th>{t("grant.column_permission")}</Th>
+                  <Th>{t("grant.column_declared")}</Th>
+                  <Th>{t("grant.column_granted")}</Th>
                 </tr>
-              )}
-              {declared.public_paths.map((path) => (
-                <tr key={path}>
-                  <Td strong>
-                    {t("grant.public_path_row")} <Code>{path}</Code>
-                  </Td>
-                  <Td>{t("grant.yes")}</Td>
-                  <Td>
-                    <Row gap={8}>
-                      <Switch
-                        aria-label={path}
-                        checked={selection.paths.includes(path)}
-                        disabled={saving}
-                        onChange={(on) => togglePath(path, on)}
-                      />
-                      {current(granted.public_paths.includes(path))}
-                    </Row>
-                  </Td>
-                </tr>
-              ))}
-              {drift && (
-                <tr>
-                  <Td strong>
-                    {t("grant.sql_ledger_row")}{" "}
-                    <Code>{granted.sql_ledger}</Code>
-                  </Td>
-                  <Td>
-                    <Status tone="warn">
-                      {t("grant.no_longer_requested")}
-                    </Status>
-                  </Td>
-                  <Td>{t("grant.drift_cleared_by_apply")}</Td>
-                </tr>
-              )}
-              {view.orphaned_public_paths.map((path) => (
-                <tr key={path}>
-                  <Td strong>
-                    {t("grant.public_path_row")} <Code>{path}</Code>
-                  </Td>
-                  <Td>
-                    <Status tone="warn">
-                      {t("grant.no_longer_requested")}
-                    </Status>
-                  </Td>
-                  <Td>{t("grant.orphan_removed_by_apply")}</Td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </TableScroll>
+              </thead>
+              <tbody>
+                {declared.sql && (
+                  <tr>
+                    <Td strong>
+                      {t("grant.sql_ledger_row")}{" "}
+                      <Code>{declared.sql.ledger}</Code>
+                    </Td>
+                    <Td>{t("grant.yes")}</Td>
+                    <Td>
+                      <Row gap={8}>
+                        <Switch
+                          aria-label={declared.sql.ledger}
+                          checked={selection.sql === true}
+                          disabled={saving}
+                          onChange={(sql) => {
+                            setSaved(false);
+                            setSelection((value) => ({ ...value, sql }));
+                          }}
+                        />
+                        {current(granted.sql)}
+                      </Row>
+                    </Td>
+                  </tr>
+                )}
+                {declared.public_paths.map((path) => (
+                  <tr key={path}>
+                    <Td strong>
+                      {t("grant.public_path_row")} <Code>{path}</Code>
+                    </Td>
+                    <Td>{t("grant.yes")}</Td>
+                    <Td>
+                      <Row gap={8}>
+                        <Switch
+                          aria-label={path}
+                          checked={selection.paths.includes(path)}
+                          disabled={saving}
+                          onChange={(on) => togglePath(path, on)}
+                        />
+                        {current(granted.public_paths.includes(path))}
+                      </Row>
+                    </Td>
+                  </tr>
+                ))}
+                {drift && (
+                  <tr>
+                    <Td strong>
+                      {t("grant.sql_ledger_row")}{" "}
+                      <Code>{granted.sql_ledger}</Code>
+                    </Td>
+                    <Td>
+                      <Status tone="warn">
+                        {t("grant.no_longer_requested")}
+                      </Status>
+                    </Td>
+                    <Td>{t("grant.drift_cleared_by_apply")}</Td>
+                  </tr>
+                )}
+                {view.orphaned_public_paths.map((path) => (
+                  <tr key={path}>
+                    <Td strong>
+                      {t("grant.public_path_row")} <Code>{path}</Code>
+                    </Td>
+                    <Td>
+                      <Status tone="warn">
+                        {t("grant.no_longer_requested")}
+                      </Status>
+                    </Td>
+                    <Td>{t("grant.orphan_removed_by_apply")}</Td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </TableScroll>
+        )}
         {declared.public_paths.length > 0 && (
           <Hint>{t("grant.public_paths_intro")}</Hint>
+        )}
+        {hasTls && (
+          <TlsTrustSection
+            networkHosts={networkHostsOf(view)}
+            stored={storedTlsTrustOf(view)}
+            selection={selection.tls}
+            disabled={saving}
+            onChange={setTls}
+          />
         )}
         <OptionalRequires view={view} />
         <Row gap={12}>
@@ -253,7 +279,16 @@ export function GrantsPane({
           <Hint>{saved ? t("grant.saved") : t("grant.apply_hint")}</Hint>
         </Row>
         {error !== undefined && (
-          <ErrorBlock error={error} what={t("grant.save_failed")} />
+          <Stack gap={6}>
+            <ErrorBlock error={error} what={t("grant.save_failed")} />
+            {tlsTrustDetail(error) && (
+              <Hint>
+                {t("grant.server_message", {
+                  message: tlsTrustDetail(error) ?? "",
+                })}
+              </Hint>
+            )}
+          </Stack>
         )}
       </Stack>
     );

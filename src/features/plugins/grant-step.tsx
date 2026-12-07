@@ -41,6 +41,9 @@ export function GrantState({ view }: { view: PluginGrantsView }) {
       {view.state !== "active" && view.last_activation_error && (
         <Hint>{view.last_activation_error}</Hint>
       )}
+      {view.restart_pending === true && (
+        <Hint>{t("grant.restart_pending")}</Hint>
+      )}
     </Stack>
   );
 }
