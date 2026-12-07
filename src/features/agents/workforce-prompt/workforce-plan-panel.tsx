@@ -701,6 +701,10 @@ export function WorkforcePlanPanel({
           <Row gap={10} align="center">
             <AgentDot size={18} thinking label={t("thinking.label")} />
             <span className="text-14 text-text">{t("thinking.label")}</span>
+            {/* #52 — stops the change; the shown plan and the prompt stay. */}
+            <Button variant="ghost" size={32} onClick={state.cancelGenerate}>
+              {t("button.cancel")}
+            </Button>
           </Row>
         ) : (
           phase === "preview" && (

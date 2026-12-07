@@ -117,6 +117,43 @@ describe("useWorkforcePlan generate", () => {
     root = createRoot(container);
   });
 
+  it("drops an answer that arrives after the cancel", async () => {
+    const pending = installKernel();
+    let planned: Promise<boolean> | undefined;
+    await act(async () => {
+      planned = state.generate("two agents");
+    });
+    await act(async () => {
+      // The answer is on its way when the operator cancels.
+      pending[0]?.resolve(PLAN);
+      state.cancelGenerate();
+      await planned;
+    });
+    await expect(planned).resolves.toBe(false);
+    expect(state.phase).toBe("idle");
+    expect(state.result).toBeNull();
+  });
+
+  it("keeps the next plan running when the cancelled one settles late", async () => {
+    const pending = installKernel();
+    let second: Promise<boolean> | undefined;
+    await act(async () => {
+      void state.generate("first");
+    });
+    await act(async () => state.cancelGenerate());
+    await act(async () => {
+      second = state.generate("second");
+    });
+    expect(pending[0]?.signal?.aborted).toBe(true);
+    expect(pending[1]?.signal?.aborted).toBe(false);
+    expect(state.phase).toBe("thinking");
+    await act(async () => {
+      pending[1]?.resolve(PLAN);
+      await second;
+    });
+    expect(state.phase).toBe("preview");
+  });
+
   it("still shows a plan that comes back", async () => {
     const pending = installKernel();
     let planned: Promise<boolean> | undefined;
