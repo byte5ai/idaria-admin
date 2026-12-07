@@ -42,6 +42,7 @@ import {
   isDeprecatedTransport,
   worstTool,
 } from "./mcp-lib";
+import { refusedEnvKeys } from "./server-config-lib";
 import { ServerDetail } from "./server-detail";
 
 /**
@@ -137,6 +138,8 @@ function ServerRow({
           <Status tone="rest">{t("status.discovering")}</Status>
         ) : !enabled ? (
           <Status tone="rest">{t("status.disabled")}</Status>
+        ) : refusedEnvKeys(server).length > 0 ? (
+          <Status tone="warn">{t("status.env_refused")}</Status>
         ) : loginNeeded ? (
           <Status tone="warn">{t("status.needs_auth")}</Status>
         ) : (

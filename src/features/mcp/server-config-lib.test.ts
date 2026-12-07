@@ -9,8 +9,10 @@ import {
   envKeyProblem,
   envRowProblems,
   envRowsToSave,
+  importRefusalText,
   newEnvField,
   refusedConfigKey,
+  refusedEnvKeys,
   savedState,
 } from "./server-config-lib";
 
@@ -187,5 +189,51 @@ describe("review follow-ups", () => {
     });
     expect(configErrorWhat(new ApiError(500, "x", "{}"), t)).toEqual({});
     expect(configErrorWhat(new Error("x"), t)).toEqual({});
+  });
+});
+
+describe("refused environment keys (core #2529, #2532)", () => {
+  it("lists the keys the kernel refuses, nothing on older middleware", () => {
+    expect(
+      refusedEnvKeys({
+        refusedEnvKeys: [
+          { key: "NODE_OPTIONS", reason: "reserved" },
+          { key: "A=B", reason: "invalid" },
+        ],
+      }),
+    ).toEqual(["NODE_OPTIONS", "A=B"]);
+    expect(refusedEnvKeys({})).toEqual([]);
+  });
+
+  it("says what happened and what to do next after a refused import", () => {
+    const t = (key: string, values?: { key: string }) =>
+      values ? `${key}:${values.key}` : key;
+    const refusal = (code: string) =>
+      new ApiError(
+        422,
+        "refused",
+        JSON.stringify({
+          error: "invalid_mcp_config_schema",
+          code,
+          key: "LD_PRELOAD",
+        }),
+      );
+    expect(importRefusalText(refusal("config_key_reserved"), t)).toEqual({
+      what: "config.error.config_key_reserved:LD_PRELOAD",
+      todo: "config.refused_import_next",
+    });
+    // A malformed schema is not a refused key: no "leave the variable out".
+    expect(importRefusalText(refusal("config_schema_too_many"), t)).toEqual({
+      what: "config.error.config_schema_too_many:LD_PRELOAD",
+    });
+    const envFailure = new ApiError(
+      502,
+      "x",
+      JSON.stringify({
+        error: "mcp_discover_failed",
+        code: "config_env_unavailable",
+      }),
+    );
+    expect(importRefusalText(envFailure, t)).toEqual({});
   });
 });

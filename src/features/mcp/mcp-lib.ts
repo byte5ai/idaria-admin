@@ -14,6 +14,8 @@ import {
 } from "@/lib/core/agent-builder";
 import { ApiError } from "@/lib/core/api";
 
+import { isConfigErrorCode } from "./server-config-lib";
+
 export type ToolState = {
   verdict: ScanVerdictValue;
   /** A receipt exists and still matches the tool's content. */
@@ -118,7 +120,9 @@ function stringList(value: unknown): string[] {
 export type DiscoverNotice =
   | { kind: "auth"; serverId: string; host: string }
   | { kind: "config"; serverId: string; missing: string[] }
-  | { kind: "placeholder"; serverId: string; placeholders: string[] };
+  | { kind: "placeholder"; serverId: string; placeholders: string[] }
+  /** Core #2532 — the registry entry declares a variable the kernel refuses. */
+  | { kind: "refused"; serverId: string; code: string; key: string };
 
 export function discoverNotice(
   error: unknown,
@@ -136,6 +140,15 @@ export function discoverNotice(
   }
   if (error.status === 422 && error.code === "mcp_config_required") {
     return { kind: "config", serverId, missing: stringList(body["missing"]) };
+  }
+  if (error.status === 422 && isConfigErrorCode(error.code)) {
+    const key = body["key"];
+    return {
+      kind: "refused",
+      serverId,
+      code: error.code,
+      key: typeof key === "string" ? key : "",
+    };
   }
   if (error.status === 422 && error.code === "mcp_endpoint_placeholder") {
     return {

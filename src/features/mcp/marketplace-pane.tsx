@@ -34,6 +34,7 @@ import { useResource } from "@/lib/use-resource";
 
 import { McpError } from "./mcp-error";
 import { safeHttpUrl } from "./mcp-lib";
+import { importRefusalText } from "./server-config-lib";
 
 const SEARCH_DELAY_MS = 400;
 const SKELETON_CARDS = [0, 1, 2, 3, 4, 5];
@@ -280,7 +281,12 @@ export function MarketplacePane({
           {t("marketplace.imported_text")}
         </InlineNotice>
       )}
-      {Boolean(connectError) && <McpError error={connectError} />}
+      {Boolean(connectError) && (
+        <McpError
+          error={connectError}
+          {...importRefusalText(connectError, t)}
+        />
+      )}
 
       {registries.data && list.length === 0 && (
         <EmptyState

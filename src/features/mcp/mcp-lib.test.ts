@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ApiError } from "@/lib/core/api";
 
-import { existingBinding } from "./mcp-lib";
+import { discoverNotice, existingBinding } from "./mcp-lib";
 
 const stored = {
   keyId: "key-1",
@@ -46,5 +46,37 @@ describe("existingBinding", () => {
       ),
     ).toBeNull();
     expect(existingBinding(new ApiError(409, "x", "<html>"))).toBeNull();
+  });
+});
+
+describe("discoverNotice (core #2532)", () => {
+  it("turns a refused registry variable into a notice for the server", () => {
+    const error = new ApiError(
+      422,
+      "refused",
+      JSON.stringify({
+        error: "invalid_mcp_config_schema",
+        code: "config_key_reserved",
+        key: "NODE_OPTIONS",
+      }),
+    );
+    expect(discoverNotice(error, "s1")).toEqual({
+      kind: "refused",
+      serverId: "s1",
+      code: "config_key_reserved",
+      key: "NODE_OPTIONS",
+    });
+  });
+
+  it("leaves an unreadable config to the error block", () => {
+    const error = new ApiError(
+      502,
+      "x",
+      JSON.stringify({
+        error: "mcp_discover_failed",
+        code: "config_env_unavailable",
+      }),
+    );
+    expect(discoverNotice(error, "s1")).toBeNull();
   });
 });

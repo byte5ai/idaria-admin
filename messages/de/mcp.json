@@ -74,7 +74,8 @@
     "disabled": "deaktiviert",
     "needs_auth": "braucht Autorisierung",
     "discovering": "Discover läuft …",
-    "deprecated": "veraltet"
+    "deprecated": "veraltet",
+    "env_refused": "Variable abgelehnt"
   },
   "menu": {
     "actions_for": "Aktionen für {name}"
@@ -142,7 +143,12 @@
     "kg_digest": "KG-Ingest: Erfolgreiche Ergebnisse landen als wertfreier Digest im Wissensgraphen, abrufbar und an den Inhaber gebunden.",
     "kg_raw": "KG-Ingest: Weil der Server zugleich unmaskiert ist, landen erfolgreiche Ergebnisse roh im Wissensgraphen, abrufbar und an den Inhaber gebunden.",
     "assign_prompt": "{count, plural, one {# Tool gefunden} other {# Tools gefunden}}, ohne Freigabe nicht nutzbar.",
-    "discover_needs_auth_unknown": "Discover meldete 409: braucht Autorisierung"
+    "discover_needs_auth_unknown": "Discover meldete 409: braucht Autorisierung",
+    "env_refused_title": "{count, plural, one {Eine Umgebungsvariable lässt sich nicht setzen.} other {Umgebungsvariablen lassen sich nicht setzen.}}",
+    "env_refused_text": "Der Kernel lehnt {keys} als Umgebungsvariable ab. {count, plural, one {Hat sie} other {Haben sie}} einen Wert, startet der Server nicht, und die Umgebungsvariablen lassen sich erst ohne sie speichern. Entferne sie unter Umgebungsvariablen.",
+    "env_refused_action": "Zu den Umgebungsvariablen",
+    "env_refused_placeholder_title": "{count, plural, one {Ein Platzhalter der Kommandozeile ist reserviert.} other {Platzhalter der Kommandozeile sind reserviert.}}",
+    "env_refused_placeholder_text": "Der Kernel lehnt {keys} als Umgebungsvariable ab. Die Kommandozeile lässt sich nicht ändern: Lösche den Server und lege ihn mit {count, plural, one {einem anderen Platzhalternamen} other {anderen Platzhalternamen}} neu an."
   },
   "auth": {
     "title": "Autorisierung",
@@ -206,7 +212,9 @@
       "config_key_duplicate": "„{key}“ steht doppelt in der Liste."
     },
     "secret_dropped": "Der gespeicherte geheime Wert wird beim Speichern gelöscht. Trag ihn hier als Klartext neu ein.",
-    "key_empty": "Ohne Variablennamen wird dieser Wert nicht gespeichert."
+    "key_empty": "Ohne Variablennamen wird dieser Wert nicht gespeichert.",
+    "refused_import_next": "Der Katalogeintrag wurde nicht übernommen. Lege den Server von Hand an und lass diese Variable weg.",
+    "refused_discover_next": "Der Katalogeintrag des Servers verlangt diese Variable. Trage unter Umgebungsvariablen mindestens eine Variable von Hand ein, die der Server braucht, und starte Discover erneut."
   },
   "tool": {
     "title": "Gefundene Tools ({count})",
@@ -399,6 +407,10 @@
     "agent_not_found": {
       "what": "Diesen Agent gibt es nicht.",
       "next": "Wähle einen vorhandenen Agent."
+    },
+    "config_env_unavailable": {
+      "what": "Die Konfiguration des Servers ließ sich nicht lesen, deshalb wurde er nicht gestartet.",
+      "next": "Prüfe, ob Tresor und Datenbank erreichbar sind, und versuche es noch einmal."
     }
   },
   "situation": {

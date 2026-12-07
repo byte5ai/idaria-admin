@@ -74,7 +74,8 @@
     "disabled": "disabled",
     "needs_auth": "needs authorization",
     "discovering": "Discover running …",
-    "deprecated": "deprecated"
+    "deprecated": "deprecated",
+    "env_refused": "variable refused"
   },
   "menu": {
     "actions_for": "Actions for {name}"
@@ -142,7 +143,12 @@
     "kg_digest": "KG ingest: successful results go into the knowledge graph as a value-free digest, recallable and bound to their owner.",
     "kg_raw": "KG ingest: because the server is also unmasked, successful results go into the knowledge graph raw, recallable and bound to their owner.",
     "assign_prompt": "{count, plural, one {# tool found} other {# tools found}}, unusable without a release.",
-    "discover_needs_auth_unknown": "Discover returned 409: needs authorization"
+    "discover_needs_auth_unknown": "Discover returned 409: needs authorization",
+    "env_refused_title": "{count, plural, one {An environment variable cannot be set.} other {Environment variables cannot be set.}}",
+    "env_refused_text": "The kernel refuses {keys} as {count, plural, one {an environment variable} other {environment variables}}. Once {count, plural, one {it has a value} other {they have values}}, the server does not start, and the environment variables can only be saved without {count, plural, one {it} other {them}}. Remove {count, plural, one {it} other {them}} under Environment variables.",
+    "env_refused_action": "Go to environment variables",
+    "env_refused_placeholder_title": "{count, plural, one {A command-line placeholder is reserved.} other {Command-line placeholders are reserved.}}",
+    "env_refused_placeholder_text": "The kernel refuses {keys} as {count, plural, one {an environment variable} other {environment variables}}. The command line cannot be changed: delete the server and add it again with {count, plural, one {a different placeholder name} other {different placeholder names}}."
   },
   "auth": {
     "title": "Authorization",
@@ -206,7 +212,9 @@
       "config_key_duplicate": "“{key}” is listed twice."
     },
     "secret_dropped": "The stored secret value is deleted when you save. Enter it here again as plain text.",
-    "key_empty": "Without a variable name this value is not stored."
+    "key_empty": "Without a variable name this value is not stored.",
+    "refused_import_next": "The catalog entry was not imported. Add the server by hand and leave this variable out.",
+    "refused_discover_next": "The catalog entry of this server asks for this variable. Enter at least one variable the server needs by hand under Environment variables, then run Discover again."
   },
   "tool": {
     "title": "Discovered tools ({count})",
@@ -399,6 +407,10 @@
     "agent_not_found": {
       "what": "This agent does not exist.",
       "next": "Pick an existing agent."
+    },
+    "config_env_unavailable": {
+      "what": "The server configuration could not be read, so the server was not started.",
+      "next": "Check that the vault and the database are reachable, then try again."
     }
   },
   "situation": {
