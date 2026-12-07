@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 
+import { ApiError } from "@/lib/core/api";
+
 import {
+  commandPlaceholders,
+  configErrorWhat,
   configToSave,
   envKeyProblem,
   envRowProblems,
   envRowsToSave,
   newEnvField,
   refusedConfigKey,
+  savedState,
 } from "./server-config-lib";
 
 describe("envKeyProblem", () => {
@@ -87,14 +92,14 @@ describe("env rows of a new server", () => {
     });
   });
 
-  it("reports invalid and duplicate keys by row", () => {
+  it("reports a value without a key, invalid and duplicate keys by row", () => {
     expect(
       envRowProblems([
         ...rows,
         { id: 3, key: "TOKEN", value: "", secret: false },
         { id: 4, key: "bad-key", value: "", secret: false },
       ]),
-    ).toEqual({ 3: "duplicate", 4: "invalid" });
+    ).toEqual({ 1: "empty", 3: "duplicate", 4: "invalid" });
   });
 });
 
@@ -111,5 +116,76 @@ describe("refusedConfigKey", () => {
     ).toBe("PATH");
     expect(refusedConfigKey("not json")).toBeNull();
     expect(refusedConfigKey(JSON.stringify({ code: "x" }))).toBeNull();
+  });
+});
+
+describe("review follow-ups", () => {
+  const plain = newEnvField({
+    key: "A",
+    label: "",
+    required: false,
+    secret: false,
+  });
+  const secret = newEnvField({
+    key: "B",
+    label: "",
+    required: false,
+    secret: true,
+  });
+
+  it("a field turned secret sends its value as a secret, not as config", () => {
+    const body = configToSave([{ ...plain, secret: true }], () => "v", {
+      A: "v",
+    });
+    expect(body.config).toEqual({});
+    expect(body.secrets).toEqual({ A: "v" });
+  });
+
+  it("a row with a value but no key is flagged, an invalid key does not count as taken", () => {
+    expect(
+      envRowProblems([
+        { id: 0, key: "", value: "lost", secret: true },
+        { id: 1, key: "bad-key", value: "", secret: false },
+        { id: 2, key: "bad-key", value: "", secret: false },
+      ]),
+    ).toEqual({ 0: "empty", 1: "invalid", 2: "invalid" });
+  });
+
+  it("savedState keeps stored secrets and marks new ones", () => {
+    const state = savedState(
+      { schema: [], config: {}, secretsSet: { B: true, GONE: true } },
+      { schema: [plain, secret], config: { A: "x" }, secrets: {} },
+    );
+    expect(state).toEqual({
+      schema: [plain, secret],
+      config: { A: "x" },
+      secretsSet: { B: true },
+    });
+  });
+
+  it("reads command placeholders", () => {
+    expect([...commandPlaceholders("srv --t {tenant_id} {x}")]).toEqual([
+      "tenant_id",
+      "x",
+    ]);
+    expect(commandPlaceholders(null).size).toBe(0);
+  });
+
+  it("names a kernel refusal in plain words, nothing for other errors", () => {
+    const t = (key: string, values: { key: string }) => `${key}:${values.key}`;
+    const refusal = new ApiError(
+      400,
+      "refused",
+      JSON.stringify({
+        error: "invalid_mcp_config_schema",
+        code: "config_key_reserved",
+        key: "PATH",
+      }),
+    );
+    expect(configErrorWhat(refusal, t)).toEqual({
+      what: "config.error.config_key_reserved:PATH",
+    });
+    expect(configErrorWhat(new ApiError(500, "x", "{}"), t)).toEqual({});
+    expect(configErrorWhat(new Error("x"), t)).toEqual({});
   });
 });

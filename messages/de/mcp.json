@@ -103,7 +103,8 @@
     "env_hint": "Geheime Werte gehen in den Tresor, nicht in die Kommandozeile. Weitere Variablen lassen sich später in der Serveransicht setzen.",
     "env_retry": "Variablen erneut speichern",
     "env_failed_title": "„{name}“ ist angelegt, die Variablen sind es nicht.",
-    "env_failed_text": "Speichere sie erneut oder öffne den Server und trage sie dort ein."
+    "env_failed_text": "Speichere sie erneut oder öffne den Server und trage sie dort ein.",
+    "existing_env_dropped": "Die eingetragenen Variablen werden dort nicht übernommen; setze sie in der Serveransicht."
   },
   "rescan": {
     "title": "Neu gescannt",
@@ -203,7 +204,9 @@
       "config_key_invalid": "„{key}“ ist kein gültiger Variablenname.",
       "config_key_reserved": "„{key}“ steuert, wie der Prozess startet, und lässt sich hier nicht setzen.",
       "config_key_duplicate": "„{key}“ steht doppelt in der Liste."
-    }
+    },
+    "secret_dropped": "Der gespeicherte geheime Wert wird beim Speichern gelöscht. Trag ihn hier als Klartext neu ein.",
+    "key_empty": "Ohne Variablennamen wird dieser Wert nicht gespeichert."
   },
   "tool": {
     "title": "Gefundene Tools ({count})",

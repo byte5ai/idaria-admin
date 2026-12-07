@@ -1,4 +1,8 @@
-import type { McpConfigField } from "@/lib/core/agent-builder";
+import type {
+  McpConfigField,
+  McpServerConfigState,
+} from "@/lib/core/agent-builder";
+import { ApiError } from "@/lib/core/api";
 
 /**
  * #2414 — a stdio config key is the name of an environment variable. Same
@@ -35,6 +39,28 @@ export function refusedConfigKey(body: string): string | null {
   if (!parsed || typeof parsed !== "object") return null;
   const key = (parsed as Record<string, unknown>).key;
   return typeof key === "string" ? key : null;
+}
+
+/**
+ * `what` for `McpError` when the kernel refused a stdio schema, so the
+ * operator reads the reason in plain words; empty for any other error.
+ */
+export function configErrorWhat(
+  error: unknown,
+  t: (key: string, values: { key: string }) => string,
+): { what?: string } {
+  if (!(error instanceof ApiError) || !isConfigErrorCode(error.code)) {
+    return {};
+  }
+  const key = refusedConfigKey(error.body) ?? "";
+  return { what: t(`config.error.${error.code}`, { key }) };
+}
+
+/** `{name}` placeholders of a command line, as the kernel reads them. */
+export function commandPlaceholders(endpoint: string | null): Set<string> {
+  return new Set(
+    [...(endpoint ?? "").matchAll(/\{([^}]+)\}/g)].map((m) => m[1] ?? ""),
+  );
 }
 
 export type EnvKeyProblem = "empty" | "invalid" | "duplicate";
@@ -96,6 +122,26 @@ export function configToSave(
   };
 }
 
+/** What GET …/config would answer right after `body` was saved. */
+export function savedState(
+  before: McpServerConfigState,
+  body: ConfigSaveBody,
+): McpServerConfigState {
+  const secretKeys = new Set(
+    body.schema.filter((field) => field.secret).map((field) => field.key),
+  );
+  return {
+    schema: body.schema,
+    config: body.config,
+    secretsSet: Object.fromEntries(
+      [...secretKeys].map((key) => [
+        key,
+        Boolean(body.secrets[key]) || before.secretsSet[key] === true,
+      ]),
+    ),
+  };
+}
+
 /** One environment variable typed into the add-server dialog. */
 export type EnvRow = {
   id: number;
@@ -111,16 +157,19 @@ export function filledEnvRows(rows: readonly EnvRow[]): EnvRow[] {
     .filter((row) => row.key !== "");
 }
 
-/** The first problem among the rows, by row id, or an empty map. */
+/** The problem of each row, by row id: a value without a key, a bad or repeated key. */
 export function envRowProblems(
   rows: readonly EnvRow[],
 ): Record<number, EnvKeyProblem> {
   const seen: string[] = [];
   const problems: Record<number, EnvKeyProblem> = {};
+  for (const row of rows) {
+    if (row.key.trim() === "" && row.value !== "") problems[row.id] = "empty";
+  }
   for (const row of filledEnvRows(rows)) {
     const problem = envKeyProblem(row.key, seen);
     if (problem) problems[row.id] = problem;
-    seen.push(row.key);
+    else seen.push(row.key);
   }
   return problems;
 }

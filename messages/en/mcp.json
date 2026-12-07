@@ -103,7 +103,8 @@
     "env_hint": "Secret values go to the vault, not onto the command line. You can set more variables later on the server's page.",
     "env_retry": "Save variables again",
     "env_failed_title": "“{name}” was created, its variables were not.",
-    "env_failed_text": "Save them again, or open the server and enter them there."
+    "env_failed_text": "Save them again, or open the server and enter them there.",
+    "existing_env_dropped": "The variables you entered are not applied there; set them on the server's page."
   },
   "rescan": {
     "title": "Rescanned",
@@ -203,7 +204,9 @@
       "config_key_invalid": "“{key}” is not a valid variable name.",
       "config_key_reserved": "“{key}” controls how the process starts and cannot be set here.",
       "config_key_duplicate": "“{key}” is listed twice."
-    }
+    },
+    "secret_dropped": "The stored secret value is deleted when you save. Enter it here again as plain text.",
+    "key_empty": "Without a variable name this value is not stored."
   },
   "tool": {
     "title": "Discovered tools ({count})",

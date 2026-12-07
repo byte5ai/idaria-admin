@@ -23,25 +23,28 @@ import {
   type McpTransport,
   saveMcpServerConfig,
 } from "@/lib/core/agent-builder";
-import { ApiError } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
 import { McpError } from "./mcp-error";
 import { EnvFieldAdder } from "./server-config-adder";
 import {
+  commandPlaceholders,
+  configErrorWhat,
   configToSave,
-  isConfigErrorCode,
-  refusedConfigKey,
+  savedState,
 } from "./server-config-lib";
 
 export function ServerConfig({
   serverId,
   transport,
+  endpoint,
   missing,
   onSaved,
 }: {
   serverId: string;
   transport: McpTransport;
+  /** The command line; its `{placeholders}` are fields it cannot lose. */
+  endpoint: string | null;
   /** Required fields a failed Discover reported as empty. */
   missing: readonly string[];
   onSaved: () => Promise<void>;
@@ -62,7 +65,7 @@ export function ServerConfig({
   if (config.error && !config.data) {
     return (
       <DegradedSection
-        title={t("config.title")}
+        title={stdio ? t("config.env_title") : t("config.title")}
         reason={t("error.config_failed")}
         onRetry={() => void config.reload()}
       />
@@ -79,18 +82,44 @@ export function ServerConfig({
   }));
   const valueOf = (key: string) =>
     values[key] ?? String(data.config[key] ?? "");
+  const placeholders = commandPlaceholders(endpoint);
+  const storedSecret = (key: string) =>
+    data.schema.some((f) => f.key === key && f.secret) &&
+    data.secretsSet[key] === true;
+
+  const flip = (key: string, secret: boolean) => {
+    setFlags({ ...flags, [key]: secret });
+    // A plain value turned secret moves into the secret input instead of
+    // being dropped by the save; a stored secret cannot come back as text.
+    if (secret && !secrets[key] && valueOf(key) !== "") {
+      setSecrets({ ...secrets, [key]: valueOf(key) });
+    }
+    setSaved(false);
+  };
 
   const edit = (next: McpConfigField[]) => {
     setFields(next);
     setSaved(false);
+  };
+  // A removed key leaves no edits behind for a field re-added under its name.
+  const remove = (key: string) => {
+    const drop = <T,>(record: Record<string, T>) =>
+      Object.fromEntries(Object.entries(record).filter(([k]) => k !== key));
+    setFlags(drop(flags));
+    setValues(drop(values));
+    setSecrets(drop(secrets));
+    edit(declared.filter((field) => field.key !== key));
   };
 
   const save = async () => {
     setBusy(true);
     setSaved(false);
     setError(undefined);
-    await saveMcpServerConfig(serverId, configToSave(schema, valueOf, secrets))
+    const body = configToSave(schema, valueOf, secrets);
+    await saveMcpServerConfig(serverId, body)
       .then(async () => {
+        // The saved state stands even if the reload below fails.
+        config.mutate(savedState(data, body));
         setFields(null);
         setSecrets({});
         setValues({});
@@ -98,15 +127,11 @@ export function ServerConfig({
         setSaved(true);
         await config.reload();
         await onSaved();
-        return schema;
+        return body;
       })
       .catch((cause: unknown) => setError(cause));
     setBusy(false);
   };
-
-  const code = error instanceof ApiError ? error.code : null;
-  const refusedKey =
-    error instanceof ApiError ? refusedConfigKey(error.body) : null;
 
   return (
     <Pane
@@ -121,9 +146,18 @@ export function ServerConfig({
             key={field.key}
             label={field.label}
             required={field.required}
-            qualifier={stdio ? field.key : `{${field.key}}`}
+            qualifier={
+              stdio && !placeholders.has(field.key)
+                ? field.key
+                : `{${field.key}}`
+            }
             error={
               missing.includes(field.key) ? t("config.missing") : undefined
+            }
+            hint={
+              !field.secret && storedSecret(field.key)
+                ? t("config.secret_dropped")
+                : undefined
             }
             aside={
               <Row gap={8}>
@@ -131,20 +165,15 @@ export function ServerConfig({
                   label={t("config.secret")}
                   checked={field.secret}
                   disabled={busy}
-                  onChange={(event) => {
-                    setFlags({ ...flags, [field.key]: event.target.checked });
-                    setSaved(false);
-                  }}
+                  onChange={(event) => flip(field.key, event.target.checked)}
                 />
-                {stdio && (
+                {stdio && !placeholders.has(field.key) && (
                   <IconButton
                     icon="x"
                     size={26}
                     label={t("config.remove", { key: field.key })}
                     disabled={busy}
-                    onClick={() =>
-                      edit(declared.filter((f) => f.key !== field.key))
-                    }
+                    onClick={() => remove(field.key)}
                   />
                 )}
               </Row>
@@ -195,12 +224,7 @@ export function ServerConfig({
           {saved && <Status tone="ok">{t("config.saved")}</Status>}
         </Row>
         {Boolean(error) && (
-          <McpError
-            error={error}
-            {...(isConfigErrorCode(code)
-              ? { what: t(`config.error.${code}`, { key: refusedKey ?? "" }) }
-              : {})}
-          />
+          <McpError error={error} {...configErrorWhat(error, t)} />
         )}
       </Stack>
     </Pane>

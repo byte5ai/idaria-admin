@@ -26,6 +26,7 @@ import { ApiError } from "@/lib/core/api";
 import { EnvRowsEditor } from "./env-rows-editor";
 import { McpError } from "./mcp-error";
 import {
+  configErrorWhat,
   type EnvRow,
   envRowProblems,
   envRowsToSave,
@@ -84,6 +85,9 @@ export function AddServerModal({
       });
   };
 
+  // A created server must show up in the list even when its variables failed.
+  const close = () => void (orphan ? onCreated(orphan) : onClose());
+
   const retryEnv = async (server: McpServerNode) => {
     setBusy(true);
     setError(undefined);
@@ -124,13 +128,13 @@ export function AddServerModal({
   return (
     <Modal
       open
-      onClose={busy ? undefined : onClose}
+      onClose={busy ? undefined : close}
       width={520}
       title={t("add.title")}
       description={t("add.description")}
       footer={
         <>
-          <Button variant="ghost" disabled={busy} onClick={onClose}>
+          <Button variant="ghost" disabled={busy} onClick={close}>
             {tGlobal("button.cancel")}
           </Button>
           <Button
@@ -230,7 +234,9 @@ export function AddServerModal({
             {t("add.env_failed_text")}
           </InlineNotice>
         )}
-        {Boolean(error) && <McpError error={error} />}
+        {Boolean(error) && (
+          <McpError error={error} {...configErrorWhat(error, t)} />
+        )}
         {existing && (
           <InlineNotice
             tone="warn"
@@ -242,6 +248,12 @@ export function AddServerModal({
             }
           >
             {existing.endpoint ?? t("server.no_endpoint")}
+            {filledEnvRows(envRows).length > 0 && (
+              <>
+                <br />
+                {t("add.existing_env_dropped")}
+              </>
+            )}
           </InlineNotice>
         )}
       </Stack>
