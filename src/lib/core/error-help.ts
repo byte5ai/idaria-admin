@@ -150,7 +150,7 @@ export const ERROR_HELP_CODES = [
   "runtime.invalid_public_paths",
   "runtime.ledger_already_owned",
   "runtime.invalid_secrets_body",
-  // ADR-0395 — a TLS trust entry the kernel refused: not a certificate,
+  // ADR-0395: a TLS trust entry the kernel refused: not a certificate,
   // expired, too many, or a host the plugin does not name.
   "runtime.invalid_tls_trust",
   "runtime.json_file_bad_extract_path",

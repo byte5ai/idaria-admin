@@ -3445,7 +3445,7 @@ export interface DeclaredSqlPermission {
 export type MissingGrant =
   { kind: "sql"; ledger: string } | { kind: "public_path"; path: string };
 
-/** ADR-0395 — what the kernel read out of one trusted certificate. */
+/** ADR-0395: what the kernel read out of one trusted certificate. */
 export interface PluginTlsTrustCertificate {
   subject: string;
   issuer: string;
@@ -3455,7 +3455,7 @@ export interface PluginTlsTrustCertificate {
   self_signed: boolean;
 }
 
-/** ADR-0395 — operator-set TLS trust of `ctx.http` for one exact host. */
+/** ADR-0395: operator-set TLS trust of `ctx.http` for one exact host. */
 export interface PluginTlsTrustView {
   host: string;
   /** Certificates only, public material. Sent back unchanged to keep it. */
@@ -3481,7 +3481,7 @@ export interface PluginGrantsView {
     sql: DeclaredSqlPermission | null;
     public_paths: string[];
     optional_requires: string[];
-    /** ADR-0395 — hosts `ctx.http` names, may hold `*.suffix` patterns.
+    /** ADR-0395: hosts `ctx.http` names, may hold `*.suffix` patterns.
      *  Absent on an older middleware. */
     network_hosts?: string[];
   };
@@ -3492,7 +3492,7 @@ export interface PluginGrantsView {
      *  different problems with different fixes. */
     sql_ledger: string | null;
     public_paths: string[];
-    /** ADR-0395 — absent on an older middleware. */
+    /** ADR-0395: absent on an older middleware. */
     tls_trust?: PluginTlsTrustView[];
   };
   state: "active" | "inactive" | "errored";
@@ -3550,7 +3550,7 @@ export async function setPluginGrants(
   body: {
     sql?: boolean;
     public_paths?: string[];
-    /** ADR-0395 — the complete set, like `public_paths`. */
+    /** ADR-0395: the complete set, like `public_paths`. */
     tls_trust?: { host: string; ca_pem: string }[];
   },
 ): Promise<PluginGrantsView> {

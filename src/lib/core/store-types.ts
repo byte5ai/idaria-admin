@@ -131,7 +131,7 @@ export interface PluginPermissionsSummary {
    *  store payloads from an older middleware. */
   graph_entity_systems?: string[];
   network_outbound: string[];
-  /** ADR-0395 — per-minute request budget of `ctx.http`, already capped by
+  /** ADR-0395: per-minute request budget of `ctx.http`, already capped by
    *  the kernel. Absent: the default of 60. */
   network_rate_limit_per_minute?: number;
   /** #91 — true when the plugin is an audit/scanner whose `ctx.http` may
