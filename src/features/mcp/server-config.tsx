@@ -9,6 +9,7 @@ import {
   DegradedSection,
   Field,
   Hint,
+  IconButton,
   Pane,
   Row,
   SecretInput,
@@ -18,24 +19,39 @@ import {
 } from "@/components/ui";
 import {
   getMcpServerConfig,
+  type McpConfigField,
+  type McpTransport,
   saveMcpServerConfig,
 } from "@/lib/core/agent-builder";
+import { ApiError } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
 import { McpError } from "./mcp-error";
+import { EnvFieldAdder } from "./server-config-adder";
+import {
+  configToSave,
+  isConfigErrorCode,
+  refusedConfigKey,
+} from "./server-config-lib";
 
 export function ServerConfig({
   serverId,
+  transport,
   missing,
   onSaved,
 }: {
   serverId: string;
+  transport: McpTransport;
   /** Required fields a failed Discover reported as empty. */
   missing: readonly string[];
   onSaved: () => Promise<void>;
 }) {
   const t = useTranslations("mcp");
   const config = useResource(() => getMcpServerConfig(serverId), [serverId]);
+  // #2414: a stdio server declares its own fields (environment variables);
+  // for http/sse they follow the endpoint and header placeholders.
+  const stdio = transport === "stdio";
+  const [fields, setFields] = useState<McpConfigField[] | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   const [secrets, setSecrets] = useState<Record<string, string>>({});
   const [flags, setFlags] = useState<Record<string, boolean>>({});
@@ -53,35 +69,29 @@ export function ServerConfig({
     );
   }
   const data = config.data;
-  if (!data || data.schema.length === 0) return null;
+  if (!data) return null;
+  const declared = fields ?? data.schema;
+  if (declared.length === 0 && !stdio) return null;
 
-  const schema = data.schema.map((field) => ({
+  const schema = declared.map((field) => ({
     ...field,
     secret: flags[field.key] ?? field.secret,
   }));
   const valueOf = (key: string) =>
     values[key] ?? String(data.config[key] ?? "");
 
+  const edit = (next: McpConfigField[]) => {
+    setFields(next);
+    setSaved(false);
+  };
+
   const save = async () => {
     setBusy(true);
     setSaved(false);
     setError(undefined);
-    const plain = Object.fromEntries(
-      schema
-        .filter((field) => !field.secret)
-        .map((field) => [field.key, valueOf(field.key)]),
-    );
-    const vault = Object.fromEntries(
-      schema
-        .filter((field) => field.secret && secrets[field.key])
-        .map((field) => [field.key, secrets[field.key] ?? ""]),
-    );
-    await saveMcpServerConfig(serverId, {
-      schema,
-      config: plain,
-      secrets: vault,
-    })
+    await saveMcpServerConfig(serverId, configToSave(schema, valueOf, secrets))
       .then(async () => {
+        setFields(null);
         setSecrets({});
         setValues({});
         setFlags({});
@@ -94,26 +104,50 @@ export function ServerConfig({
     setBusy(false);
   };
 
+  const code = error instanceof ApiError ? error.code : null;
+  const refusedKey =
+    error instanceof ApiError ? refusedConfigKey(error.body) : null;
+
   return (
-    <Pane title={t("config.title")} description={t("config.description")}>
+    <Pane
+      title={stdio ? t("config.env_title") : t("config.title")}
+      description={
+        stdio ? t("config.env_description") : t("config.description")
+      }
+    >
       <Stack>
         {schema.map((field) => (
           <Field
             key={field.key}
             label={field.label}
             required={field.required}
-            qualifier={`{${field.key}}`}
+            qualifier={stdio ? field.key : `{${field.key}}`}
             error={
               missing.includes(field.key) ? t("config.missing") : undefined
             }
             aside={
-              <Checkbox
-                label={t("config.secret")}
-                checked={field.secret}
-                onChange={(event) =>
-                  setFlags({ ...flags, [field.key]: event.target.checked })
-                }
-              />
+              <Row gap={8}>
+                <Checkbox
+                  label={t("config.secret")}
+                  checked={field.secret}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setFlags({ ...flags, [field.key]: event.target.checked });
+                    setSaved(false);
+                  }}
+                />
+                {stdio && (
+                  <IconButton
+                    icon="x"
+                    size={26}
+                    label={t("config.remove", { key: field.key })}
+                    disabled={busy}
+                    onClick={() =>
+                      edit(declared.filter((f) => f.key !== field.key))
+                    }
+                  />
+                )}
+              </Row>
             }
           >
             {field.secret ? (
@@ -121,21 +155,33 @@ export function ServerConfig({
                 stored={data.secretsSet[field.key]}
                 storedLabel={t("config.secret_stored")}
                 value={secrets[field.key] ?? ""}
-                onChange={(event) =>
-                  setSecrets({ ...secrets, [field.key]: event.target.value })
-                }
+                disabled={busy}
+                onChange={(event) => {
+                  setSecrets({ ...secrets, [field.key]: event.target.value });
+                  setSaved(false);
+                }}
               />
             ) : (
               <TextInput
                 type={field.type === "number" ? "number" : "text"}
                 value={valueOf(field.key)}
-                onChange={(event) =>
-                  setValues({ ...values, [field.key]: event.target.value })
-                }
+                disabled={busy}
+                onChange={(event) => {
+                  setValues({ ...values, [field.key]: event.target.value });
+                  setSaved(false);
+                }}
               />
             )}
           </Field>
         ))}
+        {stdio && schema.length === 0 && <Hint>{t("config.env_empty")}</Hint>}
+        {stdio && (
+          <EnvFieldAdder
+            taken={schema.map((field) => field.key)}
+            disabled={busy}
+            onAdd={(field) => edit([...declared, field])}
+          />
+        )}
         <Hint>{t("config.storage_hint")}</Hint>
         <Row gap={12}>
           <Button
@@ -148,7 +194,14 @@ export function ServerConfig({
           </Button>
           {saved && <Status tone="ok">{t("config.saved")}</Status>}
         </Row>
-        {Boolean(error) && <McpError error={error} />}
+        {Boolean(error) && (
+          <McpError
+            error={error}
+            {...(isConfigErrorCode(code)
+              ? { what: t(`config.error.${code}`, { key: refusedKey ?? "" }) }
+              : {})}
+          />
+        )}
       </Stack>
     </Pane>
   );

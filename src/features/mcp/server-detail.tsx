@@ -211,6 +211,7 @@ export function ServerDetail({
       <ServerConfig
         key={configKey}
         serverId={server.id}
+        transport={server.transport}
         missing={notice?.kind === "config" ? notice.missing : []}
         onSaved={async () => {
           onClearNotice();

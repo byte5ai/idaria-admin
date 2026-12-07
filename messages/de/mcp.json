@@ -97,7 +97,13 @@
     "stdio_text": "Der Prozess hat die Rechte der Middleware. Abschaltbar mit MCP_STDIO_ENABLED=false.",
     "endpoint_invalid": "Eine absolute http(s)-URL, z. B. https://beispiel.de/mcp, oder ein Platzhalter wie '{tenant_id}'.",
     "existing_title": "Ein Server „{name}“ existiert bereits.",
-    "existing_action": "Bestehenden Server öffnen"
+    "existing_action": "Bestehenden Server öffnen",
+    "env_title": "Umgebungsvariablen",
+    "env_value": "Wert",
+    "env_hint": "Geheime Werte gehen in den Tresor, nicht in die Kommandozeile. Weitere Variablen lassen sich später in der Serveransicht setzen.",
+    "env_retry": "Variablen erneut speichern",
+    "env_failed_title": "„{name}“ ist angelegt, die Variablen sind es nicht.",
+    "env_failed_text": "Speichere sie erneut oder öffne den Server und trage sie dort ein."
   },
   "rescan": {
     "title": "Neu gescannt",
@@ -178,7 +184,26 @@
     "secret_stored": "gespeichert – leer lassen zum Behalten",
     "missing": "Pflichtfeld fehlt",
     "storage_hint": "Nicht-Geheimes liegt in der Datenbank, Geheimes verschlüsselt im Tresor.",
-    "saved": "Gespeichert"
+    "saved": "Gespeichert",
+    "env_title": "Umgebungsvariablen",
+    "env_description": "Der Prozess dieses Servers bekommt diese Variablen beim Start. Der Schlüssel ist der Name der Variable. Geheime Werte liegen verschlüsselt im Tresor und erscheinen nie in der Kommandozeile.",
+    "env_empty": "Noch keine Variablen. Die meisten stdio-Server brauchen welche, etwa für Basis-URL, Client-ID oder Zugangsdaten.",
+    "new_key": "Variable",
+    "new_key_placeholder": "API_BASE_URL",
+    "new_label": "Bezeichnung",
+    "new_label_placeholder": "wie die Variable",
+    "new_required": "Pflicht",
+    "add": "Variable hinzufügen",
+    "remove": "{key} entfernen",
+    "key_invalid": "Nur Buchstaben, Ziffern und _, nicht mit einer Ziffer am Anfang.",
+    "key_duplicate": "Diese Variable gibt es schon.",
+    "error": {
+      "config_schema_invalid": "Die Felder ließen sich nicht lesen. Lade die Seite neu und versuche es noch einmal.",
+      "config_schema_too_many": "Ein stdio-Server hat höchstens 50 Variablen.",
+      "config_key_invalid": "„{key}“ ist kein gültiger Variablenname.",
+      "config_key_reserved": "„{key}“ steuert, wie der Prozess startet, und lässt sich hier nicht setzen.",
+      "config_key_duplicate": "„{key}“ steht doppelt in der Liste."
+    }
   },
   "tool": {
     "title": "Gefundene Tools ({count})",

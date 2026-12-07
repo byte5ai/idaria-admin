@@ -97,7 +97,13 @@
     "stdio_text": "The process has the middleware's rights. Turn it off with MCP_STDIO_ENABLED=false.",
     "endpoint_invalid": "An absolute http(s) URL such as https://example.com/mcp, or a placeholder like '{tenant_id}'.",
     "existing_title": "A server named “{name}” already exists.",
-    "existing_action": "Open existing server"
+    "existing_action": "Open existing server",
+    "env_title": "Environment variables",
+    "env_value": "Value",
+    "env_hint": "Secret values go to the vault, not onto the command line. You can set more variables later on the server's page.",
+    "env_retry": "Save variables again",
+    "env_failed_title": "“{name}” was created, its variables were not.",
+    "env_failed_text": "Save them again, or open the server and enter them there."
   },
   "rescan": {
     "title": "Rescanned",
@@ -178,7 +184,26 @@
     "secret_stored": "stored – leave empty to keep",
     "missing": "Required field missing",
     "storage_hint": "Non-secret values live in the database, secrets encrypted in the vault.",
-    "saved": "Saved"
+    "saved": "Saved",
+    "env_title": "Environment variables",
+    "env_description": "This server's process gets these variables when it starts. The key is the variable's name. Secret values are stored encrypted in the vault and never appear on the command line.",
+    "env_empty": "No variables yet. Most stdio servers need some, for a base URL, a client ID or credentials.",
+    "new_key": "Variable",
+    "new_key_placeholder": "API_BASE_URL",
+    "new_label": "Label",
+    "new_label_placeholder": "same as the variable",
+    "new_required": "Required",
+    "add": "Add variable",
+    "remove": "Remove {key}",
+    "key_invalid": "Only letters, digits and _, not starting with a digit.",
+    "key_duplicate": "This variable already exists.",
+    "error": {
+      "config_schema_invalid": "The fields could not be read. Reload the page and try again.",
+      "config_schema_too_many": "A stdio server has at most 50 variables.",
+      "config_key_invalid": "“{key}” is not a valid variable name.",
+      "config_key_reserved": "“{key}” controls how the process starts and cannot be set here.",
+      "config_key_duplicate": "“{key}” is listed twice."
+    }
   },
   "tool": {
     "title": "Discovered tools ({count})",
