@@ -2,12 +2,16 @@
 
 import { useTranslations } from "next-intl";
 
-import { Hint, Status } from "@/components/ui";
+import { Hint, Stack, Status } from "@/components/ui";
 import type { AgentReachDto } from "@/lib/core/agents";
+
+import { reachLineOf } from "./agent-reach-lines";
 
 /**
  * #2054, spec 2042 §5.7: one line on what an agent reaches through its
- * grants. Computed by the middleware; absent on an older one.
+ * grants. Computed by the middleware; absent on an older one. #2423: the
+ * instance default reaches the base modules only (ADR-0366), its stored
+ * grants are named as not in effect; kernel capabilities follow the systems.
  */
 export function AgentReachSummary({
   reach,
@@ -16,19 +20,42 @@ export function AgentReachSummary({
 }) {
   const t = useTranslations("agent_reach");
   if (reach === undefined) return null;
-  if (reach === null) return <Hint>{t("summary.unavailable")}</Hint>;
-  const reads = reach.systems.filter((system) => system.read).length;
-  const writes = reach.systems.filter((system) => system.write).length;
-  const text =
-    reach.systems.length === 0
+  const line = reachLineOf(reach);
+  if (line.kind === "unavailable") {
+    return <Hint>{t("summary.unavailable")}</Hint>;
+  }
+  if (line.kind === "base_only") {
+    return (
+      <Stack gap={4}>
+        <Hint>{t("summary.base_only")}</Hint>
+        {line.inactive.length > 0 && (
+          <Status tone="warn" size={12}>
+            {t("summary.inactive", {
+              count: line.inactive.length,
+              grants: line.inactive.join(", "),
+            })}
+          </Status>
+        )}
+      </Stack>
+    );
+  }
+  const systems =
+    line.count === 0
       ? t("summary.none")
       : t("summary.some", {
-          count: reach.systems.length,
-          total: reach.connected_systems,
-          reads,
-          writes,
+          count: line.count,
+          total: line.total,
+          reads: line.reads,
+          writes: line.writes,
         });
-  return reach.broad ? (
+  const text =
+    line.capabilities.length > 0
+      ? t("summary.with_capabilities", {
+          summary: systems,
+          capabilities: line.capabilities.join(", "),
+        })
+      : systems;
+  return line.broad ? (
     <Status tone="warn" size={12}>
       {t("summary.broad", { summary: text })}
     </Status>

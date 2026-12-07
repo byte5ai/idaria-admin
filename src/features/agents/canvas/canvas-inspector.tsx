@@ -36,6 +36,7 @@ import {
   type CanvasNodeSpec,
   type ChannelData,
   defaultAgentSlug,
+  isBaseOnly,
   type SystemData,
 } from "./canvas-model";
 import {
@@ -813,6 +814,18 @@ function EdgeDetails({
   if (data.kind === "grant") {
     const pluginId = data.systemRef ?? "";
     const enabled = data.enabled !== false;
+    // #2423, ADR-0366 — stored on the instance default, not in effect.
+    const inactive = enabled && data.inactive === true;
+    const statusKey = inactive
+      ? "inspector.grant_inactive"
+      : enabled
+        ? "inspector.enabled"
+        : "inspector.grant_off";
+    const hintKey = inactive
+      ? "inspector.grant_inactive_hint"
+      : enabled
+        ? "inspector.grant_hint"
+        : "inspector.grant_off_hint";
     return (
       <Pane pad={16} gap={12} title={t("inspector.grant_title")}>
         <Rows>
@@ -821,19 +834,17 @@ function EdgeDetails({
             <Mono size={13}>{pluginId}</Mono>
           </KeyValueRow>
           <KeyValueRow label={t("inspector.status")}>
-            <Status tone={enabled ? "ok" : "rest"}>
-              {t(enabled ? "inspector.enabled" : "inspector.grant_off")}
+            <Status tone={enabled && !inactive ? "ok" : "rest"}>
+              {t(statusKey)}
             </Status>
           </KeyValueRow>
-          {enabled && (
+          {enabled && !inactive && (
             <KeyValueRow label={t("inspector.access")}>
               {accessText(t, data.read, data.write)}
             </KeyValueRow>
           )}
         </Rows>
-        <Hint>
-          {t(enabled ? "inspector.grant_hint" : "inspector.grant_off_hint")}
-        </Hint>
+        <Hint>{t(hintKey)}</Hint>
         <Row>
           <Button
             size={32}
@@ -982,7 +993,9 @@ export function CanvasInspector({
   const holders = lookup.agents
     .filter((agent) =>
       type === "plugin"
-        ? agent.plugins.some((p) => p.id === ref && p.enabled)
+        ? // ADR-0366 — the instance default does not use its stored rows.
+          !isBaseOnly(agent) &&
+          agent.plugins.some((p) => p.id === ref && p.enabled)
         : (agent.reach?.systems ?? []).some(
             (s) => s.type === "mcp_server" && s.ref === ref,
           ),

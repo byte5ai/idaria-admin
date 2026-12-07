@@ -3,7 +3,10 @@
     "some": "Reach: {count} of {total} connected systems ({reads} read, {writes} write)",
     "none": "Reach: no connected system",
     "unavailable": "Reach cannot be determined right now",
-    "broad": "{summary} · every connected system"
+    "broad": "{summary} · every connected system",
+    "base_only": "Reach: base modules only (instance-wide default)",
+    "inactive": "{count, plural, one {One assigned grant has no effect here} other {# assigned grants have no effect here}}: {grants}",
+    "with_capabilities": "{summary} · capabilities: {capabilities}"
   },
   "confirm": {
     "grant_title": "Give {agent} access to every connected system?",
@@ -28,7 +31,8 @@
     "team_exposed": "{member}: {what}",
     "team_hint": "If this should not hold for everyone, first narrow who may use {leads}. The change is recorded in the audit log.",
     "team_yes": "Make reachable by everyone",
-    "team_acknowledge": "I understand that every person then reaches these systems through {leads}."
+    "team_acknowledge": "I understand that every person then reaches these systems through {leads}.",
+    "capabilities": "Plus kernel capabilities: {capabilities}"
   },
   "declined_rest": "Access to every connected system was not confirmed, so the remaining tools were not granted."
 }

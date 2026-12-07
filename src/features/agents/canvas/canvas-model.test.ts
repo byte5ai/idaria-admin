@@ -237,6 +237,64 @@ describe("buildCanvasGraph", () => {
     ]);
   });
 
+  it("#2423 marks the instance default's grants as not in effect and does not count it as a holder", () => {
+    const reach = {
+      systems: [],
+      connected_systems: 1,
+      covers_every_system: false,
+      broad: false,
+      instance_default: true,
+      inactive_grants: [
+        {
+          key: "plugin:@idaria/odoo",
+          type: "plugin" as const,
+          ref: "@idaria/odoo",
+          name: "Odoo",
+        },
+      ],
+    };
+    const graph = buildCanvasGraph(
+      sources({
+        agents: [
+          agent("fallback", {
+            plugins: [{ id: "@idaria/odoo", config: {}, enabled: true }],
+            reach,
+          }),
+          agent("mira", {
+            plugins: [{ id: "@idaria/odoo", config: {}, enabled: true }],
+          }),
+        ],
+        catalog: [plugin("@idaria/odoo", { name: "Odoo" })],
+      }),
+    );
+    const grants = graph.edges.filter((edge) => edge.data.kind === "grant");
+    expect(
+      grants.map((edge) => [edge.data.agentSlug, edge.data.inactive ?? false]),
+    ).toEqual([
+      ["fallback", true],
+      ["mira", false],
+    ]);
+    const odoo = graph.nodes.find(
+      (node) => node.id === pluginNodeId("@idaria/odoo"),
+    );
+    expect(odoo?.type === "system" && odoo.data.agents).toBe(1);
+  });
+
+  it("#2423 an older middleware without instance_default reads as before", () => {
+    const graph = buildCanvasGraph(
+      sources({
+        agents: [
+          agent("fallback", {
+            plugins: [{ id: "@idaria/odoo", config: {}, enabled: true }],
+          }),
+        ],
+        catalog: [plugin("@idaria/odoo", { name: "Odoo" })],
+      }),
+    );
+    const grant = graph.edges.find((edge) => edge.data.kind === "grant");
+    expect(grant?.data.inactive).toBeUndefined();
+  });
+
   it("falls back to the manifest kind on a middleware without the capability flag", () => {
     const graph = buildCanvasGraph(
       sources({

@@ -14,7 +14,7 @@ import {
   type BroadReachCheck,
   type BroadReachRefusal,
   broadReachRefusalOf,
-  grantLabel,
+  exposureLabels,
   isTeamReach,
 } from "./broad-reach-refusal";
 
@@ -217,12 +217,7 @@ export function useBroadReachConfirm(
                     <li key={entry.member} className="text-13 text-text">
                       {t("confirm.team_exposed", {
                         member: nameOf(entry.member),
-                        what: (entry.systems.length > 0
-                          ? entry.systems
-                          : entry.grants.map((grant) =>
-                              grantLabel(grant, labels.plugins),
-                            )
-                        ).join(", "),
+                        what: exposureLabels(entry, labels.plugins).join(", "),
                       })}
                     </li>
                   ))}
@@ -232,6 +227,13 @@ export function useBroadReachConfirm(
               {!team && check.systems.length > 0 && (
                 <Hint>
                   {t("confirm.systems", { systems: check.systems.join(", ") })}
+                </Hint>
+              )}
+              {!team && check.capabilities.length > 0 && (
+                <Hint>
+                  {t("confirm.capabilities", {
+                    capabilities: check.capabilities.join(", "),
+                  })}
                 </Hint>
               )}
             </Stack>

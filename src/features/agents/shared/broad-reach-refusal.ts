@@ -36,6 +36,8 @@ export interface BroadReachCheck {
   change: BroadReachChange;
   connectedSystems: number;
   systems: string[];
+  /** #2423 — names of the kernel capabilities the reach holds; empty on an older middleware. */
+  capabilities: string[];
   /** Team cases: the leads everyone may use, or will by this write. */
   leads: string[];
   /** Team cases: per member what everyone would reach. */
@@ -100,6 +102,7 @@ function checkOf(body: Record<string, unknown>): BroadReachCheck {
         ? reach["connected_systems"]
         : 0,
     systems: names(reach["systems"]),
+    capabilities: names(reach["kernel_capabilities"]),
     leads: [...lead, ...strings(body["leads"])],
     exposed: list(body["exposed"])
       .filter(isRecord)
@@ -137,6 +140,33 @@ function parseBody(raw: string): Record<string, unknown> {
 }
 
 const PLUGIN_GRANT = "plugin:";
+const KERNEL_GRANT = "kernel:";
+
+/** #2423 — a kernel capability grant (`plugin:kernel:<capability>` or `kernel:<capability>`). */
+export function isKernelGrant(grant: string): boolean {
+  const id = grant.startsWith(PLUGIN_GRANT)
+    ? grant.slice(PLUGIN_GRANT.length)
+    : grant;
+  return id.startsWith(KERNEL_GRANT);
+}
+
+/**
+ * #2423 — what everyone would reach through one exposed member: the systems,
+ * and the kernel capabilities next to them (they open no system); only the
+ * grants when neither is named.
+ */
+export function exposureLabels(
+  entry: TeamExposure,
+  pluginNames: ReadonlyMap<string, string>,
+): string[] {
+  const capabilities = entry.grants
+    .filter(isKernelGrant)
+    .map((grant) => grantLabel(grant, pluginNames));
+  const named = [...entry.systems, ...capabilities];
+  return named.length > 0
+    ? named
+    : entry.grants.map((grant) => grantLabel(grant, pluginNames));
+}
 
 /**
  * A grant as the kernel names it (`plugin:<id>`, `mcp:<server>/<tool>`) in

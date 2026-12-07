@@ -8,6 +8,7 @@ import type { OperatorAgentDto } from "@/lib/core/agents";
 
 import { AvailabilityTab } from "../detail/availability-tab";
 import { ConsultationPane } from "../detail/consultation-pane";
+import { AgentReachSummary } from "../shared/agent-reach";
 import { CanvasPermissionTemplatePane } from "./canvas-permission-template-pane";
 
 export type PermissionsTab = "availability" | "consultation" | "systems";
@@ -48,6 +49,9 @@ export function CanvasPermissionsModal({
   // A template rewrites what the panes below read: they load afresh.
   const [generation, setGeneration] = useState(0);
   const systems = agent.reach?.systems ?? [];
+  // #2423 — kernel capabilities next to the systems; absent on an older middleware.
+  const capabilities = agent.reach?.kernel_capabilities ?? [];
+  const baseOnly = agent.reach?.instance_default === true;
 
   return (
     <Modal
@@ -97,7 +101,10 @@ export function CanvasPermissionsModal({
         )}
         {tab === "systems" && (
           <Stack gap={8}>
-            {systems.length === 0 ? (
+            {baseOnly ? (
+              // ADR-0366 — base modules only; what it has stored is named as not in effect.
+              <AgentReachSummary reach={agent.reach} />
+            ) : systems.length === 0 && capabilities.length === 0 ? (
               <Hint>{t("permissions.systems_none")}</Hint>
             ) : (
               <ul className="flex flex-col">
@@ -118,6 +125,20 @@ export function CanvasPermissionsModal({
                     </span>
                     <span className="font-mono text-11 text-meta">
                       {system.ref}
+                    </span>
+                  </li>
+                ))}
+                {capabilities.map((capability) => (
+                  <li
+                    key={capability.id}
+                    className="flex h-36 items-center gap-12 border-b border-line text-13"
+                  >
+                    <span className="flex-1 text-text">{capability.name}</span>
+                    <span className="text-12 text-meta">
+                      {t("permissions.kernel_capability")}
+                    </span>
+                    <span className="font-mono text-11 text-meta">
+                      {capability.id}
                     </span>
                   </li>
                 ))}

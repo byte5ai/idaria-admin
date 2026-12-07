@@ -4,7 +4,9 @@ import { ApiError } from "@/lib/core/api";
 
 import {
   broadReachRefusalOf,
+  exposureLabels,
   grantLabel,
+  isKernelGrant,
   isTeamReach,
 } from "./broad-reach-refusal";
 
@@ -45,6 +47,7 @@ describe("broadReachRefusalOf", () => {
       change: "grant",
       connectedSystems: 2,
       systems: ["Odoo", "Jira"],
+      capabilities: [],
       leads: [],
       exposed: [],
       checks: [
@@ -53,6 +56,7 @@ describe("broadReachRefusalOf", () => {
           change: "grant",
           connectedSystems: 2,
           systems: ["Odoo", "Jira"],
+          capabilities: [],
           leads: [],
           exposed: [],
         },
@@ -183,5 +187,46 @@ describe("the token of a refusal", () => {
   it("is absent on a kernel that sends none", () => {
     const read = broadReachRefusalOf(refusal({ change: "grant", slug: "m" }));
     expect(read?.confirmToken).toBeUndefined();
+  });
+});
+
+describe("#2423 kernel capabilities in a refusal", () => {
+  it("reads the kernel capabilities of the reach; none on an older middleware", () => {
+    const withCaps = broadReachRefusalOf(
+      refusal({
+        slug: "mira",
+        reach: {
+          connected_systems: 2,
+          systems: [{ name: "Odoo" }],
+          kernel_capabilities: [{ id: "kernel:sandbox", name: "Code sandbox" }],
+        },
+      }),
+    );
+    expect(withCaps?.capabilities).toEqual(["Code sandbox"]);
+    expect(
+      broadReachRefusalOf(refusal({ slug: "mira", reach: {} }))?.capabilities,
+    ).toEqual([]);
+  });
+
+  it("names a member's kernel grants next to its systems", () => {
+    const names = new Map([["kernel:sandbox", "Code sandbox"]]);
+    expect(isKernelGrant("plugin:kernel:sandbox")).toBe(true);
+    expect(isKernelGrant("plugin:@idaria/odoo")).toBe(false);
+    expect(
+      exposureLabels(
+        {
+          member: "hr",
+          grants: ["plugin:@idaria/odoo", "plugin:kernel:sandbox"],
+          systems: ["Odoo"],
+        },
+        names,
+      ),
+    ).toEqual(["Odoo", "Code sandbox"]);
+    expect(
+      exposureLabels(
+        { member: "hr", grants: ["mcp:s1/search"], systems: [] },
+        names,
+      ),
+    ).toEqual(["mcp:s1/search"]);
   });
 });

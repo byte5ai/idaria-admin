@@ -51,7 +51,8 @@
     "own_identity": "own identity",
     "off": "off",
     "consultation": "Consultation",
-    "consultation_web_only": "Consultation · web chat only"
+    "consultation_web_only": "Consultation · web chat only",
+    "inactive": "no effect"
   },
   "legend": {
     "title": "Connecting",
@@ -125,7 +126,9 @@
     "add_grant": "Grant a system",
     "add_consultation": "Allow a consultation",
     "add_holder": "Grant to an agent",
-    "connect_system": "Connect system"
+    "connect_system": "Connect system",
+    "grant_inactive": "no effect",
+    "grant_inactive_hint": "This agent is the instance-wide default and uses the base modules only. The grant is stored but has no effect; give the plugin to another agent and remove it here."
   },
   "button": {
     "reload": "Reload",
@@ -166,7 +169,8 @@
     "multi_orchestrator_unavailable": "The agent runtime is not available.",
     "default_agent_base_only": "This agent is the instance-wide default and uses the base modules only. Give the plugin to another agent.",
     "unknown": "The change failed: {detail}",
-    "agent_not_available_in_channel": "This agent is not available in this channel. Its availability is set on its page."
+    "agent_not_available_in_channel": "This agent is not available in this channel. Its availability is set on its page.",
+    "invalid_confirm_token": "The confirmation was invalid. Nothing was written; try again."
   },
   "add": {
     "channels": "Binding",

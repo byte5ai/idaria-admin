@@ -24,7 +24,8 @@
     "plugin_not_assigned": "This plugin is not assigned to the agent anymore, reload the page.",
     "default_agent_base_only": "This agent is the instance-wide default and uses the base modules only. Give plugins and capabilities to another agent.",
     "model_policy_unavailable": "The model catalogue is not available right now, the policy cannot be validated. Try again in a moment.",
-    "unknown": "Request failed: {detail}"
+    "unknown": "Request failed: {detail}",
+    "invalid_confirm_token": "The confirmation was invalid. Nothing was written; try again."
   },
   "plugin_config": {
     "title": "Configuration, {plugin}",
@@ -120,7 +121,8 @@
       "multi_orchestrator_unavailable": "The agent runtime is not available.",
       "not_found": "This agent does not exist anymore, reload the page.",
       "plugin_not_assigned": "This plugin is not assigned to the agent anymore, reload the page.",
-      "unknown": "Loading grants failed: {detail}"
+      "unknown": "Loading grants failed: {detail}",
+      "invalid_confirm_token": "The confirmation was invalid. Nothing was written; try again."
     }
   },
   "model_policy": {
@@ -1036,7 +1038,8 @@
     "plugin": "Plugin",
     "active": "Active",
     "drop_attach": "Drop here to assign",
-    "drop_detach": "Drop here to remove"
+    "drop_detach": "Drop here to remove",
+    "inactive_on_default": "no effect here"
   },
   "character": {
     "title": "Personality",

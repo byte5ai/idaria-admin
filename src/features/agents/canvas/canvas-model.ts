@@ -142,6 +142,11 @@ export type CanvasEdgeData = {
   systemRef?: string;
   /** grant: `false` = the row exists, switched off. */
   enabled?: boolean;
+  /**
+   * grant: #2423, ADR-0366 — the row is stored on the instance default, which
+   * holds the base modules only: it is not in effect.
+   */
+  inactive?: boolean;
   /** mcp: plugin ids through which the agent reaches the server. */
   via?: string[];
   read?: boolean;
@@ -322,7 +327,9 @@ function systemNodes(sources: CanvasSources): CanvasNodeSpec[] {
   const holders = (ref: string, type: SystemData["type"]) =>
     agents.filter((agent) =>
       type === "plugin"
-        ? agent.plugins.some((p) => p.id === ref && p.enabled)
+        ? // ADR-0366 — the instance default does not use its stored rows.
+          !isBaseOnly(agent) &&
+          agent.plugins.some((p) => p.id === ref && p.enabled)
         : (agent.reach?.systems ?? []).some(
             (s) => s.type === "mcp_server" && s.ref === ref,
           ),
@@ -457,6 +464,14 @@ function channelEdges(
   });
 }
 
+/**
+ * #2423 — the agent is the instance default and holds the base modules only
+ * (ADR-0366). Known from the reach; an older middleware does not say so.
+ */
+export function isBaseOnly(agent: CanvasSources["agents"][number]): boolean {
+  return agent.reach?.instance_default === true;
+}
+
 function systemEdges(
   sources: CanvasSources,
   systems: readonly CanvasNodeSpec[],
@@ -480,6 +495,7 @@ function systemEdges(
             agentSlug: agent.slug,
             systemRef: row.id,
             enabled: row.enabled,
+            ...(isBaseOnly(agent) && row.enabled ? { inactive: true } : {}),
             read: reach?.read,
             write: reach?.write,
           },

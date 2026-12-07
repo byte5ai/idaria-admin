@@ -3,7 +3,10 @@
     "some": "Reichweite: {count} von {total} angebundenen Systemen ({reads} lesend, {writes} schreibend)",
     "none": "Reichweite: kein angebundenes System",
     "unavailable": "Reichweite gerade nicht ermittelbar",
-    "broad": "{summary} · alle angebundenen Systeme"
+    "broad": "{summary} · alle angebundenen Systeme",
+    "base_only": "Reichweite: nur Basis-Module (Standard für die ganze Instanz)",
+    "inactive": "{count, plural, one {Eine zugewiesene Freigabe wirkt hier nicht} other {# zugewiesene Freigaben wirken hier nicht}}: {grants}",
+    "with_capabilities": "{summary} · Fähigkeiten: {capabilities}"
   },
   "confirm": {
     "grant_title": "{agent} Zugriff auf alle angebundenen Systeme geben?",
@@ -28,7 +31,8 @@
     "team_exposed": "{member}: {what}",
     "team_hint": "Soll das nicht für alle gelten, grenz zuerst ein, wer {leads} nutzen darf. Die Änderung wird im Audit-Log festgehalten.",
     "team_yes": "Für alle erreichbar machen",
-    "team_acknowledge": "Mir ist klar, dass dann jede Person über {leads} diese Systeme erreicht."
+    "team_acknowledge": "Mir ist klar, dass dann jede Person über {leads} diese Systeme erreicht.",
+    "capabilities": "Dazu Fähigkeiten des Kernels: {capabilities}"
   },
   "declined_rest": "Der Zugriff auf alle angebundenen Systeme wurde nicht bestätigt, deshalb wurden die übrigen Tools nicht freigegeben."
 }

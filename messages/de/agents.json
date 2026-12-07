@@ -24,7 +24,8 @@
     "plugin_not_assigned": "Dieses Plugin ist dem Agenten nicht mehr zugewiesen, lad die Seite neu.",
     "default_agent_base_only": "Dieser Agent ist der Standard für die ganze Instanz und nutzt nur die Basis-Module. Gib Plugins und Fähigkeiten einem anderen Agenten.",
     "model_policy_unavailable": "Der Modell-Katalog ist gerade nicht verfügbar, die Policy kann nicht geprüft werden. Versuch es gleich noch einmal.",
-    "unknown": "Request fehlgeschlagen: {detail}"
+    "unknown": "Request fehlgeschlagen: {detail}",
+    "invalid_confirm_token": "Die Bestätigung war ungültig. Es wurde nichts geschrieben; versuch es noch einmal."
   },
   "plugin_config": {
     "title": "Konfiguration, {plugin}",
@@ -120,7 +121,8 @@
       "multi_orchestrator_unavailable": "Die Agentenlaufzeit ist nicht verfügbar.",
       "not_found": "Diesen Agenten gibt es nicht mehr, lade die Seite neu.",
       "plugin_not_assigned": "Dieses Plugin ist dem Agenten nicht mehr zugewiesen, lade die Seite neu.",
-      "unknown": "Laden der Grants fehlgeschlagen: {detail}"
+      "unknown": "Laden der Grants fehlgeschlagen: {detail}",
+      "invalid_confirm_token": "Die Bestätigung war ungültig. Es wurde nichts geschrieben; versuch es noch einmal."
     }
   },
   "model_policy": {
@@ -1036,7 +1038,8 @@
     "plugin": "Plugin",
     "active": "Aktiv",
     "drop_attach": "Hier ablegen zum Zuordnen",
-    "drop_detach": "Hier ablegen zum Lösen"
+    "drop_detach": "Hier ablegen zum Lösen",
+    "inactive_on_default": "wirkt hier nicht"
   },
   "character": {
     "title": "Persönlichkeit",

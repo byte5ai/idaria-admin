@@ -51,7 +51,8 @@
     "own_identity": "eigene Identität",
     "off": "aus",
     "consultation": "Rückfrage",
-    "consultation_web_only": "Rückfrage · nur Web-Chat"
+    "consultation_web_only": "Rückfrage · nur Web-Chat",
+    "inactive": "wirkt nicht"
   },
   "legend": {
     "title": "Verbinden",
@@ -125,7 +126,9 @@
     "add_grant": "System freigeben",
     "add_consultation": "Rückfrage erlauben",
     "add_holder": "Einem Agenten freigeben",
-    "connect_system": "System verbinden"
+    "connect_system": "System verbinden",
+    "grant_inactive": "wirkt nicht",
+    "grant_inactive_hint": "Dieser Agent ist der Standard für die ganze Instanz und nutzt nur die Basis-Module. Die Freigabe ist gespeichert, wirkt aber nicht; gib das Plugin einem anderen Agenten und nimm es hier weg."
   },
   "button": {
     "reload": "Neu laden",
@@ -166,7 +169,8 @@
     "multi_orchestrator_unavailable": "Die Agentenlaufzeit ist nicht verfügbar.",
     "default_agent_base_only": "Dieser Agent ist der Standard für die ganze Instanz und nutzt nur die Basis-Module. Gib das Plugin einem anderen Agenten.",
     "unknown": "Die Änderung ist fehlgeschlagen: {detail}",
-    "agent_not_available_in_channel": "Dieser Agent ist in diesem Kanal nicht verfügbar. Seine Verfügbarkeit stellst du auf seiner Seite ein."
+    "agent_not_available_in_channel": "Dieser Agent ist in diesem Kanal nicht verfügbar. Seine Verfügbarkeit stellst du auf seiner Seite ein.",
+    "invalid_confirm_token": "Die Bestätigung war ungültig. Es wurde nichts geschrieben; versuch es noch einmal."
   },
   "add": {
     "channels": "Zuordnung",

@@ -74,7 +74,8 @@ function isDashed(data: CanvasEdgeData): boolean {
     data.kind === "routing" ||
     data.kind === "mcp" ||
     data.kind === "external" ||
-    (data.kind === "grant" && data.enabled === false)
+    (data.kind === "grant" &&
+      (data.enabled === false || data.inactive === true))
   );
 }
 
@@ -185,15 +186,17 @@ function LinkEdge({
           .join(" · ")
       : data.kind === "grant" && data.enabled === false
         ? t("edge.off")
-        : data.kind === "consultation"
-          ? // ADR 0379 — without a bot of its own the asked agent answers
-            // in the web chat only.
-            data.ownChannels?.length === 0
-            ? t("edge.consultation_web_only")
-            : t("edge.consultation")
-          : data.kind === "access"
-            ? to("edge.may_use")
-            : null;
+        : data.kind === "grant" && data.inactive === true
+          ? t("edge.inactive")
+          : data.kind === "consultation"
+            ? // ADR 0379 — without a bot of its own the asked agent answers
+              // in the web chat only.
+              data.ownChannels?.length === 0
+              ? t("edge.consultation_web_only")
+              : t("edge.consultation")
+            : data.kind === "access"
+              ? to("edge.may_use")
+              : null;
   const color = selected
     ? "var(--ink)"
     : data
