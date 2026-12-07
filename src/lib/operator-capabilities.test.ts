@@ -4,7 +4,6 @@ import {
   connectTeamsLinks,
   hasCapability,
   parseCapabilities,
-  pluginCatalogueHref,
   teamsSignInHref,
 } from "./operator-capabilities";
 
@@ -86,11 +85,5 @@ describe("connectTeamsLinks (ADR 0412)", () => {
     expect(connectTeamsLinks({ ...ALL_FALSE, teamsChannel: true })).toEqual([
       "connector",
     ]);
-  });
-
-  it("links to the catalogue entry of a plugin id", () => {
-    expect(pluginCatalogueHref("@idaria/channel-teams")).toBe(
-      "/capabilities/plugins/%40idaria%2Fchannel-teams",
-    );
   });
 });

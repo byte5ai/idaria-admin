@@ -563,7 +563,7 @@
   },
   "connect_teams": {
     "title": "Connect Microsoft Teams",
-    "body": "Microsoft Teams is not set up on this instance. It takes two plugins: the Teams channel and the Microsoft 365 connector. Both are installed and set up in the plugin catalogue.",
+    "body": "Microsoft Teams is not set up on this instance. It takes two plugins, installed and active: the Teams channel and the Microsoft 365 connector. You install and set up both in the plugin catalogue.",
     "link_channel": "Teams channel in the catalogue",
     "link_connector": "Microsoft 365 connector in the catalogue"
   },

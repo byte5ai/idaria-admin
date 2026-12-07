@@ -119,17 +119,14 @@ export type TeamsPlugin = keyof typeof TEAMS_PLUGINS;
  * no card shows. It shows exactly where ADR 0398 hides the Teams surfaces:
  * when the summary says `teamsProvisioner` is `false`. A summary that is not
  * known shows the surfaces (fail open), so no card. The channel plugin is
- * linked only while no plugin serves the Teams channel; the connector always,
- * since it is the one whose capability is missing.
+ * linked only while no plugin serves the Teams channel (`teamsChannel` says
+ * exactly that). The connector is linked always: `teamsProvisioner` is also
+ * false when it is installed but inactive or the kernel lacks its database,
+ * which the flags cannot tell apart, and its catalogue entry shows which.
  */
 export function connectTeamsLinks(
   capabilities: OperatorCapabilities | null,
 ): TeamsPlugin[] | null {
   if (capabilities === null || capabilities.teamsProvisioner) return null;
   return capabilities.teamsChannel ? ["connector"] : ["channel", "connector"];
-}
-
-/** Where a plugin's catalogue entry lives in this UI. */
-export function pluginCatalogueHref(pluginId: string): string {
-  return `/capabilities/plugins/${encodeURIComponent(pluginId)}`;
 }

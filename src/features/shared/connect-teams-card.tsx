@@ -3,11 +3,8 @@
 import { useTranslations } from "next-intl";
 
 import { Pane, Row, Stack, TextLink } from "@/components/ui";
-import {
-  connectTeamsLinks,
-  pluginCatalogueHref,
-  TEAMS_PLUGINS,
-} from "@/lib/operator-capabilities";
+import { pluginHref } from "@/features/plugins/plugins-api";
+import { connectTeamsLinks, TEAMS_PLUGINS } from "@/lib/operator-capabilities";
 import { useCapabilities } from "@/lib/operator-capabilities-context";
 
 /**
@@ -29,7 +26,7 @@ export function ConnectTeamsCard() {
           {links.map((plugin) => (
             <TextLink
               key={plugin}
-              href={pluginCatalogueHref(TEAMS_PLUGINS[plugin])}
+              href={pluginHref(TEAMS_PLUGINS[plugin])}
               icon="arrow-right"
             >
               {t(`connect_teams.link_${plugin}`)}
