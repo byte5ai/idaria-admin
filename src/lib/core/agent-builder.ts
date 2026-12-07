@@ -288,12 +288,22 @@ export interface McpServerNode {
   kgIngest?: boolean;
   /** Epic #459 — declared config fields (from placeholders or a registry). */
   configSchema?: McpConfigField[];
+  /** Core #2529 / ADR 0402 — stored stdio config keys the kernel refuses as
+   *  environment variables; a server with such a key and a value does not
+   *  start. Empty for http/sse; absent on older middleware. */
+  refusedEnvKeys?: McpRefusedEnvKey[];
   /** Issue #862 — per-SERVER identity delegation mode (W0-1): every
    *  assignment of this server acts under the same identity resolution, so
    *  an assignment UI shows this value read-only and changes it via
    *  {@link setMcpServerDelegation} (global effect for every agent holding a
    *  grant on the server); absent on older middleware. */
   delegation?: McpDelegation;
+}
+
+/** Core #2529 — a stored stdio config key the kernel refuses, and why. */
+export interface McpRefusedEnvKey {
+  key: string;
+  reason: "reserved" | "invalid";
 }
 
 /** Epic #459 — a declared MCP server config field. */

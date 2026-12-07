@@ -1,6 +1,7 @@
 import type {
   McpConfigField,
   McpServerConfigState,
+  McpServerNode,
 } from "@/lib/core/agent-builder";
 import { ApiError } from "@/lib/core/api";
 
@@ -54,6 +55,31 @@ export function configErrorWhat(
   }
   const key = refusedConfigKey(error.body) ?? "";
   return { what: t(`config.error.${error.code}`, { key }) };
+}
+
+/**
+ * Core #2529 — the stored keys the kernel refuses as environment variables;
+ * empty for older middleware, which does not report them.
+ */
+export function refusedEnvKeys(
+  server: Pick<McpServerNode, "refusedEnvKeys">,
+): string[] {
+  return (server.refusedEnvKeys ?? []).map((entry) => entry.key);
+}
+
+/**
+ * Core #2532 — `what` and `todo` for a refused catalog import or a Discover
+ * the kernel refused because the registry declares a refused variable; empty
+ * for any other error. `context` picks the next step the operator can take.
+ */
+export function refusedSchemaText(
+  error: unknown,
+  context: "import" | "discover",
+  t: (key: string, values?: { key: string }) => string,
+): { what?: string; todo?: string } {
+  const what = configErrorWhat(error, t);
+  if (!what.what) return {};
+  return { ...what, todo: t(`config.refused_${context}_next`) };
 }
 
 /** `{name}` placeholders of a command line, as the kernel reads them. */

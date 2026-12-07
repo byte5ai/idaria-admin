@@ -11,6 +11,8 @@ import {
   envRowsToSave,
   newEnvField,
   refusedConfigKey,
+  refusedEnvKeys,
+  refusedSchemaText,
   savedState,
 } from "./server-config-lib";
 
@@ -187,5 +189,49 @@ describe("review follow-ups", () => {
     });
     expect(configErrorWhat(new ApiError(500, "x", "{}"), t)).toEqual({});
     expect(configErrorWhat(new Error("x"), t)).toEqual({});
+  });
+});
+
+describe("refused environment keys (core #2529, #2532)", () => {
+  it("lists the keys the kernel refuses, nothing on older middleware", () => {
+    expect(
+      refusedEnvKeys({
+        refusedEnvKeys: [
+          { key: "NODE_OPTIONS", reason: "reserved" },
+          { key: "A=B", reason: "invalid" },
+        ],
+      }),
+    ).toEqual(["NODE_OPTIONS", "A=B"]);
+    expect(refusedEnvKeys({})).toEqual([]);
+  });
+
+  it("says what happened and what to do next, per context", () => {
+    const t = (key: string, values?: { key: string }) =>
+      values ? `${key}:${values.key}` : key;
+    const refusal = new ApiError(
+      422,
+      "refused",
+      JSON.stringify({
+        error: "invalid_mcp_config_schema",
+        code: "config_key_reserved",
+        key: "LD_PRELOAD",
+      }),
+    );
+    expect(refusedSchemaText(refusal, "import", t)).toEqual({
+      what: "config.error.config_key_reserved:LD_PRELOAD",
+      todo: "config.refused_import_next",
+    });
+    expect(refusedSchemaText(refusal, "discover", t).todo).toBe(
+      "config.refused_discover_next",
+    );
+    const envFailure = new ApiError(
+      502,
+      "x",
+      JSON.stringify({
+        error: "mcp_discover_failed",
+        code: "config_env_unavailable",
+      }),
+    );
+    expect(refusedSchemaText(envFailure, "discover", t)).toEqual({});
   });
 });

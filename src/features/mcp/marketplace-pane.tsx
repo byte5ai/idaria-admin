@@ -33,6 +33,7 @@ import { supportDetail } from "@/lib/core/scan-failure";
 import { useResource } from "@/lib/use-resource";
 
 import { McpError } from "./mcp-error";
+import { refusedSchemaText } from "./server-config-lib";
 import { safeHttpUrl } from "./mcp-lib";
 
 const SEARCH_DELAY_MS = 400;
@@ -280,7 +281,12 @@ export function MarketplacePane({
           {t("marketplace.imported_text")}
         </InlineNotice>
       )}
-      {Boolean(connectError) && <McpError error={connectError} />}
+      {Boolean(connectError) && (
+        <McpError
+          error={connectError}
+          {...refusedSchemaText(connectError, "import", t)}
+        />
+      )}
 
       {registries.data && list.length === 0 && (
         <EmptyState

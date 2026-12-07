@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import {
   Code,
@@ -26,6 +26,7 @@ import { useResource } from "@/lib/use-resource";
 import { type DiscoverNotice, flowSteps, safeHttpUrl } from "./mcp-lib";
 import { ServerAuth, ServerDelegation } from "./server-auth";
 import { ServerConfig } from "./server-config";
+import { refusedEnvKeys } from "./server-config-lib";
 import { ServerHeaders } from "./server-headers";
 import { ServerTools } from "./server-tools";
 
@@ -81,6 +82,8 @@ export function ServerDetail({
   const unauthorized = Boolean(status?.protected && !status.connected);
   const delegation = status?.delegation ?? server.delegation;
   const tools = server.discoveredTools.length;
+  const refused = refusedEnvKeys(server);
+  const configRef = useRef<HTMLDivElement>(null);
 
   const noticeHost =
     notice?.kind === "auth" ? notice.host || status?.issuerHost : undefined;
@@ -106,7 +109,13 @@ export function ServerDetail({
       </Pane>
       <Pane
         title={server.name}
-        tone={unauthorized || notice ? "warn" : undefined}
+        tone={
+          refused.length > 0
+            ? "down"
+            : unauthorized || notice
+              ? "warn"
+              : undefined
+        }
         description={
           notice?.kind !== "auth"
             ? undefined
@@ -137,6 +146,27 @@ export function ServerDetail({
             </Fact>
           </FactGrid>
 
+          {refused.length > 0 && (
+            <InlineNotice
+              tone="down"
+              title={t("server.env_refused_title")}
+              actions={
+                <TextLink
+                  icon="arrow-right"
+                  onClick={() =>
+                    configRef.current?.scrollIntoView({ block: "start" })
+                  }
+                >
+                  {t("server.env_refused_action")}
+                </TextLink>
+              }
+            >
+              {t("server.env_refused_text", {
+                count: refused.length,
+                keys: refused.join(", "),
+              })}
+            </InlineNotice>
+          )}
           {notice?.kind === "placeholder" && (
             <InlineNotice tone="down" title={t("server.placeholder_title")}>
               {t("server.placeholder_text", {
@@ -208,17 +238,19 @@ export function ServerDetail({
         }}
       />
 
-      <ServerConfig
-        key={configKey}
-        serverId={server.id}
-        transport={server.transport}
-        endpoint={server.endpoint}
-        missing={notice?.kind === "config" ? notice.missing : []}
-        onSaved={async () => {
-          onClearNotice();
-          await onChanged();
-        }}
-      />
+      <div ref={configRef} className="scroll-mt-24">
+        <ServerConfig
+          key={configKey}
+          serverId={server.id}
+          transport={server.transport}
+          endpoint={server.endpoint}
+          missing={notice?.kind === "config" ? notice.missing : []}
+          onSaved={async () => {
+            onClearNotice();
+            await onChanged();
+          }}
+        />
+      </div>
 
       <ServerTools
         server={server}
