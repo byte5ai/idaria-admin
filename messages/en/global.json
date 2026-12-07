@@ -34,9 +34,21 @@
   },
   "error_help": {
     "admin_users": {
+      "password_common": {
+        "what": "The password is a commonly used password or a repeating pattern.",
+        "next": "Choose another password. Nothing was changed."
+      },
+      "password_contains_identifier": {
+        "what": "Without the email address, the name and the product or host name, the password is shorter than the password policy requires.",
+        "next": "Lengthen the password with characters of your own. Nothing was changed."
+      },
       "password_too_long": {
         "what": "The password is longer than 1024 characters, the most sign-in accepts.",
         "next": "Choose a shorter password. Nothing was changed."
+      },
+      "password_too_short": {
+        "what": "The password is shorter than this instance's password policy requires.",
+        "next": "Choose a longer password. Nothing was changed."
       }
     },
     "auth": {
@@ -44,9 +56,21 @@
         "what": "You are still signed in. The server could not end your session, so it stays valid on every device that has it.",
         "next": "Try signing out again in a moment. If it keeps failing, ask an administrator to reset your password or disable your account. Both end every session."
       },
+      "setup_password_common": {
+        "what": "The password is a commonly used password or a repeating pattern.",
+        "next": "Choose another password. No account was created."
+      },
+      "setup_password_contains_identifier": {
+        "what": "Without the email address, the name and the product or host name, the password is shorter than the password policy requires.",
+        "next": "Lengthen the password with characters of your own. No account was created."
+      },
       "setup_password_too_long": {
         "what": "The password is longer than 1024 characters, the most sign-in accepts.",
         "next": "Choose a shorter password. No account was created."
+      },
+      "setup_password_too_short": {
+        "what": "The password is shorter than this instance's password policy requires.",
+        "next": "Choose a longer password. No account was created."
       }
     },
     "install": {
@@ -472,6 +496,18 @@
   "notice": {
     "later": "Later"
   },
+  "password_policy": {
+    "hint": {
+      "length": "At least {min} characters, at most {max}.",
+      "strict": "Commonly used passwords and repeating patterns are refused. The email address, the name and the product or host name do not count towards the length."
+    },
+    "reason": {
+      "too_short": "The password is too short. Use at least {min} characters.",
+      "too_long": "The password is too long. Use at most {max} characters.",
+      "common": "This is a commonly used password or a repeating pattern. Choose another one.",
+      "contains_identifier": "The email address, the name and the product or host name do not count towards the minimum, and the rest is shorter than {min} characters. Lengthen the password with characters of your own."
+    }
+  },
   "process": {
     "attempt_failed": "Attempt {attempt} of {max} failed",
     "column_note": "Note",
@@ -504,5 +540,10 @@
     "scan_failed": "Scan failed",
     "stale": "Receipt out of date",
     "too_large_to_scan": "too large to scan"
+  },
+  "not_set_up": {
+    "message": "Not set up on this instance.",
+    "hint": "The plugin it needs is not installed or not active.",
+    "link": "Open the plugin catalogue"
   }
 }

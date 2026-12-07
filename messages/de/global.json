@@ -34,9 +34,21 @@
   },
   "error_help": {
     "admin_users": {
+      "password_common": {
+        "what": "Das Passwort ist ein häufig genutztes Passwort oder ein sich wiederholendes Muster.",
+        "next": "Wähle ein anderes Passwort. Es wurde nichts geändert."
+      },
+      "password_contains_identifier": {
+        "what": "Ohne E-Mail-Adresse, Name, Produkt- und Hostname ist das Passwort kürzer, als die Passwortrichtlinie verlangt.",
+        "next": "Verlängere das Passwort um eigene Zeichen. Es wurde nichts geändert."
+      },
       "password_too_long": {
         "what": "Das Passwort ist länger als 1024 Zeichen, mehr nimmt die Anmeldung nicht an.",
         "next": "Wähle ein kürzeres Passwort. Es wurde nichts geändert."
+      },
+      "password_too_short": {
+        "what": "Das Passwort ist kürzer, als die Passwortrichtlinie dieser Instanz verlangt.",
+        "next": "Wähle ein längeres Passwort. Es wurde nichts geändert."
       }
     },
     "auth": {
@@ -44,9 +56,21 @@
         "what": "Du bist noch angemeldet. Der Server konnte deine Sitzung nicht beenden, sie gilt deshalb auf jedem Gerät weiter, das sie hat.",
         "next": "Versuche gleich noch einmal, dich abzumelden. Klappt es weiterhin nicht, bitte einen Admin, dein Passwort zurückzusetzen oder dein Konto zu deaktivieren. Beides beendet jede Sitzung."
       },
+      "setup_password_common": {
+        "what": "Das Passwort ist ein häufig genutztes Passwort oder ein sich wiederholendes Muster.",
+        "next": "Wähle ein anderes Passwort. Es wurde kein Konto angelegt."
+      },
+      "setup_password_contains_identifier": {
+        "what": "Ohne E-Mail-Adresse, Name, Produkt- und Hostname ist das Passwort kürzer, als die Passwortrichtlinie verlangt.",
+        "next": "Verlängere das Passwort um eigene Zeichen. Es wurde kein Konto angelegt."
+      },
       "setup_password_too_long": {
         "what": "Das Passwort ist länger als 1024 Zeichen, mehr nimmt die Anmeldung nicht an.",
         "next": "Wähle ein kürzeres Passwort. Es wurde kein Konto angelegt."
+      },
+      "setup_password_too_short": {
+        "what": "Das Passwort ist kürzer, als die Passwortrichtlinie dieser Instanz verlangt.",
+        "next": "Wähle ein längeres Passwort. Es wurde kein Konto angelegt."
       }
     },
     "install": {
@@ -472,6 +496,18 @@
   "notice": {
     "later": "Später"
   },
+  "password_policy": {
+    "hint": {
+      "length": "Mindestens {min} Zeichen, höchstens {max}.",
+      "strict": "Häufig genutzte Passwörter und Wiederholungsmuster werden abgelehnt. E-Mail-Adresse, Name, Produkt- und Hostname zählen nicht zur Länge."
+    },
+    "reason": {
+      "too_short": "Das Passwort ist zu kurz. Nimm mindestens {min} Zeichen.",
+      "too_long": "Das Passwort ist zu lang. Nimm höchstens {max} Zeichen.",
+      "common": "Das ist ein häufig genutztes Passwort oder ein sich wiederholendes Muster. Wähle ein anderes.",
+      "contains_identifier": "E-Mail-Adresse, Name, Produkt- und Hostname zählen nicht zur Mindestlänge, der Rest ist kürzer als {min} Zeichen. Verlängere das Passwort um eigene Zeichen."
+    }
+  },
   "process": {
     "attempt_failed": "Versuch {attempt} von {max} fehlgeschlagen",
     "column_note": "Notiz",
@@ -504,5 +540,10 @@
     "scan_failed": "Scan fehlgeschlagen",
     "stale": "Quittung veraltet",
     "too_large_to_scan": "zu groß zum Scannen"
+  },
+  "not_set_up": {
+    "message": "Auf dieser Instanz nicht eingerichtet.",
+    "hint": "Das dafür nötige Plugin ist nicht installiert oder nicht aktiv.",
+    "link": "Zum Plugin-Katalog"
   }
 }

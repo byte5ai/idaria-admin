@@ -11,8 +11,7 @@
     "repeat": "Wiederholen"
   },
   "hint": {
-    "token": "Steht im Middleware-Log beim Start oder in <code>ADMIN_SETUP_TOKEN</code>.",
-    "password": "8 bis 1024 Zeichen"
+    "token": "Steht im Middleware-Log beim Start oder in <code>ADMIN_SETUP_TOKEN</code>."
   },
   "button": {
     "submit": "Admin anlegen und anmelden",
@@ -21,14 +20,12 @@
   "error": {
     "title": "Das Konto wurde nicht angelegt.",
     "mismatch": "Stimmt nicht überein",
-    "password_too_short": "Das Passwort braucht mindestens 8 Zeichen.",
-    "password_too_long": "Höchstens 1024 Zeichen",
     "token_invalid": "Das Setup-Token fehlt oder ist falsch. Kopiere es aus dem Middleware-Log und versuche es erneut.",
     "in_progress": "Eine andere Einrichtung läuft gerade. Warte einen Moment und versuche es erneut.",
     "disabled": "Die Ersteinrichtung ist bei diesem Serverstart nicht verfügbar. Starte die Middleware neu und lade diese Seite dann erneut.",
     "locked": "Die Ersteinrichtung ist schon erledigt, ein anderes Konto wurde angelegt.",
     "busy": "Der Server ist gerade beschäftigt. Versuche es gleich noch einmal.",
-    "rejected": "Der Server hat E-Mail oder Passwort abgelehnt. Prüf die Adresse und nimm mindestens 8 Zeichen.",
+    "rejected": "Der Server hat E-Mail oder Passwort abgelehnt. Prüf die Adresse und das Passwort.",
     "status_unavailable": "Der Stand der Einrichtung konnte nicht geladen werden."
   },
   "footer": {

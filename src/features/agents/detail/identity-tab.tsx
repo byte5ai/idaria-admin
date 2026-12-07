@@ -33,6 +33,7 @@ import {
   parseFacilitatorRefusal,
 } from "@/lib/core/facilitators";
 import type { PersonaAxisKey, PersonaConfig } from "@/lib/core/persona-types";
+import { useHasCapability } from "@/lib/operator-capabilities-context";
 import { useResource } from "@/lib/use-resource";
 
 import { snakeKey, useErrorText } from "../shared/use-error-text";
@@ -164,6 +165,8 @@ function Editor({
   onReload: () => Promise<void>;
 }) {
   const t = useTranslations("agents");
+  // ADR 0398 — name and colour reach a Teams app only with the M365 connector.
+  const teamsIdentity = useHasCapability("teamsProvisioner");
   const errorText = useAgentErrorText();
   const avatarErrorText = useErrorText();
   const issueText = useFacilitatorIssueText();
@@ -401,19 +404,25 @@ function Editor({
               facilitator={facilitator}
             />
           )}
-          <Pane title={t("identity.teams_title")} pad={16} gap={8}>
-            <Stack>
-              <span className="text-13 font-normal text-text">
-                {outcome
-                  ? t(`identity.republish.${outcome.republish}`)
-                  : t("identity.teams_body")}
-              </span>
-              <Hint>{t("identity.teams_hint")}</Hint>
-              <Hint>
-                {t("identity.revision", { revision: dto.identity.revision })}
-              </Hint>
-            </Stack>
-          </Pane>
+          {teamsIdentity ? (
+            <Pane title={t("identity.teams_title")} pad={16} gap={8}>
+              <Stack>
+                <span className="text-13 font-normal text-text">
+                  {outcome
+                    ? t(`identity.republish.${outcome.republish}`)
+                    : t("identity.teams_body")}
+                </span>
+                <Hint>{t("identity.teams_hint")}</Hint>
+                <Hint>
+                  {t("identity.revision", { revision: dto.identity.revision })}
+                </Hint>
+              </Stack>
+            </Pane>
+          ) : (
+            <Hint>
+              {t("identity.revision", { revision: dto.identity.revision })}
+            </Hint>
+          )}
           {dropped.length > 0 && (
             <InlineNotice
               tone="warn"

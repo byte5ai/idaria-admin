@@ -1,5 +1,10 @@
 import type { IconName } from "@/components/ui";
 import type { NavEntryDto } from "@/lib/core/navigation";
+import {
+  type CapabilityKey,
+  hasCapability,
+  type OperatorCapabilities,
+} from "@/lib/operator-capabilities";
 
 export type CountKey = "approvals" | "fields" | "reports";
 
@@ -10,6 +15,8 @@ export type NavLeaf = {
   /** Plugin entries bring a label resolved by the middleware. */
   label?: string;
   count?: CountKey;
+  /** ADR 0398: shown only when the instance has this capability. */
+  requires?: CapabilityKey;
 };
 
 export type NavGroup = {
@@ -103,7 +110,11 @@ export const CORE_GROUPS: readonly NavGroup[] = [
     icon: "lock",
     items: [
       { href: "/access/users", labelKey: "users" },
-      { href: "/access/directory", labelKey: "directory" },
+      {
+        href: "/access/directory",
+        labelKey: "directory",
+        requires: "entraDirectory",
+      },
       { href: "/access/credentials", labelKey: "credentials" },
       { href: "/access/auth", labelKey: "auth" },
       { href: "/access/api-keys", labelKey: "api_keys" },
@@ -196,4 +207,23 @@ export function allHrefs(groups: readonly NavGroup[]): string[] {
     HELP_HREF,
     ...groups.flatMap((group) => group.items.map((item) => item.href)),
   ];
+}
+
+/**
+ * ADR 0398 — drops core destinations whose capability the instance lacks.
+ * Runs after the plugin merge, so a hidden core href still blocks a plugin
+ * entry claiming the same path. Groups left empty disappear.
+ */
+export function gateByCapabilities(
+  groups: readonly NavGroup[],
+  capabilities: OperatorCapabilities | null,
+): readonly NavGroup[] {
+  return groups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => !item.requires || hasCapability(capabilities, item.requires),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
 }
