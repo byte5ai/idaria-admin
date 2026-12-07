@@ -144,7 +144,7 @@ export function CanvasPermissionsModal({
                 ))}
               </ul>
             )}
-            <Hint>{t("permissions.systems_hint")}</Hint>
+            {!baseOnly && <Hint>{t("permissions.systems_hint")}</Hint>}
             <TextLink
               href={agentPage(agent.slug, "plugins")}
               icon="arrow-right"

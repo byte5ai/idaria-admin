@@ -12,6 +12,7 @@ import {
   isQuietConversation,
   isStaleBinding,
 } from "../channels/conversation-state";
+import { holdsBaseModulesOnly } from "../shared/agent-reach-lines";
 
 /** Conversations a channel shows before „alle zeigen“. */
 export const CONVERSATION_LIMIT = 6;
@@ -325,15 +326,7 @@ function agentNodes(sources: CanvasSources): CanvasNodeSpec[] {
 function systemNodes(sources: CanvasSources): CanvasNodeSpec[] {
   const agents = sources.agents;
   const holders = (ref: string, type: SystemData["type"]) =>
-    agents.filter((agent) =>
-      type === "plugin"
-        ? // ADR-0366 — the instance default does not use its stored rows.
-          !isBaseOnly(agent) &&
-          agent.plugins.some((p) => p.id === ref && p.enabled)
-        : (agent.reach?.systems ?? []).some(
-            (s) => s.type === "mcp_server" && s.ref === ref,
-          ),
-    ).length;
+    holdersOf(agents, ref, type).length;
 
   const plugins = new Map<string, SystemData>();
   for (const entry of sources.catalog ?? []) {
@@ -469,7 +462,43 @@ function channelEdges(
  * (ADR-0366). Known from the reach; an older middleware does not say so.
  */
 export function isBaseOnly(agent: CanvasSources["agents"][number]): boolean {
-  return agent.reach?.instance_default === true;
+  return holdsBaseModulesOnly(agent);
+}
+
+/**
+ * The agents that hold a system: an enabled plugin row, or an MCP server in
+ * the reach. The instance default's stored rows do not count (ADR-0366).
+ */
+export function holdersOf<A extends CanvasSources["agents"][number]>(
+  agents: readonly A[],
+  ref: string,
+  type: SystemData["type"],
+): A[] {
+  return agents.filter((agent) =>
+    type === "plugin"
+      ? !isBaseOnly(agent) &&
+        agent.plugins.some((p) => p.id === ref && p.enabled)
+      : (agent.reach?.systems ?? []).some(
+          (s) => s.type === "mcp_server" && s.ref === ref,
+        ),
+  );
+}
+
+/** #2423 — a kernel capability grant (`kernel:<capability>`): reach, not a system. */
+export function isKernelCapabilityRef(ref: string): boolean {
+  return ref.startsWith("kernel:");
+}
+
+/** What the inspector says about a grant line, decided apart from rendering. */
+export function grantState(
+  data: Pick<CanvasEdgeData, "enabled" | "inactive">,
+): {
+  status: "enabled" | "off" | "inactive";
+  showAccess: boolean;
+} {
+  if (data.enabled === false) return { status: "off", showAccess: false };
+  if (data.inactive === true) return { status: "inactive", showAccess: false };
+  return { status: "enabled", showAccess: true };
 }
 
 function systemEdges(

@@ -4,8 +4,8 @@
     "none": "Reach: no connected system",
     "unavailable": "Reach cannot be determined right now",
     "broad": "{summary} · every connected system",
-    "base_only": "Reach: base modules only (instance-wide default)",
-    "inactive": "{count, plural, one {One assigned grant has no effect here} other {# assigned grants have no effect here}}: {grants}",
+    "base_only": "Reach: base modules only (instance default agent)",
+    "inactive": "{count, plural, one {One assigned grant has no effect here} other {# assigned grants have no effect here}}",
     "with_capabilities": "{summary} · capabilities: {capabilities}"
   },
   "confirm": {
@@ -32,7 +32,10 @@
     "team_hint": "If this should not hold for everyone, first narrow who may use {leads}. The change is recorded in the audit log.",
     "team_yes": "Make reachable by everyone",
     "team_acknowledge": "I understand that every person then reaches these systems through {leads}.",
-    "capabilities": "Plus kernel capabilities: {capabilities}"
+    "capabilities": "Plus kernel capabilities: {capabilities}",
+    "system_reads": "{name} (reads)",
+    "system_writes": "{name} (reads and writes)",
+    "system_access_unknown": "{name}"
   },
   "declined_rest": "Access to every connected system was not confirmed, so the remaining tools were not granted."
 }

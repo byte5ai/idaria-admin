@@ -128,7 +128,8 @@
     "add_holder": "Einem Agenten freigeben",
     "connect_system": "System verbinden",
     "grant_inactive": "wirkt nicht",
-    "grant_inactive_hint": "Dieser Agent ist der Standard für die ganze Instanz und nutzt nur die Basis-Module. Die Freigabe ist gespeichert, wirkt aber nicht; gib das Plugin einem anderen Agenten und nimm es hier weg."
+    "grant_inactive_hint": "Dieser Agent ist der Standard-Ansprechpartner der Instanz und nutzt nur die Basis-Module. Die Freigabe ist gespeichert, wirkt aber nicht. Gib das Plugin einem anderen Agenten und nimm es auf der Plugin-Seite dieses Agenten weg; Ausschalten allein lässt sie gespeichert.",
+    "kernel_capability_access": "Fähigkeit des Kernels, kein angebundenes System"
   },
   "button": {
     "reload": "Neu laden",

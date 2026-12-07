@@ -112,7 +112,7 @@ export function PluginsTab({ slug }: { slug: string }) {
                         </Mono>
                         {isInstanceDefault && plugin.enabled && (
                           // #2423, ADR-0366 — stored, not in effect here.
-                          <Status tone="rest" size={12}>
+                          <Status tone="warn" size={12}>
                             {t("plugin.inactive_on_default")}
                           </Status>
                         )}

@@ -18,6 +18,9 @@ import {
   CONSULT_OUT,
   CONVERSATION_LIMIT,
   conversationHandle,
+  grantState,
+  holdersOf,
+  isKernelCapabilityRef,
   layoutCanvas,
   mcpNodeId,
   pluginNodeId,
@@ -570,5 +573,44 @@ describe("layoutCanvas", () => {
     expect(open.get(channelNodeId("zulip"))?.y).toBeGreaterThan(
       closed.get(channelNodeId("zulip"))?.y ?? 0,
     );
+  });
+});
+
+describe("#2423 grant state and holders", () => {
+  it("tells an enabled, a switched-off and a not-in-effect grant apart", () => {
+    expect(grantState({ enabled: true })).toEqual({
+      status: "enabled",
+      showAccess: true,
+    });
+    expect(grantState({ enabled: false, inactive: true })).toEqual({
+      status: "off",
+      showAccess: false,
+    });
+    expect(grantState({ enabled: true, inactive: true })).toEqual({
+      status: "inactive",
+      showAccess: false,
+    });
+  });
+
+  it("does not count the instance default as a plugin holder; a kernel ref is no system", () => {
+    const row = [{ id: "@idaria/odoo", config: {}, enabled: true }];
+    const agents = [
+      agent("fallback", {
+        plugins: row,
+        reach: {
+          systems: [],
+          connected_systems: 1,
+          covers_every_system: false,
+          broad: false,
+          instance_default: true,
+        },
+      }),
+      agent("mira", { plugins: row }),
+    ];
+    expect(
+      holdersOf(agents, "@idaria/odoo", "plugin").map((a) => a.slug),
+    ).toEqual(["mira"]);
+    expect(isKernelCapabilityRef("kernel:sandbox")).toBe(true);
+    expect(isKernelCapabilityRef("@idaria/odoo")).toBe(false);
   });
 });

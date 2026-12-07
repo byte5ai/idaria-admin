@@ -44,3 +44,14 @@ export function reachLineOf(reach: AgentReachDto | null): ReachLine {
     capabilities: (reach.kernel_capabilities ?? []).map((cap) => cap.name),
   };
 }
+
+/**
+ * #2423, ADR-0366 — the agent is the instance default and holds the base
+ * modules only: its stored plugin rows are not in effect. `false` on an
+ * older middleware, which does not say so.
+ */
+export function holdsBaseModulesOnly(agent: {
+  reach?: AgentReachDto | null;
+}): boolean {
+  return agent.reach?.instance_default === true;
+}

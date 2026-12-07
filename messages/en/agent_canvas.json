@@ -128,7 +128,8 @@
     "add_holder": "Grant to an agent",
     "connect_system": "Connect system",
     "grant_inactive": "no effect",
-    "grant_inactive_hint": "This agent is the instance-wide default and uses the base modules only. The grant is stored but has no effect; give the plugin to another agent and remove it here."
+    "grant_inactive_hint": "This agent is the instance default agent and uses the base modules only. The grant is stored but has no effect. Give the plugin to another agent and remove it on this agent's plugins page; switching it off keeps it stored.",
+    "kernel_capability_access": "kernel capability, not a connected system"
   },
   "button": {
     "reload": "Reload",

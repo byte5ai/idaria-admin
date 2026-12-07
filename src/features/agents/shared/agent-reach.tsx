@@ -29,12 +29,13 @@ export function AgentReachSummary({
       <Stack gap={4}>
         <Hint>{t("summary.base_only")}</Hint>
         {line.inactive.length > 0 && (
-          <Status tone="warn" size={12}>
-            {t("summary.inactive", {
-              count: line.inactive.length,
-              grants: line.inactive.join(", "),
-            })}
-          </Status>
+          <>
+            <Status tone="warn" size={12}>
+              {t("summary.inactive", { count: line.inactive.length })}
+            </Status>
+            {/* The names wrap; a status line does not. */}
+            <Hint>{line.inactive.join(", ")}</Hint>
+          </>
         )}
       </Stack>
     );

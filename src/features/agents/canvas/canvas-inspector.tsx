@@ -36,7 +36,9 @@ import {
   type CanvasNodeSpec,
   type ChannelData,
   defaultAgentSlug,
-  isBaseOnly,
+  grantState,
+  holdersOf,
+  isKernelCapabilityRef,
   type SystemData,
 } from "./canvas-model";
 import {
@@ -55,6 +57,18 @@ import {
   teamAsking,
   type TeamRelation,
 } from "./canvas-team-api";
+
+const GRANT_STATUS_KEY = {
+  enabled: "inspector.enabled",
+  off: "inspector.grant_off",
+  inactive: "inspector.grant_inactive",
+} as const;
+
+const GRANT_HINT_KEY = {
+  enabled: "inspector.grant_hint",
+  off: "inspector.grant_off_hint",
+  inactive: "inspector.grant_inactive_hint",
+} as const;
 
 export type CanvasSelection =
   | { kind: "node"; node: CanvasNodeSpec }
@@ -815,17 +829,8 @@ function EdgeDetails({
     const pluginId = data.systemRef ?? "";
     const enabled = data.enabled !== false;
     // #2423, ADR-0366 — stored on the instance default, not in effect.
-    const inactive = enabled && data.inactive === true;
-    const statusKey = inactive
-      ? "inspector.grant_inactive"
-      : enabled
-        ? "inspector.enabled"
-        : "inspector.grant_off";
-    const hintKey = inactive
-      ? "inspector.grant_inactive_hint"
-      : enabled
-        ? "inspector.grant_hint"
-        : "inspector.grant_off_hint";
+    const state = grantState(data);
+    const kernel = isKernelCapabilityRef(pluginId);
     return (
       <Pane pad={16} gap={12} title={t("inspector.grant_title")}>
         <Rows>
@@ -834,17 +839,27 @@ function EdgeDetails({
             <Mono size={13}>{pluginId}</Mono>
           </KeyValueRow>
           <KeyValueRow label={t("inspector.status")}>
-            <Status tone={enabled && !inactive ? "ok" : "rest"}>
-              {t(statusKey)}
+            <Status
+              tone={
+                state.status === "enabled"
+                  ? "ok"
+                  : state.status === "inactive"
+                    ? "warn"
+                    : "rest"
+              }
+            >
+              {t(GRANT_STATUS_KEY[state.status])}
             </Status>
           </KeyValueRow>
-          {enabled && !inactive && (
+          {state.showAccess && (
             <KeyValueRow label={t("inspector.access")}>
-              {accessText(t, data.read, data.write)}
+              {kernel
+                ? t("inspector.kernel_capability_access")
+                : accessText(t, data.read, data.write)}
             </KeyValueRow>
           )}
         </Rows>
-        <Hint>{t(hintKey)}</Hint>
+        <Hint>{t(GRANT_HINT_KEY[state.status])}</Hint>
         <Row>
           <Button
             size={32}
@@ -990,17 +1005,9 @@ export function CanvasInspector({
     );
   }
   const { ref, type } = node.data;
-  const holders = lookup.agents
-    .filter((agent) =>
-      type === "plugin"
-        ? // ADR-0366 — the instance default does not use its stored rows.
-          !isBaseOnly(agent) &&
-          agent.plugins.some((p) => p.id === ref && p.enabled)
-        : (agent.reach?.systems ?? []).some(
-            (s) => s.type === "mcp_server" && s.ref === ref,
-          ),
-    )
-    .map((agent) => agent.name);
+  const holders = holdersOf(lookup.agents, ref, type).map(
+    (agent) => agent.name,
+  );
   return (
     <SystemDetails
       data={node.data}
