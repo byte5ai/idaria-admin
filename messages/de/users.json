@@ -45,9 +45,8 @@
     "id": "ID",
     "display_name": "Anzeigename",
     "password": "Passwort",
-    "password_hint": "8 bis 1024 Zeichen.",
     "new_password": "Neues Passwort",
-    "new_password_hint": "Mindestens 8 Zeichen. Beendet alle Sitzungen. Der Benutzer wird nicht benachrichtigt, gib es sicher weiter.",
+    "new_password_hint": "Beendet alle Sitzungen. Der Benutzer wird nicht benachrichtigt, gib es sicher weiter.",
     "active": "Aktiv",
     "active_hint": "Deaktivieren beendet sofort alle Sitzungen.",
     "idaria_user_id": "idaria-User-ID:",
@@ -81,9 +80,12 @@
     "email_required": "Gib eine E-Mail-Adresse ein.",
     "email_invalid": "Das ist keine gültige E-Mail-Adresse.",
     "email_in_use": "Diese E-Mail ist bereits vergeben.",
-    "password_short": "Mindestens 8 Zeichen.",
-    "password_long": "Höchstens 1024 Zeichen.",
+    "password_required": "Gib ein Passwort ein.",
     "not_local": "Nur lokale Konten haben ein Passwort. Föderierte Identitäten verwaltet der Identity Provider."
+  },
+  "below_policy": {
+    "label": "Passwort unter der Richtlinie",
+    "text": "Bei der Anmeldung am {date} erkannt: Das Passwort wurde vor der geltenden Passwortrichtlinie gesetzt. Die Anmeldung funktioniert weiter. Setzt du das Passwort zurück, verschwindet die Markierung."
   },
   "error": {
     "list": "Benutzer",

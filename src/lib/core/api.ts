@@ -1986,6 +1986,34 @@ export interface AuthProvidersResponse {
    *  install; the desktop app's loopback kernel is the one exception). The
    *  middleware prints it to its log at boot unless ADMIN_SETUP_TOKEN is set. */
   setup_token_required: boolean;
+  /** ADR 0396 (#2463) — the length limits of the local password policy.
+   *  Only while `setup_required` is true; absent on older kernels. The mode
+   *  is deliberately not published on this public endpoint. */
+  password_policy?: PasswordLimits;
+}
+
+/**
+ * ADR 0396 — limits of the local password policy. `min_length` counts Unicode
+ * code points after NFC; `max_length` counts UTF-16 code units.
+ */
+export interface PasswordLimits {
+  min_length: number;
+  max_length: number;
+}
+
+/** `GET /api/v1/admin/auth/password-policy` (ADR 0396). */
+export interface AdminPasswordPolicy extends PasswordLimits {
+  mode: "strict" | "relaxed";
+  /** `setting` = AUTH_PASSWORD_POLICY is set; `node_env` = follows NODE_ENV. */
+  mode_source: "setting" | "node_env";
+}
+
+export interface AdminPasswordPolicyResponse {
+  password_policy: AdminPasswordPolicy;
+}
+
+export async function getAdminPasswordPolicy(): Promise<AdminPasswordPolicyResponse> {
+  return getJson<AdminPasswordPolicyResponse>("/v1/admin/auth/password-policy");
 }
 
 export interface AuthLogoutEntry {
@@ -2232,6 +2260,11 @@ export interface AdminUser {
   /** #1840 — the knowledge-graph id the memory purge and owner lists use.
    *  Only on the detail response; null when the account has none yet. */
   idariaUserId?: string | null;
+  /** ADR 0396 (#2463) — set when a sign-in saw that this local account's
+   *  password would be refused by the active policy; cleared by an admin
+   *  reset. `null` means "not known to be below", not "verified". Absent on
+   *  older kernels. */
+  password_below_policy_since?: string | null;
 }
 
 export interface AdminUsersListResponse {

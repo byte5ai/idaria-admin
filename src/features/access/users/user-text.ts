@@ -35,11 +35,3 @@ export function lastLoginText(
 }
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-export const PASSWORD_MIN = 8;
-export const PASSWORD_MAX = 1024;
-
-export function passwordError(password: string, t: Translate): string | null {
-  if (password.length < PASSWORD_MIN) return t("validation.password_short");
-  if (password.length > PASSWORD_MAX) return t("validation.password_long");
-  return null;
-}

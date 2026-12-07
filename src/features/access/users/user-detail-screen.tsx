@@ -13,16 +13,19 @@ import {
 import { getAdminUser, listAdminUsers } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
+import { useAdminPasswordPolicy } from "../../shared/use-password-policy";
 import { userHref, USERS_PATH } from "../paths";
 import { useSelf } from "../use-self";
 import { UserEditor } from "./user-editor";
 import { providerLabel } from "./user-text";
+import { WeakPasswordsNotice } from "./weak-passwords-notice";
 
 export function UserDetailScreen({ id }: { id: string }) {
   const t = useTranslations("users");
   const resource = useResource(() => getAdminUser(id), [id]);
   const all = useResource(listAdminUsers);
   const { isSelf } = useSelf();
+  const passwordPolicy = useAdminPasswordPolicy();
   const user = resource.data?.user;
   const activeCount = all.data?.users.filter(
     (entry) => entry.status === "active",
@@ -46,6 +49,9 @@ export function UserDetailScreen({ id }: { id: string }) {
           </Button>
         }
       />
+      {passwordPolicy?.mode === "relaxed" && (
+        <WeakPasswordsNotice policy={passwordPolicy} />
+      )}
       {resource.loading && !user && <Skeleton height={420} />}
       {resource.error != null && !user && (
         <ErrorBlock
@@ -60,6 +66,7 @@ export function UserDetailScreen({ id }: { id: string }) {
           <UserEditor
             key={user.id}
             user={user}
+            passwordPolicy={passwordPolicy}
             self={isSelf(user)}
             lastActive={activeCount === 1}
             onSaved={(next) => resource.mutate({ user: next })}

@@ -11,8 +11,7 @@
     "repeat": "Repeat"
   },
   "hint": {
-    "token": "Printed to the middleware log at startup, or set in <code>ADMIN_SETUP_TOKEN</code>.",
-    "password": "8 to 1024 characters"
+    "token": "Printed to the middleware log at startup, or set in <code>ADMIN_SETUP_TOKEN</code>."
   },
   "button": {
     "submit": "Create admin and sign in",
@@ -21,14 +20,12 @@
   "error": {
     "title": "The account was not created.",
     "mismatch": "Does not match",
-    "password_too_short": "The password needs at least 8 characters.",
-    "password_too_long": "At most 1024 characters",
     "token_invalid": "The setup token is missing or wrong. Copy it from the middleware log and try again.",
     "in_progress": "Another setup is running. Wait a moment and try again.",
     "disabled": "First setup is not available for this server start. Restart the middleware, then reload this page.",
     "locked": "First setup is already done, another account was created.",
     "busy": "The server is busy right now. Try again in a moment.",
-    "rejected": "The server rejected the email or password. Check the address and use at least 8 characters.",
+    "rejected": "The server rejected the email or password. Check the address and the password.",
     "status_unavailable": "The setup status could not be loaded."
   },
   "footer": {
