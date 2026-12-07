@@ -702,6 +702,7 @@
     "kernel_capabilities_not_granted": "Confirming the update does not grant them. You grant each one afterwards on the plugin page under Grants.",
     "reason_adds_kernel_capabilities": "The plugin requests new built-in capabilities it wants to use without an agent:",
     "reason_becomes_archetype": "The plugin becomes an archetype plugin: it adds a kind of agent to this instance, and what those agents may do and never get is decided by the plugin, not by per-agent grants.",
+    "reason_becomes_system_module": "The plugin becomes a system module: infrastructure of idaria itself that serves every agent and operator. It is attached to no agent.",
     "reason_descriptor_changed": "The plugin changes what agents of its archetype may do and what they never get.",
     "reason_moves_database": "The plugin moves its tables into its own database schema. This happens once and cannot be undone: the version installed now cannot read them afterwards.",
     "title": "Update {name} to {version}?",
