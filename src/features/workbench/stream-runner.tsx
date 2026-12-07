@@ -9,10 +9,6 @@ import {
   type ChatStreamEvent,
 } from "@/lib/core/chat-stream-events";
 import {
-  classifyProviderError,
-  resolveProviderErrorMessage,
-} from "@/lib/core/provider-error-message";
-import {
   type ClaimedRequest,
   type StreamPhase,
   useStreamStore,
@@ -20,13 +16,12 @@ import {
 
 import type { ChatMessage, TurnError } from "./chat-model";
 import { classifyStreamRefusal } from "./chat-send";
-
-const PROVIDER_KEYS: Record<string, string> = {
-  errorProviderAuth: "error.provider_auth",
-  errorProviderRateLimit: "error.provider_rate_limit",
-  errorProviderOverloaded: "error.provider_overloaded",
-  errorProviderGeneric: "error.provider_generic",
-};
+import {
+  failureRecordText,
+  type ResolvedTurnFailure,
+  resolveRawFailure,
+  resolveStreamFailure,
+} from "./turn-failure";
 
 type Deps = {
   t: ReturnType<typeof useTranslations>;
@@ -71,12 +66,6 @@ export function StreamRunner(): null {
   return null;
 }
 
-function providerText(raw: string, t: Deps["t"]): string {
-  return resolveProviderErrorMessage(raw, (key) =>
-    t(PROVIDER_KEYS[key] ?? "error.provider_generic"),
-  );
-}
-
 function setTurnError(
   sessions: Deps["sessions"],
   sessionId: string,
@@ -112,26 +101,29 @@ function foldDoneExtras(
   }));
 }
 
-/** Applies an in-band or synthetic error. Returns the text for the record. */
+/**
+ * Applies an in-band or synthetic error, already resolved to its text and
+ * kind. The support id is appended once, here. Returns the text for the
+ * record.
+ */
 function applyError(
   deps: Deps,
   sessionId: string,
   messageId: string,
-  raw: string,
+  failure: ResolvedTurnFailure,
   supportId: string | undefined,
-  kindOverride?: TurnError["kind"],
 ): string {
   const { t, sessions } = deps;
-  const clean = kindOverride === "aborted" ? raw : providerText(raw, t);
-  const text = supportId
-    ? `${clean}\n\n${t("error.support_ref", { id: supportId })}`
-    : clean;
+  const clean = failure.text;
+  const text = failureRecordText(failure, supportId, (id) =>
+    t("error.support_ref", { id }),
+  );
   applyStreamEvent(sessions, sessionId, messageId, {
     type: "error",
     message: text,
   });
   setTurnError(sessions, sessionId, messageId, {
-    kind: kindOverride ?? classifyProviderError(raw),
+    kind: failure.kind,
     text,
     ...(supportId ? { supportId } : {}),
   });
@@ -268,7 +260,7 @@ async function runTurn(claim: ClaimedRequest, deps: DepsRef): Promise<void> {
         current,
         sessionId,
         messageId,
-        event.message,
+        resolveStreamFailure(event, current.t),
         event.correlationId || undefined,
       );
       return;
@@ -310,7 +302,7 @@ async function runTurn(claim: ClaimedRequest, deps: DepsRef): Promise<void> {
           deps.current,
           sessionId,
           messageId,
-          text,
+          resolveRawFailure(text, deps.current.t),
           undefined,
         );
         deps.current.store.finish(sessionId, "error", clean);
@@ -334,15 +326,20 @@ async function runTurn(claim: ClaimedRequest, deps: DepsRef): Promise<void> {
           current,
           sessionId,
           messageId,
-          current.t("error.aborted"),
+          { text: current.t("error.aborted"), kind: "aborted" },
           undefined,
-          "aborted",
         );
         current.store.finish(sessionId, "aborted");
         return;
       }
       const raw = error instanceof Error ? error.message : String(error);
-      const clean = applyError(current, sessionId, messageId, raw, undefined);
+      const clean = applyError(
+        current,
+        sessionId,
+        messageId,
+        resolveRawFailure(raw, current.t),
+        undefined,
+      );
       current.store.finish(sessionId, "error", clean);
     });
 

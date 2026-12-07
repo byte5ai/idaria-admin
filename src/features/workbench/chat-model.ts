@@ -10,7 +10,8 @@ import type {
 
 /** Why a turn ended without an answer. Kept beside the folded error text. */
 export type TurnError = {
-  kind: "aborted" | "auth" | "rate_limit" | "overloaded" | "generic";
+  /** `model`: the provider call failed, cause unknown to the UI (core stage). */
+  kind: "aborted" | "auth" | "model" | "rate_limit" | "overloaded" | "generic";
   /** The text the fold appended to `content`, without the partial answer. */
   text: string;
   supportId?: string;
