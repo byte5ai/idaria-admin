@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnswerVerbosityInfo } from "./agent-identity";
 import {
   adoptLegacyChats,
+  CHAT_CACHE_RELEASE_EVENT,
   CHAT_INSTANCE_HEADER,
   type ChatCacheIdentity,
   chatCacheKeys,
@@ -14,7 +15,7 @@ import {
   LEGACY_SESSIONS_KEY,
   localOnlyAction,
   mayReloadForIdentity,
-  removeOtherInstallationCaches,
+  removeOtherChatCaches,
 } from "./chat-cache-key";
 import { foldIntoStored, reconcileNewerRemote } from "./chat-proactive-merge";
 import { useProactiveRefresh } from "./chat-proactive-refresh";
@@ -1409,6 +1410,31 @@ export function useChatSessions(): UseChatSessionsResult {
   const identityRef = useRef<ChatCacheIdentity | null>(null);
   const cacheKeysRef = useRef<ReturnType<typeof chatCacheKeys> | null>(null);
 
+  // #53 — a sign-out clears the cache; from then on this page writes none,
+  // also not from a debounced write or a hydration still under way.
+  const releasedRef = useRef(false);
+  useEffect(() => {
+    const release = () => {
+      releasedRef.current = true;
+      cacheKeysRef.current = null;
+    };
+    // Another tab signed out or another account took over: the cache this
+    // page writes was removed there, and must not come back from here.
+    const onStorage = (event: StorageEvent) => {
+      const keys = cacheKeysRef.current;
+      if (!keys || event.storageArea !== window.localStorage) return;
+      if (event.key === null) release();
+      else if (event.key === keys.sessions && event.newValue === null)
+        release();
+    };
+    window.addEventListener(CHAT_CACHE_RELEASE_EVENT, release);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(CHAT_CACHE_RELEASE_EVENT, release);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
   // #2461 — a PUT the installation acknowledged: remember who stored the chat,
   // so hydration never pushes it back once the server no longer has it.
   const markAcked = useCallback((id: string, ackedBy: string): void => {
@@ -1475,7 +1501,7 @@ export function useChatSessions(): UseChatSessionsResult {
           err instanceof Error ? err.message : err,
         );
       }
-      if (cancelled) return;
+      if (cancelled || releasedRef.current) return;
 
       // #2461 — the cache of exactly this installation and account, known
       // only from a list answer. Without one (server unreachable or failing,
@@ -1489,7 +1515,7 @@ export function useChatSessions(): UseChatSessionsResult {
       let local = keys ? readLocalSessions(keys.sessions) : [];
       let legacyActive: string | null = null;
       if (remote && identity && keys) {
-        removeOtherInstallationCaches(window.localStorage, identity);
+        removeOtherChatCaches(window.localStorage, identity);
         // #2461 — the cache from before: only chats this server already
         // stores for this account are taken over; the rest goes, unpushed.
         // The taken-over chats are written to the new cache before the old
@@ -1665,7 +1691,7 @@ export function useChatSessions(): UseChatSessionsResult {
         }
       }
 
-      if (cancelled) return;
+      if (cancelled || releasedRef.current) return;
 
       if (merged.length === 0) {
         const initial = emptySession();
