@@ -152,6 +152,10 @@ export interface PluginPermissionsSummary {
   /** Spec 005 — plugin acquires standard authorization-code credentials via
    *  the kernel OAuth broker (tokens stored + refreshed kernel-side). */
   acquires_oauth?: boolean;
+  /** ADR-0407 — kernel capabilities (`kernel:sandbox`) the plugin ASKS to run
+   *  without an agent, from a job or route. A request, never a grant. Optional:
+   *  absent on store payloads from an older core. */
+  kernel_capabilities?: string[];
 }
 
 /**
@@ -513,7 +517,9 @@ export type InstallJobState =
 /** #825 — mirrors `MissingGrant` in admin-v1.ts (and `PluginGrantsView.missing`
  *  in api.ts, which is the same shape from the same server-side function). */
 export type InstallMissingGrant =
-  { kind: "sql"; ledger: string } | { kind: "public_path"; path: string };
+  | { kind: "sql"; ledger: string }
+  | { kind: "public_path"; path: string }
+  | { kind: "kernel_capability"; capability: string };
 
 /**
  * #825 — the activation outcome, reported separately from the job outcome.

@@ -246,10 +246,13 @@
     "drift_cleared_by_apply": "wirkt nicht mehr",
     "grant_and_activate": "Gewähren und aktivieren",
     "granted": "gewährt",
+    "kernel_capabilities_intro": "Diese eingebauten Fähigkeiten von idaria will das Plugin ohne Agent nutzen, aus seinen Jobs oder Routen. Die Anforderung allein gewährt nichts; jede wirkt erst, wenn du sie einzeln gewährst.",
+    "kernel_capability_row": "Eingebaute Fähigkeit {name}",
+    "kernel_capability_tools": "Werkzeuge:",
     "load_failed": "Grants nicht geladen.",
     "no_longer_requested": "nicht mehr angefordert",
     "not_granted": "nicht gewährt",
-    "nothing_declared": "Kein Grant nötig. Dieses Plugin fordert weder eigene Datenbanktabellen noch öffentliche Pfade an.",
+    "nothing_declared": "Kein Grant nötig. Dieses Plugin fordert weder eigene Datenbanktabellen noch öffentliche Pfade noch eingebaute Fähigkeiten an.",
     "open_panel": "Zu den Grants",
     "optional_requires": "Optionale Voraussetzungen. Das Plugin läuft auch ohne sie, mit weniger Funktionen. Das sind keine Berechtigungen, hier ist nichts zu gewähren.",
     "orphan_removed_by_apply": "wird beim Anwenden entfernt",
@@ -320,6 +323,15 @@
     "success": "Installation erfolgreich",
     "title": "{name} installieren",
     "unexpected_state": "Unerwarteter Job-Zustand: {state}"
+  },
+  "kernel_capability": {
+    "body": {
+      "generic": "Das Plugin nutzt diese eingebaute Fähigkeit aus seinen Jobs oder Routen, ohne Agent.",
+      "sandbox": "Das Plugin führt Befehle seiner Wahl aus, aus seinen Jobs oder Routen, ohne Agent. Sie laufen in einem dauerhaften Container, einer eigenen Sandbox des Plugins, getrennt von Agenten und anderen Plugins. Ins Netz reicht die Sandbox so weit, wie ihr Profil erlaubt; das kann mehr sein als die Netzwerkzugriffe, die das Plugin selbst deklariert."
+    },
+    "name": {
+      "sandbox": "Sandbox"
+    }
   },
   "kind": {
     "agent": "Agent",
@@ -395,6 +407,9 @@
     "entity_systems": "Entity-Systeme, die es schreiben darf: {systems}",
     "flows": "Führt Credential-Flows aus",
     "graph": "Graph {access}",
+    "kernel_capabilities": "Angeforderte eingebaute Fähigkeiten ohne Agent",
+    "kernel_capabilities_body": "Das Plugin will diese Fähigkeiten von idaria aus einem Job oder einer Route nutzen, ohne dass ein Agent sie hält.",
+    "kernel_capabilities_not_granted": "Angefordert; wirkt erst, wenn du sie unter „Grants“ gewährst.",
     "memory": "Gedächtnis {access}",
     "memory_trees": "Eigene Memory-Ordner: {trees}",
     "none": "Keine.",
@@ -684,6 +699,8 @@
   "update_confirm": {
     "acknowledge": "Ich verstehe, dass sich das Verschieben der Tabellen nicht rückgängig machen lässt.",
     "intro": "Dieses Update ändert mehr als die Version. Bestätige, dass du das willst:",
+    "kernel_capabilities_not_granted": "Das Update zu bestätigen gewährt sie nicht. Gewähren kannst du jede danach auf der Seite des Plugins unter „Grants“.",
+    "reason_adds_kernel_capabilities": "Das Plugin fordert neue eingebaute Fähigkeiten an, die es ohne Agent nutzen will:",
     "reason_becomes_archetype": "Das Plugin wird zum Archetyp-Plugin: Es fügt dieser Instanz eine Art von Agenten hinzu, und was diese Agenten dürfen und nie bekommen, legt das Plugin fest, nicht einzelne Freigaben pro Agent.",
     "reason_descriptor_changed": "Das Plugin ändert, was Agenten seines Archetyps dürfen und was sie nie bekommen.",
     "reason_moves_database": "Das Plugin verschiebt seine Tabellen in ein eigenes Datenbankschema. Das passiert einmal und lässt sich nicht rückgängig machen: Die jetzt installierte Version kann sie danach nicht mehr lesen.",
@@ -709,7 +726,7 @@
     "title": "Plugin-ZIP hochladen"
   },
   "upload_error": {
-    "archetype_confirmation_required": "Version {toVersion} von {pluginId} ändert mehr als die Version der installierten {fromVersion}: Sie macht das Plugin zum Archetyp-Plugin oder zum Systemmodul (Infrastruktur von idaria), ändert, was Agenten seines Archetyps dürfen, oder verschiebt seine Tabellen endgültig in ein eigenes Datenbankschema. Bestätige das Update ausdrücklich.",
+    "archetype_confirmation_required": "Version {toVersion} von {pluginId} ändert mehr als die Version der installierten {fromVersion}. Bestätige das Update ausdrücklich.",
     "downgrade_blocked": "Version {toVersion} von {pluginId} ist älter als die installierte Version {fromVersion}. Ein Downgrade tauscht das laufende Plugin aus – es muss ausdrücklich bestätigt werden.",
     "duplicate_version": "Version {version} von {pluginId} ist bereits hochgeladen. Hebe die Version an oder entferne zuerst das hochgeladene Paket auf seiner Plugin-Seite.",
     "entry_missing": "Der lifecycle-Entry {entry} ist im Zip nicht vorhanden.",

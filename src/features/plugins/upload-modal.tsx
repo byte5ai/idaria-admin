@@ -24,7 +24,11 @@ import type {
   UploadPackageResponse,
 } from "@/lib/core/store-types";
 
-import { type UpdateReason, updateRefusalReasons } from "./install-confirm";
+import {
+  type UpdateReason,
+  updateRefusalKernelCapabilities,
+  updateRefusalReasons,
+} from "./install-confirm";
 import { UpdateReasonList } from "./install-confirm-body";
 import { ActivationNotice, OkNotice, useStoreErrorText } from "./plugin-text";
 import { parseErrorBody } from "./plugins-api";
@@ -47,7 +51,11 @@ type State =
       code?: string;
       retry?: File;
       /** #2088: the upload changes what the plugin is to the instance. */
-      confirm?: { file: File; reasons: UpdateReason[] };
+      confirm?: {
+        file: File;
+        reasons: UpdateReason[];
+        kernelCapabilities: string[];
+      };
     };
 
 function humanBytes(bytes: number): string {
@@ -137,7 +145,15 @@ export function UploadModal({
               : undefined),
           ...(code ? { code } : {}),
           ...(code === "package.downgrade_blocked" ? { retry: file } : {}),
-          ...(reasons ? { confirm: { file, reasons } } : {}),
+          ...(reasons
+            ? {
+                confirm: {
+                  file,
+                  reasons,
+                  kernelCapabilities: updateRefusalKernelCapabilities(cause),
+                },
+              }
+            : {}),
         });
       });
   };
@@ -244,7 +260,10 @@ export function UploadModal({
             />
             {state.confirm && (
               <>
-                <UpdateReasonList reasons={state.confirm.reasons} />
+                <UpdateReasonList
+                  reasons={state.confirm.reasons}
+                  kernelCapabilities={state.confirm.kernelCapabilities}
+                />
                 <Row>
                   <Button
                     variant="danger"

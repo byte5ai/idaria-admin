@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import type { PluginGrantsView, PluginTlsTrustView } from "@/lib/core/api";
 
-import { grantsPayload, grantsSelectionOf } from "./grants-selection";
+import {
+  grantsPayload,
+  type GrantsSelection,
+  grantsSelectionOf,
+  installGrantsPayload,
+  isEmptyGrantsPayload,
+  toggled,
+} from "./grants-selection";
+
+const NO_CAPABILITIES = { capabilities: [], capabilitiesTouched: false };
 
 const trust = (host: string, applies = true): PluginTlsTrustView => ({
   host,
@@ -18,6 +27,7 @@ const view = (
     declared?: Partial<PluginGrantsView["declared"]>;
     granted?: Partial<PluginGrantsView["granted"]>;
     orphaned_public_paths?: string[];
+    orphaned_kernel_capabilities?: string[];
   } = {},
 ): PluginGrantsView => ({
   id: "p",
@@ -36,6 +46,9 @@ const view = (
   state: "active",
   missing: [],
   orphaned_public_paths: overrides.orphaned_public_paths ?? [],
+  ...(overrides.orphaned_kernel_capabilities
+    ? { orphaned_kernel_capabilities: overrides.orphaned_kernel_capabilities }
+    : {}),
   last_activation_error: null,
   last_activation_error_at: null,
 });
@@ -67,6 +80,7 @@ describe("grantsPayload", () => {
   it("sends the complete TLS set for a plugin with network hosts only", () => {
     const v = view({ declared: { network_hosts: ["*.intern"] } });
     const payload = grantsPayload(v, {
+      ...NO_CAPABILITIES,
       paths: [],
       tls: [{ host: "odoo.intern", ca_pem: "pem" }],
     });
@@ -108,6 +122,7 @@ describe("grantsPayload", () => {
       granted: { tls_trust: [trust("a.test"), trust("b.test")] },
     });
     const removed = grantsPayload(v, {
+      ...NO_CAPABILITIES,
       paths: [],
       tls: [{ host: "a.test", ca_pem: "pem-a.test" }],
     });
@@ -115,6 +130,7 @@ describe("grantsPayload", () => {
       { host: "a.test", ca_pem: "pem-a.test" },
     ]);
     const replaced = grantsPayload(v, {
+      ...NO_CAPABILITIES,
       paths: [],
       tls: [
         { host: "a.test", ca_pem: "new" },
@@ -130,6 +146,7 @@ describe("grantsPayload", () => {
       granted: { tls_trust: [trust("fd00::1")] },
     });
     const payload = grantsPayload(v, {
+      ...NO_CAPABILITIES,
       paths: [],
       tls: [{ host: "FD00::1", ca_pem: "pem-fd00::1" }],
     });
@@ -145,7 +162,118 @@ describe("grantsPayload", () => {
       orphaned_public_paths: ["/p/old"],
     });
     expect(
-      grantsPayload(v, { sql: true, paths: ["/p/a", "/p/old"], tls: [] }),
+      grantsPayload(v, {
+        ...NO_CAPABILITIES,
+        sql: true,
+        paths: ["/p/a", "/p/old"],
+        tls: [],
+      }),
     ).toEqual({ sql: true, public_paths: ["/p/a"] });
+  });
+});
+
+describe("kernel capabilities in the pane (ADR-0407)", () => {
+  const sandbox = view({
+    declared: { kernel_capabilities: ["kernel:sandbox"] },
+    granted: { kernel_capabilities: ["kernel:sandbox"] },
+  });
+  const touched = (capabilities: string[]): GrantsSelection => ({
+    paths: [],
+    tls: [],
+    capabilities,
+    capabilitiesTouched: true,
+  });
+
+  it("starts from what is granted, untouched", () => {
+    expect(grantsSelectionOf(sandbox)).toMatchObject({
+      capabilities: ["kernel:sandbox"],
+      capabilitiesTouched: false,
+    });
+  });
+
+  it("leaves them alone when no switch changed, so a stale pane re-grants nothing", () => {
+    const payload = grantsPayload(sandbox, grantsSelectionOf(sandbox));
+    expect(payload).toEqual({});
+    expect(isEmptyGrantsPayload(payload)).toBe(true);
+  });
+
+  it("sends the complete set once a switch changed, so an unticked one is revoked", () => {
+    expect(grantsPayload(sandbox, touched([]))).toEqual({
+      kernel_capabilities: [],
+    });
+  });
+
+  it("drops an orphan the plugin no longer declares", () => {
+    const orphaned = view({
+      orphaned_kernel_capabilities: ["kernel:sandbox"],
+    });
+    expect(
+      grantsPayload(orphaned, {
+        ...grantsSelectionOf(orphaned),
+        capabilities: ["kernel:sandbox"],
+      }),
+    ).toEqual({ kernel_capabilities: [] });
+  });
+
+  it("does not drag an unchanged TLS set into a capability change", () => {
+    const v = view({
+      declared: {
+        kernel_capabilities: ["kernel:sandbox"],
+        network_hosts: ["a.test"],
+      },
+      granted: { tls_trust: [trust("a.test")] },
+    });
+    expect(
+      grantsPayload(v, {
+        ...grantsSelectionOf(v),
+        capabilities: ["kernel:sandbox"],
+        capabilitiesTouched: true,
+      }),
+    ).toEqual({ kernel_capabilities: ["kernel:sandbox"] });
+  });
+});
+
+describe("installGrantsPayload", () => {
+  const sandbox = view({
+    declared: { kernel_capabilities: ["kernel:sandbox"] },
+  });
+
+  it("answers every declared capability, unticked ones as an empty set", () => {
+    expect(
+      installGrantsPayload(view(), {
+        sql: false,
+        paths: [],
+        capabilities: ["kernel:sandbox"],
+      }),
+    ).toEqual({});
+    expect(
+      installGrantsPayload(sandbox, {
+        sql: false,
+        paths: [],
+        capabilities: [],
+      }),
+    ).toEqual({ kernel_capabilities: [] });
+    expect(
+      installGrantsPayload(sandbox, {
+        sql: false,
+        paths: [],
+        capabilities: ["kernel:sandbox"],
+      }),
+    ).toEqual({ kernel_capabilities: ["kernel:sandbox"] });
+  });
+});
+
+describe("isEmptyGrantsPayload", () => {
+  it("is true only for a body that sets nothing", () => {
+    expect(isEmptyGrantsPayload({})).toBe(true);
+    expect(isEmptyGrantsPayload({ kernel_capabilities: [] })).toBe(false);
+  });
+});
+
+describe("toggled", () => {
+  it("adds and removes without duplicates", () => {
+    expect(toggled(["a"], "a", true)).toEqual(["a"]);
+    expect(toggled(["a"], "b", true)).toEqual(["a", "b"]);
+    expect(toggled(["a", "b"], "a", false)).toEqual(["b"]);
   });
 });

@@ -33,7 +33,11 @@ import {
   grantsPayload,
   type GrantsSelection,
   grantsSelectionOf,
+  isEmptyGrantsPayload,
+  toggled,
 } from "./grants-selection";
+import { kernelCapabilityGrants } from "./kernel-capability-grants";
+import { useKernelCapabilityText } from "./kernel-capability-text";
 import {
   networkHostsOf,
   showsTlsTrust,
@@ -55,6 +59,26 @@ function tlsTrustDetail(error: unknown): string | null {
   return serverErrorMessage(error);
 }
 
+/** ADR-0407: a kernel capability row, named by the kernel, id in mono. */
+function CapabilityLabel({ view, id }: { view: PluginGrantsView; id: string }) {
+  const t = useTranslations("plugins");
+  const detail = useKernelCapabilityText()(view, id);
+  return (
+    <>
+      {t("grant.kernel_capability_row", { name: detail.name })}{" "}
+      <Code>{id}</Code>
+      {detail.tools.length > 0 && (
+        <span className="block font-mono text-12 font-normal text-meta">
+          {detail.tools.join(", ")}
+        </span>
+      )}
+      <span className="block max-w-[72ch] text-12 font-normal text-meta">
+        {detail.body}
+      </span>
+    </>
+  );
+}
+
 /** Declared versus granted. Starts from what is actually granted. */
 export function GrantsPane({
   pluginId,
@@ -68,6 +92,8 @@ export function GrantsPane({
   const [selection, setSelection] = useState<GrantsSelection>({
     paths: [],
     tls: [],
+    capabilities: [],
+    capabilitiesTouched: false,
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -95,10 +121,12 @@ export function GrantsPane({
 
   const save = async () => {
     if (!view) return;
+    const payload = grantsPayload(view, selection);
+    if (isEmptyGrantsPayload(payload)) return;
     setSaving(true);
     setSaved(false);
     setError(undefined);
-    await setPluginGrants(pluginId, grantsPayload(view, selection))
+    await setPluginGrants(pluginId, payload)
       .then((next) => {
         setView(next);
         setSelection(grantsSelectionOf(next));
@@ -114,9 +142,16 @@ export function GrantsPane({
     setSaved(false);
     setSelection((current) => ({
       ...current,
-      paths: on
-        ? [...current.paths, path]
-        : current.paths.filter((entry) => entry !== path),
+      paths: toggled(current.paths, path, on),
+    }));
+  };
+
+  const toggleCapability = (id: string, on: boolean) => {
+    setSaved(false);
+    setSelection((current) => ({
+      ...current,
+      capabilities: toggled(current.capabilities, id, on),
+      capabilitiesTouched: true,
     }));
   };
 
@@ -147,6 +182,7 @@ export function GrantsPane({
       );
     }
     const { declared, granted } = view;
+    const capabilities = kernelCapabilityGrants(view);
     const drift =
       granted.sql_ledger !== null &&
       granted.sql_ledger !== (declared.sql?.ledger ?? null);
@@ -154,6 +190,8 @@ export function GrantsPane({
       declared.sql !== null ||
       declared.public_paths.length > 0 ||
       view.orphaned_public_paths.length > 0 ||
+      capabilities.declared.length > 0 ||
+      capabilities.orphaned.length > 0 ||
       drift;
     const hasTls = showsTlsTrust(view);
     if (!hasTable && !hasTls) {
@@ -223,6 +261,25 @@ export function GrantsPane({
                     </Td>
                   </tr>
                 ))}
+                {capabilities.declared.map((id) => (
+                  <tr key={id}>
+                    <Td strong>
+                      <CapabilityLabel view={view} id={id} />
+                    </Td>
+                    <Td>{t("grant.yes")}</Td>
+                    <Td>
+                      <Row gap={8}>
+                        <Switch
+                          aria-label={id}
+                          checked={selection.capabilities.includes(id)}
+                          disabled={saving}
+                          onChange={(on) => toggleCapability(id, on)}
+                        />
+                        {current(capabilities.granted.includes(id))}
+                      </Row>
+                    </Td>
+                  </tr>
+                ))}
                 {drift && (
                   <tr>
                     <Td strong>
@@ -250,12 +307,28 @@ export function GrantsPane({
                     <Td>{t("grant.orphan_removed_by_apply")}</Td>
                   </tr>
                 ))}
+                {capabilities.orphaned.map((id) => (
+                  <tr key={id}>
+                    <Td strong>
+                      <CapabilityLabel view={view} id={id} />
+                    </Td>
+                    <Td>
+                      <Status tone="warn">
+                        {t("grant.no_longer_requested")}
+                      </Status>
+                    </Td>
+                    <Td>{t("grant.orphan_removed_by_apply")}</Td>
+                  </tr>
+                ))}
               </tbody>
             </Table>
           </TableScroll>
         )}
         {declared.public_paths.length > 0 && (
           <Hint>{t("grant.public_paths_intro")}</Hint>
+        )}
+        {capabilities.declared.length > 0 && (
+          <Hint>{t("grant.kernel_capabilities_intro")}</Hint>
         )}
         {hasTls && (
           <TlsTrustSection
@@ -272,6 +345,7 @@ export function GrantsPane({
             variant="primary"
             size={32}
             loading={saving}
+            disabled={isEmptyGrantsPayload(grantsPayload(view, selection))}
             onClick={() => void save()}
           >
             {t("grant.apply")}

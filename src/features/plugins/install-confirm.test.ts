@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { ApiError } from "@/lib/core/api";
 
-import { installRefusal, updateRefusalReasons } from "./install-confirm";
+import {
+  installRefusal,
+  updateRefusalKernelCapabilities,
+  updateRefusalReasons,
+} from "./install-confirm";
 
 function refusal(status: number, body: unknown): ApiError {
   return new ApiError(status, "refused", JSON.stringify(body));
@@ -82,5 +86,51 @@ describe("updateRefusalReasons", () => {
     expect(
       updateRefusalReasons(refusal(409, { code: "package.downgrade_blocked" })),
     ).toBeNull();
+  });
+
+  it("knows the kernel-capability reason (ADR-0407)", () => {
+    expect(
+      updateRefusalReasons(
+        refusal(409, {
+          code: "package.archetype_confirmation_required",
+          details: { reasons: ["adds_kernel_capabilities"] },
+        }),
+      ),
+    ).toEqual(["adds_kernel_capabilities"]);
+  });
+});
+
+describe("updateRefusalKernelCapabilities", () => {
+  it("lists the newly requested capabilities", () => {
+    expect(
+      updateRefusalKernelCapabilities(
+        refusal(409, {
+          code: "package.archetype_confirmation_required",
+          details: {
+            reasons: ["adds_kernel_capabilities"],
+            kernel_capabilities: ["kernel:sandbox", 7, ""],
+          },
+        }),
+      ),
+    ).toEqual(["kernel:sandbox"]);
+  });
+
+  it("is empty without the list or for other errors", () => {
+    expect(
+      updateRefusalKernelCapabilities(
+        refusal(409, {
+          code: "package.archetype_confirmation_required",
+          details: null,
+        }),
+      ),
+    ).toEqual([]);
+    expect(
+      updateRefusalKernelCapabilities(
+        refusal(409, {
+          code: "package.downgrade_blocked",
+          details: { kernel_capabilities: ["kernel:sandbox"] },
+        }),
+      ),
+    ).toEqual([]);
   });
 });

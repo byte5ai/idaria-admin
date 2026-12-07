@@ -155,6 +155,10 @@
       }
     },
     "package": {
+      "grant_cleanup_failed": {
+        "what": "The built-in capability grants could not be brought in line with the new version. Nothing was changed.",
+        "next": "Try again."
+      },
       "id_conflict_bundled": {
         "what": "This plugin id belongs to a plugin that ships with idaria, so the upload was refused.",
         "next": "Give your package its own id in manifest.yaml and package.json, then upload it again."
@@ -319,6 +323,14 @@
       "json_file_unexpected_document": {
         "what": "The uploaded file is the wrong kind of credential — its contents do not match what this field expects.",
         "next": "Check the message below for which value disagreed, then upload the right file."
+      },
+      "kernel_capabilities_unavailable": {
+        "what": "Built-in capability grants live in the database, and this deployment has none wired.",
+        "next": "Set up a database for the deployment, then set the grants again."
+      },
+      "kernel_capability_not_declared": {
+        "what": "One of those capabilities is not something this plugin asks for in its manifest, and consent can never reach further than the request.",
+        "next": "Consent only to the capabilities the plugin requests, or install a version that requests the one you want."
       },
       "no_options_provider": {
         "what": "This field has no live option source, so nothing can be fetched for it.",
