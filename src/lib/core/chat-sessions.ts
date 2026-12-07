@@ -3,6 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { AnswerVerbosityInfo } from "./agent-identity";
+import {
+  adoptLegacyChats,
+  CHAT_INSTANCE_HEADER,
+  type ChatCacheIdentity,
+  chatCacheKeys,
+  identityFromList,
+  LEGACY_ACTIVE_KEY,
+  LEGACY_SCOPE_KEY,
+  LEGACY_SESSIONS_KEY,
+  localOnlyAction,
+  mayReloadForIdentity,
+  removeOtherInstallationCaches,
+} from "./chat-cache-key";
 import { foldIntoStored, reconcileNewerRemote } from "./chat-proactive-merge";
 import { useProactiveRefresh } from "./chat-proactive-refresh";
 
@@ -29,8 +42,14 @@ import { useProactiveRefresh } from "./chat-proactive-refresh";
  *     and is pushed back (catch-up); anything else (a turn from another
  *     device, a clear elsewhere, a partial local answer) — the server wins.
  *   - local copy newer → the local copy stays and is pushed back (catch-up).
- *   - only one side has the chat → that side's copy (a local-only one is
- *     pushed).
+ *   - only one side has the chat → that side's copy. A local-only chat is
+ *     pushed only when the server never acknowledged it (its first PUT
+ *     failed); one it acknowledged and no longer has is dropped (#2461).
+ *
+ * #2461 (core ADR-0397): the cache belongs to one installation and one
+ * account (`chat-cache-key.ts`). It is read only after the server list named
+ * both, and every PUT names the installation it is meant for, so a cache
+ * from another installation at the same address is never pushed here.
  *
  * The fold rule (`mergeProactiveFromRemote`) is additive: server deliveries
  * missing locally are inserted before the first later user message; nothing
@@ -905,6 +924,11 @@ export interface ChatSession {
    * (and re-pushes) the local title instead of silently reverting the rename.
    */
   titleUnsynced?: true;
+  /**
+   * #2461 — local-only (never sent): the installation that stored this chat.
+   * Absent = no PUT of it succeeded yet, so hydration may catch it up.
+   */
+  ackedBy?: string;
 }
 
 interface SessionSummary {
@@ -915,9 +939,6 @@ interface SessionSummary {
   messageCount: number;
 }
 
-const LS_SESSIONS = "odoo-bot-chat-sessions";
-const LS_ACTIVE = "odoo-bot-chat-active-id";
-const LEGACY_SCOPE_KEY = "odoo-bot-scope";
 const TITLE_MAX = 60;
 
 export function newSessionId(): string {
@@ -996,9 +1017,9 @@ function sanitizeForPersist(session: ChatSession): ChatSession {
   };
 }
 
-function readLocalSessions(): ChatSession[] {
+function readLocalSessions(key: string): ChatSession[] {
   try {
-    const raw = window.localStorage.getItem(LS_SESSIONS);
+    const raw = window.localStorage.getItem(key);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return [];
@@ -1049,6 +1070,8 @@ export function coerceSession(v: unknown): ChatSession | null {
   }
   if (typeof s["resetAt"] === "number") session.resetAt = s["resetAt"];
   if (s["titleUnsynced"] === true) session.titleUnsynced = true;
+  if (typeof s["ackedBy"] === "string" && s["ackedBy"].length > 0)
+    session.ackedBy = s["ackedBy"];
   return session;
 }
 
@@ -1085,10 +1108,10 @@ function coerceMessage(v: unknown): Message | null {
   };
 }
 
-function writeLocalSessions(sessions: ChatSession[]): void {
+function writeLocalSessions(key: string, sessions: ChatSession[]): void {
   try {
     window.localStorage.setItem(
-      LS_SESSIONS,
+      key,
       JSON.stringify(sessions.map(sanitizeForPersist)),
     );
   } catch (err) {
@@ -1102,9 +1125,13 @@ function writeLocalSessions(sessions: ChatSession[]): void {
  * newer turns (or deleted chats) since this tab loaded. A chat that is not
  * stored (deleted in another tab) stays gone.
  */
-function persistFoldLocally(id: string, remote: ChatSession): void {
+function persistFoldLocally(
+  key: string,
+  id: string,
+  remote: ChatSession,
+): void {
   try {
-    const raw = window.localStorage.getItem(LS_SESSIONS);
+    const raw = window.localStorage.getItem(key);
     if (!raw) return;
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return;
@@ -1121,17 +1148,57 @@ function persistFoldLocally(id: string, remote: ChatSession): void {
     if (!folded) return;
     const next = [...stored];
     next[at] = sanitizeForPersist(folded);
-    window.localStorage.setItem(LS_SESSIONS, JSON.stringify(next));
+    window.localStorage.setItem(key, JSON.stringify(next));
   } catch (err) {
     console.warn("[chat-sessions] localStorage fold write failed:", err);
   }
 }
 
-async function fetchRemoteSummaries(): Promise<SessionSummary[]> {
+interface RemoteList {
+  sessions: SessionSummary[];
+  /** #2461 — `null` when the kernel names no installation (pre-#2461). */
+  identity: ChatCacheIdentity | null;
+}
+
+async function fetchRemoteSummaries(): Promise<RemoteList> {
   const res = await fetch("/bot-api/chat/sessions");
   if (!res.ok) throw new Error(`GET sessions: HTTP ${String(res.status)}`);
-  const body = (await res.json()) as { sessions: SessionSummary[] };
-  return body.sessions;
+  const body = (await res.json()) as { sessions?: SessionSummary[] };
+  return {
+    sessions: Array.isArray(body.sessions) ? body.sessions : [],
+    identity: identityFromList(body),
+  };
+}
+
+/** #2461 — the kernel refused a write meant for another installation. */
+class InstanceMismatchError extends Error {
+  constructor() {
+    super("PUT session: the server is another installation");
+    this.name = "InstanceMismatchError";
+  }
+}
+
+/**
+ * A PUT came back from another installation or account than this page's
+ * cache belongs to (the address now serves a reinstalled instance, or another
+ * tab signed in as someone else). Reload, so the page hydrates against what
+ * it talks to; the old cache is never pushed here. Rate-limited per tab.
+ */
+function reloadForOtherIdentity(): void {
+  if (!mayReloadForIdentity(window.sessionStorage)) return;
+  console.warn(
+    "[chat-sessions] the server is another installation or account than this page's chat cache; reloading",
+  );
+  window.location.reload();
+}
+
+/** What a successful PUT answered. */
+interface PutResult {
+  stored: ChatSession | null;
+  /** The installation that stored it, when the kernel names one. */
+  ackedBy: string | null;
+  /** The account it was stored for, when the kernel names one. */
+  accountId: string | null;
 }
 
 async function fetchRemoteSession(id: string): Promise<ChatSession | null> {
@@ -1150,24 +1217,44 @@ async function fetchRemoteSession(id: string): Promise<ChatSession | null> {
  */
 async function putRemoteSession(
   session: ChatSession,
-): Promise<ChatSession | null> {
-  const { titleUnsynced: _localOnly, ...sent } = session;
+  instanceId: string | null,
+): Promise<PutResult> {
+  const { titleUnsynced: _localOnly, ackedBy: _localAck, ...sent } = session;
   const payload = sanitizeForPersist(sent);
   const res = await fetch(
     `/bot-api/chat/sessions/${encodeURIComponent(session.id)}`,
     {
       method: "PUT",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        ...(instanceId ? { [CHAT_INSTANCE_HEADER]: instanceId } : {}),
+      },
       body: JSON.stringify(payload),
     },
   );
   if (!res.ok) {
     const text = await res.text().catch(() => "");
+    if (res.status === 409 && text.includes("instance_mismatch")) {
+      reloadForOtherIdentity();
+      throw new InstanceMismatchError();
+    }
     throw new Error(`PUT session: HTTP ${String(res.status)} ${text}`);
   }
   const body: unknown = await res.json().catch(() => null);
-  if (typeof body !== "object" || body === null) return null;
-  return coerceSession((body as { session?: unknown }).session);
+  if (typeof body !== "object" || body === null)
+    return { stored: null, ackedBy: null, accountId: null };
+  const b = body as {
+    session?: unknown;
+    instanceId?: unknown;
+    accountId?: unknown;
+  };
+  const named = (v: unknown): string | null =>
+    typeof v === "string" && v.length > 0 ? v : null;
+  return {
+    stored: coerceSession(b.session),
+    ackedBy: named(b.instanceId),
+    accountId: named(b.accountId),
+  };
 }
 
 /**
@@ -1316,57 +1403,147 @@ export function useChatSessions(): UseChatSessionsResult {
     });
   }, []);
 
+  // #2461 — the installation + account this page's cache belongs to. Set
+  // once by hydration; `null` while unknown (no list answer and no identity
+  // confirmed before, or a kernel that names none): nothing is cached then.
+  const identityRef = useRef<ChatCacheIdentity | null>(null);
+  const cacheKeysRef = useRef<ReturnType<typeof chatCacheKeys> | null>(null);
+
+  // #2461 — a PUT the installation acknowledged: remember who stored the chat,
+  // so hydration never pushes it back once the server no longer has it.
+  const markAcked = useCallback((id: string, ackedBy: string): void => {
+    setSessions((prev) => {
+      const at = prev.findIndex((s) => s.id === id && s.ackedBy !== ackedBy);
+      if (at === -1) return prev;
+      return prev.map((s, i) => (i === at ? { ...s, ackedBy } : s));
+    });
+  }, []);
+
+  // Every PUT goes through here: it names the installation the cache belongs
+  // to and records the acknowledgement. Resolves to the stored document.
+  const putChat = useCallback(
+    async (session: ChatSession): Promise<ChatSession | null> => {
+      const identity = identityRef.current;
+      const { stored, ackedBy, accountId } = await putRemoteSession(
+        session,
+        identity?.instanceId ?? null,
+      );
+      if (!identity) return stored;
+      // Stored for another account (another tab signed in as someone else):
+      // not this cache's chat — reload instead of recording it here.
+      if (accountId !== null && accountId !== identity.accountId) {
+        reloadForOtherIdentity();
+        return stored;
+      }
+      if (ackedBy !== null && ackedBy === identity.instanceId)
+        markAcked(session.id, ackedBy);
+      return stored;
+    },
+    [markAcked],
+  );
+
+  const persistFold = useCallback((id: string, remote: ChatSession): void => {
+    const keys = cacheKeysRef.current;
+    if (keys) persistFoldLocally(keys.sessions, id, remote);
+  }, []);
+
   useEffect(() => {
     if (hydrating) return;
+    const keys = cacheKeysRef.current;
+    if (!keys) return;
     try {
-      window.localStorage.setItem(LS_ACTIVE, activeId);
+      window.localStorage.setItem(keys.active, activeId);
     } catch {
       /* quota/privacy mode — ignore */
     }
   }, [activeId, hydrating]);
 
-  // Hydrate once on mount: local → merge with remote summaries → fetch any
-  // remote-only / remote-newer full sessions.
+  // Hydrate once on mount: ask the server which installation and account
+  // this is (#2461) → read that cache → merge with remote summaries → fetch
+  // any remote-only / remote-newer full sessions.
   useEffect(() => {
     let cancelled = false;
 
     (async () => {
-      const local = readLocalSessions();
-      const legacyScope = (() => {
-        try {
-          const v = window.localStorage.getItem(LEGACY_SCOPE_KEY);
-          return typeof v === "string" && v.length > 0 ? v : null;
-        } catch {
-          return null;
-        }
-      })();
-
-      // Show local data immediately so the UI is responsive during the
-      // backend round-trip.
-      if (local.length > 0) {
-        setSessions(local);
-        const storedActive = (() => {
-          try {
-            return window.localStorage.getItem(LS_ACTIVE) ?? "";
-          } catch {
-            return "";
-          }
-        })();
-        const initialActive =
-          local.find((s) => s.id === storedActive)?.id ?? local[0]?.id ?? "";
-        setActiveId(initialActive);
-      }
-
-      let remoteSummaries: SessionSummary[] = [];
+      let remote: Awaited<ReturnType<typeof fetchRemoteSummaries>> | null =
+        null;
       try {
-        remoteSummaries = await fetchRemoteSummaries();
+        remote = await fetchRemoteSummaries();
       } catch (err) {
         console.warn(
-          "[chat-sessions] remote list failed, using local only:",
+          "[chat-sessions] remote list failed, showing no cached chats:",
           err instanceof Error ? err.message : err,
         );
       }
       if (cancelled) return;
+
+      // #2461 — the cache of exactly this installation and account, known
+      // only from a list answer. Without one (server unreachable or failing,
+      // or a kernel that names no installation) no cache is read: it could
+      // be another installation's or another account's.
+      const identity = remote?.identity ?? null;
+      const keys = identity ? chatCacheKeys(identity) : null;
+      identityRef.current = identity;
+      cacheKeysRef.current = keys;
+
+      let local = keys ? readLocalSessions(keys.sessions) : [];
+      let legacyActive: string | null = null;
+      if (remote && identity && keys) {
+        removeOtherInstallationCaches(window.localStorage, identity);
+        // #2461 — the cache from before: only chats this server already
+        // stores for this account are taken over; the rest goes, unpushed.
+        // The taken-over chats are written to the new cache before the old
+        // keys go, so an interrupted hydration loses nothing.
+        const legacy = readLocalSessions(LEGACY_SESSIONS_KEY);
+        if (legacy.length > 0) {
+          const adopted = adoptLegacyChats(
+            legacy,
+            new Set(remote.sessions.map((s) => s.id)),
+            identity.instanceId,
+          );
+          const cached = new Set(local.map((s) => s.id));
+          local = [...local, ...adopted.filter((s) => !cached.has(s.id))];
+          writeLocalSessions(keys.sessions, local);
+        }
+        try {
+          legacyActive = window.localStorage.getItem(LEGACY_ACTIVE_KEY);
+          window.localStorage.removeItem(LEGACY_SESSIONS_KEY);
+          window.localStorage.removeItem(LEGACY_ACTIVE_KEY);
+          window.localStorage.removeItem(LEGACY_SCOPE_KEY);
+        } catch {
+          /* storage blocked — nothing to migrate either */
+        }
+      }
+
+      const readStoredActive = (): string => {
+        try {
+          return (
+            (keys ? window.localStorage.getItem(keys.active) : null) ??
+            legacyActive ??
+            ""
+          );
+        } catch {
+          return "";
+        }
+      };
+
+      // Show this installation's cache right away; the reconcile below
+      // replaces it.
+      if (local.length > 0) {
+        setSessions(local);
+        const storedActive = readStoredActive();
+        setActiveId(
+          local.find((s) => s.id === storedActive)?.id ?? local[0]?.id ?? "",
+        );
+      }
+
+      // PUTs of the reconcile start only after its result is committed, so
+      // the acknowledgement they record lands on the merged state.
+      const pushes: Array<() => void> = [];
+      const remoteSummaries = remote?.sessions ?? [];
+      const ackedBy = identity?.instanceId;
+      const acked = (session: ChatSession): ChatSession =>
+        ackedBy ? { ...session, ackedBy } : session;
 
       const localById = new Map(local.map((s) => [s.id, s]));
       const remoteById = new Map(remoteSummaries.map((s) => [s.id, s]));
@@ -1385,36 +1562,38 @@ export function useChatSessions(): UseChatSessionsResult {
         if (l && r) {
           if (r.updatedAt > l.updatedAt) {
             try {
-              const remote = await fetchRemoteSession(id);
+              const remoteCopy = await fetchRemoteSession(id);
               // #1071 — a routine delivery makes the server copy newer, but
               // that copy lacks every client-only message field (and maybe
               // turns whose PUT failed); fold the delivery into the local
               // chat instead of replacing it, and heal a lagging backend.
-              if (!remote) {
-                merged.push(l);
+              if (!remoteCopy) {
+                merged.push(acked(l));
               } else {
                 const { session: reconciled, pushLocal } = reconcileNewerRemote(
                   l,
-                  remote,
+                  remoteCopy,
                 );
-                merged.push(reconciled);
+                merged.push(acked(reconciled));
                 if (pushLocal) {
                   // The local copy keeps its older clock so a failed push is
                   // retried by the next hydration; the pushed copy carries
                   // the server's, so the catch-up never winds it back.
-                  putRemoteSession({
-                    ...reconciled,
-                    updatedAt: Math.max(reconciled.updatedAt, r.updatedAt),
-                  })
-                    .then(() => {
-                      settleTitle(id, reconciled.title);
+                  pushes.push(() => {
+                    putChat({
+                      ...reconciled,
+                      updatedAt: Math.max(reconciled.updatedAt, r.updatedAt),
                     })
-                    .catch((err: unknown) => {
-                      console.warn(
-                        "[chat-sessions] backend catch-up put failed:",
-                        err instanceof Error ? err.message : err,
-                      );
-                    });
+                      .then(() => {
+                        settleTitle(id, reconciled.title);
+                      })
+                      .catch((err: unknown) => {
+                        console.warn(
+                          "[chat-sessions] backend catch-up put failed:",
+                          err instanceof Error ? err.message : err,
+                        );
+                      });
+                  });
                 }
               }
             } catch (err) {
@@ -1422,28 +1601,30 @@ export function useChatSessions(): UseChatSessionsResult {
                 `[chat-sessions] failed to read newer server copy of ${id}, keeping the local one:`,
                 err instanceof Error ? err.message : err,
               );
-              merged.push(l);
+              merged.push(acked(l));
             }
           } else {
-            merged.push(l);
+            merged.push(acked(l));
             // Backend is behind — push our copy once (don't block hydration).
             if (l.updatedAt > r.updatedAt) {
-              putRemoteSession(l)
-                .then(() => {
-                  settleTitle(id, l.title);
-                })
-                .catch((err: unknown) => {
-                  console.warn(
-                    "[chat-sessions] backend catch-up put failed:",
-                    err instanceof Error ? err.message : err,
-                  );
-                });
+              pushes.push(() => {
+                putChat(l)
+                  .then(() => {
+                    settleTitle(id, l.title);
+                  })
+                  .catch((err: unknown) => {
+                    console.warn(
+                      "[chat-sessions] backend catch-up put failed:",
+                      err instanceof Error ? err.message : err,
+                    );
+                  });
+              });
             }
           }
         } else if (r) {
           try {
-            const remote = await fetchRemoteSession(id);
-            if (remote) merged.push(remote);
+            const remoteCopy = await fetchRemoteSession(id);
+            if (remoteCopy) merged.push(acked(remoteCopy));
           } catch (err) {
             console.warn(
               `[chat-sessions] failed to fetch remote-only session ${id}:`,
@@ -1456,12 +1637,30 @@ export function useChatSessions(): UseChatSessionsResult {
           // the server purged it: it was never a chat made here — drop it
           // instead of pushing it back.
           if (isServerMirroredSession(l)) continue;
+          if (localOnlyAction(l) === "drop") {
+            // #2461 — acknowledged once and not listed now. Only a 404 means
+            // gone (deleted elsewhere, purged, lost with a restore): drop it,
+            // never push it back. A list can also skip an unreadable file;
+            // then the local copy stays, unpushed.
+            try {
+              if ((await fetchRemoteSession(id)) === null) continue;
+            } catch (err) {
+              console.warn(
+                `[chat-sessions] could not check unlisted session ${id}, keeping it unpushed:`,
+                err instanceof Error ? err.message : err,
+              );
+            }
+            merged.push(l);
+            continue;
+          }
           merged.push(l);
-          putRemoteSession(l).catch((err: unknown) => {
-            console.warn(
-              "[chat-sessions] initial put of local session failed:",
-              err instanceof Error ? err.message : err,
-            );
+          pushes.push(() => {
+            putChat(l).catch((err: unknown) => {
+              console.warn(
+                "[chat-sessions] initial put of local session failed:",
+                err instanceof Error ? err.message : err,
+              );
+            });
           });
         }
       }
@@ -1469,76 +1668,76 @@ export function useChatSessions(): UseChatSessionsResult {
       if (cancelled) return;
 
       if (merged.length === 0) {
-        const initial = emptySession(
-          legacyScope ? `Legacy-Scope: ${legacyScope}` : "Neuer Chat",
-        );
+        const initial = emptySession();
         setSessions([initial]);
         setActiveId(initial.id);
-        putRemoteSession(initial).catch(() => {
-          /* first-run offline — the debounced local write still captures it */
-        });
+        // Only against a server that answered: an unreachable one gets the
+        // chat with its first turn.
+        if (remote) {
+          putChat(initial).catch(() => {
+            /* the debounced local write still captures it */
+          });
+        }
       } else {
         merged.sort((a, b) => b.updatedAt - a.updatedAt);
         setSessions(merged);
-        const storedActive = (() => {
-          try {
-            return window.localStorage.getItem(LS_ACTIVE) ?? "";
-          } catch {
-            return "";
-          }
-        })();
+        const storedActive = readStoredActive();
         const nextActive =
           merged.find((s) => s.id === storedActive)?.id ?? merged[0]?.id ?? "";
         setActiveId(nextActive);
       }
 
       setHydrating(false);
+      for (const push of pushes) push();
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [settleTitle]);
+  }, [settleTitle, putChat]);
 
   const createSession = useCallback((): ChatSession => {
     const s = emptySession();
     setSessions((prev) => [s, ...prev]);
     setActiveId(s.id);
-    putRemoteSession(s).catch((err: unknown) => {
+    putChat(s).catch((err: unknown) => {
       console.warn(
         "[chat-sessions] create PUT failed:",
         err instanceof Error ? err.message : err,
       );
     });
     return s;
-  }, []);
+  }, [putChat]);
 
-  const deleteSession = useCallback(async (id: string): Promise<void> => {
-    setSessions((prev) => {
-      const next = prev.filter((s) => s.id !== id);
-      if (next.length === 0) {
-        const fresh = emptySession();
-        setActiveId(fresh.id);
-        putRemoteSession(fresh).catch(() => {
-          /* ignore */
+  const deleteSession = useCallback(
+    async (id: string): Promise<void> => {
+      setSessions((prev) => {
+        const next = prev.filter((s) => s.id !== id);
+        if (next.length === 0) {
+          const fresh = emptySession();
+          setActiveId(fresh.id);
+          putChat(fresh).catch(() => {
+            /* ignore */
+          });
+          return [fresh];
+        }
+        setActiveId((current) => {
+          if (current !== id) return current;
+          return next[0]?.id ?? "";
         });
-        return [fresh];
-      }
-      setActiveId((current) => {
-        if (current !== id) return current;
-        return next[0]?.id ?? "";
+        return next;
       });
-      return next;
-    });
-    try {
-      await deleteRemoteSession(id);
-    } catch (err) {
-      console.warn(
-        "[chat-sessions] delete backend failed:",
-        err instanceof Error ? err.message : err,
-      );
-    }
-  }, []);
+      try {
+        await deleteRemoteSession(id);
+      } catch (err) {
+        console.warn(
+          "[chat-sessions] delete backend failed:",
+          err instanceof Error ? err.message : err,
+        );
+      }
+    },
+    [putChat],
+  );
 
   // #1071 — re-read / fold / clear-epoch / visibility logic for routine
   // deliveries (see `chatProactiveRefresh.ts`).
@@ -1556,7 +1755,7 @@ export function useChatSessions(): UseChatSessionsResult {
     hydrating,
     activeId: resolvedActiveId,
     fetchSession: fetchRemoteSession,
-    persistFold: persistFoldLocally,
+    persistFold,
   });
 
   // Debounced localStorage writes: streaming a long answer triggers many
@@ -1584,7 +1783,8 @@ export function useChatSessions(): UseChatSessionsResult {
     if (persistTimerRef.current !== null) clearTimeout(persistTimerRef.current);
     persistTimerRef.current = setTimeout(() => {
       localDirtyRef.current = false;
-      writeLocalSessions(sessions);
+      const keys = cacheKeysRef.current;
+      if (keys) writeLocalSessions(keys.sessions, sessions);
     }, 250);
     return () => {
       if (persistTimerRef.current !== null)
@@ -1641,7 +1841,7 @@ export function useChatSessions(): UseChatSessionsResult {
         );
       }
       try {
-        await putRemoteSession({ ...current, messages: [], updatedAt });
+        await putChat({ ...current, messages: [], updatedAt });
         settleTitle(id, current.title);
       } catch (err) {
         console.warn(
@@ -1651,7 +1851,7 @@ export function useChatSessions(): UseChatSessionsResult {
       }
       return resetAt === undefined ? "partial" : "cleared";
     },
-    [beginClear, endClear, settleTitle],
+    [beginClear, endClear, settleTitle, putChat],
   );
 
   // #617 — mutation is addressed by session id, never by "whatever is active".
@@ -1689,7 +1889,7 @@ export function useChatSessions(): UseChatSessionsResult {
         // #1071 — the server keeps routine deliveries this copy lacks (even
         // when it holds no messages at all) and answers with the merged
         // document; fold those deliveries in so the renamed chat shows them.
-        const stored = await putRemoteSession({
+        const stored = await putChat({
           ...current,
           title: trimmed,
           updatedAt,
@@ -1703,7 +1903,7 @@ export function useChatSessions(): UseChatSessionsResult {
         );
       }
     },
-    [clearEpochOf, foldProactive, settleTitle],
+    [clearEpochOf, foldProactive, settleTitle, putChat],
   );
 
   // #617 — commit-ordered persistence. A background turn is followed by no
@@ -1734,7 +1934,7 @@ export function useChatSessions(): UseChatSessionsResult {
       // the user already threw away.
       if (!snapshot) continue;
       const epoch = clearEpochOf(id);
-      putRemoteSession(snapshot)
+      putChat(snapshot)
         .then((stored) => {
           settleTitle(id, snapshot.title);
           // #1071 — the server merges the PUT with routine deliveries it
@@ -1748,7 +1948,14 @@ export function useChatSessions(): UseChatSessionsResult {
           );
         });
     }
-  }, [persistTick, sessions, foldProactive, clearEpochOf, settleTitle]);
+  }, [
+    persistTick,
+    sessions,
+    foldProactive,
+    clearEpochOf,
+    settleTitle,
+    putChat,
+  ]);
 
   // Always return *some* active session so the caller doesn't have to guard.
   // Build an ephemeral empty one during the brief hydrating window.
