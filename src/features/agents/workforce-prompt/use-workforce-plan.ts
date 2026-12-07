@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { BroadReachGuard } from "../shared/broad-reach";
 import {
@@ -64,22 +64,49 @@ export function useWorkforcePlan(options: WorkforcePlanOptions) {
     return true;
   }, []);
 
-  /** `true` when a plan came back. */
+  // The plan the model is writing; aborting it lets the kernel stop the
+  // plan instead of refusing the next one with `workforce.plan_running`.
+  const pending = useRef<{ controller: AbortController; back: WorkforcePhase }>(
+    null,
+  );
+  useEffect(() => () => pending.current?.controller.abort(), []);
+
+  /** `true` when a plan came back; `false` also when it was cancelled. */
   const generate = async (prompt: string): Promise<boolean> => {
+    pending.current?.controller.abort();
     const back = result ? "preview" : "idle";
+    const controller = new AbortController();
+    pending.current = { controller, back };
     setError(null);
     setPhase("thinking");
-    return generateWorkforcePlan(prompt, result?.plan)
+    const planned = await generateWorkforcePlan(
+      prompt,
+      result?.plan,
+      controller.signal,
+    )
       .then((next) => {
-        const planned = show(next);
-        setPhase(planned ? "preview" : back);
-        return planned;
+        if (controller.signal.aborted) return false;
+        const shown = show(next);
+        setPhase(shown ? "preview" : back);
+        return shown;
       })
       .catch((cause: unknown) => {
+        if (controller.signal.aborted) return false;
         setError(cause);
         setPhase(back);
         return false;
       });
+    if (pending.current?.controller === controller) pending.current = null;
+    return planned;
+  };
+
+  /** Stop the plan the model is writing; the view goes back to where it was. */
+  const cancelGenerate = () => {
+    const current = pending.current;
+    if (!current) return;
+    pending.current = null;
+    current.controller.abort();
+    setPhase(current.back);
   };
 
   const recompile = async (plan: WorkforcePlan) => {
@@ -142,6 +169,8 @@ export function useWorkforcePlan(options: WorkforcePlanOptions) {
   };
 
   const discard = () => {
+    pending.current?.controller.abort();
+    pending.current = null;
     setResult(null);
     setStale(false);
     setRuns([]);
@@ -170,6 +199,7 @@ export function useWorkforcePlan(options: WorkforcePlanOptions) {
     stale,
     drafts,
     generate,
+    cancelGenerate,
     edit,
     apply,
     resume,

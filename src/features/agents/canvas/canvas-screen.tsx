@@ -1138,7 +1138,10 @@ function CanvasBoard() {
               fitSoon();
             })
           }
-          onClose={() => setWorkforcePrompt(false)}
+          onClose={() => {
+            workforce.cancelGenerate();
+            setWorkforcePrompt(false);
+          }}
         />
       )}
       {broadReach.dialog}

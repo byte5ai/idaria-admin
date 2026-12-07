@@ -20,6 +20,7 @@ export const MAX_WORKFORCE_PROMPT_CHARS = 8000;
 /**
  * Where a workforce plan starts: the operator says what should exist. The
  * plan itself is shown on the canvas, in the org chart, not in this dialog.
+ * Cancelling while the model writes stops the plan (`onClose`).
  */
 export function WorkforcePromptModal({
   thinking,
@@ -39,12 +40,14 @@ export function WorkforcePromptModal({
     <Modal
       open
       width={640}
+      // A stray click outside must not throw away a plan the model writes;
+      // the cancel button stops it on purpose.
       onClose={thinking ? undefined : onClose}
       title={t("modal.title")}
       description={t("modal.description")}
       footer={
         <>
-          <Button variant="ghost" disabled={thinking} onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("button.cancel")}
           </Button>
           <Button
