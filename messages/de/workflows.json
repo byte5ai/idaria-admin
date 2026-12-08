@@ -76,7 +76,10 @@
     "unavailable": "Der Konversations-Builder ist nicht verfügbar. Prüfe den LLM-Zugang.",
     "use_template": "Vorlage verwenden",
     "valid": "Entwurf ist gültig",
-    "you": "Du"
+    "you": "Du",
+    "missing_details": "Technische Details",
+    "catalog_unavailable": "Der MCP-Katalog antwortet gerade nicht. Du kannst die Adresse des Servers selbst eingeben.",
+    "missing_service": "{name} nicht verbunden"
   },
   "condition": {
     "add": "Bedingung hinzufügen",

@@ -1,11 +1,13 @@
 "use client";
 
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
   Button,
   Hint,
+  InlineNotice,
   Page,
   PageHeader,
   Pane,
@@ -24,6 +26,9 @@ import { useResource } from "@/lib/use-resource";
 import { AddServerModal } from "./add-server-modal";
 import { AuditPane } from "./audit-pane";
 import { BindingsPane } from "./bindings-pane";
+import type { CatalogServer } from "./catalog/catalog-api";
+import { CatalogWizard } from "./catalog/catalog-wizard";
+import { resolveMcpDeepLink } from "./catalog/deep-link";
 import { GrantsPane } from "./grants-pane";
 import { MarketplacePane } from "./marketplace-pane";
 import { McpError } from "./mcp-error";
@@ -51,6 +56,23 @@ export function McpScreen() {
   const [rescanning, setRescanning] = useState(false);
   const [rescan, setRescan] = useState<RescanResult>();
   const [rescanError, setRescanError] = useState<unknown>();
+  // ADR 0418 — `?connect=<catalogId>[&step=auth]` opens the catalog wizard
+  // (from an incident, a plugin setting or a link).
+  const params = useSearchParams();
+  const router = useRouter();
+  const link = resolveMcpDeepLink(
+    {
+      connect: params.get("connect"),
+      server: params.get("server"),
+      step: params.get("step"),
+    },
+    servers.data as CatalogServer[] | undefined,
+  );
+  const connect = link.catalogId;
+  const closeWizard = () => {
+    router.replace("/capabilities/mcp");
+    void servers.reload();
+  };
 
   const openServer = (id: string) => {
     setSelectedId(id);
@@ -169,6 +191,16 @@ export function McpScreen() {
         </Pane>
       )}
 
+      {link.missingServer && (
+        <InlineNotice
+          tone="warn"
+          title={t("catalog.link_server_missing")}
+          onDismiss={() => router.replace("/capabilities/mcp")}
+        >
+          {t("catalog.link_server_missing_next", { id: link.missingServer })}
+        </InlineNotice>
+      )}
+
       <Tabs<McpTab>
         aria-label={t("title.page")}
         value={tab}
@@ -187,7 +219,7 @@ export function McpScreen() {
         <ServersPane
           servers={servers}
           loginNeeded={loginNeeded}
-          selectedId={selectedId}
+          selectedId={selectedId ?? (connect ? null : link.serverId)}
           onSelect={setSelectedId}
           onAssign={(id) => {
             setAssignServer(id);
@@ -216,6 +248,17 @@ export function McpScreen() {
       {tab === "bindings" && <BindingsPane />}
       {tab === "audit" && <AuditPane servers={servers.data} />}
 
+      {connect && (
+        <CatalogWizard
+          key={connect}
+          catalogId={connect}
+          serverId={link.serverId ?? undefined}
+          startAt={link.atAuth ? "auth" : "service"}
+          onClose={closeWizard}
+          continueHref="/flows/workflows"
+          onDone={(server) => openServer(server.id)}
+        />
+      )}
       {adding && (
         <AddServerModal
           onClose={() => setAdding(false)}

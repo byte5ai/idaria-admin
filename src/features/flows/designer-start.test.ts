@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/core/api";
 
-import { handoffStart } from "./designer-start";
+import { handoffStart, isUntouchedTemplateCopy } from "./designer-start";
 
 const graph = { triggers: [] };
 
@@ -61,5 +61,29 @@ describe("handoffStart", () => {
     expect(
       (await handoffStart({ graph, slug: "belege" }, noSchedules)).zones,
     ).toBeNull();
+  });
+});
+
+describe("isUntouchedTemplateCopy (B4)", () => {
+  const template = {
+    id: "plugin:x:t",
+    version: 1,
+    latestVersion: 1,
+    updateAvailable: false,
+  };
+  it("is a template copy while the first version is active", () => {
+    expect(isUntouchedTemplateCopy({ template, activeVersionNumber: 1 })).toBe(
+      true,
+    );
+  });
+  it("is the operator's once a later version was published", () => {
+    expect(isUntouchedTemplateCopy({ template, activeVersionNumber: 2 })).toBe(
+      false,
+    );
+  });
+  it("needs both the template and the version number", () => {
+    expect(isUntouchedTemplateCopy({ activeVersionNumber: 1 })).toBe(false);
+    expect(isUntouchedTemplateCopy({ template })).toBe(false);
+    expect(isUntouchedTemplateCopy(null)).toBe(false);
   });
 });

@@ -7,7 +7,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AgentDot,
   Button,
-  Code,
   ErrorBlock,
   Field,
   Hint,
@@ -16,13 +15,13 @@ import {
   PageHeader,
   Pane,
   Row,
-  Select,
   Stack,
   Status,
   TextArea,
   TextInput,
   TextLink,
 } from "@/components/ui";
+import { CatalogWizard } from "@/features/mcp/catalog/catalog-wizard";
 import {
   type ConductorBuilderMessage,
   type ConductorGraphPatch,
@@ -54,20 +53,18 @@ import {
 import { PersonCard, PersonQuestionCard } from "./builder-person-cards";
 import { useCodedText } from "./coded-text";
 import { ConnectMcpModal } from "./connect-mcp-modal";
-import {
-  describeActionId,
-  EMPTY_GRAPH,
-  slugifyLive,
-  storeHandoff,
-  storeProposal,
-} from "./graph";
+import { EMPTY_GRAPH, slugifyLive, storeHandoff, storeProposal } from "./graph";
 import {
   resetStepPrincipal,
   setStepActionId,
   setStepPrincipal,
   stepChannel,
 } from "./graph-edits";
-import { mcpServerOfAction } from "./mcp-pick";
+import {
+  type CatalogChoice,
+  MissingCapabilities,
+  MissingSummary,
+} from "./missing-capabilities";
 import { type PublishedWorkflow, PublishState } from "./publish-state";
 import { TemplateProposalCard } from "./template-proposal-card";
 import { useCatalogs } from "./use-catalogs";
@@ -125,79 +122,6 @@ function loadDraft(): Draft | null {
     : null;
 }
 
-function MissingCard({
-  item,
-  connected,
-  frozen,
-  actions,
-  onPick,
-  onConnect,
-  onReset,
-}: {
-  item: ConductorMissingCapability;
-  connected?: string;
-  frozen: boolean;
-  actions: readonly string[];
-  onPick: (actionId: string) => void;
-  /** Opens the inline MCP connect; a server id jumps to that server's tools. */
-  onConnect: (serverId?: string) => void;
-  onReset: () => void;
-}) {
-  const t = useTranslations("workflows");
-  if (item.kind === "agent") {
-    return (
-      <Hint>
-        {t("chat.missing_agent")} <Code size={13}>{item.ref}</Code>
-      </Hint>
-    );
-  }
-  if (connected) {
-    return (
-      <Row gap={8}>
-        <Status tone="ok">{t("chat.connected", { step: item.stepId })}</Status>
-        <Code size={13} color="text">
-          {describeActionId(connected).label}
-        </Code>
-        {mcpServerOfAction(connected) && (
-          <TextLink
-            onClick={() => onConnect(mcpServerOfAction(connected) ?? undefined)}
-          >
-            {t("chat.mcp_change")}
-          </TextLink>
-        )}
-        <TextLink onClick={onReset}>{t("chat.reset")}</TextLink>
-      </Row>
-    );
-  }
-  return (
-    <Stack gap={6}>
-      <Hint>
-        {t("chat.missing_action")} <Code size={13}>{item.ref}</Code>
-      </Hint>
-      <Row gap={8}>
-        <Button size={32} disabled={frozen} onClick={() => onConnect()}>
-          {t("chat.connect_mcp")}
-        </Button>
-        {actions.length > 0 && (
-          <Select
-            searchable
-            disabled={frozen}
-            className="w-260"
-            aria-label={t("chat.pick_tool")}
-            placeholder={t("chat.pick_tool")}
-            onChange={(actionId: string) => onPick(actionId)}
-            options={actions.map((action) => ({
-              value: action,
-              label: describeActionId(action).label,
-              mono: true,
-            }))}
-          />
-        )}
-      </Row>
-    </Stack>
-  );
-}
-
 export function ChatScreen() {
   const t = useTranslations("workflows");
   const codedText = useCodedText();
@@ -216,6 +140,17 @@ export function ChatScreen() {
     item: ConductorMissingCapability;
     serverId?: string;
   } | null>(null);
+  // ADR 0418 — catalog wizard and per-query card state (connected / skipped).
+  const [catalogWizard, setCatalogWizard] = useState<{
+    catalogId: string;
+    query: string;
+  } | null>(null);
+  const [catalogState, setCatalogState] = useState<
+    Record<string, CatalogChoice>
+  >({});
+  const [catalogServers, setCatalogServers] = useState<Record<string, string>>(
+    {},
+  );
   const [publishing, setPublishing] = useState(false);
   const [published, setPublished] = useState<PublishedWorkflow | null>(null);
   const [publishFailure, setPublishFailure] = useState<unknown>(undefined);
@@ -547,20 +482,28 @@ export function ChatScreen() {
                         onReset={() => resetQuestion(item, question)}
                       />
                     ))}
-                    {(item.missingCapabilities ?? []).map((capability) => (
-                      <MissingCard
-                        key={`${capability.stepId}-${capability.ref}`}
-                        item={capability}
-                        connected={connected[capability.stepId]}
-                        frozen={busy}
-                        actions={catalogs.actions}
-                        onPick={(actionId) => pickTool(capability, actionId)}
-                        onConnect={(serverId) =>
-                          setConnectFor({ item: capability, serverId })
-                        }
-                        onReset={() => resetTool(capability)}
-                      />
-                    ))}
+                    <MissingCapabilities
+                      items={item.missingCapabilities ?? []}
+                      connected={connected}
+                      frozen={busy}
+                      actions={catalogs.actions}
+                      onPick={pickTool}
+                      onConnect={(capability, serverId) =>
+                        setConnectFor({ item: capability, serverId })
+                      }
+                      onReset={resetTool}
+                      choices={catalogState}
+                      catalogServers={catalogServers}
+                      onCatalogStart={(entry, query) =>
+                        setCatalogWizard({ catalogId: entry.catalogId, query })
+                      }
+                      onCatalogSkip={(query) =>
+                        setCatalogState((current) => ({
+                          ...current,
+                          [query]: "skipped",
+                        }))
+                      }
+                    />
                     {(item.personSuggestions ?? []).map((suggestion) => (
                       <PersonCard
                         key={suggestion.stepId}
@@ -663,7 +606,9 @@ export function ChatScreen() {
             <Hint>
               {t("chat.summary", {
                 steps: summary.steps,
-                trigger: summary.trigger,
+                trigger: t.has(`trigger.${summary.trigger}`)
+                  ? t(`trigger.${summary.trigger}`)
+                  : summary.trigger,
               })}
             </Hint>
             {lastValidation &&
@@ -672,11 +617,7 @@ export function ChatScreen() {
               ) : (
                 <Status tone="warn">{t("chat.invalid_short")}</Status>
               ))}
-            {unresolved.length > 0 && (
-              <Status tone="warn">
-                {t("chat.missing_count", { count: unresolved.length })}
-              </Status>
-            )}
+            <MissingSummary items={unresolved} choices={catalogState} />
             <Field label={t("designer.name")}>
               <TextInput
                 value={name}
@@ -756,6 +697,24 @@ export function ChatScreen() {
           </Stack>
         </Pane>
       </div>
+      {catalogWizard && (
+        <CatalogWizard
+          catalogId={catalogWizard.catalogId}
+          onClose={() => setCatalogWizard(null)}
+          onDone={(server) => {
+            setCatalogState((current) => ({
+              ...current,
+              [catalogWizard.query]: "connected",
+            }));
+            setCatalogServers((current) => ({
+              ...current,
+              [catalogWizard.query]: server.id,
+            }));
+            // The new server's tools join the per-step choice.
+            catalogs.reload();
+          }}
+        />
+      )}
       {connectFor && (
         <ConnectMcpModal
           missingRef={connectFor.item.ref}

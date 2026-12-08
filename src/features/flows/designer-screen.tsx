@@ -65,7 +65,7 @@ import {
   WorkflowCanvas,
 } from "./designer-canvas";
 import { DesignerInspector } from "./designer-inspector";
-import { handoffStart } from "./designer-start";
+import { handoffStart, isUntouchedTemplateCopy } from "./designer-start";
 import {
   EMPTY_TRIGGER,
   emptyStep,
@@ -280,7 +280,13 @@ function Designer({ id }: { id: string }) {
           setSlug(workflow.slug);
           setName(workflow.name);
           setPublishedSlug(workflow.slug);
-          if (hydrated) adopt(hydrated, hasAuthoredPositions(graph), known);
+          if (hydrated) {
+            adopt(
+              hydrated,
+              hasAuthoredPositions(graph) && !isUntouchedTemplateCopy(workflow),
+              known,
+            );
+          }
           setLoaded(true);
           return workflow;
         })

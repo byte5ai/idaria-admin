@@ -1,0 +1,204 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  getStorePlugin,
+  listInstalledSecretKeys,
+  patchInstalledSecrets,
+} from "@/lib/core/api";
+
+import {
+  type CatalogEntry,
+  type CatalogServer,
+  setMcpServerPluginOnly,
+  setPluginMcpTools,
+} from "./catalog-api";
+import { grantPlugin, grantSucceeded } from "./grant-step";
+import {
+  fillPluginServerSetting,
+  planPluginServerSetting,
+} from "./plugin-setting";
+import { canContinue, type StepGate } from "./wizard-footer";
+
+vi.mock("./catalog-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./catalog-api")>()),
+  setMcpServerPluginOnly: vi.fn(),
+  setPluginMcpTools: vi.fn(),
+}));
+
+vi.mock("@/lib/core/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/core/api")>()),
+  getStorePlugin: vi.fn(),
+  listInstalledSecretKeys: vi.fn(),
+  patchInstalledSecrets: vi.fn(),
+}));
+
+const ENTRY = {
+  catalogId: "pleo",
+  source: "catalog",
+  recommendedAccess: "plugin_only",
+  plugin: "@idaria/integration-pleo",
+  tools: { read: ["list_people"], write: [] },
+  testTools: [],
+} as unknown as CatalogEntry;
+
+const SERVER = { id: "srv-1", pluginOnly: false } as CatalogServer;
+
+const GRANTS = {
+  declared: { mcp_dependencies: [{ catalog_id: "pleo", tools: ["a", "b"] }] },
+  granted: { mcp_tools: [] },
+  revision: "rev-7",
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+describe("grantPlugin", () => {
+  it("reserves first, then grants the declared tools on the read revision", async () => {
+    const order: string[] = [];
+    vi.mocked(setMcpServerPluginOnly).mockImplementation(async () => {
+      order.push("plugin_only");
+      return { ...SERVER, pluginOnly: true };
+    });
+    vi.mocked(setPluginMcpTools).mockImplementation(async () => {
+      order.push("tools");
+      return { state: "active" };
+    });
+    const reloads = vi.fn(async () => order.push("reload"));
+    const writes = await grantPlugin(ENTRY, SERVER, GRANTS, reloads);
+    expect(order).toEqual(["plugin_only", "reload", "tools", "reload"]);
+    expect(setPluginMcpTools).toHaveBeenCalledWith(
+      ENTRY.plugin,
+      [{ server_id: "srv-1", tools: ["a", "b"] }],
+      "rev-7",
+    );
+    expect(grantSucceeded(writes)).toBe(true);
+  });
+
+  it("stops after a refused reservation and reports it", async () => {
+    vi.mocked(setMcpServerPluginOnly).mockRejectedValue(new Error("409"));
+    const writes = await grantPlugin(ENTRY, SERVER, GRANTS);
+    expect(setPluginMcpTools).not.toHaveBeenCalled();
+    expect(writes).toEqual([
+      { kind: "plugin_only", ok: false, error: expect.any(Error) },
+    ]);
+    expect(grantSucceeded(writes)).toBe(false);
+  });
+
+  it("writes nothing when there is no tool to grant", async () => {
+    await expect(grantPlugin(ENTRY, SERVER, { declared: {} })).rejects.toThrow(
+      /no tool to grant/,
+    );
+    expect(setMcpServerPluginOnly).not.toHaveBeenCalled();
+    expect(setPluginMcpTools).not.toHaveBeenCalled();
+  });
+
+  it("never reserves a server without a catalog entry", async () => {
+    vi.mocked(setPluginMcpTools).mockResolvedValue({ state: "active" });
+    const manual = { ...ENTRY, source: "manual" } as CatalogEntry;
+    await grantPlugin(manual, SERVER, GRANTS);
+    expect(setMcpServerPluginOnly).not.toHaveBeenCalled();
+    expect(setPluginMcpTools).toHaveBeenCalledOnce();
+  });
+
+  it("is no success while the plugin did not come back up", async () => {
+    vi.mocked(setMcpServerPluginOnly).mockResolvedValue(SERVER);
+    vi.mocked(setPluginMcpTools).mockResolvedValue({
+      state: "active",
+      restart_pending: true,
+    });
+    const writes = await grantPlugin(ENTRY, SERVER, GRANTS);
+    expect(writes.at(-1)).toMatchObject({ after: "restart_pending" });
+    expect(grantSucceeded(writes)).toBe(false);
+  });
+});
+
+describe("plugin setting mcp_server", () => {
+  const detail = (
+    fields: { key: string; type: string; catalog_id?: string }[],
+  ) =>
+    ({ plugin: { setup_fields: fields } }) as unknown as Awaited<
+      ReturnType<typeof getStorePlugin>
+    >;
+  const stored = (values: Record<string, string>) =>
+    ({ keys: [], config_keys: [], config_values: values }) as Awaited<
+      ReturnType<typeof listInstalledSecretKeys>
+    >;
+
+  it("fills empty fields of the entry and leaves another server alone", async () => {
+    vi.mocked(getStorePlugin).mockResolvedValue(
+      detail([
+        { key: "server", type: "mcp_server", catalog_id: "pleo" },
+        { key: "backup", type: "mcp_server", catalog_id: "pleo" },
+        { key: "other", type: "mcp_server", catalog_id: "candis" },
+        { key: "name", type: "string" },
+      ]),
+    );
+    vi.mocked(listInstalledSecretKeys).mockResolvedValue(
+      stored({ backup: "srv-old" }),
+    );
+    expect(await fillPluginServerSetting("p", "pleo", "srv-1")).toEqual([
+      "server",
+    ]);
+    expect(patchInstalledSecrets).toHaveBeenCalledWith("p", {
+      set: { server: "srv-1" },
+    });
+    expect(await planPluginServerSetting("p", "pleo", "srv-1")).toEqual({
+      fill: ["server"],
+      unchanged: [],
+      replace: [{ key: "backup", current: "srv-old" }],
+    });
+  });
+
+  it("sends nothing when the plugin has no such field or it is set", async () => {
+    vi.mocked(getStorePlugin).mockResolvedValue(
+      detail([{ key: "server", type: "mcp_server", catalog_id: "pleo" }]),
+    );
+    vi.mocked(listInstalledSecretKeys).mockResolvedValue(
+      stored({ server: "srv-1" }),
+    );
+    expect(await fillPluginServerSetting("p", "pleo", "srv-1")).toEqual([]);
+    vi.mocked(getStorePlugin).mockResolvedValue(detail([]));
+    expect(await fillPluginServerSetting("p", "pleo", "srv-1")).toEqual([]);
+    expect(patchInstalledSecrets).not.toHaveBeenCalled();
+  });
+});
+
+describe("step unlocking", () => {
+  const gate: StepGate = {
+    serversLoaded: true,
+    hasServer: false,
+    verified: true,
+    manual: null,
+    authReady: false,
+    tested: false,
+    grantable: false,
+  };
+
+  it("connects only once the server list answered", () => {
+    expect(canContinue(0, gate)).toBe(true);
+    expect(canContinue(0, { ...gate, serversLoaded: false })).toBe(false);
+  });
+
+  it("connects a catalog entry only when verified, a manual one when ready", () => {
+    expect(canContinue(0, { ...gate, verified: false })).toBe(false);
+    expect(canContinue(0, { ...gate, hasServer: true, verified: false })).toBe(
+      true,
+    );
+    expect(
+      canContinue(0, { ...gate, verified: false, manual: { ready: false } }),
+    ).toBe(false);
+    expect(
+      canContinue(0, { ...gate, verified: false, manual: { ready: true } }),
+    ).toBe(true);
+  });
+
+  it("needs sign-in, a passed test and a grantable state in turn", () => {
+    expect(canContinue(1, gate)).toBe(false);
+    expect(canContinue(1, { ...gate, authReady: true })).toBe(true);
+    expect(canContinue(2, gate)).toBe(false);
+    expect(canContinue(2, { ...gate, tested: true })).toBe(true);
+    expect(canContinue(3, gate)).toBe(false);
+    expect(canContinue(3, { ...gate, grantable: true })).toBe(true);
+  });
+});
