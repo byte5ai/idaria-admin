@@ -4,9 +4,10 @@ import {
   AUTO_CLASSIFIER_ACTOR,
   type FieldClassificationAction,
   type FieldClassificationItem,
-  type FieldClassificationReason,
   type FieldClassificationStatus,
 } from "@/lib/core/api";
+
+import type { FieldReason } from "./api";
 
 export type Translate = ReturnType<typeof useTranslations>;
 export type Formatter = ReturnType<typeof useFormatter>;
@@ -87,7 +88,44 @@ const SIMPLE_REASONS = new Set([
   "changed_since_decision",
   "confirmed_conflict",
   "auto_revoked",
+  "operator_override",
 ]);
+
+/** Reason codes with which the classifier rates a field personal. */
+const PERSONAL_REASONS = new Set([
+  "person_model",
+  "haiku_personal",
+  "identity_hit",
+  "name_hit",
+]);
+
+/**
+ * The admin may release the field with an explicit override (ADR 0430): it
+ * is rated personal, or its auto-approval was revoked and it is personal now.
+ */
+export function canOverride(item: FieldClassificationItem): boolean {
+  if (item.status === "personal") return true;
+  return (
+    item.status === "auto_revoked" &&
+    item.reasons.some((reason) => PERSONAL_REASONS.has(reason.code))
+  );
+}
+
+/** The reasons with which the classifier rates the field personal. */
+export function personalReasons(item: FieldClassificationItem): FieldReason[] {
+  return item.reasons.filter((reason) => PERSONAL_REASONS.has(reason.code));
+}
+
+/** The row's regular actions. A plain confirm is refused on a field rated
+ *  personal; the override takes its place there. */
+export function rowActions(
+  item: FieldClassificationItem,
+): readonly FieldClassificationAction[] {
+  const actions = actionsFor(item.status);
+  return canOverride(item)
+    ? actions.filter((action) => action !== "confirm")
+    : actions;
+}
 
 function percent(
   value: number | undefined,
@@ -132,7 +170,7 @@ export function formatDay(
 }
 
 export function reasonText(
-  reason: FieldClassificationReason,
+  reason: FieldReason,
   t: Translate,
   format: Formatter,
 ): string {
@@ -149,6 +187,9 @@ export function reasonText(
       return t("reason.haiku_non_personal", {
         confidence: percent(reason.confidence, t, format),
       });
+    case "plugin_declared":
+    case "declaration_withdrawn":
+      return t(`reason.${reason.code}`, { plugin: reason.pluginId ?? "" });
     case "legacy_entry":
       return t("reason.legacy_entry", { entry: reason.entry ?? "" });
     case "identity_hit":
@@ -217,4 +258,15 @@ export function groupFields(
   const rank = (group: FieldGroup) =>
     `${group.toolName === DATASET_TOOL ? 1 : 0} ${group.key}`;
   return [...groups.values()].sort((a, b) => (rank(a) < rank(b) ? -1 : 1));
+}
+
+/** Skips of a bulk action, counted per reason code. */
+export function skipReasonCounts(
+  skipped: readonly { reason: string }[],
+): { code: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const skip of skipped) {
+    counts.set(skip.reason, (counts.get(skip.reason) ?? 0) + 1);
+  }
+  return [...counts.entries()].map(([code, count]) => ({ code, count }));
 }

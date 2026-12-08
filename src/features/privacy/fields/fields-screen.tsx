@@ -40,13 +40,23 @@ import {
 import { useResource } from "@/lib/use-resource";
 
 import { FIELDS_LEGACY_PATH, FIELDS_PATH, fieldsHref } from "../paths";
-import { conflictEntry } from "./api";
+import {
+  conflictEntry,
+  isOverridable,
+  listDeclaredPlugins,
+  overrideFieldClassification,
+} from "./api";
 import {
   BulkAcceptModal,
   BulkReceipt,
   UndoBulk,
   UndoReceipt,
 } from "./bulk-accept";
+import {
+  DeclaredPlugins,
+  DeclaredReceipt,
+  type DeclaredReceiptState,
+} from "./declared-plugins";
 import { FieldRow } from "./field-row";
 import {
   type FieldGroup,
@@ -58,8 +68,16 @@ import {
 import { RecomputeAction } from "./recompute-action";
 
 type Notice =
-  | { kind: "saved"; entry: string }
-  | { kind: "stale" | "gone" | "invalid" | "not_allowed" }
+  | { kind: "saved" | "overridden"; entry: string }
+  | {
+      kind:
+        | "stale"
+        | "gone"
+        | "invalid"
+        | "not_allowed"
+        | "overridable"
+        | "override_not_applicable";
+    }
   | { kind: "legacy"; entry: string }
   | { kind: "error"; error: unknown };
 
@@ -73,6 +91,10 @@ function noticeOf(error: unknown): Notice {
     return { kind: "legacy", entry: conflictEntry(error) };
   }
   if (error.code === "invalid_field") return { kind: "invalid" };
+  if (isOverridable(error)) return { kind: "overridable" };
+  if (error.code === "override_not_applicable") {
+    return { kind: "override_not_applicable" };
+  }
   if (error.code === "action_not_allowed") return { kind: "not_allowed" };
   return { kind: "stale" };
 }
@@ -83,6 +105,12 @@ function NoticeView({ notice }: { notice: Notice }) {
     case "saved":
       return (
         <Status tone="ok">{t("notice.saved", { entry: notice.entry })}</Status>
+      );
+    case "overridden":
+      return (
+        <Status tone="ok">
+          {t("notice.overridden", { entry: notice.entry })}
+        </Status>
       );
     case "legacy":
       return (
@@ -161,6 +189,7 @@ function GroupPane({
   busy,
   decided,
   onDecide,
+  onOverride,
   onBulk,
 }: {
   group: FieldGroup;
@@ -172,6 +201,7 @@ function GroupPane({
     item: FieldClassificationItem,
     action: FieldClassificationAction,
   ) => void;
+  onOverride: (item: FieldClassificationItem) => Promise<unknown>;
   onBulk: (filter: FieldBulkFilter) => void;
 }) {
   const t = useTranslations("privacy_fields");
@@ -219,6 +249,7 @@ function GroupPane({
             ) : undefined
           }
           onDecide={onDecide}
+          onOverride={onOverride}
         />
       ))}
     </Pane>
@@ -281,6 +312,7 @@ export function FieldsScreen({ status, tool, field }: FieldsScreenProps) {
   );
   const legacy = useResource(listLegacyFieldEntries);
   const latest = useResource(getLatestFieldBulk);
+  const declared = useResource(listDeclaredPlugins);
   const allFields = useResource(() => listFieldClassifications());
   const breakdown = useResource(
     () =>
@@ -305,6 +337,8 @@ export function FieldsScreen({ status, tool, field }: FieldsScreenProps) {
     "undo_not_latest" | "undo_already" | null
   >(null);
   const [recomputed, setRecomputed] = useState(false);
+  const [declaredReceipt, setDeclaredReceipt] =
+    useState<DeclaredReceiptState | null>(null);
 
   const current = list.data?.key === filterKey ? list.data.data : undefined;
   const counts = list.data?.data.counts;
@@ -318,7 +352,12 @@ export function FieldsScreen({ status, tool, field }: FieldsScreenProps) {
   }, [allFields.data, tool]);
 
   const refresh = async () => {
-    await Promise.all([list.reload(), breakdown.reload(), latest.reload()]);
+    await Promise.all([
+      list.reload(),
+      breakdown.reload(),
+      latest.reload(),
+      declared.reload(),
+    ]);
   };
 
   const decide = async (
@@ -344,7 +383,38 @@ export function FieldsScreen({ status, tool, field }: FieldsScreenProps) {
     setBusy(({ [item.id]: _done, ...rest }) => rest);
   };
 
+  /** "Release anyway": a refusal other than a changed field stays in the
+   *  dialog. */
+  const override = (item: FieldClassificationItem) => {
+    setDecided(null);
+    return overrideFieldClassification(item.id, item.fingerprint)
+      .then(async (result) => {
+        setDecided({
+          itemId: item.id,
+          notice: { kind: "overridden", entry: item.configEntry },
+        });
+        await refresh();
+        return result;
+      })
+      .catch(async (error: unknown) => {
+        const notice = noticeOf(error);
+        if (notice.kind === "error") throw error;
+        setDecided({ itemId: item.id, notice });
+        await refresh();
+        return null;
+      });
+  };
+
+  const declarationAccepted = (state: DeclaredReceiptState) => {
+    setBulkResult(null);
+    setUndoResult(null);
+    setUndoRejected(null);
+    setDeclaredReceipt(state);
+    void refresh();
+  };
+
   const openBulk = (filter: FieldBulkFilter) => {
+    setDeclaredReceipt(null);
     setBulkResult(null);
     setUndoResult(null);
     setUndoRejected(null);
@@ -360,6 +430,7 @@ export function FieldsScreen({ status, tool, field }: FieldsScreenProps) {
 
   const undone = (result: FieldBulkUndoResult) => {
     setBulkResult(null);
+    setDeclaredReceipt(null);
     setUndoResult(result);
     void refresh();
   };
@@ -509,10 +580,22 @@ export function FieldsScreen({ status, tool, field }: FieldsScreenProps) {
               }
             />
           )}
+          {declaredReceipt && (
+            <DeclaredReceipt
+              receipt={declaredReceipt}
+              action={declaredReceipt.result.batchId ? undoControl : undefined}
+            />
+          )}
           {undoResult && <UndoReceipt result={undoResult} />}
           {undoRejected && (
             <InlineNotice tone="warn" title={t(`notice.${undoRejected}`)} />
           )}
+          <DeclaredPlugins
+            plugins={declared.data}
+            error={declared.error}
+            onRetry={() => void declared.reload()}
+            onAccepted={declarationAccepted}
+          />
           {orphan && <NoticeView notice={orphan.notice} />}
 
           {!current && list.loading && <Skeleton height={220} />}
@@ -535,6 +618,7 @@ export function FieldsScreen({ status, tool, field }: FieldsScreenProps) {
               busy={busy}
               decided={decided}
               onDecide={(item, action) => void decide(item, action)}
+              onOverride={override}
               onBulk={openBulk}
             />
           ))}

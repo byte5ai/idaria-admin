@@ -20,15 +20,18 @@ import {
 } from "@/lib/core/api";
 
 import { FIELDS_LEGACY_PATH } from "../paths";
+import { declaredByOf, type FieldItem } from "./api";
 import {
   actionLabelKey,
-  actionsFor,
+  canOverride,
   DATASET_TOOL,
   decisionText,
   formatDay,
   modelList,
   reasonText,
+  rowActions,
 } from "./field-text";
+import { OverrideAction } from "./override-action";
 
 type SampleState =
   | { kind: "hidden" }
@@ -37,7 +40,7 @@ type SampleState =
   | { kind: "shown"; preview: FieldClassificationPreview };
 
 export type FieldRowProps = {
-  item: FieldClassificationItem;
+  item: FieldItem;
   busyAction: FieldClassificationAction | null;
   notice?: React.ReactNode;
   /** Target of a deep link, for example from a report. */
@@ -46,6 +49,8 @@ export type FieldRowProps = {
     item: FieldClassificationItem,
     action: FieldClassificationAction,
   ) => void;
+  /** "Release anyway" on a field rated personal (ADR 0430). */
+  onOverride?: (item: FieldClassificationItem) => Promise<unknown>;
 };
 
 function SampleBox({ preview }: { preview: FieldClassificationPreview }) {
@@ -116,6 +121,7 @@ export function FieldRow({
   notice,
   highlighted = false,
   onDecide,
+  onOverride,
 }: FieldRowProps) {
   const t = useTranslations("privacy_fields");
   const format = useFormatter();
@@ -144,6 +150,12 @@ export function FieldRow({
   const legacyCover = item.reasons.some((r) => r.code === "legacy_entry");
   const open = sample.kind === "shown";
   const isDataset = item.toolName === DATASET_TOOL;
+  const declaredBy = declaredByOf(item);
+  // The declared-by line says it; the reason would repeat it.
+  const reasons = declaredBy
+    ? item.reasons.filter((r) => r.code !== "plugin_declared")
+    : item.reasons;
+  const overridable = onOverride !== undefined && canOverride(item);
 
   return (
     <div
@@ -155,9 +167,18 @@ export function FieldRow({
     >
       <div className="flex min-w-0 flex-col gap-6">
         <FieldFacts item={item} />
-        {(item.reasons.length > 0 || isDataset) && (
+        {declaredBy && (
+          <span className="text-12 text-meta">
+            {t("field.declared_by")}{" "}
+            <Code size={12} color="text">
+              {declaredBy}
+            </Code>{" "}
+            · {t("field.declared_note")}
+          </span>
+        )}
+        {(reasons.length > 0 || isDataset) && (
           <ul className="m-0 flex list-disc flex-col gap-2 pl-18">
-            {item.reasons.map((reason, index) => (
+            {reasons.map((reason, index) => (
               <li
                 key={`${reason.code}-${index}`}
                 className="text-13 leading-[1.45] text-text"
@@ -195,7 +216,7 @@ export function FieldRow({
         {notice}
       </div>
       <div className="flex flex-col items-stretch gap-6">
-        {actionsFor(item.status).map((action, index) => (
+        {rowActions(item).map((action, index) => (
           <Button
             key={action}
             size={32}
@@ -207,6 +228,13 @@ export function FieldRow({
             {t(actionLabelKey(item.status, action))}
           </Button>
         ))}
+        {overridable && (
+          <OverrideAction
+            item={item}
+            disabled={busyAction !== null}
+            onOverride={onOverride}
+          />
+        )}
         <TextLink
           icon="eye"
           disabled={sample.kind === "loading"}

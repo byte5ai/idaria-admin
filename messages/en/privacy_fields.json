@@ -41,7 +41,9 @@
     "convert": "Convert",
     "back_to_fields": "Back to field classification",
     "undo_confirm": "Undo",
-    "recompute_confirm": "Recompute now"
+    "recompute_confirm": "Recompute now",
+    "override": "Release anyway",
+    "accept_declaration": "{count, plural, one {Take over declaration (# field)} other {Take over declaration (# fields)}}"
   },
   "summary": {
     "suggestion_count": "{count, plural, one {# suggestion} other {# suggestions}}",
@@ -72,7 +74,9 @@
     "schema_only": "read from the Odoo schema on {when}, not seen in a chat yet",
     "none": "none",
     "dataset_note": "Column of an uploaded dataset. Sample is masked only, the rows belong to the uploader.",
-    "today": "today"
+    "today": "today",
+    "declared_by": "Declared by plugin:",
+    "declared_note": "a proposal only, the column stays masked until you decide"
   },
   "legacy_cover": {
     "status": "covered by a legacy entry",
@@ -111,7 +115,10 @@
     "auto_approved_known": "Approved by the auto-classifier: all relation targets are known non-personal.",
     "auto_approved_haiku": "Approved by the auto-classifier: schema review non-personal, confidence {confidence}, name check clean.",
     "auto_revoked": "Auto-approval revoked because the field changed. The field is masked again.",
-    "unknown": "Other reason ({code})."
+    "unknown": "Other reason ({code}).",
+    "plugin_declared": "The plugin {plugin} declares this column not personal. This is a proposal, the column stays masked until you decide.",
+    "declaration_withdrawn": "The plugin {plugin} no longer declares this column not personal. The approval stays until you acknowledge or revert it.",
+    "operator_override": "Released by an admin override although rated personal."
   },
   "sample": {
     "real": "Sample · real values, admins only, every view is audited",
@@ -130,7 +137,10 @@
     "recompute_done": "List is up to date.",
     "undo_not_latest": "Only the latest bulk action can be undone, and this is no longer it.",
     "undo_already": "This bulk action was already undone.",
-    "undone": "{count, plural, =0 {No entry removed} one {# entry removed, the field is masked again} other {# entries removed, the fields are masked again}}"
+    "undone": "{count, plural, =0 {No entry removed} one {# entry removed, the field is masked again} other {# entries removed, the fields are masked again}}",
+    "overridden": "Released despite the rating and recorded in the audit log: {entry}",
+    "overridable": "The classification now rates this field as personal. It can only be released with “Release anyway”. The list has been reloaded.",
+    "override_not_applicable": "This field is no longer rated personal. The list has been reloaded; release it the regular way."
   },
   "empty": {
     "status": "No fields with this status.",
@@ -139,7 +149,8 @@
   "error": {
     "list": "Field list",
     "decision": "The decision was not saved.",
-    "preview_load": "The preview could not be loaded."
+    "preview_load": "The preview could not be loaded.",
+    "declared": "The fields declared by plugins could not be loaded."
   },
   "bulk": {
     "title": "Accept suggestions",
@@ -202,5 +213,36 @@
     "confirmed_conflict": "{count, plural, one {# conflict to check.} other {# conflicts to check.}}",
     "auto_revoked": "{count, plural, one {# auto-approval was revoked.} other {# auto-approvals were revoked.}}",
     "not_computed": "Not computed yet."
+  },
+  "override": {
+    "title": "Release {field} anyway?",
+    "rated_personal": "The classification rates this field as personal. Reasons:",
+    "rated_personal_no_reason": "The classification rates this field as personal.",
+    "body": "If you release it, the model sees the values of this column in clear text. Only release it if you have checked that the column holds no personal data. The release is recorded in the audit log and can be reverted.",
+    "acknowledge": "I have checked that this column holds no personal data",
+    "confirm": "Release unmasked anyway",
+    "still_masked": "Identity patterns and the tool's piiFields stay masked by the Privacy Shield, also after the release."
+  },
+  "declared": {
+    "title": "Fields declared by plugins",
+    "description": "Plugins propose columns of their tools as not personal. None of it applies until you take a plugin's declaration over.",
+    "open": "{count} open",
+    "needs_override": "{count} override only",
+    "covered": "{count} released",
+    "withdrawn": "{count} withdrawn",
+    "not_seen_yet": "{count} not seen yet",
+    "needs_override_hint": "Rated personal. The declaration does not take these fields over; release them one by one with “Release anyway”:",
+    "confirm_title": "Take over the declaration of {plugin}?",
+    "confirm": "{count, plural, one {Take over # field} other {Take over # fields}}",
+    "confirm_body": "{count, plural, one {# field gets its model-scoped entry and then reaches the model unmasked.} other {# fields get their model-scoped entry and then reach the model unmasked.}} The server checks every field again. The bulk action can be undone while it is the latest.",
+    "confirm_personal": "{count, plural, one {# declared field is rated personal and is not taken over.} other {# declared fields are rated personal and are not taken over.}}",
+    "receipt_label": "Receipt · declaration of {plugin}",
+    "receipt_personal": "{count, plural, one {# field is rated personal; it needs the single release with “Release anyway”.} other {# fields are rated personal; they need the single release with “Release anyway”.}}",
+    "receipt_remaining": "{count, plural, one {# more field open, take the declaration over again.} other {# more fields open, take the declaration over again.}}",
+    "needs_review": "{count} to review one by one",
+    "needs_review_hint": "The name check found near misses in the sample. The declaration does not take these fields over; confirm them one by one:",
+    "open_fields": "These fields are taken over",
+    "confirm_review": "{count, plural, one {# declared field has name-check near misses and is not taken over.} other {# declared fields have name-check near misses and are not taken over.}}",
+    "receipt_review": "{count, plural, one {# field has name-check near misses; confirm it on its own.} other {# fields have name-check near misses; confirm them one by one.}}"
   }
 }

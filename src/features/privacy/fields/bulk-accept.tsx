@@ -31,7 +31,7 @@ import {
 } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
-import { formatDay, type Translate } from "./field-text";
+import { formatDay, skipReasonCounts, type Translate } from "./field-text";
 
 function basisText(code: string, t: Translate): string {
   if (code === "known_non_personal") return t("bulk.basis_known");
@@ -180,14 +180,6 @@ export function BulkAcceptModal({
   );
 }
 
-function skipReasons(skipped: readonly { reason: string }[]) {
-  const counts = new Map<string, number>();
-  for (const skip of skipped) {
-    counts.set(skip.reason, (counts.get(skip.reason) ?? 0) + 1);
-  }
-  return [...counts.entries()].map(([code, count]) => ({ code, count }));
-}
-
 export type BulkReceiptProps = {
   result: FieldBulkResult;
   action?: React.ReactNode;
@@ -206,7 +198,7 @@ export function BulkReceipt({ result, action, onRerun }: BulkReceiptProps) {
             ? t("receipt.skipped", { count: result.skipped.length })
             : undefined
         }
-        reasons={skipReasons(result.skipped)}
+        reasons={skipReasonCounts(result.skipped)}
         note={
           result.remaining > 0 ? (
             <TextLink icon="refresh" onClick={onRerun}>
@@ -232,7 +224,7 @@ export function UndoReceipt({ result }: { result: FieldBulkUndoResult }) {
             ? t("receipt.skipped", { count: result.skipped.length })
             : undefined
         }
-        reasons={skipReasons(result.skipped)}
+        reasons={skipReasonCounts(result.skipped)}
       />
     </Pane>
   );
