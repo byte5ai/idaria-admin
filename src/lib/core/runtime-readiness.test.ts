@@ -181,8 +181,9 @@ describe("classifyProbeResponse", () => {
 
   /**
    * #1088 — the old probe cleared the card for EVERY `status !== 503`, so a
-   * dead middleware behind the `/bot-api` proxy (which answers 500 when the
-   * upstream fetch throws, or 502 behind a reverse proxy) hid the one card
+   * dead middleware behind the `/bot-api` proxy (which now answers 502 with
+   * `proxy.upstream_failed`, idaria-admin#73, and answered a bare 500 before;
+   * a reverse proxy in front answers 502/504) hid the one card
    * whose job is to say the runtime cannot serve agents.
    */
   it("reports `unreachable` for a proxy 5xx", () => {

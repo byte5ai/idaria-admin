@@ -50,6 +50,7 @@ import {
   formatDiagnosticsExcerpt,
   hasDiagnostics,
 } from "@/lib/core/diagnostics-buffer";
+import { PROXY_UPSTREAM_FAILED_CODE } from "@/lib/core/proxy-error-code";
 
 const CATEGORIES: readonly IssueCategory[] = ["bug", "feature", "improvement"];
 const MAX_TEXT = 5000;
@@ -371,7 +372,10 @@ function reviewError(failure: unknown, t: Translate) {
     if (failure.code === "invalid_diagnostics") return t("error.diagnostics");
     if (failure.status === 429) return t("error.rate_limited");
     if (failure.status === 503) return t("error.no_llm");
-    if (failure.status === 502) return t("error.reformulate");
+    // idaria-admin#73 — a 502 from the proxy itself means the core is gone,
+    // not that the rewording failed.
+    if (failure.status === 502 && failure.code !== PROXY_UPSTREAM_FAILED_CODE)
+      return t("error.reformulate");
   }
   return t("error.generic");
 }

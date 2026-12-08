@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 
 import { PROXY_MAX_BODY_BYTES } from "./proxy-body-limit";
+import { PROXY_UPSTREAM_FAILED_CODE } from "./proxy-error-code";
 import { publicScheme } from "./public-scheme";
 
 /**
@@ -36,6 +37,17 @@ const HOP_BY_HOP = new Set([
   "upgrade",
 ]);
 
+/**
+ * idaria-admin#73 — request headers this hop answers itself and never relays.
+ * `Expect: 100-continue` is a hop-level handshake: the Next server already
+ * sent the client its `100 Continue`, and Node's fetch (undici) refuses any
+ * request carrying `Expect` with `NotSupportedError`. curl adds it to every
+ * body over 1 MB, so relaying it broke large uploads with a bare 500.
+ */
+const NOT_RELAYED = new Set(["expect"]);
+
+export { PROXY_UPSTREAM_FAILED_CODE };
+
 type RouteContext = { params: Promise<{ path?: string[] }> };
 
 export function createMiddlewareProxy(
@@ -55,7 +67,7 @@ export function createMiddlewareProxy(
     const headers = new Headers();
     req.headers.forEach((value, key) => {
       // `host` must be the upstream's own; fetch derives it from the URL.
-      if (HOP_BY_HOP.has(key) || key === "host") return;
+      if (HOP_BY_HOP.has(key) || NOT_RELAYED.has(key) || key === "host") return;
       // Set below from this hop's declared scheme, never relayed: the
       // middleware decides the auth cookies' `Secure` flag from this header
       // (#1310, §10o), so a browser must not be able to pick it.
@@ -88,18 +100,40 @@ export function createMiddlewareProxy(
         { status: 413 },
       );
     }
-    const upstream = await fetch(target, {
-      method: req.method,
-      headers,
-      body: hasBody ? req.body : undefined,
-      // Redirects (e.g. the OAuth broker) pass through to the browser
-      // unchanged, mirroring the old rewrite behaviour.
-      redirect: "manual",
-      cache: "no-store",
-      signal: req.signal,
-      // Node requires the half-duplex opt-in to stream request bodies.
-      ...(hasBody ? { duplex: "half" } : {}),
-    } as RequestInit);
+    let upstream: Response;
+    try {
+      upstream = await fetch(target, {
+        method: req.method,
+        headers,
+        body: hasBody ? req.body : undefined,
+        // Redirects (e.g. the OAuth broker) pass through to the browser
+        // unchanged, mirroring the old rewrite behaviour.
+        redirect: "manual",
+        cache: "no-store",
+        signal: req.signal,
+        // Node requires the half-duplex opt-in to stream request bodies.
+        ...(hasBody ? { duplex: "half" } : {}),
+      } as RequestInit);
+    } catch (err) {
+      // The client went away: nobody is left to answer.
+      if (req.signal.aborted) throw err;
+      // idaria-admin#73 — a relay that fails (core down, refused request)
+      // answers in the core's envelope instead of a bare 500. The cause
+      // stays in the server log; the client gets no internal error text.
+      // The encoded path (no query): a decoded segment could carry a line break.
+      const loggedPath = new URL(target).pathname;
+      console.error(
+        `[bot-api proxy] relay to the core failed (${req.method} ${loggedPath}):`,
+        relayFailureText(err),
+      );
+      return Response.json(
+        {
+          code: PROXY_UPSTREAM_FAILED_CODE,
+          message: "the request could not be relayed to the core",
+        },
+        { status: 502 },
+      );
+    }
 
     const resHeaders = new Headers();
     upstream.headers.forEach((value, key) => {
@@ -121,4 +155,22 @@ export function createMiddlewareProxy(
       headers: resHeaders,
     });
   };
+}
+
+/** The error and its cause (undici wraps the real one) for the server log.
+ *  A dual-stack connect failure is an AggregateError with an empty message:
+ *  its inner errors carry the codes (ECONNREFUSED per address). */
+function relayFailureText(err: unknown): string {
+  if (!(err instanceof Error)) return String(err);
+  const cause =
+    err.cause === undefined ? "" : ` (cause: ${describeCause(err.cause)})`;
+  return `${err.name}: ${err.message}${cause}`;
+}
+
+function describeCause(cause: unknown): string {
+  if (!(cause instanceof Error)) return String(cause);
+  const code = (cause as { code?: unknown }).code;
+  const head = `${cause.name}${typeof code === "string" ? ` ${code}` : ""}: ${cause.message}`;
+  if (!(cause instanceof AggregateError)) return head;
+  return `${head} [${cause.errors.map((inner: unknown) => describeCause(inner)).join("; ")}]`;
 }
