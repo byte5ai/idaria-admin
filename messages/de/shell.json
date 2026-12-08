@@ -19,7 +19,8 @@
     "approvals": "{count, plural, one {# Freigabe offen} other {# Freigaben offen}}",
     "fields": "{count, plural, one {# Feld zu prüfen} other {# Felder zu prüfen}}",
     "reports": "{count, plural, one {# offene Meldung} other {# offene Meldungen}}",
-    "open": "{count} offen"
+    "open": "{count} offen",
+    "incidents": "{count, plural, one {# Workflow mit Störung} other {# Workflows mit Störung}}"
   },
   "group": {
     "agents": "Agenten",

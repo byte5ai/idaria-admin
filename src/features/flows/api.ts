@@ -65,3 +65,79 @@ export function codedErrors(error: unknown): CodedMessage[] {
     return { code: item.code ?? "", message: item.message ?? "" };
   });
 }
+
+/** Same rule as the core helpers: a 401 goes to the login, never in a loop. */
+function toLogin(status: number): void {
+  if (typeof window === "undefined" || status !== 401) return;
+  const { pathname } = window.location;
+  if (pathname === "/login" || pathname === "/setup") return;
+  const path = pathname + window.location.search;
+  // A full load drops the stale session; the router would keep it.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign(`/login?return=${encodeURIComponent(path)}`);
+}
+
+/** GET or POST against the operator API for routes the core helpers lack. */
+export async function conductorRequest<T>(
+  path: string,
+  method: "GET" | "POST",
+): Promise<T> {
+  const res = await fetch(`/bot-api${path}`, {
+    method,
+    headers: {
+      accept: "application/json",
+      ...(method === "POST" ? { "content-type": "application/json" } : {}),
+    },
+    body: method === "POST" ? "{}" : undefined,
+    cache: "no-store",
+    credentials: "include",
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    toLogin(res.status);
+    throw new ApiError(
+      res.status,
+      `${method} ${path} failed: ${res.status}`,
+      text,
+    );
+  }
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new ApiError(
+      res.status,
+      `${method} ${path} answered no JSON`,
+      text.slice(0, 500),
+    );
+  }
+}
+
+/** Page size of the items read: the kernel serves 200 by default, 500 at most. */
+export const RUN_ITEMS_PAGE = 200;
+
+export type RunItemsCursor = { cursor?: string };
+
+/**
+ * ADR 0417 — one page of a run's positions and messages. A kernel without
+ * the route answers 404 for the path; that reads as "no typed results".
+ */
+export async function getRunItems(
+  slug: string,
+  runId: string,
+  at: RunItemsCursor = {},
+): Promise<unknown> {
+  const query = new URLSearchParams({ limit: String(RUN_ITEMS_PAGE) });
+  if (at.cursor) query.set("cursor", at.cursor);
+  return conductorRequest<unknown>(
+    `/v1/operator/conductors/${encodeURIComponent(slug)}/runs/${encodeURIComponent(runId)}/items?${query.toString()}`,
+    "GET",
+  ).catch((error: unknown) => {
+    // Only a kernel without the route reads as „no typed results“; a 404 with
+    // a code (run not found …) is an error to show.
+    if (error instanceof ApiError && error.status === 404 && !error.code) {
+      return { steps: [] };
+    }
+    throw error;
+  });
+}

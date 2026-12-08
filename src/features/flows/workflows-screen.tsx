@@ -23,12 +23,12 @@ import {
   fetchConductorTemplates,
   getAuthMe,
   listConductorRoles,
-  listConductorWorkflows,
   resolveConductorText,
 } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
 import { takeProposal } from "./graph";
+import { listFlowWorkflows } from "./incidents";
 import { RolesSection } from "./roles-section";
 import { LiveRun, RunHistory } from "./run-panel";
 import { SaveAsTemplate } from "./save-as-template";
@@ -70,7 +70,7 @@ export function WorkflowsScreen() {
   const locale = useLocale();
   const guard = useClickGuard();
 
-  const workflows = useResource(() => listConductorWorkflows(), []);
+  const workflows = useResource(() => listFlowWorkflows(), []);
   const templates = useResource(() => fetchConductorTemplates(), []);
   const roles = useResource(() => listConductorRoles(), []);
   const viewerMe = useResource(() => getAuthMe(), []);
@@ -175,6 +175,7 @@ export function WorkflowsScreen() {
     <LiveRun
       title={t("run.last_named", { name: liveName })}
       result={live.result}
+      slug={live.resultSlug}
       running={running}
       error={live.error}
       onChanged={() => void live.refresh()}

@@ -16,6 +16,8 @@ import { useResource } from "@/lib/use-resource";
 export type Catalogs = {
   agents: { slug: string; name: string }[];
   actions: string[];
+  /** MCP server id → human name, for `mcp:<server>:<tool>` actions. */
+  serverNames: Record<string, string>;
   events: string[];
   roles: { key: string; label?: string; holders?: string[] }[];
 };
@@ -53,6 +55,7 @@ export function useCatalogs(): Catalogs & { reload: () => void } {
   return {
     agents: stepAgents(agents.data?.agents ?? [], operator.data?.agents),
     actions: (actions.data?.actions ?? []).filter(Boolean),
+    serverNames: actions.data?.serverNames ?? {},
     events: [
       ...new Set([
         ...(events.data?.events ?? []),
