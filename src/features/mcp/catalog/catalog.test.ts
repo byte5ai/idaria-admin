@@ -26,7 +26,7 @@ const ENTRY = {
 const SERVER = { id: "srv-1" } as CatalogServer;
 
 const GRANTS = {
-  requested: { mcp_dependencies: [{ catalog_id: "pleo", tools: ["a", "b"] }] },
+  declared: { mcp_dependencies: [{ catalog_id: "pleo", tools: ["a", "b"] }] },
   granted: {
     mcp_tools: [{ server_id: "srv-1", catalog_id: "pleo", tools: ["a"] }],
   },
@@ -59,7 +59,7 @@ describe("plugin grants with a tool list", () => {
       },
     };
     expect(grantComplete(ENTRY, SERVER, all)).toBe(true);
-    expect(grantComplete(ENTRY, SERVER, { requested: {} })).toBe(false);
+    expect(grantComplete(ENTRY, SERVER, { declared: {} })).toBe(false);
   });
 });
 

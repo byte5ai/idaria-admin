@@ -111,7 +111,8 @@ export function testCatalogTool(
 }
 
 export type PluginMcpGrants = {
-  requested?: {
+  /** What the plugin's manifest declares (`declared` in the kernel's view). */
+  declared?: {
     mcp_dependencies?: { catalog_id: string; tools: string[] }[];
   };
   granted?: {
@@ -151,7 +152,7 @@ export function requestedTools(
   catalogId: string,
 ): string[] {
   return (
-    grants?.requested?.mcp_dependencies?.find(
+    grants?.declared?.mcp_dependencies?.find(
       (dependency) => dependency.catalog_id === catalogId,
     )?.tools ?? []
   );
