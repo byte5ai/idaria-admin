@@ -272,6 +272,11 @@ export function AccessScopesPane({
               {t("access_scope.unreadable_body")}
             </InlineNotice>
           )}
+          {scopes.unavailable && (
+            <InlineNotice tone="warn" title={t("access_scope.unavailable_title")}>
+              {t("access_scope.unavailable_body")}
+            </InlineNotice>
+          )}
           {scopes.declared.length > 0 && (
             <ScopeTable
               consent={scopes}

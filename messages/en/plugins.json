@@ -40,6 +40,8 @@
     "save_failed": "Access could not be saved.",
     "save_hint": "Saves all entries. The plugin is not restarted for this.",
     "title": "Access",
+    "unavailable_body": "Without a database idaria keeps no entries. Everything this plugin protects is open to admins only.",
+    "unavailable_title": "Access cannot be stored on this instance",
     "unreadable_body": "The entries could not be read. Nothing can be changed until they are; admins keep access.",
     "unreadable_title": "Entries not readable",
     "unsaved": "Not saved"

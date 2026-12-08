@@ -24,6 +24,7 @@ import {
   type AccessScopeConsent,
   type BindingDraft,
   type DeclaredScope,
+  isLocked,
   localizedText,
   type ScopeBindings,
   withoutPrincipal,
@@ -53,7 +54,7 @@ function ScopeRow({
   const locale = useLocale();
   const detailId = useId();
   const bound = draft.get(scope.id) ?? [];
-  const editable = !saving && !consent.unreadable;
+  const editable = !saving && !isLocked(consent);
   return (
     <Tr
       selected={open}

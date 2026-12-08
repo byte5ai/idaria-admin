@@ -49,6 +49,7 @@ const STATE_FIELDS = [
 const ACCESS_FIELDS = [
   "orphaned_access_scopes",
   "access_scopes_unreadable",
+  "access_scopes_unavailable",
 ] as const;
 
 /** Everything the grants pane writes: the view without the access scopes. */
@@ -68,5 +69,6 @@ export function accessHalf(view: PluginGrantsView): string {
     granted: (view.granted as Loose)["access_scopes"] ?? null,
     orphaned: raw["orphaned_access_scopes"] ?? null,
     unreadable: raw["access_scopes_unreadable"] ?? null,
+    unavailable: raw["access_scopes_unavailable"] ?? null,
   });
 }

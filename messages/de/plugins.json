@@ -40,6 +40,8 @@
     "save_failed": "Der Zugriff konnte nicht gespeichert werden.",
     "save_hint": "Speichert alle Einträge. Das Plugin wird dafür nicht neu gestartet.",
     "title": "Zugriff",
+    "unavailable_body": "Ohne Datenbank hält idaria keine Einträge. Alles, was dieses Plugin schützt, ist nur für Admins offen.",
+    "unavailable_title": "Zugriff kann auf dieser Instanz nicht gespeichert werden",
     "unreadable_body": "Die Einträge konnten nicht gelesen werden. Bis sie gelesen sind, lässt sich nichts ändern; Admins haben weiter Zugriff.",
     "unreadable_title": "Einträge nicht lesbar",
     "unsaved": "Nicht gespeichert"

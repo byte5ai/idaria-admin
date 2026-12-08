@@ -15,6 +15,8 @@ type Stored = {
   bindings: Record<string, string[]>;
   revision: string;
   unreadable?: boolean;
+  /** No store for bindings on this instance (no database). */
+  unavailable?: boolean;
   declared?: boolean;
   /** A kernel before ADR 0424: no access-scope fields at all. */
   older?: boolean;
@@ -61,15 +63,17 @@ function grantsView(stored: Stored) {
     declared: { ...base.declared, access_scopes: declared },
     granted: {
       ...base.granted,
-      access_scopes: stored.unreadable
+      access_scopes: stored.unreadable || stored.unavailable
         ? []
         : declared.map((scope) => ({
             scope: scope.id,
             principals: stored.bindings[scope.id] ?? [],
           })),
     },
-    orphaned_access_scopes: stored.unreadable ? [] : (stored.orphaned ?? []),
+    orphaned_access_scopes:
+      stored.unreadable || stored.unavailable ? [] : (stored.orphaned ?? []),
     ...(stored.unreadable ? { access_scopes_unreadable: true } : {}),
+    ...(stored.unavailable ? { access_scopes_unavailable: true } : {}),
   };
 }
 
@@ -311,6 +315,16 @@ describe("AccessScopesPane", () => {
     expect(container.textContent).not.toContain(de.access_scope.admins_only);
     expect(hasButton(de.access_scope.add)).toBe(false);
     expect(button(de.access_scope.save).disabled).toBe(true);
+  });
+
+  it("binds nothing on an instance that cannot hold bindings", async () => {
+    const puts = installKernel({ bindings: {}, revision: "r1", unavailable: true });
+    await render({ onSaved: vi.fn() });
+    expect(container.textContent).toContain(de.access_scope.unavailable_title);
+    expect(container.textContent).toContain(de.access_scope.admins_only);
+    expect(hasButton(de.access_scope.add)).toBe(false);
+    expect(button(de.access_scope.save).disabled).toBe(true);
+    expect(puts).toEqual([]);
   });
 
   it("shows orphaned bindings and drops them with the next save", async () => {

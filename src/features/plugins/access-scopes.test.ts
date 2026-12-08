@@ -128,6 +128,35 @@ describe("accessScopesOf", () => {
   });
 });
 
+describe("an instance that cannot hold bindings", () => {
+  const grants = scoped({
+    access_scopes_unavailable: true,
+    orphaned_access_scopes: [{ scope: "old", principals: ["role:x"] }],
+  });
+  const consent = accessScopesOf(grants)!;
+
+  it("reads every scope as unbound and nothing as orphaned", () => {
+    expect(consent.unavailable).toBe(true);
+    expect(consent.unreadable).toBe(false);
+    expect(consent.granted.every((b) => b.principals.length === 0)).toBe(true);
+    expect(consent.orphaned).toEqual([]);
+  });
+
+  it("does not save", () => {
+    expect(
+      accessSaveGate(
+        grants,
+        consent,
+        withPrincipal(draftOf(consent), "hr.payroll", "role:a"),
+      ),
+    ).toEqual({ kind: "blocked", reason: "bindings_unavailable" });
+  });
+
+  it("is unchanged on a kernel without the field", () => {
+    expect(accessScopesOf(scoped())?.unavailable).toBe(false);
+  });
+});
+
 describe("the draft and the save", () => {
   const grants = scoped();
   const consent = accessScopesOf(grants)!;

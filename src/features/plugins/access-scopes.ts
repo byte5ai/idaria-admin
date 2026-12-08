@@ -33,6 +33,9 @@ export type AccessScopeConsent = {
   orphaned: readonly ScopeBindings[];
   /** The bindings could not be read: `granted` and `orphaned` say nothing. */
   unreadable: boolean;
+  /** This instance cannot hold bindings (no database): every scope admits
+   *  administrators only and nothing can be bound. */
+  unavailable: boolean;
 };
 
 /** Scope id → principals. A map: a scope id is the plugin's text. */
@@ -44,6 +47,7 @@ type ViewWithScopes = {
   granted: { access_scopes?: unknown };
   orphaned_access_scopes?: unknown;
   access_scopes_unreadable?: unknown;
+  access_scopes_unavailable?: unknown;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -104,6 +108,8 @@ export function accessScopesOf(
   if (raw.declared.access_scopes === undefined) return null;
   const declared = declaredOf(raw.declared.access_scopes);
   const unreadable = raw.access_scopes_unreadable === true;
+  const unavailable = raw.access_scopes_unavailable === true;
+  const empty = unreadable || unavailable;
   const stored = new Map(
     bindingsOf(raw.granted.access_scopes).map((b) => [b.scope, b.principals]),
   );
@@ -111,10 +117,11 @@ export function accessScopesOf(
     declared,
     granted: declared.map((scope) => ({
       scope: scope.id,
-      principals: unreadable ? [] : (stored.get(scope.id) ?? []),
+      principals: empty ? [] : (stored.get(scope.id) ?? []),
     })),
-    orphaned: unreadable ? [] : bindingsOf(raw.orphaned_access_scopes),
+    orphaned: empty ? [] : bindingsOf(raw.orphaned_access_scopes),
     unreadable,
+    unavailable,
   };
 }
 
@@ -125,6 +132,11 @@ export function accessScopesOf(
 export function declaresAccessScopes(summary: object): boolean {
   const scopes = (summary as { access_scopes?: unknown }).access_scopes;
   return Array.isArray(scopes) && scopes.length > 0;
+}
+
+/** Bindings can be neither read nor changed here. */
+export function isLocked(consent: AccessScopeConsent): boolean {
+  return consent.unreadable || consent.unavailable;
 }
 
 /** Whether the plugin page has anything to show about access scopes. */
@@ -230,7 +242,11 @@ export function accessScopesRequest(
 export type AccessSaveGate =
   | {
       kind: "blocked";
-      reason: "revision_unreadable" | "bindings_unreadable" | "unchanged";
+      reason:
+        | "revision_unreadable"
+        | "bindings_unreadable"
+        | "bindings_unavailable"
+        | "unchanged";
     }
   | { kind: "save" };
 
@@ -246,6 +262,9 @@ export function accessSaveGate(
   // would unbind everyone.
   if (consent.unreadable) {
     return { kind: "blocked", reason: "bindings_unreadable" };
+  }
+  if (consent.unavailable) {
+    return { kind: "blocked", reason: "bindings_unavailable" };
   }
   if (!bindingsChanged(consent, draft) && consent.orphaned.length === 0) {
     return { kind: "blocked", reason: "unchanged" };
