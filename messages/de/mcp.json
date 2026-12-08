@@ -611,13 +611,17 @@
     "grant_steps_open": "möglich",
     "none": "keiner",
     "locked": "gesperrt",
+    "locking": "wird gesperrt",
     "no_plugin": "Zu diesem Dienst gibt es kein Plugin. Den Zugriff regelst du unter MCP-Server.",
     "plugin_missing": "Plugin {plugin} ist nicht installiert",
     "plugin_missing_next": "Installiere das Plugin und öffne den Assistenten danach erneut. Die Verbindung bleibt bestehen.",
     "plugin_open": "Plugin öffnen",
     "done_hint": "{name} ist verbunden und nur für das Plugin freigegeben. Der Server steht in den Einstellungen des Plugins.",
+    "done_hint_open": "{name} ist verbunden und dem Plugin freigegeben. Der Server bleibt für Agenten offen; wer ihn nutzen darf, legst du unter MCP-Server fest.",
+    "done_hint_no_plugin": "{name} ist verbunden. Der Server ist für Agenten offen; wer ihn nutzen darf, legst du unter MCP-Server fest.",
     "back": "Zurück",
     "continue": "Weiter",
+    "continue_without_reservation": "Ohne Sperre weiter",
     "connect": "{name} verbinden",
     "grant_and_continue": "Freigeben und weiter",
     "to_workflow": "Weiter zum Workflow",
@@ -692,6 +696,7 @@
       "setting_kept": "Einstellung {keys} behalten, sie nennt einen anderen Server"
     },
     "write_stopped": "Die übrigen Schritte wurden nicht ausgeführt.",
+    "reservation_failed_hint": "Der Server bleibt für Agenten offen. Nimm die genannten Freigaben zurück und versuche es erneut.",
     "holders_agents": "Agenten: {names}",
     "holders_workflows": "Workflows: {names}",
     "holders_helpers": "{count, plural, one {Eine Freigabe ohne Agent} other {# Freigaben ohne Agent}}",
@@ -700,6 +705,6 @@
     "sources_unavailable": "Nicht erreichbar: {sources}. Ein Treffer von dort kann fehlen.",
     "link_server_missing": "Diesen Server gibt es nicht",
     "link_server_missing_next": "Der Link nennt den Server {id}, er ist hier nicht verbunden. Vielleicht wurde er entfernt.",
-    "no_plugin_stays_open": "Zu diesem Dienst gibt es noch kein Plugin. Der Katalog empfiehlt, ihn nur einem Plugin vorzubehalten; das geht erst, wenn das Plugin installiert ist. Bis dahin bleibt der Server offen, und du regelst den Zugriff unter MCP-Server."
+    "no_plugin_stays_open": "Der Katalog nennt für diesen Dienst kein Plugin, darum bleibt der Server für Agenten offen. Wer ihn nutzen darf, legst du unter MCP-Server fest."
   }
 }

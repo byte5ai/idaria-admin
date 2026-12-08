@@ -6,7 +6,11 @@ import { Hint, Stack, Status } from "@/components/ui";
 
 import { McpError } from "../mcp-error";
 import { type ServerHolders, serverHoldersOf } from "./catalog-api";
-import type { GrantWrite } from "./grant-step";
+import {
+  type GrantWrite,
+  reservationFailed,
+  toolsWriteFailed,
+} from "./grant-step";
 
 /** Who still holds the server, in plain words (409 on plugin_only). */
 function HoldersDetail({ holders }: { holders: ServerHolders }) {
@@ -90,19 +94,22 @@ function WriteLine({ write }: { write: GrantWrite }) {
 }
 
 /**
- * ADR 0418 — the grant step writes up to three things (reservation, tool
- * list, plugin setting); each one says whether it was saved.
+ * ADR 0418 — the grant step writes up to three things (tool list,
+ * reservation, plugin setting); each one says whether it was saved. Only a
+ * failed tool write stops the rest.
  */
 export function GrantReceipt({ writes }: { writes: readonly GrantWrite[] }) {
   const t = useTranslations("mcp");
   if (writes.length === 0) return null;
-  const stopped = writes.some((write) => !write.ok);
   return (
     <Stack gap={8}>
       {writes.map((write) => (
         <WriteLine key={write.kind} write={write} />
       ))}
-      {stopped && <Hint>{t("catalog.write_stopped")}</Hint>}
+      {reservationFailed(writes) && (
+        <Hint>{t("catalog.reservation_failed_hint")}</Hint>
+      )}
+      {toolsWriteFailed(writes) && <Hint>{t("catalog.write_stopped")}</Hint>}
     </Stack>
   );
 }

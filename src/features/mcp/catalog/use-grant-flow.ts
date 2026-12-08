@@ -9,7 +9,12 @@ import type {
   CatalogServer,
   PluginMcpGrants,
 } from "./catalog-api";
-import { grantPlugin, grantSucceeded, type GrantWrite } from "./grant-step";
+import {
+  grantPlugin,
+  grantSucceeded,
+  type GrantWrite,
+  toolsWriteFailed,
+} from "./grant-step";
 import {
   planPluginServerSetting,
   settingKeysToWrite,
@@ -24,8 +29,10 @@ export type SettingQuestion = {
 };
 
 /**
- * The grant step's writes in order: reservation, tool list, plugin setting.
+ * The grant step's writes in order: tool list, reservation, plugin setting.
  * Servers and grants are reloaded after each write; every write is reported.
+ * Only a failed tool write skips the setting: a refused reservation leaves
+ * the server open for agents, but the plugin still needs its setting.
  * A server without a catalog entry never fills a setting (the kernel refuses
  * the catalog mismatch).
  */
@@ -99,9 +106,9 @@ export function useGrantFlow({
       setBusy(false);
       return;
     }
-    // A saved grant on a plugin that did not restart still gets its setting.
-    const failed = done.some((write) => !write.ok);
-    if (failed || !entry.plugin || entry.source === "manual") {
+    // A saved grant on a plugin that did not restart still gets its setting,
+    // and so does one whose reservation was refused.
+    if (toolsWriteFailed(done) || !entry.plugin || entry.source === "manual") {
       finish(done);
       return;
     }

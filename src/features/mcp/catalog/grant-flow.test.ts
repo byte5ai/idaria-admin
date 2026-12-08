@@ -12,7 +12,16 @@ import {
   setMcpServerPluginOnly,
   setPluginMcpTools,
 } from "./catalog-api";
-import { grantPlugin, grantSucceeded } from "./grant-step";
+import {
+  alreadyGranted,
+  doneHintKey,
+  grantPlugin,
+  grantSucceeded,
+  type GrantWrite,
+  onlyReservationFailed,
+  reservationState,
+  toolsWriteFailed,
+} from "./grant-step";
 import {
   fillPluginServerSetting,
   planPluginServerSetting,
@@ -131,6 +140,90 @@ describe("grantPlugin", () => {
       after: "restart_pending",
     });
     expect(grantSucceeded(writes)).toBe(false);
+  });
+});
+
+describe("entry without a plugin", () => {
+  const noPlugin = { ...ENTRY, plugin: null } as CatalogEntry;
+
+  it("counts as granted, so step 3 runs no empty grant", () => {
+    expect(alreadyGranted(noPlugin, SERVER, undefined)).toBe(true);
+    expect(alreadyGranted(ENTRY, SERVER, GRANTS)).toBe(false);
+  });
+
+  it("never claims a plugin-only grant at the end", () => {
+    expect(doneHintKey(noPlugin, [])).toBe("catalog.done_hint_no_plugin");
+    expect(
+      doneHintKey({ ...noPlugin, source: "manual" } as CatalogEntry, []),
+    ).toBe("catalog.done_hint_no_plugin");
+    expect(reservationState(noPlugin, SERVER, [])).toBe("open");
+  });
+});
+
+describe("reservation display", () => {
+  const refused: GrantWrite[] = [
+    { kind: "plugin_only", ok: false, error: new Error("409") },
+  ];
+
+  it("shows locked only when the server says so", () => {
+    expect(reservationState(ENTRY, { ...SERVER, pluginOnly: true }, [])).toBe(
+      "locked",
+    );
+    expect(reservationState(ENTRY, SERVER, [])).toBe("pending");
+  });
+
+  it("shows the server open once the reservation was refused", () => {
+    expect(reservationState(ENTRY, SERVER, refused)).toBe("open");
+    const open = { ...ENTRY, recommendedAccess: "open" } as CatalogEntry;
+    expect(reservationState(open, SERVER, [])).toBe("open");
+  });
+});
+
+describe("refused reservation after granted tools", () => {
+  const tools: GrantWrite = {
+    kind: "tools",
+    ok: true,
+    tools: ["a", "b"],
+    after: "running",
+    activationError: null,
+  };
+  const refused: GrantWrite = {
+    kind: "plugin_only",
+    ok: false,
+    error: new Error("409"),
+  };
+  const setting: GrantWrite = {
+    kind: "setting",
+    ok: true,
+    keys: ["server"],
+    kept: [],
+  };
+
+  it("still writes the setting: only a failed tool write stops it", () => {
+    expect(toolsWriteFailed([tools, refused])).toBe(false);
+    expect(
+      toolsWriteFailed([{ kind: "tools", ok: false, error: new Error("x") }]),
+    ).toBe(true);
+  });
+
+  it("lets the operator go on without the reservation", () => {
+    expect(onlyReservationFailed([tools, refused, setting])).toBe(true);
+    expect(grantSucceeded([tools, refused, setting])).toBe(false);
+    expect(
+      onlyReservationFailed([
+        tools,
+        refused,
+        { kind: "setting", ok: false, error: new Error("x") },
+      ]),
+    ).toBe(false);
+    expect(onlyReservationFailed([tools, setting])).toBe(false);
+  });
+
+  it("ends by saying the server stays open", () => {
+    expect(doneHintKey(ENTRY, [tools, refused, setting])).toBe(
+      "catalog.done_hint_open",
+    );
+    expect(doneHintKey(ENTRY, [tools, setting])).toBe("catalog.done_hint");
   });
 });
 

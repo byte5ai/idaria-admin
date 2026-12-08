@@ -35,11 +35,12 @@ import {
 } from "./catalog-api";
 import { GrantReceipt } from "./grant-receipt";
 import {
+  alreadyGranted,
   canGrant,
-  grantComplete,
+  doneHintKey,
   GrantStep,
   type GrantWrite,
-  needsPluginOnly,
+  onlyReservationFailed,
 } from "./grant-step";
 import {
   isManualEndpoint,
@@ -238,8 +239,7 @@ export function CatalogWizard({
   const manualFallback = !manual && offersManualFallback(verify.error);
   const granted =
     entry !== undefined && server !== null
-      ? grantComplete(entry, server, grants.data) &&
-        !needsPluginOnly(entry, server)
+      ? alreadyGranted(entry, server, grants.data)
       : false;
 
   return (
@@ -282,10 +282,7 @@ export function CatalogWizard({
               authReady: auth.ready,
               tested: test.passed,
               grantable:
-                granted ||
-                (server !== null &&
-                  (canGrant(entry, grants.data) ||
-                    (!entry.plugin && needsPluginOnly(entry, server)))),
+                granted || (server !== null && canGrant(entry, grants.data)),
             }}
             granted={granted}
             existingName={existing?.name}
@@ -304,7 +301,11 @@ export function CatalogWizard({
                     }, 1)
             }
             onNext={() => go(step + 1)}
-            onGrant={() => void flow.run()}
+            // Without a plugin there is nothing to write: no empty grant run.
+            onGrant={() => (entry.plugin ? void flow.run() : go(4))}
+            onSkipReservation={
+              onlyReservationFailed(flow.writes) ? () => go(4) : undefined
+            }
             onFinish={() => {
               if (server) onDone?.(server);
               onClose();
@@ -519,29 +520,18 @@ function GrantPane({
         : Promise.resolve(undefined),
     [entry.plugin],
   );
-  const kept = writes.some(
-    (write) => write.ok && write.kind === "setting" && write.kept.length > 0,
-  );
   return (
     <Stack gap={12}>
       <GrantStep
         entry={entry}
         server={server}
         grants={entry.plugin ? grants : null}
+        writes={writes}
         pluginName={plugin.data ?? undefined}
       />
       <GrantReceipt writes={writes} />
       {done && (
-        <Hint>
-          {t(
-            entry.source === "manual"
-              ? "catalog.done_hint_manual"
-              : kept
-                ? "catalog.done_hint_kept"
-                : "catalog.done_hint",
-            { name: entry.name },
-          )}
-        </Hint>
+        <Hint>{t(doneHintKey(entry, writes), { name: entry.name })}</Hint>
       )}
     </Stack>
   );

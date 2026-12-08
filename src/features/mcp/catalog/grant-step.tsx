@@ -103,12 +103,91 @@ export function grantSucceeded(writes: readonly GrantWrite[]): boolean {
   );
 }
 
+/** The tool write failed: nothing after it (reservation, setting) ran. */
+export function toolsWriteFailed(writes: readonly GrantWrite[]): boolean {
+  return writes.some((write) => write.kind === "tools" && !write.ok);
+}
+
+/** The reservation was refused (e.g. 409 other holders). */
+export function reservationFailed(writes: readonly GrantWrite[]): boolean {
+  return writes.some((write) => write.kind === "plugin_only" && !write.ok);
+}
+
 /**
- * Reserves the server for plugins when the catalog recommends it, then grants
- * the plugin exactly the tools it declared, on the revision it was read at.
- * Each write is reported; the first failure stops the rest. `onWritten` runs
- * after every write attempt (the wizard reloads servers and grants there).
- * Refuses before writing anything when there is no tool to grant.
+ * Only the reservation failed; everything else went through and the plugin
+ * runs. The operator may go on with the server left open for agents.
+ */
+export function onlyReservationFailed(writes: readonly GrantWrite[]): boolean {
+  return (
+    reservationFailed(writes) &&
+    grantSucceeded(writes.filter((write) => write.kind !== "plugin_only"))
+  );
+}
+
+/**
+ * Nothing to grant in step 3: without a plugin there is no tool list,
+ * reservation or setting. With one, the plugin holds its tools and the
+ * server needs no reservation.
+ */
+export function alreadyGranted(
+  entry: CatalogEntry,
+  server: CatalogServer,
+  grants: PluginMcpGrants | undefined,
+): boolean {
+  if (!entry.plugin) return true;
+  return (
+    grantComplete(entry, server, grants) && !needsPluginOnly(entry, server)
+  );
+}
+
+export type DoneHintKey =
+  | "catalog.done_hint"
+  | "catalog.done_hint_kept"
+  | "catalog.done_hint_manual"
+  | "catalog.done_hint_no_plugin"
+  | "catalog.done_hint_open";
+
+/** The closing sentence of step 4: says only what was actually written. */
+export function doneHintKey(
+  entry: CatalogEntry,
+  writes: readonly GrantWrite[],
+): DoneHintKey {
+  if (!entry.plugin) return "catalog.done_hint_no_plugin";
+  if (entry.source === "manual") return "catalog.done_hint_manual";
+  if (reservationFailed(writes)) return "catalog.done_hint_open";
+  const kept = writes.some(
+    (write) => write.ok && write.kind === "setting" && write.kept.length > 0,
+  );
+  return kept ? "catalog.done_hint_kept" : "catalog.done_hint";
+}
+
+export type ReservationState = "locked" | "pending" | "open";
+
+/**
+ * What the grant step shows for agents and workflow actions: `locked` only
+ * when the server says so, `pending` while a reservation is still to be
+ * written and has not been refused, else `open`.
+ */
+export function reservationState(
+  entry: CatalogEntry,
+  server: CatalogServer,
+  writes: readonly GrantWrite[],
+): ReservationState {
+  if (server.pluginOnly === true) return "locked";
+  if (needsPluginOnly(entry, server) && !reservationFailed(writes)) {
+    return "pending";
+  }
+  return "open";
+}
+
+/**
+ * Grants the plugin exactly the tools it declared, on the revision it was
+ * read at, then reserves the server for plugins when the catalog recommends
+ * it (the plugin setting follows in `useGrantFlow`: tool list, reservation,
+ * setting). Each write is reported; a failed tool write stops the rest.
+ * `onWritten` runs after every write attempt (the wizard reloads servers and
+ * grants there). Refuses before writing anything when there is no tool to
+ * grant.
  */
 export async function grantPlugin(
   entry: CatalogEntry,
@@ -211,19 +290,27 @@ export function GrantStep({
   entry,
   server,
   grants,
+  writes = [],
   pluginName,
 }: {
   entry: CatalogEntry;
   server: CatalogServer;
   grants: Resource<PluginMcpGrants | undefined> | null;
+  /** This run's writes; a refused reservation shows the server as open. */
+  writes?: readonly GrantWrite[];
   /** Display name from the store; the id only while it loads or fails. */
   pluginName?: string;
 }) {
   const t = useTranslations("mcp");
-  // Reserved only with a plugin to hold the tools (see needsPluginOnly).
-  const reserved =
-    (entry.recommendedAccess === "plugin_only" && Boolean(entry.plugin)) ||
-    server.pluginOnly === true;
+  const reservation = reservationState(entry, server, writes);
+  const locked = reservation === "locked";
+  const closed = reservation !== "open";
+  const stateLabel =
+    reservation === "locked"
+      ? t("catalog.locked")
+      : reservation === "pending"
+        ? t("catalog.locking")
+        : undefined;
 
   if (grants?.loading && !grants.data) return <Skeleton height={160} />;
   if (entry.plugin && grants && !grants.data && pluginMissing(grants.error)) {
@@ -286,29 +373,27 @@ export function GrantStep({
                 </Td>
               </Tr>
             )}
-            <Tr muted={reserved}>
+            <Tr muted={locked}>
               <Td strong>{t("catalog.grant_agents")}</Td>
               <Td>
-                {reserved
+                {closed
                   ? t("catalog.grant_agents_none")
                   : t("catalog.grant_agents_open")}
               </Td>
               <Td>
-                <Hint>
-                  {t(reserved ? "catalog.locked" : "catalog.grant_by_agent")}
-                </Hint>
+                <Hint>{stateLabel ?? t("catalog.grant_by_agent")}</Hint>
               </Td>
             </Tr>
-            <Tr muted={reserved}>
+            <Tr muted={locked}>
               <Td strong>
                 {t("catalog.grant_steps")}{" "}
                 <span className="font-mono">{`mcp:${entry.catalogId}:*`}</span>
               </Td>
               <Td>
-                {reserved ? t("catalog.none") : t("catalog.grant_steps_open")}
+                {closed ? t("catalog.none") : t("catalog.grant_steps_open")}
               </Td>
               <Td>
-                <Hint>{reserved ? t("catalog.locked") : ""}</Hint>
+                <Hint>{stateLabel ?? ""}</Hint>
               </Td>
             </Tr>
           </tbody>
