@@ -6,7 +6,7 @@
  */
 import type { ConductorRun, ConductorRunStep } from "@/lib/core/api";
 
-/** ADR 0417 — a string, or `{ en, de?, … }` resolved per locale. */
+/** ADR 0417 / ADR 0434 — a string, or `{ en, de?, … }` resolved per locale. */
 function localized(value: unknown, locale: string): string | undefined {
   if (typeof value === "string") return value.trim() ? value : undefined;
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -190,10 +190,10 @@ const TONES: readonly SummaryTone[] = [
   "neutral",
 ];
 
-function readSummary(value: unknown): SummaryEntry[] {
+function readSummary(value: unknown, locale: string): SummaryEntry[] {
   return list(value).flatMap((entry) => {
     if (!isObj(entry)) return [];
-    const label = str(entry["label"]);
+    const label = localized(entry["label"], locale);
     const raw = entry["value"];
     if (!label || typeof raw !== "number" || !Number.isFinite(raw)) return [];
     const tone = TONES.find((item) => item === entry["tone"]) ?? "neutral";
@@ -203,10 +203,10 @@ function readSummary(value: unknown): SummaryEntry[] {
 
 const FIELD_KINDS = ["date", "money", "text"] as const;
 
-function readFields(value: unknown): ItemField[] {
+function readFields(value: unknown, locale: string): ItemField[] {
   return list(value).flatMap((entry) => {
     if (!isObj(entry)) return [];
-    const label = str(entry["label"]);
+    const label = localized(entry["label"], locale);
     const raw = entry["value"];
     const text =
       typeof raw === "string" || typeof raw === "number" ? String(raw) : "";
@@ -240,7 +240,7 @@ function readPerson(value: unknown): RunItem["person"] | undefined {
   return { ...(name ? { name } : {}), ...(email ? { email } : {}) };
 }
 
-function readItems(value: unknown, stepId: string): RunItem[] {
+function readItems(value: unknown, stepId: string, locale: string): RunItem[] {
   return list(value).flatMap((entry) => {
     if (!isObj(entry)) return [];
     const id = str(entry["id"]);
@@ -252,7 +252,7 @@ function readItems(value: unknown, stepId: string): RunItem[] {
     const item: RunItem = {
       id,
       subject: str(entry["subject"]) ?? "",
-      fields: readFields(entry["fields"]),
+      fields: readFields(entry["fields"], locale),
       status: readItemStatus(statusRaw),
       statusRaw,
       history: readHistory(entry["history"]),
@@ -267,7 +267,12 @@ function readItems(value: unknown, stepId: string): RunItem[] {
         ...(statusAt ? { statusAt } : {}),
         ...(reason ? { reason } : {}),
         ...(link && linkUrl && /^https:\/\//.test(linkUrl)
-          ? { link: { label: str(link["label"]) ?? linkUrl, url: linkUrl } }
+          ? {
+              link: {
+                label: localized(link["label"], locale) ?? linkUrl,
+                url: linkUrl,
+              },
+            }
           : {}),
       },
     ];
@@ -313,8 +318,12 @@ function readMessages(value: unknown, stepId: string): RunMessage[] {
 const readMode = (value: unknown): "report" | "live" | undefined =>
   value === "report" || value === "live" ? value : undefined;
 
-/** The head of a step's result in the run read (numbers, no items). */
-export function readStepResultHead(value: unknown): StepResultHead | null {
+/** The head of a step's result in the run read (numbers, no items); labels
+ *  in the reader's `locale`. */
+export function readStepResultHead(
+  value: unknown,
+  locale: string,
+): StepResultHead | null {
   if (!isObj(value)) return null;
   const mode = readMode(value["mode"]);
   const until = str(value["personalDataUntil"]);
@@ -322,7 +331,7 @@ export function readStepResultHead(value: unknown): StepResultHead | null {
   const count = (key: string) =>
     typeof value[key] === "number" ? (value[key] as number) : 0;
   return {
-    summary: readSummary(value["summary"]),
+    summary: readSummary(value["summary"], locale),
     itemCount: count("itemCount"),
     messageCount: count("messageCount"),
     ...(mode ? { mode } : {}),
@@ -332,7 +341,10 @@ export function readStepResultHead(value: unknown): StepResultHead | null {
 }
 
 /** One step entry of `GET …/runs/:runId/items`. */
-export function readStepOutcome(value: unknown): StepOutcome | null {
+export function readStepOutcome(
+  value: unknown,
+  locale: string,
+): StepOutcome | null {
   if (!isObj(value)) return null;
   const stepId = str(value["stepId"]);
   if (!stepId) return null;
@@ -343,8 +355,8 @@ export function readStepOutcome(value: unknown): StepOutcome | null {
   return {
     stepId,
     seq,
-    summary: readSummary(value["summary"]),
-    items: readItems(value["items"], stepId),
+    summary: readSummary(value["summary"], locale),
+    items: readItems(value["items"], stepId, locale),
     messages: readMessages(value["messages"], stepId),
     ...(mode ? { mode } : {}),
     ...(until ? { personalDataUntil: until } : {}),
@@ -353,11 +365,11 @@ export function readStepOutcome(value: unknown): StepOutcome | null {
 }
 
 /** All step entries of the items read, in run order. */
-export function readRunItems(body: unknown): StepOutcome[] {
+export function readRunItems(body: unknown, locale: string): StepOutcome[] {
   const steps = isObj(body) ? list(body["steps"]) : [];
   return steps
     .flatMap((entry) => {
-      const outcome = readStepOutcome(entry);
+      const outcome = readStepOutcome(entry, locale);
       return outcome ? [outcome] : [];
     })
     .sort((a, b) => a.seq - b.seq);
@@ -370,8 +382,8 @@ export type RunItemsPage = {
 };
 
 /** One page of the items read; the kernel pages with `nextCursor` only. */
-export function readRunItemsPage(body: unknown): RunItemsPage {
-  const steps = readRunItems(body);
+export function readRunItemsPage(body: unknown, locale: string): RunItemsPage {
+  const steps = readRunItems(body, locale);
   const cursor = isObj(body) ? str(body["nextCursor"]) : undefined;
   return { steps, next: cursor ? { cursor } : null };
 }
@@ -381,10 +393,11 @@ export function stepResultHeads(
   steps: readonly (Pick<ConductorRunStep, "stepId" | "seq"> & {
     result?: unknown;
   })[],
+  locale: string,
 ): Map<string, StepResultHead> {
   const heads = new Map<string, StepResultHead>();
   for (const row of [...steps].sort((a, b) => a.seq - b.seq)) {
-    const head = readStepResultHead(row.result);
+    const head = readStepResultHead(row.result, locale);
     if (head) heads.set(row.stepId, head);
   }
   return heads;

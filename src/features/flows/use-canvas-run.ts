@@ -46,8 +46,9 @@ export type CanvasRun = {
 export function overlayFor(
   result: ConductorRunResult,
   stepIds: readonly string[],
+  locale: string,
 ): CanvasRunOverlay {
-  const heads = stepResultHeads(result.steps);
+  const heads = stepResultHeads(result.steps, locale);
   return {
     states: stepStates(result.run, result.steps, stepIds),
     summaries: new Map(
@@ -66,6 +67,7 @@ export function useCanvasRun(
   slug: string | null,
   steps: readonly CanvasStepRef[],
   phases: readonly GraphPhase[],
+  locale: string,
 ): CanvasRun {
   const [choice, setChoice] = useState<string>(LATEST_RUN);
   const runs = useResource(
@@ -94,8 +96,8 @@ export function useCanvasRun(
   const current =
     result.data && runId && result.data.run.id === runId ? result.data : null;
   const overlay = useMemo(
-    () => (current ? overlayFor(current, stepIds) : null),
-    [current, stepIds],
+    () => (current ? overlayFor(current, stepIds, locale) : null),
+    [current, stepIds, locale],
   );
   const phaseStates = useMemo(() => {
     if (!overlay) return new Map<string, PhaseState>();
