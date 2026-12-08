@@ -6,7 +6,7 @@ import {
   type OperatorCapabilities,
 } from "@/lib/operator-capabilities";
 
-export type CountKey = "approvals" | "fields" | "reports";
+export type CountKey = "approvals" | "fields" | "reports" | "incidents";
 
 export type NavLeaf = {
   href: string;
@@ -58,7 +58,7 @@ export const CORE_GROUPS: readonly NavGroup[] = [
     key: "flows",
     icon: "branch",
     items: [
-      { href: "/flows/workflows", labelKey: "workflows" },
+      { href: "/flows/workflows", labelKey: "workflows", count: "incidents" },
       { href: "/flows/approvals", labelKey: "approvals", count: "approvals" },
       { href: "/flows/routines", labelKey: "routines" },
       { href: "/flows/webhooks", labelKey: "webhooks" },

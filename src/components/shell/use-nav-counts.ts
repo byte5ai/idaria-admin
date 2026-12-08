@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { listOpenIncidents } from "@/features/flows/incidents";
 import {
   getPrivacyPosture,
   listPendingAwaits,
@@ -55,6 +56,10 @@ export function useNavCounts(refreshKey: unknown): NavCounts {
     void getPrivacyPosture()
       .then((posture) => set("fields", fieldCount(posture)))
       .catch(() => set("fields", undefined));
+    // ADR 0419 — workflows with an open incident; acknowledged ones still count.
+    void listOpenIncidents()
+      .then((incidents) => set("incidents", incidents.length))
+      .catch(() => set("incidents", undefined));
     void listMissReports("open")
       .then((result) => set("reports", result.items.length))
       .catch(() => set("reports", undefined));

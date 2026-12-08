@@ -5,11 +5,11 @@ import {
   type Connection,
   type Edge,
   EdgeChangeset,
-  type NodeChangeset,
+  NodeChangeset,
   ReactFlowProvider,
 } from "@xyflow/react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -44,6 +44,7 @@ import {
 import { useResource } from "@/lib/use-resource";
 
 import { apiCode, codedErrors, type CodedMessage } from "./api";
+import { CanvasRunBar } from "./canvas-run-bar";
 import { scheduleZoneMap, type ScheduleZones, zoneForCron } from "./cron";
 import {
   type CanvasNode,
@@ -51,6 +52,7 @@ import {
   EDGE_DEFAULTS,
   type EdgeData,
   FALLBACK_HANDLE,
+  type PhaseNode,
   type StepNode,
   TRIGGER_NODE,
   WorkflowCanvas,
@@ -71,18 +73,25 @@ import {
   type TriggerDraft,
   type TriggerKind,
 } from "./graph";
+import { IncidentNotice } from "./incident-notice";
+import { BAND_PREFIX, phaseBandNodes } from "./phase-bands";
+import { phaseLayout } from "./phase-layout";
+import { readPhases, readStepDisplay } from "./run-model";
 import { LiveRun } from "./run-panel";
+import { RunTrace } from "./run-trace";
 import { ScheduleBuilder } from "./schedule-builder";
+import { useCanvasRun } from "./use-canvas-run";
 import { useCatalogs } from "./use-catalogs";
 import { useClickGuard } from "./use-click-guard";
 import { useRunPoll } from "./use-run-poll";
+import { useWorkflowIncident } from "./use-workflow-incident";
 
 const TRIGGER_POSITION = { x: 20, y: 20 };
 
-const triggerNode = (): CanvasNode => ({
+const triggerNode = (position = TRIGGER_POSITION): CanvasNode => ({
   id: TRIGGER_NODE,
   type: "trigger",
-  position: TRIGGER_POSITION,
+  position,
   data: {},
   deletable: false,
   draggable: false,
@@ -93,8 +102,48 @@ const isStep = (node: CanvasNode): node is StepNode => node.type === "step";
 
 type Hydrated = NonNullable<ReturnType<typeof hydrateGraph>>;
 
-function toNodes(graph: Hydrated): CanvasNode[] {
-  return [
+/** True when the saved graph places its steps itself. */
+function hasAuthoredPositions(graph: unknown): boolean {
+  const steps = (graph as { steps?: unknown } | null)?.steps;
+  return (
+    Array.isArray(steps) &&
+    steps.some(
+      (step) =>
+        typeof step === "object" &&
+        step !== null &&
+        typeof (step as { position?: unknown }).position === "object",
+    )
+  );
+}
+
+/** ADR 0417 — one row per phase, the trigger above. */
+function arrangeByPhase(
+  nodes: readonly CanvasNode[],
+  extra: unknown,
+  locale: string,
+) {
+  const phases = readPhases(extra, locale);
+  const steps = nodes.filter(isStep);
+  const layout = phaseLayout(
+    steps.map((step) => ({
+      id: step.id,
+      phase: readStepDisplay(step.data.raw, locale).phase,
+    })),
+    phases,
+  );
+  return nodes.map((node) =>
+    node.id === TRIGGER_NODE
+      ? { ...node, position: layout.trigger }
+      : { ...node, position: layout.steps.get(node.id) ?? node.position },
+  );
+}
+
+function toNodes(
+  graph: Hydrated,
+  authored: boolean,
+  locale: string,
+): CanvasNode[] {
+  const nodes: CanvasNode[] = [
     triggerNode(),
     ...graph.steps.map((step): StepNode => ({
       id: step.id,
@@ -103,6 +152,9 @@ function toNodes(graph: Hydrated): CanvasNode[] {
       data: step.data,
     })),
   ];
+  return !authored && readPhases(graph.extra, locale).length > 0
+    ? arrangeByPhase(nodes, graph.extra, locale)
+    : nodes;
 }
 
 export function DesignerScreen({ id }: { id: string }) {
@@ -115,6 +167,7 @@ export function DesignerScreen({ id }: { id: string }) {
 
 function Designer({ id }: { id: string }) {
   const t = useTranslations("workflows");
+  const locale = useLocale();
   const router = useRouter();
   const catalogs = useCatalogs();
   const guard = useClickGuard();
@@ -123,6 +176,8 @@ function Designer({ id }: { id: string }) {
   const [nodes, setNodes] = useState<CanvasNode[]>([triggerNode()]);
   const [edges, setEdges] = useState<Edge[]>([]);
   const [trigger, setTrigger] = useState<TriggerDraft>(EMPTY_TRIGGER);
+  const [extra, setExtra] = useState<Record<string, unknown>>({});
+  const [runDetail, setRunDetail] = useState(false);
   const [slug, setSlug] = useState("");
   const [name, setName] = useState("");
   const [publishedSlug, setPublishedSlug] = useState<string | null>(null);
@@ -152,21 +207,25 @@ function Designer({ id }: { id: string }) {
   const live = useRunPoll();
   const workflows = useResource(() => listConductorWorkflows(), []);
 
-  const adopt = useCallback((graph: Hydrated) => {
-    setNodes(toNodes(graph));
-    setEdges(
-      graph.edges.map((edge) => ({
-        ...EDGE_DEFAULTS,
-        id: edge.id,
-        source: edge.source,
-        target: edge.target,
-        data: { guard: edge.guard },
-      })),
-    );
-    setTrigger(graph.trigger);
-    nextId.current = Math.max(nextId.current, graph.nextId);
-    setSelection({});
-  }, []);
+  const adopt = useCallback(
+    (graph: Hydrated, authored: boolean) => {
+      setNodes(toNodes(graph, authored, locale));
+      setExtra(graph.extra);
+      setEdges(
+        graph.edges.map((edge) => ({
+          ...EDGE_DEFAULTS,
+          id: edge.id,
+          source: edge.source,
+          target: edge.target,
+          data: { guard: edge.guard },
+        })),
+      );
+      setTrigger(graph.trigger);
+      nextId.current = Math.max(nextId.current, graph.nextId);
+      setSelection({});
+    },
+    [locale],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -181,7 +240,7 @@ function Designer({ id }: { id: string }) {
           setSlug(handoff.slug);
         }
         if (handoff.name !== undefined) setName(handoff.name);
-        adopt(graph);
+        adopt(graph, hasAuthoredPositions(handoff.graph));
         return;
       }
       await getConductorWorkflowGraph(id)
@@ -194,7 +253,7 @@ function Designer({ id }: { id: string }) {
           setSlug(workflow.slug);
           setName(workflow.name);
           setPublishedSlug(workflow.slug);
-          if (hydrated) adopt(hydrated);
+          if (hydrated) adopt(hydrated, hasAuthoredPositions(graph));
           setLoaded(true);
           return workflow;
         })
@@ -209,6 +268,87 @@ function Designer({ id }: { id: string }) {
   }, [adopt, id, isNew]);
 
   const stepNodes = useMemo(() => nodes.filter(isStep), [nodes]);
+  const phases = useMemo(() => readPhases(extra, locale), [extra, locale]);
+  const stepRefs = useMemo(
+    () =>
+      stepNodes.map((step) => ({
+        stepId: step.data.stepId,
+        phase: readStepDisplay(step.data.raw, locale).phase,
+      })),
+    [locale, stepNodes],
+  );
+  const canvasRun = useCanvasRun(publishedSlug, stepRefs, phases);
+  const serverName = useCallback(
+    (serverId: string) => catalogs.serverNames[serverId],
+    [catalogs.serverNames],
+  );
+  const incidentSteps = useMemo(
+    () =>
+      stepNodes.map((step) => ({
+        stepId: step.data.stepId,
+        label: readStepDisplay(step.data.raw, locale).label ?? step.data.stepId,
+        actionId: step.data.kind === "action" ? step.data.actionId : undefined,
+      })),
+    [locale, stepNodes],
+  );
+  const incident = useWorkflowIncident(
+    publishedSlug,
+    incidentSteps,
+    serverName,
+  );
+  const graphInfo = useMemo(
+    () => ({
+      phases,
+      steps: stepNodes.map((step) => ({
+        stepId: step.data.stepId,
+        ...readStepDisplay(step.data.raw, locale),
+      })),
+    }),
+    [locale, phases, stepNodes],
+  );
+
+  const bandNodes = useMemo(
+    (): PhaseNode[] =>
+      phaseBandNodes({
+        steps: stepNodes.map((step) => ({
+          id: step.id,
+          phase: readStepDisplay(step.data.raw, locale).phase,
+          position: step.position,
+        })),
+        trigger:
+          nodes.find((node) => node.id === TRIGGER_NODE)?.position ?? null,
+        phases,
+        labels: {
+          trigger: {
+            label: t("canvas.band_trigger"),
+            description: t("canvas.band_trigger_hint"),
+          },
+          unphased: t("canvas.band_unphased"),
+        },
+        phaseStates: canvasRun.overlay ? canvasRun.phaseStates : undefined,
+      }),
+    [
+      canvasRun.overlay,
+      canvasRun.phaseStates,
+      locale,
+      nodes,
+      phases,
+      stepNodes,
+      t,
+    ],
+  );
+
+  const shownNodes = useMemo(
+    () => [...bandNodes, ...nodes],
+    [bandNodes, nodes],
+  );
+
+  const liveStatus = live.result?.run.status;
+  const reloadCanvasRun = canvasRun.reload;
+  useEffect(() => {
+    if (liveStatus && liveStatus !== "running") reloadCanvasRun();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveStatus]);
 
   const edgeDrafts = useMemo(
     () =>
@@ -256,7 +396,15 @@ function Designer({ id }: { id: string }) {
   }, [edges, selection.edge, stepNodes, t]);
 
   const onNodesChange = useCallback((changes: NodeChangeset<CanvasNode>) => {
-    setNodes((current) => changes.applyTo(current));
+    const own = new NodeChangeset<CanvasNode>(
+      changes
+        .toArray()
+        .filter(
+          (change) =>
+            !("id" in change) || !String(change.id).startsWith(BAND_PREFIX),
+        ),
+    );
+    setNodes((current) => own.applyTo(current));
   }, []);
 
   const onEdgesChange = useCallback((changes: EdgeChangeset) => {
@@ -346,6 +494,7 @@ function Designer({ id }: { id: string }) {
       })),
       edgeDrafts,
       trigger,
+      extra,
     );
 
   const save = async () => {
@@ -434,8 +583,10 @@ function Designer({ id }: { id: string }) {
         catalogs.agents.find((agent) => agent.slug === agentSlug)?.name,
       roleName: (key: string) =>
         catalogs.roles.find((role) => role.key === key)?.label,
+      serverName,
+      overlay: canvasRun.overlay,
     }),
-    [catalogs.agents, catalogs.roles, trigger],
+    [catalogs.agents, catalogs.roles, canvasRun.overlay, serverName, trigger],
   );
 
   if (loadFailure !== undefined) {
@@ -526,11 +677,26 @@ function Designer({ id }: { id: string }) {
           }
         />
       )}
+      {incident.incident && (
+        <IncidentNotice
+          incident={incident.incident}
+          service={incident.service}
+          notRun={incident.notRun}
+          onOpenRun={() => {
+            if (!incident.incident?.lastRunId) return;
+            canvasRun.setChoice(incident.incident.lastRunId);
+            setRunDetail(true);
+          }}
+          onAcknowledged={() => incident.reload()}
+        />
+      )}
       {previewing && <BusyNotice label={t("designer.preview_running")} />}
       {(live.result || live.error !== undefined || live.runningSlug) && (
         <LiveRun
           title={t("run.last")}
           result={live.result}
+          slug={publishedSlug}
+          graphInfo={graphInfo}
           running={live.runningSlug !== null}
           error={live.error}
           onChanged={() => void live.refresh()}
@@ -632,18 +798,39 @@ function Designer({ id }: { id: string }) {
                   {t(`designer.add_${kind}`)}
                 </Button>
               ))}
+              {phases.length > 0 && (
+                <Button
+                  size={32}
+                  variant="ghost"
+                  icon="route"
+                  onClick={() =>
+                    setNodes((current) =>
+                      arrangeByPhase(current, extra, locale),
+                    )
+                  }
+                >
+                  {t("canvas.arrange")}
+                </Button>
+              )}
               <span className="flex-1" />
               <Hint>{t("designer.gaps")}</Hint>
             </Row>
+            {publishedSlug && (
+              <CanvasRunBar
+                canvasRun={canvasRun}
+                detailOpen={runDetail}
+                onToggleDetail={() => setRunDetail(!runDetail)}
+              />
+            )}
             <CanvasViewContext.Provider value={canvasView}>
               <WorkflowCanvas
-                nodes={nodes}
+                nodes={shownNodes}
                 edges={shownEdges}
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
                 onConnect={onConnect}
                 onNodeClick={(_event, node) => {
-                  if (node.id !== TRIGGER_NODE) setSelection({ node: node.id });
+                  if (node.type === "step") setSelection({ node: node.id });
                 }}
                 onEdgeClick={(_event, edge) => {
                   if (edge.id !== "__entry") setSelection({ edge: edge.id });
@@ -673,6 +860,29 @@ function Designer({ id }: { id: string }) {
             onDelete={deleteSelection}
           />
         </div>
+      )}
+      {runDetail && canvasRun.result && publishedSlug && (
+        <Pane
+          title={t("canvas.run_detail_title")}
+          pad={16}
+          gap={12}
+          actions={
+            <Button
+              size={32}
+              variant="ghost"
+              onClick={() => setRunDetail(false)}
+            >
+              {t("button.close")}
+            </Button>
+          }
+        >
+          <RunTrace
+            result={canvasRun.result}
+            slug={publishedSlug}
+            graphInfo={graphInfo}
+            onChanged={canvasRun.reload}
+          />
+        </Pane>
       )}
     </div>
   );

@@ -31,6 +31,8 @@ import { useResource } from "@/lib/use-resource";
 
 import { apiCode, setWorkflowStatus } from "./api";
 import { shortCron } from "./cron";
+import { IncidentStatus } from "./incident-notice";
+import type { FlowWorkflow } from "./incidents";
 import { isActiveRun, RunStatus } from "./run-status";
 import { useWhen } from "./when";
 import { versionLabel } from "./workflow-version";
@@ -134,6 +136,7 @@ function WorkflowRow({
   const active = last ? isActiveRun(last.status) : false;
   const disabled = workflow.status === "disabled";
   const update = workflow.template?.updateAvailable ? workflow.template : null;
+  const incident = (workflow as FlowWorkflow).incident ?? null;
 
   useEffect(() => {
     if (runs.data) onLastRun(workflow.slug, runs.data[0] ?? null);
@@ -187,7 +190,9 @@ function WorkflowRow({
         </div>
       </Td>
       <Td>
-        {disabled ? (
+        {incident ? (
+          <IncidentStatus incident={incident} />
+        ) : disabled ? (
           <Status tone="rest">{t("workflow.status_disabled")}</Status>
         ) : (
           <Status tone="ok">{t("workflow.status_enabled")}</Status>

@@ -23,6 +23,7 @@ import { type ConductorRunResult, respondToAwait } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
 import { apiCode, type FlowAwait, listFlowAwaits } from "./api";
+import { type RunGraphInfo, RunResults } from "./run-results";
 import { actorLabel, isActiveRun, RunStatus } from "./run-status";
 import { useClickGuard } from "./use-click-guard";
 import { useWhen } from "./when";
@@ -145,6 +146,11 @@ export type RunTraceProps = {
   onChanged?: () => void;
   /** Right end of the status row: „Lauf abbrechen“. */
   action?: React.ReactNode;
+  /** ADR 0417 — with the workflow's slug the trace shows phases, items and
+   *  messages where the steps report them. */
+  slug?: string;
+  /** Phases and labels, when the caller has the graph already. */
+  graphInfo?: RunGraphInfo;
 };
 
 /** The step a person still has to answer; the server records it afterwards. */
@@ -216,10 +222,15 @@ function Reason({
 }
 
 /** One run: status, trigger, times, current step, steps, context on demand. */
-export function RunTrace({ result, onChanged, action }: RunTraceProps) {
+export function RunTrace({
+  result,
+  onChanged,
+  action,
+  slug,
+  graphInfo,
+}: RunTraceProps) {
   const t = useTranslations("workflows");
   const when = useWhen();
-  const [showContext, setShowContext] = useState(false);
   const { run, steps } = result;
   const waiting = run.status === "waiting";
   const awaits = useResource(
@@ -231,6 +242,7 @@ export function RunTrace({ result, onChanged, action }: RunTraceProps) {
     ? undefined
     : open;
   const triggerKey = `trigger.${run.triggerKind}`;
+  const stepsView = <StepTable result={result} openStep={openStep} />;
   return (
     <Stack>
       <Row gap={12} justify="between">
@@ -277,6 +289,32 @@ export function RunTrace({ result, onChanged, action }: RunTraceProps) {
           onChanged={onChanged}
         />
       )}
+      {slug ? (
+        <RunResults
+          slug={slug}
+          result={result}
+          graphInfo={graphInfo}
+          steps={stepsView}
+        />
+      ) : (
+        stepsView
+      )}
+    </Stack>
+  );
+}
+
+function StepTable({
+  result,
+  openStep,
+}: {
+  result: ConductorRunResult;
+  openStep: FlowAwait | undefined;
+}) {
+  const t = useTranslations("workflows");
+  const [showContext, setShowContext] = useState(false);
+  const { run, steps } = result;
+  return (
+    <Stack>
       {steps.length === 0 && !openStep ? (
         <Hint>{t("run.no_steps")}</Hint>
       ) : (

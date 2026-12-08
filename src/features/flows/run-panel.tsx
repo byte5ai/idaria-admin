@@ -39,6 +39,7 @@ const START_ERROR_KEY: Record<ConductorRunStartErrorKey, string> = {
 };
 
 import { apiCode } from "./api";
+import type { RunGraphInfo } from "./run-results";
 import { isActiveRun, RunStatus, shortRunId } from "./run-status";
 import { RunTrace } from "./run-trace";
 import { useWhen } from "./when";
@@ -134,6 +135,7 @@ export function RunHistory({ slug, name }: { slug: string; name: string }) {
           {trace.data ? (
             <RunTrace
               result={trace.data}
+              slug={slug}
               onChanged={refresh}
               action={
                 isActiveRun(trace.data.run.status) ? (
@@ -213,8 +215,13 @@ export function LiveRun({
   error,
   onChanged,
   onClose,
+  slug,
+  graphInfo,
 }: {
   title: string;
+  /** ADR 0417 — the workflow, so the trace can show items and messages. */
+  slug?: string | null;
+  graphInfo?: RunGraphInfo;
   result: ConductorRunResult | null;
   running: boolean;
   error: unknown;
@@ -245,7 +252,14 @@ export function LiveRun({
             )}
           />
         )}
-        {result && <RunTrace result={result} onChanged={onChanged} />}
+        {result && (
+          <RunTrace
+            result={result}
+            onChanged={onChanged}
+            slug={slug ?? undefined}
+            graphInfo={graphInfo}
+          />
+        )}
       </Stack>
     </Pane>
   );
