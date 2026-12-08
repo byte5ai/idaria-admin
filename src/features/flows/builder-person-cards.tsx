@@ -14,10 +14,11 @@ import {
 } from "@/components/ui";
 import type { ConductorPersonCandidate } from "@/lib/core/api";
 
-import type {
-  BuilderPersonCandidate,
-  BuilderPersonSuggestion,
-  PersonQuestion,
+import {
+  type BuilderPersonCandidate,
+  type BuilderPersonSuggestion,
+  candidateKey,
+  type PersonQuestion,
 } from "./builder-people";
 import { PersonPicker } from "./person-picker";
 
@@ -72,7 +73,7 @@ export function CandidateList({
         <Row gap={6}>
           {candidates.map((candidate) => (
             <CandidateButton
-              key={`${candidate.channelType}:${candidate.principalRef}`}
+              key={candidateKey(candidate)}
               candidate={candidate}
               disabled={disabled}
               onPick={onPick}
@@ -148,15 +149,18 @@ export function PersonCard({
  */
 export function PersonQuestionCard({
   question,
-  candidateFor,
+  offered,
+  answerable,
   appliedNames,
   frozen,
   onApply,
   onReset,
 }: {
   question: PersonQuestion;
-  /** The candidate behind a name the question offers. */
-  candidateFor: (name: string) => BuilderPersonCandidate | undefined;
+  /** The people the question offers, once each (`questionChoices`). */
+  offered: readonly BuilderPersonCandidate[];
+  /** `false` when no step or slot of this turn carries the name. */
+  answerable: boolean;
   /** Names already applied to every target of this question. */
   appliedNames: string[];
   frozen: boolean;
@@ -168,10 +172,14 @@ export function PersonQuestionCard({
   if (appliedNames.length > 0) {
     return <AppliedPerson name={appliedNames.join(", ")} onReset={onReset} />;
   }
-  const offered = question.similar.flatMap((name) => {
-    const candidate = candidateFor(name);
-    return candidate ? [candidate] : [];
-  });
+  if (!answerable) {
+    // Nothing in this draft carries the name, so a pick would go nowhere.
+    return (
+      <InlineNotice tone="warn" icon="help" title={question.text}>
+        {t("chat.question_no_target")}
+      </InlineNotice>
+    );
+  }
   return (
     <InlineNotice tone="warn" icon="help" title={question.text}>
       <Stack gap={8}>
@@ -179,7 +187,7 @@ export function PersonQuestionCard({
           <Row gap={6}>
             {offered.map((candidate) => (
               <CandidateButton
-                key={`${candidate.channelType}:${candidate.principalRef}`}
+                key={candidateKey(candidate)}
                 candidate={candidate}
                 markSimilar={false}
                 disabled={frozen}
@@ -194,6 +202,7 @@ export function PersonQuestionCard({
             : t("chat.question_search")}
         </Hint>
         <PersonPicker
+          label={t("chat.question_search_label", { query: question.query })}
           value={search}
           onChange={(value, candidate) => {
             setSearch(value);

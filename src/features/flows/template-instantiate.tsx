@@ -276,6 +276,8 @@ export function TemplateInstantiate({
           error={missing ? t("template.slot_missing") : undefined}
         >
           <PersonPicker
+            label={text(slot.label)}
+            invalid={slotEmpty("people", slot)}
             value={mapping.people[slot.key] ?? ""}
             onChange={(value) => setSlot("people", slot.key, value)}
           />

@@ -14,15 +14,32 @@ type SearchState = "idle" | "loading" | "done" | "error";
 export type PersonPickerProps = {
   value: string;
   channel?: string;
+  /** Accessible name; „Person suchen“ when absent. */
+  label?: string;
+  /** Marks the field as missing (an empty required slot). */
+  invalid?: boolean;
   onChange: (ref: string, candidate?: ConductorPersonCandidate) => void;
 };
 
 /** Directory search from 2 characters, 250 ms pause, 8 hits. Free text stays valid. */
-export function PersonPicker({ value, channel, onChange }: PersonPickerProps) {
+/**
+ * The value the first search skips. A value the picker starts with (a
+ * prefill, a saved step) is not a query: the list opens only once the
+ * operator types.
+ */
+export function initialSkip(value: string): string | null {
+  return value.trim() ? value : null;
+}
+
+export function PersonPicker({
+  value,
+  channel,
+  label,
+  invalid,
+  onChange,
+}: PersonPickerProps) {
   const t = useTranslations("workflows");
-  // A value the picker starts with (a prefill, a saved step) is not a query:
-  // the list opens only once the operator types.
-  const skip = useRef<string | null>(value.trim() ? value : null);
+  const skip = useRef<string | null>(initialSkip(value));
   const [people, setPeople] = useState<ConductorPersonCandidate[]>([]);
   const [partial, setPartial] = useState(false);
   const [state, setState] = useState<SearchState>("idle");
@@ -72,7 +89,8 @@ export function PersonPicker({ value, channel, onChange }: PersonPickerProps) {
   return (
     <div className="relative min-w-0">
       <TextInput
-        aria-label={t("designer.person_search")}
+        aria-label={label ?? t("designer.person_search")}
+        invalid={invalid}
         placeholder={t("designer.person_placeholder")}
         value={value}
         onChange={(event) => onChange(event.target.value)}

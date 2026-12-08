@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 
 import { Button, Hint, Stack } from "@/components/ui";
 import {
-  type ConductorPersonCandidate,
   type ConductorTemplate,
   type ConductorTemplateSlotMapping,
   resolveConductorText,
@@ -13,10 +12,11 @@ import {
 import {
   type BuilderPersonCandidate,
   type BuilderTemplateProposal,
+  currentSlotPick,
   hasQuestion,
   type PersonQuestion,
   prefillWithPeople,
-  slotPickKey,
+  type SlotPick,
   type TemplatePersonSuggestion,
 } from "./builder-people";
 import { AppliedPerson, CandidateList } from "./builder-person-cards";
@@ -72,7 +72,7 @@ export function TemplateProposalCard({
   /** Lookups of this proposal's people slots. */
   suggestions: readonly TemplatePersonSuggestion[];
   questions: readonly PersonQuestion[];
-  picks: Readonly<Record<string, ConductorPersonCandidate>>;
+  picks: Readonly<Record<string, SlotPick>>;
   frozen: boolean;
   onPick: (slotKey: string, candidate: BuilderPersonCandidate) => void;
   onReset: (slotKey: string) => void;
@@ -96,7 +96,7 @@ export function TemplateProposalCard({
       </span>
       <Hint>{proposal.reason}</Hint>
       {Object.entries(proposal.personNames ?? {}).map(([slotKey, name]) => {
-        const picked = picks[slotPickKey(proposal.templateId, slotKey)];
+        const picked = currentSlotPick(proposal, slotKey, picks)?.candidate;
         const lookup = suggestions.find((entry) => entry.slotKey === slotKey);
         return (
           <Stack key={slotKey} gap={6}>

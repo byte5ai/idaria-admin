@@ -41,10 +41,13 @@ import {
   type BuilderPersonSuggestion,
   type BuilderTemplateProposal,
   builderTurn,
-  candidateNamed,
   hasQuestion,
+  hasTargets,
   type PersonQuestion,
+  questionChoices,
   questionTargets,
+  sameName,
+  type SlotPick,
   slotPickKey,
   type TemplatePersonSuggestion,
 } from "./builder-people";
@@ -98,7 +101,7 @@ type Draft = {
   connected: Record<string, string>;
   picked: Record<string, PickedPerson>;
   /** People picked for template slots, by `templateId:slotKey`. */
-  slotPicks: Record<string, ConductorPersonCandidate>;
+  slotPicks: Record<string, SlotPick>;
 };
 
 const STORE_KEY = FLOWS_CHAT_DRAFT_KEY;
@@ -394,12 +397,13 @@ export function ChatScreen() {
   const pickSlot = (
     templateId: string,
     slotKey: string,
+    query: string,
     candidate: ConductorPersonCandidate,
   ) =>
     update((current) => ({
       slotPicks: {
         ...current.slotPicks,
-        [slotPickKey(templateId, slotKey)]: candidate,
+        [slotPickKey(templateId, slotKey)]: { candidate, query },
       },
     }));
 
@@ -426,7 +430,7 @@ export function ChatScreen() {
     const targets = targetsOf(item, question);
     targets.steps.forEach((suggestion) => pickPerson(suggestion, candidate));
     targets.slots.forEach((entry) =>
-      pickSlot(entry.templateId, entry.slotKey, candidate),
+      pickSlot(entry.templateId, entry.slotKey, entry.query, candidate),
     );
   };
 
@@ -443,9 +447,14 @@ export function ChatScreen() {
     const targets = targetsOf(item, question);
     const names = [
       ...targets.steps.map((entry) => picked[entry.stepId]?.candidate),
-      ...targets.slots.map(
-        (entry) => slotPicks[slotPickKey(entry.templateId, entry.slotKey)],
-      ),
+      ...targets.slots.map((entry) => {
+        const pick = slotPicks[slotPickKey(entry.templateId, entry.slotKey)];
+        return pick &&
+          typeof pick.query === "string" &&
+          sameName(pick.query, entry.query)
+          ? pick.candidate
+          : undefined;
+      }),
     ];
     if (names.length === 0 || names.some((entry) => !entry)) return [];
     return [...new Set(names.map((entry) => entry?.displayName ?? ""))];
@@ -525,9 +534,11 @@ export function ChatScreen() {
                       <PersonQuestionCard
                         key={question.query}
                         question={question}
-                        candidateFor={(person) =>
-                          candidateNamed(person, targetsOf(item, question))
-                        }
+                        offered={questionChoices(
+                          question,
+                          targetsOf(item, question),
+                        )}
+                        answerable={hasTargets(targetsOf(item, question))}
                         appliedNames={appliedNames(item, question)}
                         frozen={busy}
                         onApply={(candidate) =>
@@ -588,7 +599,12 @@ export function ChatScreen() {
                           picks={slotPicks}
                           frozen={busy}
                           onPick={(slotKey, candidate) =>
-                            pickSlot(proposal.templateId, slotKey, candidate)
+                            pickSlot(
+                              proposal.templateId,
+                              slotKey,
+                              proposal.personNames?.[slotKey] ?? "",
+                              candidate,
+                            )
                           }
                           onReset={(slotKey) =>
                             resetSlot(proposal.templateId, slotKey)

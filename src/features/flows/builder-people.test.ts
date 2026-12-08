@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   type BuilderPersonSuggestion,
   type BuilderTemplateProposal,
-  candidateNamed,
+  currentSlotPick,
   hasQuestion,
+  hasTargets,
   prefillWithPeople,
+  questionChoices,
   questionTargets,
   sameName,
   slotPickKey,
@@ -58,14 +60,40 @@ describe("questionTargets", () => {
   });
 });
 
-describe("candidateNamed", () => {
-  it("returns the candidate behind an offered name", () => {
+describe("questionChoices", () => {
+  const question = {
+    query: "Henrike Quasst",
+    similar: ["Henrike Quast"],
+    text: "?",
+  };
+
+  it("offers the candidates the question names", () => {
     const targets = questionTargets("Henrike Quasst", steps, slots);
-    expect(candidateNamed("Henrike Quast", targets)).toEqual(close);
+    expect(questionChoices(question, targets)).toEqual([close]);
   });
 
-  it("returns nothing for a name no lookup carries", () => {
-    expect(candidateNamed("Nobody", { steps, slots })).toBeUndefined();
+  it("offers two people with the same name both, once each", () => {
+    const twin = { ...close, principalRef: "h.quast2@example.com", hint: "IT" };
+    const targets = {
+      steps: [{ ...steps[0]!, candidates: [close, twin] }],
+      slots: [{ ...slots[0]!, candidates: [twin, close] }],
+    };
+    expect(questionChoices(question, targets)).toEqual([close, twin]);
+  });
+
+  it("offers nobody the question does not name", () => {
+    expect(
+      questionChoices(question, { steps: [steps[1]!], slots: [] }),
+    ).toEqual([]);
+  });
+});
+
+describe("hasTargets", () => {
+  it("is false for a question no step or slot carries", () => {
+    expect(hasTargets(questionTargets("Someone Else", steps, slots))).toBe(
+      false,
+    );
+    expect(hasTargets(questionTargets("Tilo Bauer", steps, slots))).toBe(true);
   });
 });
 
@@ -93,7 +121,12 @@ describe("prefillWithPeople", () => {
   });
 
   it("adds only the picked people, by principal ref", () => {
-    const picks = { [slotPickKey("pleo-receipts", "escalation")]: close };
+    const picks = {
+      [slotPickKey("pleo-receipts", "escalation")]: {
+        candidate: close,
+        query: "Henrike Quasst",
+      },
+    };
     expect(prefillWithPeople(proposal, picks)).toEqual({
       agents: { bot: "belegbert" },
       people: { escalation: "h.quast@example.com" },
@@ -101,8 +134,46 @@ describe("prefillWithPeople", () => {
   });
 
   it("ignores picks of another template", () => {
-    const picks = { [slotPickKey("other", "escalation")]: close };
+    const picks = {
+      [slotPickKey("other", "escalation")]: {
+        candidate: close,
+        query: "Henrike Quasst",
+      },
+    };
     expect(prefillWithPeople(proposal, picks)).toEqual(proposal.prefill);
+  });
+});
+
+describe("currentSlotPick", () => {
+  const proposal: BuilderTemplateProposal = {
+    templateId: "pleo-receipts",
+    version: 2,
+    reason: "",
+    prefill: {},
+    personNames: { escalation: "Henrike Quast" },
+  };
+  const key = slotPickKey("pleo-receipts", "escalation");
+
+  it("keeps a pick while the proposal names the same person", () => {
+    const pick = { candidate: close, query: "henrike quast" };
+    expect(currentSlotPick(proposal, "escalation", { [key]: pick })).toBe(pick);
+  });
+
+  it("drops a pick once a later turn names someone else", () => {
+    const pick = { candidate: close, query: "Henrike Quasst" };
+    expect(
+      currentSlotPick(
+        { ...proposal, personNames: { escalation: "Tilo Bauer" } },
+        "escalation",
+        { [key]: pick },
+      ),
+    ).toBeUndefined();
+    expect(
+      prefillWithPeople(
+        { ...proposal, personNames: { escalation: "Tilo Bauer" } },
+        { [key]: pick },
+      ),
+    ).toEqual({});
   });
 });
 

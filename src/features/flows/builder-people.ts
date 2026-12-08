@@ -96,17 +96,41 @@ export function questionTargets(
   };
 }
 
-/** The candidate behind a name the question offers. */
-export function candidateNamed(
-  name: string,
+/** Identity of a candidate: one person per channel binding key. */
+export function candidateKey(candidate: ConductorPersonCandidate): string {
+  return `${candidate.channelType}:${candidate.principalRef}`;
+}
+
+/**
+ * The people a question offers: every candidate of its lookups whose name it
+ * names, once per person. Two people with the same name both come back, told
+ * apart by their hint; the operator picks one.
+ */
+export function questionChoices(
+  question: PersonQuestion,
   targets: {
     steps: readonly BuilderPersonSuggestion[];
     slots: readonly TemplatePersonSuggestion[];
   },
-): BuilderPersonCandidate | undefined {
+): BuilderPersonCandidate[] {
+  const names = new Set(question.similar);
+  const seen = new Set<string>();
   return [...targets.steps, ...targets.slots]
     .flatMap((entry) => entry.candidates)
-    .find((candidate) => candidate.displayName === name);
+    .filter((candidate) => {
+      const key = candidateKey(candidate);
+      if (!names.has(candidate.displayName) || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
+/** `true` when a question belongs to a step or slot of this turn. */
+export function hasTargets(targets: {
+  steps: readonly unknown[];
+  slots: readonly unknown[];
+}): boolean {
+  return targets.steps.length > 0 || targets.slots.length > 0;
 }
 
 /** `true` when a question already covers this name. */
@@ -117,18 +141,42 @@ export function hasQuestion(
   return questions.some((question) => sameName(question.query, query));
 }
 
+/** A person the operator picked for a template slot, and for which name. */
+export type SlotPick = {
+  candidate: ConductorPersonCandidate;
+  /** the name the pick answered; a later turn with another name drops it. */
+  query: string;
+};
+
+/** The pick of a slot, only while the proposal still names the same person. */
+export function currentSlotPick(
+  proposal: BuilderTemplateProposal,
+  slotKey: string,
+  picks: Readonly<Record<string, SlotPick>>,
+): SlotPick | undefined {
+  const pick = picks[slotPickKey(proposal.templateId, slotKey)];
+  const name = proposal.personNames?.[slotKey];
+  // A draft stored before picks carried their name has no `query`.
+  return pick &&
+    typeof pick.query === "string" &&
+    name !== undefined &&
+    sameName(pick.query, name)
+    ? pick
+    : undefined;
+}
+
 /**
  * The proposal's prefill with the people the operator picked for its slots.
- * Only picks are added: an unpicked slot stays empty (ADR 0252).
+ * Only current picks are added: an unpicked slot stays empty (ADR 0252).
  */
 export function prefillWithPeople(
   proposal: BuilderTemplateProposal,
-  picks: Readonly<Record<string, ConductorPersonCandidate>>,
+  picks: Readonly<Record<string, SlotPick>>,
 ): ConductorTemplateSlotMapping {
   const people = Object.fromEntries(
     Object.keys(proposal.personNames ?? {}).flatMap((slotKey) => {
-      const pick = picks[slotPickKey(proposal.templateId, slotKey)];
-      return pick ? [[slotKey, pick.principalRef] as const] : [];
+      const pick = currentSlotPick(proposal, slotKey, picks);
+      return pick ? [[slotKey, pick.candidate.principalRef] as const] : [];
     }),
   );
   if (Object.keys(people).length === 0) return proposal.prefill;
