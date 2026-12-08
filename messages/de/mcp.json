@@ -699,6 +699,7 @@
     "holders_plugins": "Plugins mit Zugriff auf den ganzen Server: {names}",
     "sources_unavailable": "Nicht erreichbar: {sources}. Ein Treffer von dort kann fehlen.",
     "link_server_missing": "Diesen Server gibt es nicht",
-    "link_server_missing_next": "Der Link nennt den Server {id}, er ist hier nicht verbunden. Vielleicht wurde er entfernt."
+    "link_server_missing_next": "Der Link nennt den Server {id}, er ist hier nicht verbunden. Vielleicht wurde er entfernt.",
+    "no_plugin_stays_open": "Zu diesem Dienst gibt es noch kein Plugin. Der Katalog empfiehlt, ihn nur einem Plugin vorzubehalten; das geht erst, wenn das Plugin installiert ist. Bis dahin bleibt der Server offen, und du regelst den Zugriff unter MCP-Server."
   }
 }

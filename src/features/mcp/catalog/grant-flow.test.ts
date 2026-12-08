@@ -54,7 +54,7 @@ beforeEach(() => {
 });
 
 describe("grantPlugin", () => {
-  it("reserves first, then grants the declared tools on the read revision", async () => {
+  it("grants the declared tools first, then reserves the server", async () => {
     const order: string[] = [];
     vi.mocked(setMcpServerPluginOnly).mockImplementation(async () => {
       order.push("plugin_only");
@@ -66,7 +66,7 @@ describe("grantPlugin", () => {
     });
     const reloads = vi.fn(async () => order.push("reload"));
     const writes = await grantPlugin(ENTRY, SERVER, GRANTS, reloads);
-    expect(order).toEqual(["plugin_only", "reload", "tools", "reload"]);
+    expect(order).toEqual(["tools", "reload", "plugin_only", "reload"]);
     expect(setPluginMcpTools).toHaveBeenCalledWith(
       ENTRY.plugin,
       [{ server_id: "srv-1", tools: ["a", "b"] }],
@@ -75,14 +75,33 @@ describe("grantPlugin", () => {
     expect(grantSucceeded(writes)).toBe(true);
   });
 
-  it("stops after a refused reservation and reports it", async () => {
-    vi.mocked(setMcpServerPluginOnly).mockRejectedValue(new Error("409"));
+  it("never reserves when the tool grant failed", async () => {
+    vi.mocked(setPluginMcpTools).mockRejectedValue(new Error("400"));
     const writes = await grantPlugin(ENTRY, SERVER, GRANTS);
-    expect(setPluginMcpTools).not.toHaveBeenCalled();
+    expect(setMcpServerPluginOnly).not.toHaveBeenCalled();
     expect(writes).toEqual([
-      { kind: "plugin_only", ok: false, error: expect.any(Error) },
+      { kind: "tools", ok: false, error: expect.any(Error) },
     ]);
     expect(grantSucceeded(writes)).toBe(false);
+  });
+
+  it("reports a refused reservation after the tools were granted", async () => {
+    vi.mocked(setPluginMcpTools).mockResolvedValue({ state: "active" });
+    vi.mocked(setMcpServerPluginOnly).mockRejectedValue(new Error("409"));
+    const writes = await grantPlugin(ENTRY, SERVER, GRANTS);
+    expect(writes.map((w) => [w.kind, w.ok])).toEqual([
+      ["tools", true],
+      ["plugin_only", false],
+    ]);
+    expect(grantSucceeded(writes)).toBe(false);
+  });
+
+  it("never reserves a catalog server for an entry without a plugin", async () => {
+    const noPlugin = { ...ENTRY, plugin: null } as CatalogEntry;
+    const writes = await grantPlugin(noPlugin, SERVER, GRANTS);
+    expect(setMcpServerPluginOnly).not.toHaveBeenCalled();
+    expect(setPluginMcpTools).not.toHaveBeenCalled();
+    expect(writes).toEqual([]);
   });
 
   it("writes nothing when there is no tool to grant", async () => {
@@ -108,7 +127,9 @@ describe("grantPlugin", () => {
       restart_pending: true,
     });
     const writes = await grantPlugin(ENTRY, SERVER, GRANTS);
-    expect(writes.at(-1)).toMatchObject({ after: "restart_pending" });
+    expect(writes.find((w) => w.kind === "tools")).toMatchObject({
+      after: "restart_pending",
+    });
     expect(grantSucceeded(writes)).toBe(false);
   });
 });

@@ -63,7 +63,11 @@ export function canGrant(
   );
 }
 
-/** The catalog vouches for the entry and wants the server for plugins only. */
+/**
+ * The catalog vouches for the entry and wants the server for plugins only.
+ * Without a plugin for the entry nobody could use a reserved server, so it
+ * stays open (the step says to install the plugin first).
+ */
 export function needsPluginOnly(
   entry: CatalogEntry,
   server: CatalogServer,
@@ -71,6 +75,7 @@ export function needsPluginOnly(
   return (
     entry.source === "catalog" &&
     entry.recommendedAccess === "plugin_only" &&
+    Boolean(entry.plugin) &&
     server.pluginOnly !== true
   );
 }
@@ -117,6 +122,31 @@ export async function grantPlugin(
     );
   }
   const writes: GrantWrite[] = [];
+  // Tools first, then the reservation: a failed tool grant leaves the server
+  // as it was, never reserved for a plugin that holds nothing on it.
+  if (entry.plugin && !grantComplete(entry, server, grants)) {
+    const tools = requestedTools(grants, entry.catalogId);
+    const granted = await setPluginMcpTools(
+      entry.plugin,
+      [{ server_id: server.id, tools }],
+      grants?.revision,
+    )
+      .then((view): GrantWrite => ({
+        kind: "tools",
+        ok: true,
+        tools,
+        after: pluginAfterWrite(view),
+        activationError: view.last_activation_error ?? null,
+      }))
+      .catch((error: unknown): GrantWrite => ({
+        kind: "tools",
+        ok: false,
+        error,
+      }));
+    writes.push(granted);
+    await onWritten();
+    if (!granted.ok) return writes;
+  }
   if (needsPluginOnly(entry, server)) {
     const reserved = await setMcpServerPluginOnly(server.id, true)
       .then((): GrantWrite => ({ kind: "plugin_only", ok: true }))
@@ -127,29 +157,7 @@ export async function grantPlugin(
       }));
     writes.push(reserved);
     await onWritten();
-    if (!reserved.ok) return writes;
   }
-  if (!entry.plugin || grantComplete(entry, server, grants)) return writes;
-  const tools = requestedTools(grants, entry.catalogId);
-  const granted = await setPluginMcpTools(
-    entry.plugin,
-    [{ server_id: server.id, tools }],
-    grants?.revision,
-  )
-    .then((view): GrantWrite => ({
-      kind: "tools",
-      ok: true,
-      tools,
-      after: pluginAfterWrite(view),
-      activationError: view.last_activation_error ?? null,
-    }))
-    .catch((error: unknown): GrantWrite => ({
-      kind: "tools",
-      ok: false,
-      error,
-    }));
-  writes.push(granted);
-  await onWritten();
   return writes;
 }
 
@@ -212,8 +220,10 @@ export function GrantStep({
   pluginName?: string;
 }) {
   const t = useTranslations("mcp");
+  // Reserved only with a plugin to hold the tools (see needsPluginOnly).
   const reserved =
-    entry.recommendedAccess === "plugin_only" || server.pluginOnly === true;
+    (entry.recommendedAccess === "plugin_only" && Boolean(entry.plugin)) ||
+    server.pluginOnly === true;
 
   if (grants?.loading && !grants.data) return <Skeleton height={160} />;
   if (entry.plugin && grants && !grants.data && pluginMissing(grants.error)) {
@@ -304,7 +314,15 @@ export function GrantStep({
           </tbody>
         </Table>
       </TableScroll>
-      {!entry.plugin && <Hint>{t("catalog.no_plugin")}</Hint>}
+      {!entry.plugin && (
+        <Hint>
+          {t(
+            entry.recommendedAccess === "plugin_only"
+              ? "catalog.no_plugin_stays_open"
+              : "catalog.no_plugin",
+          )}
+        </Hint>
+      )}
     </Stack>
   );
 }
