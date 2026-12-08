@@ -75,7 +75,7 @@ import {
 } from "./graph";
 import { IncidentNotice } from "./incident-notice";
 import { BAND_PREFIX, phaseBandNodes } from "./phase-bands";
-import { phaseLayout } from "./phase-layout";
+import { type LayoutEdge, phaseLayout } from "./phase-layout";
 import { readPhases, readStepDisplay } from "./run-model";
 import { LiveRun } from "./run-panel";
 import { RunTrace } from "./run-trace";
@@ -116,9 +116,10 @@ function hasAuthoredPositions(graph: unknown): boolean {
   );
 }
 
-/** ADR 0417 — one row per phase, the trigger above. */
+/** ADR 0417 — one band per phase, the trigger above. */
 function arrangeByPhase(
   nodes: readonly CanvasNode[],
+  edges: readonly LayoutEdge[],
   extra: unknown,
   locale: string,
 ) {
@@ -130,6 +131,7 @@ function arrangeByPhase(
       phase: readStepDisplay(step.data.raw, locale).phase,
     })),
     phases,
+    edges,
   );
   return nodes.map((node) =>
     node.id === TRIGGER_NODE
@@ -153,7 +155,7 @@ function toNodes(
     })),
   ];
   return !authored && readPhases(graph.extra, locale).length > 0
-    ? arrangeByPhase(nodes, graph.extra, locale)
+    ? arrangeByPhase(nodes, graph.edges, graph.extra, locale)
     : nodes;
 }
 
@@ -337,6 +339,15 @@ function Designer({ id }: { id: string }) {
       t,
     ],
   );
+
+  const canvasHeight = useMemo(() => {
+    if (bandNodes.length === 0) return undefined;
+    const top = Math.min(...bandNodes.map((band) => band.position.y));
+    const bottom = Math.max(
+      ...bandNodes.map((band) => band.position.y + band.data.height),
+    );
+    return Math.min(Math.max(bottom - top + 48, 560), 2400);
+  }, [bandNodes]);
 
   const shownNodes = useMemo(
     () => [...bandNodes, ...nodes],
@@ -805,7 +816,7 @@ function Designer({ id }: { id: string }) {
                   icon="route"
                   onClick={() =>
                     setNodes((current) =>
-                      arrangeByPhase(current, extra, locale),
+                      arrangeByPhase(current, edges, extra, locale),
                     )
                   }
                 >
@@ -825,6 +836,11 @@ function Designer({ id }: { id: string }) {
             <CanvasViewContext.Provider value={canvasView}>
               <WorkflowCanvas
                 nodes={shownNodes}
+                // ADR 0417 — a phased graph shows whole at full size: the
+                // canvas grows with its bands, the page scrolls.
+                height={canvasHeight}
+                fitView={phases.length > 0}
+                fitViewOptions={{ padding: 0.04, maxZoom: 1 }}
                 edges={shownEdges}
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}

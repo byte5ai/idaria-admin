@@ -60,6 +60,7 @@ export function TemplatePreview({
               phase: phaseOf(step.data.raw),
             })),
             phases,
+            graph?.edges ?? [],
           )
         : null;
     const nodes = (graph?.steps ?? []).map((step): StepNode => ({

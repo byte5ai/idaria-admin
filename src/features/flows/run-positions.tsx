@@ -126,7 +126,13 @@ function ItemDetail({
               <span className="flex flex-wrap items-center gap-8 text-13">
                 <MessageOutcomeStatus message={message} />
                 <span className="text-text">
-                  {[message.to, message.channel, message.agent]
+                  {[
+                    message.to,
+                    t.has(`messages.channel.${message.channel}`)
+                      ? t(`messages.channel.${message.channel}`)
+                      : message.channel,
+                    message.agent,
+                  ]
                     .filter(Boolean)
                     .join(" · ")}
                 </span>

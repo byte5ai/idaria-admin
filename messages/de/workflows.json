@@ -545,7 +545,8 @@
     "run_latest": "Letzter Lauf",
     "run_none": "Keinen",
     "run_detail": "Positionen und Nachrichten",
-    "run_detail_title": "Eingeblendeter Lauf"
+    "run_detail_title": "Eingeblendeter Lauf",
+    "run_report": "Berichtsmodus, nichts gesendet"
   },
   "incident": {
     "title_auth_service": "Anmeldung bei {service} abgelaufen",

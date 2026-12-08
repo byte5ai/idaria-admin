@@ -37,6 +37,43 @@ describe("phase layout", () => {
     expect(d?.y).toBeGreaterThan(b?.y ?? 0);
   });
 
+  it("stacks a chain inside a phase and keeps a branch side by side", () => {
+    const layout = phaseLayout(
+      [
+        { id: "remind", phase: "notify" },
+        { id: "escalate", phase: "notify" },
+        { id: "summary", phase: "notify" },
+        { id: "weekly", phase: "notify" },
+      ],
+      PHASES,
+      [
+        { source: "remind", target: "escalate" },
+        { source: "escalate", target: "summary" },
+        { source: "escalate", target: "weekly" },
+      ],
+    );
+    const at = (id: string) => layout.steps.get(id);
+    expect(at("remind")?.y).toBeLessThan(at("escalate")?.y ?? 0);
+    expect(at("escalate")?.y).toBeLessThan(at("summary")?.y ?? 0);
+    expect(at("summary")?.y).toBe(at("weekly")?.y);
+    expect(at("weekly")?.x).toBeGreaterThan(at("summary")?.x ?? 0);
+  });
+
+  it("survives a cycle inside a phase", () => {
+    const layout = phaseLayout(
+      [
+        { id: "a", phase: "read" },
+        { id: "b", phase: "read" },
+      ],
+      PHASES,
+      [
+        { source: "a", target: "b" },
+        { source: "b", target: "a" },
+      ],
+    );
+    expect(layout.steps.size).toBe(2);
+  });
+
   it("skips empty phases without leaving a gap", () => {
     const layout = phaseLayout([{ id: "b", phase: "notify" }], PHASES);
     const onlyRow = phaseLayout([{ id: "a", phase: "read" }], PHASES);

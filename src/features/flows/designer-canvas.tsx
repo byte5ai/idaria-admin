@@ -357,23 +357,26 @@ function PhaseBandView({ data }: NodeProps<PhaseNode>) {
   return (
     <div
       style={{ width: data.width, height: data.height }}
-      className="pointer-events-none flex items-start gap-10 rounded-panel border border-line bg-surface/60 px-14 py-10"
+      className="pointer-events-none flex items-start rounded-panel border border-line bg-surface/60 px-14 py-12"
     >
-      <span className="text-13 font-medium text-meta tabular-nums">
-        {data.number}
+      <span className="flex w-160 shrink-0 gap-8">
+        <span className="text-13 font-medium text-meta tabular-nums">
+          {data.number}
+        </span>
+        <span className="flex min-w-0 flex-col gap-4">
+          <span className="text-14 font-medium text-ink">{data.label}</span>
+          {data.description && (
+            <span className="text-12 leading-[1.4] text-meta">
+              {data.description}
+            </span>
+          )}
+          {data.state && (
+            <Status tone={PHASE_TONE[data.state]} size={12}>
+              {t(`canvas.phase_${data.state}`)}
+            </Status>
+          )}
+        </span>
       </span>
-      <span className="flex min-w-0 flex-col">
-        <span className="text-13 font-medium text-ink">{data.label}</span>
-        {data.description && (
-          <span className="text-12 text-meta">{data.description}</span>
-        )}
-      </span>
-      <span className="flex-1" />
-      {data.state && (
-        <Status tone={PHASE_TONE[data.state]} size={12}>
-          {t(`canvas.phase_${data.state}`)}
-        </Status>
-      )}
     </div>
   );
 }
@@ -400,17 +403,20 @@ export function WorkflowCanvas(
   props: ReactFlowProps<CanvasNode> & {
     readOnly?: boolean;
     heightClass?: string;
+    /** Pixel height that wins over `heightClass`: a phased graph grows. */
+    height?: number;
   },
 ) {
-  const { readOnly, heightClass = "h-560", ...flow } = props;
+  const { readOnly, heightClass = "h-560", height, ...flow } = props;
   return (
     <div className="overflow-x-auto">
       <div
         className={cn(
           "relative box-content overflow-hidden rounded-panel border border-line bg-ground [background-image:radial-gradient(var(--line)_1px,_transparent_1px)] [background-size:20px_20px]",
           !readOnly && "min-w-760",
-          heightClass,
+          height === undefined && heightClass,
         )}
+        style={height === undefined ? undefined : { height }}
       >
         <ReactFlow<CanvasNode>
           nodeTypes={NODE_TYPES}

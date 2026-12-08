@@ -1,7 +1,6 @@
 /**
- * ADR 0417 — phases are presentation only. The canvas lays the steps of a
- * phase out in one row and draws a band behind each row; the engine never
- * reads any of it.
+ * ADR 0417 — phases are presentation only. The canvas gives each phase a band
+ * and lays its steps out inside it; the engine never reads any of it.
  */
 import { type GraphPhase, groupByPhase, UNPHASED } from "./run-model";
 
@@ -9,10 +8,14 @@ export const NODE_WIDTH = 220;
 /** Card height with the run line; bands leave room for it. */
 export const NODE_HEIGHT = 104;
 const GAP_X = 36;
-const ROW_HEIGHT = 176;
+/** One step below the other inside a band. */
+const STEP_ROW = 156;
+/** Space between two bands. */
+const BAND_GAP = 36;
 const LEFT = 20;
-const TOP = 44;
-const BAND_LABEL = 36;
+const TOP = 20;
+/** The band's caption stands left of its steps, clear of the edges. */
+export const CAPTION_WIDTH = 190;
 const BAND_PAD = 16;
 
 export const TRIGGER_BAND = "__trigger";
@@ -20,28 +23,72 @@ export const TRIGGER_BAND = "__trigger";
 type Point = { x: number; y: number };
 
 export type LayoutStep = { id: string; phase?: string };
+export type LayoutEdge = { source: string; target: string };
 
 /**
- * One row per phase, in phase order, below the trigger row. Steps without a
- * (known) phase share a last row.
+ * Depth of each step inside its phase: how many steps of the same phase run
+ * before it. A chain stands one below the other, a branch side by side.
+ */
+function depthsWithin(
+  ids: readonly string[],
+  edges: readonly LayoutEdge[],
+): Map<string, number> {
+  const inside = new Set(ids);
+  const local = edges.filter(
+    (edge) => inside.has(edge.source) && inside.has(edge.target),
+  );
+  const depth = new Map(ids.map((id) => [id, 0]));
+  // Longest path, bounded by the step count so a cycle cannot run away.
+  for (let round = 0; round < ids.length; round += 1) {
+    let changed = false;
+    for (const edge of local) {
+      const next = (depth.get(edge.source) ?? 0) + 1;
+      if (next > (depth.get(edge.target) ?? 0) && next < ids.length) {
+        depth.set(edge.target, next);
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+  return depth;
+}
+
+/**
+ * The trigger on top, then one band per phase in phase order. Steps without
+ * a (known) phase share a last band.
  */
 export function phaseLayout(
   steps: readonly LayoutStep[],
   phases: readonly GraphPhase[],
+  edges: readonly LayoutEdge[] = [],
 ): { trigger: Point; steps: Map<string, Point> } {
   const groups = groupByPhase(steps, phases).filter(
     (group) => group.steps.length > 0,
   );
   const positions = new Map<string, Point>();
-  groups.forEach((group, row) => {
-    group.steps.forEach((step, column) => {
+  const left = LEFT + CAPTION_WIDTH;
+  const trigger = { x: left, y: TOP + BAND_PAD };
+  let top = trigger.y + NODE_HEIGHT + 2 * BAND_PAD + BAND_GAP;
+  for (const group of groups) {
+    const depth = depthsWithin(
+      group.steps.map((step) => step.id),
+      edges,
+    );
+    const columns = new Map<number, number>();
+    let rows = 0;
+    for (const step of group.steps) {
+      const row = depth.get(step.id) ?? 0;
+      const column = columns.get(row) ?? 0;
+      columns.set(row, column + 1);
+      rows = Math.max(rows, row + 1);
       positions.set(step.id, {
-        x: LEFT + column * (NODE_WIDTH + GAP_X),
-        y: TOP + (row + 1) * ROW_HEIGHT,
+        x: left + column * (NODE_WIDTH + GAP_X),
+        y: top + row * STEP_ROW,
       });
-    });
-  });
-  return { trigger: { x: LEFT, y: TOP }, steps: positions };
+    }
+    top += (rows - 1) * STEP_ROW + NODE_HEIGHT + 2 * BAND_PAD + BAND_GAP;
+  }
+  return { trigger, steps: positions };
 }
 
 export type Band = {
@@ -77,7 +124,8 @@ export function bandsFor(
   ];
   const all = rows.flatMap((row) => row.points);
   if (all.length === 0) return [];
-  const minX = Math.min(...all.map((point) => point.x)) - BAND_PAD;
+  const minX =
+    Math.min(...all.map((point) => point.x)) - BAND_PAD - CAPTION_WIDTH;
   const maxX = Math.max(...all.map((point) => point.x)) + NODE_WIDTH + BAND_PAD;
   return rows.map((row, index) => {
     const top = Math.min(...row.points.map((point) => point.y));
@@ -86,9 +134,9 @@ export function bandsFor(
       id: row.id,
       index,
       x: minX,
-      y: top - BAND_LABEL,
-      width: Math.max(maxX - minX, NODE_WIDTH + 2 * BAND_PAD),
-      height: bottom - top + NODE_HEIGHT + BAND_LABEL + BAND_PAD,
+      y: top - BAND_PAD,
+      width: Math.max(maxX - minX, NODE_WIDTH + CAPTION_WIDTH + 2 * BAND_PAD),
+      height: bottom - top + NODE_HEIGHT + 2 * BAND_PAD,
     };
   });
 }

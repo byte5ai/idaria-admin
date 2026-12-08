@@ -545,7 +545,8 @@
     "run_latest": "Latest run",
     "run_none": "None",
     "run_detail": "Items and messages",
-    "run_detail_title": "Run shown"
+    "run_detail_title": "Run shown",
+    "run_report": "report mode, nothing sent"
   },
   "incident": {
     "title_auth_service": "Sign-in to {service} expired",

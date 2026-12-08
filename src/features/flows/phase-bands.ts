@@ -41,6 +41,11 @@ export function phaseBandNodes({
         id: `${BAND_PREFIX}${band.id}`,
         type: "phase",
         position: { x: band.x, y: band.y },
+        // Derived on every render, never measured by the canvas: the size
+        // is known, so the node is shown without waiting for a measurement.
+        width: band.width,
+        height: band.height,
+        measured: { width: band.width, height: band.height },
         zIndex: -1,
         draggable: false,
         selectable: false,

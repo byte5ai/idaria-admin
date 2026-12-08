@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { Hint, Row, Select, TextLink } from "@/components/ui";
 
+import { isReportRun, stepResultHeads } from "./run-model";
 import { RunStatus, shortRunId } from "./run-status";
 import { type CanvasRun, LATEST_RUN, NO_RUN } from "./use-canvas-run";
 import { useWhen } from "./when";
@@ -48,7 +49,12 @@ export function CanvasRunBar({
       {result && (
         <>
           <RunStatus status={result.run.status} size={12} />
-          <Hint>{when(result.run.startedAt)}</Hint>
+          <Hint>
+            {when(result.run.startedAt)}
+            {isReportRun(stepResultHeads(result.steps).values())
+              ? ` · ${t("canvas.run_report")}`
+              : ""}
+          </Hint>
           <span className="flex-1" />
           <TextLink
             icon={detailOpen ? "minus" : "chevron-down"}
