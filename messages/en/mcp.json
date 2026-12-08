@@ -488,6 +488,22 @@
       "mcp_dependency_required": {
         "what": "The plugin needs this service.",
         "next": "The grant cannot be removed completely while the plugin is installed."
+      },
+      "mcp_grant_server_wide": {
+        "what": "The plugin already has access to the whole server.",
+        "next": "A grant with a tool list would narrow it. Remove the whole-server grant under MCP servers first, then grant the tools."
+      },
+      "grants_revision_conflict": {
+        "what": "The plugin's grants changed in the meantime.",
+        "next": "They have been reloaded. Check them and grant again."
+      },
+      "grants_in_flight": {
+        "what": "Another change to the grants is being saved right now.",
+        "next": "Wait a moment and grant again."
+      },
+      "grants_unreadable": {
+        "what": "The current grants could not be read, so nothing was changed.",
+        "next": "Try again in a moment."
       }
     },
     "name_taken": {
@@ -642,6 +658,47 @@
     "manual_next": "Next you sign in, test the connection and grant the server.",
     "meta_manual": "by hand, not checked",
     "done_hint_manual": "{name} is connected and granted to the plugin. Because the service is not in the catalog, it is not reserved for the plugin; the plugin's setting stays empty.",
-    "meta_grant_manual": "{count} tools for the plugin, not reserved"
+    "meta_grant_manual": "{count} tools for the plugin, not reserved",
+    "tool_reading": "reading",
+    "tool_writing": "writing",
+    "use_existing": "Continue with {name}",
+    "reused": "A server with this address already existed: {name}. idaria keeps using it and does not create a second one.",
+    "manual_existing": "The server {name} is already connected at this address. idaria uses it instead of creating a second one.",
+    "manual_lookup_failed": "The plugins could not be read, so nothing is prefilled.",
+    "manual_lookup_failed_next": "Enter name and address yourself.",
+    "verify_failed_next": "Try again. idaria does not connect the service without the catalog's check.",
+    "verify_mismatch_title": "The server's metadata does not match the catalog entry",
+    "verify_mismatch_body": "idaria therefore does not connect the service, not even through an address you enter yourself. Check the address with the vendor and try again later.",
+    "verify_unavailable_title": "The server's metadata cannot be read right now",
+    "verify_unavailable_body": "Without it idaria cannot confirm that the server belongs to the vendor. Try again in a moment.",
+    "verify_again": "Check again",
+    "setting_replace_title": "Replace another server in the setting?",
+    "setting_replace_text": "The plugin's setting {keys} currently names {current}. If you replace it, the plugin uses {name} from then on.",
+    "setting_replace_confirm": "Replace with {name}",
+    "setting_replace_keep": "Keep the current one",
+    "done_hint_kept": "{name} is connected and granted to the plugin. The plugin's setting still names the previous server.",
+    "write_failed": {
+      "plugin_only": "Reservation for plugins not saved",
+      "tools": "Tool grant not saved",
+      "setting": "Plugin setting not saved"
+    },
+    "write_saved": {
+      "plugin_only": "The server is now reserved for plugins",
+      "tools_running": "{count, plural, one {# tool granted to the plugin} other {# tools granted to the plugin}}, the plugin runs with it",
+      "tools_errored": "Grant saved, but the plugin did not start afterwards",
+      "tools_restart_pending": "Grant saved, it takes effect after the next restart",
+      "tools_inactive": "Grant saved, the plugin is not active",
+      "setting": "Setting {keys} set",
+      "setting_kept": "Setting {keys} kept, it names another server"
+    },
+    "write_stopped": "The remaining steps were not carried out.",
+    "holders_agents": "Agents: {names}",
+    "holders_workflows": "Workflows: {names}",
+    "holders_helpers": "{count, plural, one {One grant without an agent} other {# grants without an agent}}",
+    "holders_skills": "{count, plural, one {One skill uses the server} other {# skills use the server}}",
+    "holders_plugins": "Plugins with access to the whole server: {names}",
+    "sources_unavailable": "Not reachable: {sources}. A match from there may be missing.",
+    "link_server_missing": "This server does not exist",
+    "link_server_missing_next": "The link names the server {id}, which is not connected here. It may have been removed."
   }
 }

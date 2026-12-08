@@ -2,7 +2,16 @@
 
 import { useTranslations } from "next-intl";
 
-import { Fact, FactGrid, Hint, Skeleton, Stack, Status } from "@/components/ui";
+import {
+  Button,
+  Fact,
+  FactGrid,
+  Hint,
+  InlineNotice,
+  Skeleton,
+  Stack,
+  Status,
+} from "@/components/ui";
 import type { Resource } from "@/lib/use-resource";
 
 import { McpError } from "../mcp-error";
@@ -35,18 +44,59 @@ export function CatalogOrigin({
   );
 }
 
-export function ServiceStep({ verify }: { verify: Resource<VerifiedEntry> }) {
+export function ServiceStep({
+  verify,
+  manualFallback,
+  connected,
+}: {
+  verify: Resource<VerifiedEntry>;
+  /** The refusal leaves entering the address by hand (footer button). */
+  manualFallback: boolean;
+  /** A server for the entry exists already; the wizard goes on with it. */
+  connected: boolean;
+}) {
   const t = useTranslations("mcp");
   if (verify.loading && !verify.data) return <Skeleton height={160} />;
   if (!verify.data) {
     return (
-      <McpError error={verify.error} onRetry={() => void verify.reload()} />
+      <McpError
+        error={verify.error}
+        {...(manualFallback ? {} : { todo: t("catalog.verify_failed_next") })}
+        onRetry={() => void verify.reload()}
+      />
     );
   }
   const { entry, verdict, checks } = verify.data;
   const writing = entry.tools.write.length;
+  // A failed metadata check is never bypassed by entering the address.
+  const refused = !isCatalogVerified(entry, verdict) && !connected;
   return (
     <Stack gap={16}>
+      {refused && (
+        <InlineNotice
+          tone={verdict === "mismatch" ? "down" : "warn"}
+          title={t(
+            verdict === "mismatch"
+              ? "catalog.verify_mismatch_title"
+              : "catalog.verify_unavailable_title",
+          )}
+          actions={
+            <Button
+              size={32}
+              loading={verify.loading}
+              onClick={() => void verify.reload()}
+            >
+              {t("catalog.verify_again")}
+            </Button>
+          }
+        >
+          {t(
+            verdict === "mismatch"
+              ? "catalog.verify_mismatch_body"
+              : "catalog.verify_unavailable_body",
+          )}
+        </InlineNotice>
+      )}
       <FactGrid columns={2}>
         <Fact label={t("catalog.address")}>
           <span className="font-mono">{entry.endpoint}</span>

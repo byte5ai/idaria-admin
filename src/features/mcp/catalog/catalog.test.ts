@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 
+import { ApiError } from "@/lib/core/api";
+
 import {
   type CatalogEntry,
   type CatalogServer,
   grantedTools,
   isCatalogVerified,
+  offersManualFallback,
+  readingTestTools,
   requestedTools,
+  serverHoldersOf,
 } from "./catalog-api";
 import { resolveMcpDeepLink } from "./deep-link";
 import { canGrant, grantComplete, grantPlugin } from "./grant-step";
@@ -20,6 +25,7 @@ import { testPassed } from "./test-step";
 const ENTRY = {
   catalogId: "pleo",
   source: "catalog",
+  tools: { read: ["list_people", "count_expenses"], write: [] },
   testTools: ["list_people", "count_expenses"],
 } as unknown as CatalogEntry;
 
@@ -91,7 +97,7 @@ describe("setting type mcp_server", () => {
 
 describe("connection test", () => {
   it("passes when the list was read and every test tool answered", () => {
-    const ok = { kind: "ok" } as const;
+    const ok = { kind: "ok", count: 3 } as const;
     expect(
       testPassed(ENTRY, {
         list: ok,
@@ -111,6 +117,29 @@ describe("connection test", () => {
       false,
     );
   });
+
+  it("needs at least one listed tool", () => {
+    const ok = { kind: "ok" } as const;
+    const tools = { list_people: ok, count_expenses: ok };
+    expect(testPassed(ENTRY, { list: { kind: "ok", count: 0 }, tools })).toBe(
+      false,
+    );
+    expect(testPassed(ENTRY, { list: ok, tools })).toBe(false);
+  });
+
+  it("never calls a test tool the entry does not list as reading", () => {
+    const entry = {
+      ...ENTRY,
+      tools: { read: ["list_people"], write: ["count_expenses"] },
+    } as CatalogEntry;
+    expect(readingTestTools(entry)).toEqual(["list_people"]);
+    expect(
+      testPassed(entry, {
+        list: { kind: "ok", count: 2 },
+        tools: { list_people: { kind: "ok" } },
+      }),
+    ).toBe(true);
+  });
 });
 
 describe("MCP deep links", () => {
@@ -129,6 +158,7 @@ describe("MCP deep links", () => {
       catalogId: "pleo",
       atAuth: false,
       serverId: null,
+      missingServer: null,
     });
     expect(link("pleo", null, "auth").atAuth).toBe(true);
   });
@@ -137,7 +167,8 @@ describe("MCP deep links", () => {
     expect(link(null, "srv-pleo", "auth")).toEqual({
       catalogId: "pleo",
       atAuth: true,
-      serverId: null,
+      serverId: "srv-pleo",
+      missingServer: null,
     });
   });
 
@@ -148,7 +179,17 @@ describe("MCP deep links", () => {
       catalogId: null,
       atAuth: false,
       serverId: null,
+      missingServer: "gone",
     });
+  });
+
+  it("reports an unknown server only once the list answered", () => {
+    expect(
+      resolveMcpDeepLink(
+        { connect: null, server: "gone", step: null },
+        undefined,
+      ).missingServer,
+    ).toBeNull();
   });
 });
 
@@ -168,5 +209,46 @@ describe("grant guard (never send an empty tool list)", () => {
     await expect(
       grantPlugin(WITH_PLUGIN, SERVER, { declared: {} }),
     ).rejects.toThrow(/no tool to grant/);
+  });
+});
+
+describe("verify refusals", () => {
+  const refusal = (status: number, error: string) =>
+    new ApiError(status, "failed", JSON.stringify({ error }));
+  it("offers the address by hand only when the catalog cannot help", () => {
+    expect(offersManualFallback(refusal(404, "catalog_entry_not_found"))).toBe(
+      true,
+    );
+    expect(offersManualFallback(refusal(503, "catalog_unavailable"))).toBe(
+      true,
+    );
+    expect(offersManualFallback(refusal(503, "no_catalog_source"))).toBe(true);
+    expect(offersManualFallback(refusal(500, "internal"))).toBe(false);
+    expect(offersManualFallback(new Error("network"))).toBe(false);
+  });
+});
+
+describe("holders of a server (409 on plugin_only)", () => {
+  it("reads agents, workflows and the rest from the refusal", () => {
+    const error = new ApiError(
+      409,
+      "failed",
+      JSON.stringify({
+        error: "mcp_server_has_other_holders",
+        agents: ["assistent"],
+        workflows: [{ slug: "receipts", name: "Belege" }],
+        helperGrants: 1,
+        skillBindings: 0,
+        serverWidePluginGrants: ["@idaria/x"],
+      }),
+    );
+    expect(serverHoldersOf(error)).toEqual({
+      agents: ["assistent"],
+      workflows: [{ slug: "receipts", name: "Belege" }],
+      helperGrants: 1,
+      skillBindings: 0,
+      serverWidePluginGrants: ["@idaria/x"],
+    });
+    expect(serverHoldersOf(new ApiError(409, "x", "{}"))).toBeNull();
   });
 });

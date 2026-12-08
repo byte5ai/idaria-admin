@@ -33,7 +33,12 @@ export function AuthStep({
   const auth = useResource(() => getMcpAuthStatus(server.id), [server.id]);
   const status = auth.data;
   const delegation = status?.delegation ?? server.delegation;
-  const ready = Boolean(status && (!status.protected || status.connected));
+  // An OAuth entry is signed in only when connected: a server that seems
+  // unprotected now has not shown that it is the vendor's protected one.
+  const ready = Boolean(
+    status &&
+    (status.connected || (entry.auth.kind !== "oauth" && !status.protected)),
+  );
   const who = status?.sharedAuthorizationStoredBy?.email;
   const summary = ready
     ? [
@@ -109,9 +114,11 @@ export function AuthStep({
             hideAcquisition
             onConnected={() => void auth.reload()}
           />
-          {status?.protected && !status.connected && (
-            <Hint>{t("catalog.auth_pending")}</Hint>
-          )}
+          {status &&
+            !status.connected &&
+            (status.protected || entry.auth.kind === "oauth") && (
+              <Hint>{t("catalog.auth_pending")}</Hint>
+            )}
         </Stack>
       </div>
     </Stack>

@@ -5,8 +5,11 @@ export type McpDeepLink = {
   catalogId: string | null;
   /** „Anmelden“ instead of „Dienst“. */
   atAuth: boolean;
-  /** Server whose detail opens when no wizard applies. */
+  /** The server itself: its detail without a wizard, or exactly the server
+   *  the wizard works on at „Anmelden“. */
   serverId: string | null;
+  /** `?server=` named a server the loaded list does not have. */
+  missingServer: string | null;
 };
 
 /**
@@ -25,18 +28,28 @@ export function resolveMcpDeepLink(
   servers: readonly CatalogServer[] | undefined,
 ): McpDeepLink {
   const atAuth = params.step === "auth";
+  const none = { catalogId: null, atAuth: false, serverId: null };
   if (params.connect) {
-    return { catalogId: params.connect, atAuth, serverId: null };
+    return {
+      catalogId: params.connect,
+      atAuth,
+      serverId: null,
+      missingServer: null,
+    };
   }
-  if (!params.server) return { catalogId: null, atAuth: false, serverId: null };
+  if (!params.server) return { ...none, missingServer: null };
   const server = servers?.find((item) => item.id === params.server);
   if (atAuth && server?.catalogId) {
-    return { catalogId: server.catalogId, atAuth: true, serverId: null };
+    return {
+      catalogId: server.catalogId,
+      atAuth: true,
+      serverId: server.id,
+      missingServer: null,
+    };
   }
   // Unknown until the list answers; a missing server opens nothing.
-  return {
-    catalogId: null,
-    atAuth: false,
-    serverId: server ? server.id : null,
-  };
+  if (!server) {
+    return { ...none, missingServer: servers ? params.server : null };
+  }
+  return { ...none, serverId: server.id, missingServer: null };
 }

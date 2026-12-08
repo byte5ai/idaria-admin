@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import {
   Button,
+  ConfirmDialog,
   Hint,
   Modal,
   Stack,
@@ -13,7 +14,7 @@ import {
 } from "@/components/ui";
 import { createMcpServer, listMcpServers } from "@/lib/core/agent-builder";
 import { getStorePlugin } from "@/lib/core/api";
-import { useResource } from "@/lib/use-resource";
+import { type Resource, useResource } from "@/lib/use-resource";
 
 import { McpError } from "../mcp-error";
 import { AuthStep } from "./auth-step";
@@ -26,19 +27,29 @@ import {
   manualEntry,
   type ManualHint,
   manualHint,
+  offersManualFallback,
   type PluginMcpGrants,
+  readingTestTools,
   requestedTools,
   verifyCatalogEntry,
 } from "./catalog-api";
-import { canGrant, grantComplete, grantPlugin, GrantStep } from "./grant-step";
+import { GrantReceipt } from "./grant-receipt";
+import {
+  canGrant,
+  grantComplete,
+  GrantStep,
+  type GrantWrite,
+  needsPluginOnly,
+} from "./grant-step";
 import {
   isManualEndpoint,
   type ManualServer,
   ManualServiceStep,
 } from "./manual-service-step";
-import { fillPluginServerSetting } from "./plugin-setting";
 import { ServiceStep } from "./service-step";
 import { testPassed, TestStep, useCatalogTest } from "./test-step";
+import { type SettingQuestion, useGrantFlow } from "./use-grant-flow";
+import { WizardFooter } from "./wizard-footer";
 
 export const WIZARD_STEPS = [
   "service",
@@ -51,6 +62,9 @@ export type WizardStep = (typeof WIZARD_STEPS)[number];
 
 type Props = {
   catalogId: string;
+  /** Exactly this server (incident jump `?server=X&step=auth`), not the
+   *  first one with the same catalog id. */
+  serverId?: string;
   /** `auth` opens at „Anmelden“ when the server exists (incident jump). */
   startAt?: WizardStep;
   /** Where „Weiter zum Workflow“ leads; without it the button just closes. */
@@ -82,6 +96,7 @@ function Steps({
  */
 export function CatalogWizard({
   catalogId,
+  serverId,
   startAt = "service",
   continueHref,
   onDone,
@@ -90,7 +105,9 @@ export function CatalogWizard({
   const t = useTranslations("mcp");
   const verify = useResource(() => verifyCatalogEntry(catalogId), [catalogId]);
   const servers = useResource(() => listMcpServers(), []);
+  const list = servers.data?.servers as CatalogServer[] | undefined;
   const [created, setCreated] = useState<CatalogServer | null>(null);
+  const [reused, setReused] = useState(false);
   // B2 — the catalog cannot help: the operator enters the address and the
   // wizard goes on with a stand-in entry that vouches for nothing.
   const [manual, setManual] = useState<{
@@ -99,10 +116,13 @@ export function CatalogWizard({
   } | null>(null);
   const known = manual
     ? undefined
-    : (servers.data?.servers as CatalogServer[] | undefined)?.find(
-        (server) => server.catalogId === catalogId,
+    : list?.find((item) =>
+        serverId ? item.id === serverId : item.catalogId === catalogId,
       );
-  const server = created ?? known ?? null;
+  // The listed copy wins: it carries what the grant step just changed.
+  const server = created
+    ? (list?.find((item) => item.id === created.id) ?? created)
+    : (known ?? null);
   const [chosen, setStep] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
@@ -112,7 +132,6 @@ export function CatalogWizard({
   const [test, setTest] = useState<{ passed: boolean; summary?: string }>({
     passed: false,
   });
-  const [grants, setGrants] = useState<PluginMcpGrants | undefined>();
   // Stable reporters: the panes call them from effects.
   const reports = useMemo<Reports>(
     () => ({
@@ -128,7 +147,6 @@ export function CatalogWizard({
             ? prev
             : { passed, summary },
         ),
-      onGrants: setGrants,
     }),
     [],
   );
@@ -138,9 +156,33 @@ export function CatalogWizard({
   const step = chosen ?? initial;
 
   const catalogEntry = verify.data?.entry;
-  const entry = manual
-    ? manualEntry(catalogId, manual.hint, manual.server, catalogEntry)
-    : catalogEntry;
+  const entry = useMemo(
+    () =>
+      manual
+        ? manualEntry(catalogId, manual.hint, manual.server, catalogEntry)
+        : catalogEntry,
+    [manual, catalogId, catalogEntry],
+  );
+  const grants = useResource<PluginMcpGrants | undefined>(
+    () =>
+      entry?.plugin
+        ? getPluginMcpGrants(entry.plugin)
+        : Promise.resolve(undefined),
+    [entry?.plugin],
+  );
+  const flow = useGrantFlow({
+    entry,
+    server,
+    grants,
+    reloadServers: servers.reload,
+    onSucceeded: () => setStep(4),
+  });
+  /** A server that already has the entered address is reused, not doubled. */
+  const existing =
+    manual && list
+      ? list.find((item) => item.endpoint === manual.server.endpoint.trim())
+      : undefined;
+
   const startManual = async () => {
     setBusy(true);
     const hint = await manualHint(catalogId);
@@ -155,20 +197,27 @@ export function CatalogWizard({
     setStep(0);
     setBusy(false);
   };
-  /** A server with the same address is reused, not created twice. */
+  const adopt = (next: CatalogServer, wasThere: boolean) => {
+    setCreated(next);
+    setReused(wasThere);
+  };
   const connectManual = async (input: ManualServer) => {
     const endpoint = input.endpoint.trim();
-    const existing = ((await listMcpServers()).servers as CatalogServer[]).find(
+    const current = ((await listMcpServers()).servers as CatalogServer[]).find(
       (item) => item.endpoint === endpoint,
     );
-    const result =
-      existing ??
-      ((await createMcpServer({
-        name: input.name.trim(),
-        transport: "http",
-        endpoint,
-      })) as CatalogServer);
-    setCreated(result);
+    if (current) {
+      adopt(current, true);
+    } else {
+      adopt(
+        (await createMcpServer({
+          name: input.name.trim(),
+          transport: "http",
+          endpoint,
+        })) as CatalogServer,
+        false,
+      );
+    }
     await servers.reload();
   };
   const go = (next: number) => {
@@ -183,11 +232,20 @@ export function CatalogWizard({
       .catch((cause: unknown) => setError(cause));
     setBusy(false);
   };
+  const working = busy || flow.busy;
+  const verified =
+    entry !== undefined && isCatalogVerified(entry, verify.data?.verdict);
+  const manualFallback = !manual && offersManualFallback(verify.error);
+  const granted =
+    entry !== undefined && server !== null
+      ? grantComplete(entry, server, grants.data) &&
+        !needsPluginOnly(entry, server)
+      : false;
 
   return (
     <Modal
       open
-      onClose={busy ? undefined : onClose}
+      onClose={working ? undefined : onClose}
       width={1120}
       title={
         entry
@@ -196,7 +254,7 @@ export function CatalogWizard({
       }
       footer={
         !entry ? (
-          Boolean(verify.error) && (
+          manualFallback && (
             <Button
               variant="primary"
               loading={busy}
@@ -208,23 +266,30 @@ export function CatalogWizard({
         ) : (
           <WizardFooter
             step={step}
-            busy={busy}
-            entry={entry}
-            server={server}
-            verified={isCatalogVerified(entry, verify.data?.verdict)}
-            authReady={auth.ready}
-            tested={test.passed}
-            manual={
-              manual
+            busy={working}
+            name={entry.name}
+            gate={{
+              serversLoaded: list !== undefined,
+              hasServer: server !== null,
+              verified,
+              manual: manual
                 ? {
                     ready:
                       manual.server.name.trim() !== "" &&
                       isManualEndpoint(manual.server.endpoint),
                   }
-                : null
-            }
-            onManual={() => void startManual()}
-            grants={grants}
+                : null,
+              authReady: auth.ready,
+              tested: test.passed,
+              grantable:
+                granted ||
+                (server !== null &&
+                  (canGrant(entry, grants.data) ||
+                    (!entry.plugin && needsPluginOnly(entry, server)))),
+            }}
+            granted={granted}
+            existingName={existing?.name}
+            manualFallback={manualFallback}
             continueHref={continueHref}
             onBack={() => go(Math.max(0, step - 1))}
             onConnect={() =>
@@ -234,18 +299,17 @@ export function CatalogWizard({
                   ? void act(() => connectManual(manual.server), 1)
                   : void act(async () => {
                       const result = await connectFromCatalog(catalogId);
-                      setCreated(result.server);
+                      adopt(result.server, false);
                       await servers.reload();
                     }, 1)
             }
             onNext={() => go(step + 1)}
+            onGrant={() => void flow.run()}
             onFinish={() => {
               if (server) onDone?.(server);
               onClose();
             }}
-            setBusy={setBusy}
-            setError={setError}
-            setStep={setStep}
+            onManual={() => void startManual()}
           />
         )
       }
@@ -262,13 +326,19 @@ export function CatalogWizard({
                 : undefined,
             auth.summary,
             test.summary,
-            grants && entry && server
+            grants.data && entry && server
               ? t(manual ? "catalog.meta_grant_manual" : "catalog.meta_grant", {
-                  count: requestedTools(grants, entry.catalogId).length,
+                  count: requestedTools(grants.data, entry.catalogId).length,
                 })
               : undefined,
           ]}
         />
+        {servers.error !== undefined && !list && (
+          <McpError
+            error={servers.error}
+            onRetry={() => void servers.reload()}
+          />
+        )}
         {step === 0 &&
           (manual ? (
             <ManualServiceStep
@@ -279,39 +349,109 @@ export function CatalogWizard({
                 )
               }
               pluginName={manual.hint.plugin ? manual.hint.name : undefined}
+              lookupError={manual.hint.lookupError}
+              existingName={existing?.name}
             />
           ) : (
-            <ServiceStep verify={verify} />
+            <ServiceStep
+              verify={verify}
+              manualFallback={manualFallback}
+              connected={server !== null}
+            />
           ))}
+        {step > 0 && reused && server && (
+          <Hint>{t("catalog.reused", { name: server.name })}</Hint>
+        )}
         {step > 0 && entry && server && (
           <WizardBody
             step={step}
             entry={entry}
             server={server}
+            grants={grants}
+            writes={flow.writes}
             reports={reports}
           />
         )}
         {Boolean(error) && <McpError error={error} />}
+        {Boolean(flow.error) && <McpError error={flow.error} />}
       </Stack>
+      {flow.question && server && (
+        <ReplaceSettingDialog
+          question={flow.question}
+          serverName={server.name}
+          servers={list ?? []}
+          busy={flow.busy}
+          onAnswer={(replace) => void flow.answer(replace)}
+        />
+      )}
     </Modal>
+  );
+}
+
+/** Asks before the plugin's setting stops naming another server. */
+function ReplaceSettingDialog({
+  question,
+  serverName,
+  servers,
+  busy,
+  onAnswer,
+}: {
+  question: SettingQuestion;
+  serverName: string;
+  servers: readonly CatalogServer[];
+  busy: boolean;
+  onAnswer: (replace: boolean) => void;
+}) {
+  const t = useTranslations("mcp");
+  const current = question.plan.replace
+    .map(
+      (item) =>
+        servers.find((server) => server.id === item.current)?.name ??
+        item.current,
+    )
+    .join(", ");
+  return (
+    <ConfirmDialog
+      open
+      level={1}
+      tone="warn"
+      title={t("catalog.setting_replace_title")}
+      confirmLabel={t("catalog.setting_replace_confirm", { name: serverName })}
+      cancelLabel={t("catalog.setting_replace_keep")}
+      busy={busy}
+      onConfirm={() => onAnswer(true)}
+      onCancel={() => onAnswer(false)}
+      onClose={() => onAnswer(false)}
+    >
+      <Hint>
+        {t("catalog.setting_replace_text", {
+          current,
+          name: serverName,
+          keys: question.plan.replace.map((item) => item.key).join(", "),
+        })}
+      </Hint>
+    </ConfirmDialog>
   );
 }
 
 type Reports = {
   onAuthReady: (ready: boolean, summary?: string) => void;
   onTested: (passed: boolean, summary?: string) => void;
-  onGrants: (grants: PluginMcpGrants | undefined) => void;
 };
 
 function WizardBody({
   step,
   entry,
   server,
+  grants,
+  writes,
   reports,
 }: {
   step: number;
   entry: CatalogEntry;
   server: CatalogServer;
+  grants: Resource<PluginMcpGrants | undefined>;
+  writes: readonly GrantWrite[];
   reports: Reports;
 }) {
   if (step === 1) {
@@ -328,8 +468,9 @@ function WizardBody({
     <GrantPane
       entry={entry}
       server={server}
+      grants={grants}
+      writes={writes}
       done={step === 4}
-      onGrants={reports.onGrants}
     />
   );
 }
@@ -350,7 +491,7 @@ function TestPane({
   const summary = passed
     ? t("catalog.meta_test", {
         tools: listed ?? 0,
-        calls: entry.testTools.length,
+        calls: readingTestTools(entry).length,
       })
     : undefined;
   useEffect(() => onTested(passed, summary), [onTested, passed, summary]);
@@ -360,22 +501,17 @@ function TestPane({
 function GrantPane({
   entry,
   server,
+  grants,
+  writes,
   done,
-  onGrants,
 }: {
   entry: CatalogEntry;
   server: CatalogServer;
+  grants: Resource<PluginMcpGrants | undefined>;
+  writes: readonly GrantWrite[];
   done: boolean;
-  onGrants: (grants: PluginMcpGrants | undefined) => void;
 }) {
   const t = useTranslations("mcp");
-  const grants = useResource(
-    () =>
-      entry.plugin
-        ? getPluginMcpGrants(entry.plugin)
-        : Promise.resolve(undefined),
-    [entry.plugin, done],
-  );
   const plugin = useResource(
     () =>
       entry.plugin
@@ -383,8 +519,9 @@ function GrantPane({
         : Promise.resolve(undefined),
     [entry.plugin],
   );
-  const data = grants.data ?? undefined;
-  useEffect(() => onGrants(data), [onGrants, data]);
+  const kept = writes.some(
+    (write) => write.ok && write.kind === "setting" && write.kept.length > 0,
+  );
   return (
     <Stack gap={12}>
       <GrantStep
@@ -393,157 +530,19 @@ function GrantPane({
         grants={entry.plugin ? grants : null}
         pluginName={plugin.data ?? undefined}
       />
+      <GrantReceipt writes={writes} />
       {done && (
         <Hint>
           {t(
             entry.source === "manual"
               ? "catalog.done_hint_manual"
-              : "catalog.done_hint",
+              : kept
+                ? "catalog.done_hint_kept"
+                : "catalog.done_hint",
             { name: entry.name },
           )}
         </Hint>
       )}
     </Stack>
-  );
-}
-
-function WizardFooter({
-  step,
-  busy,
-  entry,
-  server,
-  verified,
-  authReady,
-  tested,
-  manual,
-  grants,
-  continueHref,
-  onBack,
-  onConnect,
-  onNext,
-  onFinish,
-  setBusy,
-  setError,
-  setStep,
-  onManual,
-}: {
-  step: number;
-  busy: boolean;
-  entry: CatalogEntry;
-  server: CatalogServer | null;
-  verified: boolean;
-  authReady: boolean;
-  tested: boolean;
-  /** Address entered by hand (B2); `ready` once name and address are usable. */
-  manual: { ready: boolean } | null;
-  grants: PluginMcpGrants | undefined;
-  continueHref?: string;
-  onBack: () => void;
-  onConnect: () => void;
-  onNext: () => void;
-  onFinish: () => void;
-  onManual?: () => void;
-  setBusy: (busy: boolean) => void;
-  setError: (error: unknown) => void;
-  setStep: (step: number) => void;
-}) {
-  const t = useTranslations("mcp");
-  const granted = server ? grantComplete(entry, server, grants) : false;
-  const back = step > 0 && step < 4 && (
-    <Button variant="secondary" disabled={busy} onClick={onBack}>
-      {t("catalog.back")}
-    </Button>
-  );
-  const grant = async () => {
-    if (!server) return;
-    setBusy(true);
-    setError(undefined);
-    await grantPlugin(entry, server, grants)
-      .then(() =>
-        // A server without a catalog entry cannot fill an `mcp_server`
-        // setting (the kernel refuses the catalog mismatch).
-        entry.plugin && entry.source !== "manual"
-          ? fillPluginServerSetting(entry.plugin, entry.catalogId, server.id)
-          : [],
-      )
-      .then(() => setStep(4))
-      .catch((cause: unknown) => setError(cause));
-    setBusy(false);
-  };
-  const primary = (() => {
-    switch (step) {
-      case 0:
-        if (manual) {
-          return (
-            <Button
-              variant="primary"
-              loading={busy}
-              disabled={!manual.ready && !server}
-              onClick={onConnect}
-            >
-              {t(server ? "catalog.continue" : "catalog.connect", {
-                name: entry.name,
-              })}
-            </Button>
-          );
-        }
-        return !verified && !server ? (
-          onManual && (
-            <Button variant="primary" onClick={onManual}>
-              {t("catalog.manual")}
-            </Button>
-          )
-        ) : (
-          <Button
-            variant="primary"
-            loading={busy}
-            disabled={!verified && !server}
-            onClick={onConnect}
-          >
-            {t(server ? "catalog.continue" : "catalog.connect", {
-              name: entry.name,
-            })}
-          </Button>
-        );
-      case 1:
-        return (
-          <Button variant="primary" disabled={!authReady} onClick={onNext}>
-            {t("catalog.continue")}
-          </Button>
-        );
-      case 2:
-        return (
-          <Button variant="primary" disabled={!tested} onClick={onNext}>
-            {t("catalog.continue")}
-          </Button>
-        );
-      case 3:
-        return (
-          <Button
-            variant="primary"
-            loading={busy}
-            disabled={!granted && !canGrant(entry, grants)}
-            onClick={() => void (granted ? setStep(4) : grant())}
-          >
-            {t(granted ? "catalog.continue" : "catalog.grant_and_continue")}
-          </Button>
-        );
-      default:
-        return continueHref ? (
-          <Button variant="primary" icon="arrow-right" href={continueHref}>
-            {t("catalog.to_workflow")}
-          </Button>
-        ) : (
-          <Button variant="primary" onClick={onFinish}>
-            {t("catalog.finish")}
-          </Button>
-        );
-    }
-  })();
-  return (
-    <>
-      {back}
-      {primary}
-    </>
   );
 }

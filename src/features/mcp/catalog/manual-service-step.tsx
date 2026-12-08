@@ -4,6 +4,8 @@ import { useTranslations } from "next-intl";
 
 import { Field, Hint, InlineNotice, Stack, TextInput } from "@/components/ui";
 
+import { McpError } from "../mcp-error";
+
 export type ManualServer = { name: string; endpoint: string };
 
 /** Absolute http(s) address; the catalog path never takes placeholders. */
@@ -25,11 +27,17 @@ export function ManualServiceStep({
   value,
   onChange,
   pluginName,
+  lookupError,
+  existingName,
 }: {
   value: ManualServer;
   onChange: (next: ManualServer) => void;
   /** The plugin the prefill came from, when one declares the service. */
   pluginName?: string;
+  /** The plugin list did not answer, so nothing could be prefilled. */
+  lookupError?: unknown;
+  /** A connected server already has this address; it is reused. */
+  existingName?: string;
 }) {
   const t = useTranslations("mcp");
   const endpoint = value.endpoint.trim();
@@ -39,6 +47,13 @@ export function ManualServiceStep({
       <InlineNotice tone="warn" title={t("catalog.manual_notice_title")}>
         {t("catalog.manual_notice_body")}
       </InlineNotice>
+      {lookupError !== undefined && (
+        <McpError
+          error={lookupError}
+          what={t("catalog.manual_lookup_failed")}
+          todo={t("catalog.manual_lookup_failed_next")}
+        />
+      )}
       <Field label={t("field.name")} required>
         <TextInput
           value={value.name}
@@ -65,6 +80,9 @@ export function ManualServiceStep({
           }
         />
       </Field>
+      {existingName && (
+        <Hint>{t("catalog.manual_existing", { name: existingName })}</Hint>
+      )}
       <Hint>{t("catalog.manual_next")}</Hint>
     </Stack>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   Button,
@@ -21,6 +21,7 @@ import { McpError } from "../mcp-error";
 import {
   type CatalogEntry,
   type CatalogTestResult,
+  readingTestTools,
   testCatalogTool,
 } from "./catalog-api";
 
@@ -36,11 +37,15 @@ export type TestState = {
 
 const PENDING: Outcome = { kind: "pending" };
 
-/** Passed when the tool list was read and every reading test tool answered ok. */
+/**
+ * Passed when the tool list was read, named at least one tool, and every
+ * reading test tool answered ok.
+ */
 export function testPassed(entry: CatalogEntry, state: TestState): boolean {
   return (
     state.list.kind === "ok" &&
-    entry.testTools.every((tool) => state.tools[tool]?.kind === "ok")
+    (state.list.count ?? 0) > 0 &&
+    readingTestTools(entry).every((tool) => state.tools[tool]?.kind === "ok")
   );
 }
 
@@ -51,6 +56,8 @@ export function testPassed(entry: CatalogEntry, state: TestState): boolean {
 export function useCatalogTest(serverId: string, entry: CatalogEntry) {
   const [state, setState] = useState<TestState>({ list: PENDING, tools: {} });
   const [running, setRunning] = useState(true);
+  // A test tool the entry does not list as reading is never called.
+  const testTools = useMemo(() => readingTestTools(entry), [entry]);
 
   // No state is set before the first await: the effect below may call it.
   const execute = useCallback(async () => {
@@ -65,7 +72,7 @@ export function useCatalogTest(serverId: string, entry: CatalogEntry) {
         error,
       }));
     setState((current) => ({ ...current, list: listed }));
-    for (const tool of entry.testTools) {
+    for (const tool of testTools) {
       const outcome = await testCatalogTool(serverId, tool)
         .then((result): Outcome =>
           result.ok
@@ -83,7 +90,7 @@ export function useCatalogTest(serverId: string, entry: CatalogEntry) {
       }));
     }
     setRunning(false);
-  }, [serverId, entry.testTools]);
+  }, [serverId, testTools]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- test on open
@@ -128,9 +135,10 @@ export function TestStep({
 }) {
   const t = useTranslations("mcp");
   const { state, running, run } = test;
+  const testTools = readingTestTools(entry);
   const failures = [
     state.list,
-    ...entry.testTools.map((tool) => state.tools[tool] ?? PENDING),
+    ...testTools.map((tool) => state.tools[tool] ?? PENDING),
   ].filter(
     (outcome): outcome is Extract<Outcome, { kind: "failed" }> =>
       outcome.kind === "failed" && outcome.error !== undefined,
@@ -162,7 +170,7 @@ export function TestStep({
                 />
               </Td>
             </Tr>
-            {entry.testTools.map((tool) => (
+            {testTools.map((tool) => (
               <Tr key={tool}>
                 <Td strong>{t("catalog.test_read")}</Td>
                 <Td>

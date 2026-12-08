@@ -7,6 +7,7 @@ import { useState } from "react";
 import {
   Button,
   Hint,
+  InlineNotice,
   Page,
   PageHeader,
   Pane,
@@ -190,6 +191,16 @@ export function McpScreen() {
         </Pane>
       )}
 
+      {link.missingServer && (
+        <InlineNotice
+          tone="warn"
+          title={t("catalog.link_server_missing")}
+          onDismiss={() => router.replace("/capabilities/mcp")}
+        >
+          {t("catalog.link_server_missing_next", { id: link.missingServer })}
+        </InlineNotice>
+      )}
+
       <Tabs<McpTab>
         aria-label={t("title.page")}
         value={tab}
@@ -208,7 +219,7 @@ export function McpScreen() {
         <ServersPane
           servers={servers}
           loginNeeded={loginNeeded}
-          selectedId={selectedId ?? link.serverId}
+          selectedId={selectedId ?? (connect ? null : link.serverId)}
           onSelect={setSelectedId}
           onAssign={(id) => {
             setAssignServer(id);
@@ -241,6 +252,7 @@ export function McpScreen() {
         <CatalogWizard
           key={connect}
           catalogId={connect}
+          serverId={link.serverId ?? undefined}
           startAt={link.atAuth ? "auth" : "service"}
           onClose={closeWizard}
           continueHref="/flows/workflows"

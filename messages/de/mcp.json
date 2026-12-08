@@ -488,6 +488,22 @@
       "mcp_dependency_required": {
         "what": "Das Plugin braucht diesen Dienst.",
         "next": "Die Freigabe lässt sich nicht ganz entfernen, solange das Plugin installiert ist."
+      },
+      "mcp_grant_server_wide": {
+        "what": "Das Plugin hat schon Zugriff auf den ganzen Server.",
+        "next": "Eine Freigabe mit Werkzeugliste würde ihn einschränken. Entferne erst die Freigabe für den ganzen Server unter MCP-Server, dann gib die Werkzeuge frei."
+      },
+      "grants_revision_conflict": {
+        "what": "Die Freigaben des Plugins wurden inzwischen geändert.",
+        "next": "Sie sind neu geladen. Prüfe sie und gib erneut frei."
+      },
+      "grants_in_flight": {
+        "what": "Gerade wird eine andere Änderung an den Freigaben gespeichert.",
+        "next": "Warte einen Moment und gib erneut frei."
+      },
+      "grants_unreadable": {
+        "what": "Die aktuellen Freigaben ließen sich nicht lesen, deshalb wurde nichts geändert.",
+        "next": "Versuche es gleich noch einmal."
       }
     },
     "name_taken": {
@@ -642,6 +658,47 @@
     "manual_next": "Danach meldest du dich an, testest die Verbindung und gibst den Server frei.",
     "meta_manual": "von Hand, nicht geprüft",
     "done_hint_manual": "{name} ist verbunden und dem Plugin freigegeben. Weil der Dienst nicht im Katalog steht, ist er nicht allein für das Plugin reserviert; die Einstellung des Plugins bleibt leer.",
-    "meta_grant_manual": "{count} Werkzeuge für das Plugin, nicht reserviert"
+    "meta_grant_manual": "{count} Werkzeuge für das Plugin, nicht reserviert",
+    "tool_reading": "lesend",
+    "tool_writing": "schreibend",
+    "use_existing": "Mit {name} weiter",
+    "reused": "Ein Server mit dieser Adresse bestand schon: {name}. idaria nutzt ihn weiter und legt keinen zweiten an.",
+    "manual_existing": "Unter dieser Adresse ist schon der Server {name} verbunden. idaria nutzt ihn, statt einen zweiten anzulegen.",
+    "manual_lookup_failed": "Die Plugins ließen sich nicht lesen, deshalb ist nichts vorausgefüllt.",
+    "manual_lookup_failed_next": "Gib Name und Adresse selbst ein.",
+    "verify_failed_next": "Versuche es erneut. Ohne Prüfung durch den Katalog verbindet idaria den Dienst nicht.",
+    "verify_mismatch_title": "Die Metadaten des Servers passen nicht zum Katalogeintrag",
+    "verify_mismatch_body": "idaria verbindet den Dienst deshalb nicht, auch nicht über eine selbst eingegebene Adresse. Prüfe die Adresse beim Hersteller und versuche es später erneut.",
+    "verify_unavailable_title": "Die Metadaten des Servers sind gerade nicht lesbar",
+    "verify_unavailable_body": "Ohne sie kann idaria nicht bestätigen, dass der Server zum Hersteller gehört. Versuche es gleich noch einmal.",
+    "verify_again": "Erneut prüfen",
+    "setting_replace_title": "Anderen Server in der Einstellung ersetzen?",
+    "setting_replace_text": "Die Einstellung {keys} des Plugins nennt bisher {current}. Ersetzt du sie, nutzt das Plugin danach {name}.",
+    "setting_replace_confirm": "Durch {name} ersetzen",
+    "setting_replace_keep": "Bisherigen behalten",
+    "done_hint_kept": "{name} ist verbunden und dem Plugin freigegeben. Die Einstellung des Plugins nennt weiter den bisherigen Server.",
+    "write_failed": {
+      "plugin_only": "Reservierung für Plugins nicht gespeichert",
+      "tools": "Werkzeug-Freigabe nicht gespeichert",
+      "setting": "Einstellung des Plugins nicht gespeichert"
+    },
+    "write_saved": {
+      "plugin_only": "Server ist jetzt nur für Plugins freigegeben",
+      "tools_running": "{count, plural, one {# Werkzeug dem Plugin freigegeben} other {# Werkzeuge dem Plugin freigegeben}}, das Plugin läuft damit",
+      "tools_errored": "Freigabe gespeichert, aber das Plugin startete danach nicht",
+      "tools_restart_pending": "Freigabe gespeichert, sie wirkt nach dem nächsten Neustart",
+      "tools_inactive": "Freigabe gespeichert, das Plugin ist nicht aktiv",
+      "setting": "Einstellung {keys} gesetzt",
+      "setting_kept": "Einstellung {keys} behalten, sie nennt einen anderen Server"
+    },
+    "write_stopped": "Die übrigen Schritte wurden nicht ausgeführt.",
+    "holders_agents": "Agenten: {names}",
+    "holders_workflows": "Workflows: {names}",
+    "holders_helpers": "{count, plural, one {Eine Freigabe ohne Agent} other {# Freigaben ohne Agent}}",
+    "holders_skills": "{count, plural, one {Ein Skill nutzt den Server} other {# Skills nutzen den Server}}",
+    "holders_plugins": "Plugins mit Zugriff auf den ganzen Server: {names}",
+    "sources_unavailable": "Nicht erreichbar: {sources}. Ein Treffer von dort kann fehlen.",
+    "link_server_missing": "Diesen Server gibt es nicht",
+    "link_server_missing_next": "Der Link nennt den Server {id}, er ist hier nicht verbunden. Vielleicht wurde er entfernt."
   }
 }

@@ -3,7 +3,11 @@
  * needs (`catalog_id`), the operator picks one of the connected servers of
  * that entry. Nobody types a server id.
  */
-import { getStorePlugin, patchInstalledSecrets } from "@/lib/core/api";
+import {
+  getStorePlugin,
+  listInstalledSecretKeys,
+  patchInstalledSecrets,
+} from "@/lib/core/api";
 
 import type { CatalogServer } from "./catalog-api";
 
@@ -32,25 +36,81 @@ export function serversForField(
     : [];
 }
 
+/** What filling the plugin's `mcp_server` settings with a server means. */
+export type SettingPlan = {
+  /** Empty fields: filled without asking. */
+  fill: string[];
+  /** Fields that already name this server. */
+  unchanged: string[];
+  /** Fields that name another server: replaced only after asking. */
+  replace: { key: string; current: string }[];
+};
+
 /**
- * Writes the server into every `mcp_server` field of the plugin that names
- * this catalog entry. Returns the keys it set; none when the plugin has no
- * such field.
+ * Reads the plugin's `mcp_server` fields for this catalog entry and their
+ * stored values. Nothing is written.
  */
-export async function fillPluginServerSetting(
+export async function planPluginServerSetting(
   pluginId: string,
   catalogId: string,
   serverId: string,
-): Promise<string[]> {
+): Promise<SettingPlan> {
   const detail = await getStorePlugin(pluginId);
   const keys = detail.plugin.setup_fields
     .filter(
       (field) => isMcpServerField(field) && fieldCatalogId(field) === catalogId,
     )
     .map((field) => field.key);
+  if (keys.length === 0) return { fill: [], unchanged: [], replace: [] };
+  const stored = (await listInstalledSecretKeys(pluginId)).config_values ?? {};
+  const plan: SettingPlan = { fill: [], unchanged: [], replace: [] };
+  for (const key of keys) {
+    const current = (stored[key] ?? "").trim();
+    if (current === "") plan.fill.push(key);
+    else if (current === serverId) plan.unchanged.push(key);
+    else plan.replace.push({ key, current });
+  }
+  return plan;
+}
+
+/** The keys a plan writes; replacements only with the operator's yes. */
+export function settingKeysToWrite(
+  plan: SettingPlan,
+  replace: boolean,
+): string[] {
+  return [
+    ...plan.fill,
+    ...(replace ? plan.replace.map((item) => item.key) : []),
+  ];
+}
+
+/** Writes the server into the given fields. Nothing to write: no request. */
+export async function writePluginServerSetting(
+  pluginId: string,
+  keys: readonly string[],
+  serverId: string,
+): Promise<string[]> {
   if (keys.length === 0) return [];
   await patchInstalledSecrets(pluginId, {
     set: Object.fromEntries(keys.map((key) => [key, serverId])),
   });
-  return keys;
+  return [...keys];
+}
+
+/**
+ * Fills every empty `mcp_server` field of the plugin that names this catalog
+ * entry. A field that names another server is left alone (the wizard asks
+ * first). Returns the keys it set.
+ */
+export async function fillPluginServerSetting(
+  pluginId: string,
+  catalogId: string,
+  serverId: string,
+): Promise<string[]> {
+  const plan = await planPluginServerSetting(pluginId, catalogId, serverId);
+  return writePluginServerSetting(
+    pluginId,
+    settingKeysToWrite(plan, false),
+    serverId,
+  );
 }

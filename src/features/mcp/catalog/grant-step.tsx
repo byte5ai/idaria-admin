@@ -4,8 +4,10 @@ import { useTranslations } from "next-intl";
 
 import {
   Button,
+  Code,
   Hint,
   InlineNotice,
+  Row,
   Skeleton,
   Stack,
   Status,
@@ -23,6 +25,8 @@ import {
   type CatalogEntry,
   type CatalogServer,
   grantedTools,
+  type PluginAfterWrite,
+  pluginAfterWrite,
   type PluginMcpGrants,
   requestedTools,
   setMcpServerPluginOnly,
@@ -59,35 +63,140 @@ export function canGrant(
   );
 }
 
+/** The catalog vouches for the entry and wants the server for plugins only. */
+export function needsPluginOnly(
+  entry: CatalogEntry,
+  server: CatalogServer,
+): boolean {
+  return (
+    entry.source === "catalog" &&
+    entry.recommendedAccess === "plugin_only" &&
+    server.pluginOnly !== true
+  );
+}
+
+export type GrantWriteKind = "plugin_only" | "tools" | "setting";
+
+/** One write of the grant step and what came of it. */
+export type GrantWrite =
+  | { kind: "plugin_only"; ok: true }
+  | {
+      kind: "tools";
+      ok: true;
+      tools: string[];
+      after: PluginAfterWrite;
+      activationError: string | null;
+    }
+  | { kind: "setting"; ok: true; keys: string[]; kept: string[] }
+  | { kind: GrantWriteKind; ok: false; error: unknown };
+
+/** Every write went through and the plugin runs with its new grants. */
+export function grantSucceeded(writes: readonly GrantWrite[]): boolean {
+  return writes.every(
+    (write) =>
+      write.ok && (write.kind !== "tools" || write.after === "running"),
+  );
+}
+
 /**
  * Reserves the server for plugins when the catalog recommends it, then grants
- * the plugin exactly the tools it declared. A 409 names who would lose access.
+ * the plugin exactly the tools it declared, on the revision it was read at.
+ * Each write is reported; the first failure stops the rest. `onWritten` runs
+ * after every write attempt (the wizard reloads servers and grants there).
  * Refuses before writing anything when there is no tool to grant.
  */
 export async function grantPlugin(
   entry: CatalogEntry,
   server: CatalogServer,
   grants: PluginMcpGrants | undefined,
-): Promise<void> {
+  onWritten: () => Promise<unknown> = async () => undefined,
+): Promise<GrantWrite[]> {
   if (!canGrant(entry, grants)) {
     throw new Error(
       "no tool to grant: the plugin's declared tools are not loaded or empty",
     );
   }
-  if (entry.recommendedAccess === "plugin_only" && server.pluginOnly !== true) {
-    await setMcpServerPluginOnly(server.id, true);
+  const writes: GrantWrite[] = [];
+  if (needsPluginOnly(entry, server)) {
+    const reserved = await setMcpServerPluginOnly(server.id, true)
+      .then((): GrantWrite => ({ kind: "plugin_only", ok: true }))
+      .catch((error: unknown): GrantWrite => ({
+        kind: "plugin_only",
+        ok: false,
+        error,
+      }));
+    writes.push(reserved);
+    await onWritten();
+    if (!reserved.ok) return writes;
   }
-  if (!entry.plugin) return;
+  if (!entry.plugin || grantComplete(entry, server, grants)) return writes;
   const tools = requestedTools(grants, entry.catalogId);
-  await setPluginMcpTools(entry.plugin, [{ server_id: server.id, tools }]);
+  const granted = await setPluginMcpTools(
+    entry.plugin,
+    [{ server_id: server.id, tools }],
+    grants?.revision,
+  )
+    .then((view): GrantWrite => ({
+      kind: "tools",
+      ok: true,
+      tools,
+      after: pluginAfterWrite(view),
+      activationError: view.last_activation_error ?? null,
+    }))
+    .catch((error: unknown): GrantWrite => ({
+      kind: "tools",
+      ok: false,
+      error,
+    }));
+  writes.push(granted);
+  await onWritten();
+  return writes;
 }
 
-function toolSplit(entry: CatalogEntry, tools: readonly string[]) {
-  const writing = new Set(entry.tools.write);
+/** Each tool with its kind; a tool not listed as reading counts as writing. */
+export function toolKinds(
+  entry: CatalogEntry,
+  tools: readonly string[],
+): { name: string; writing: boolean }[] {
   const read = new Set(entry.tools.read);
-  // A tool listed in neither counts as writing (ADR 0418).
-  const write = tools.filter((tool) => writing.has(tool) || !read.has(tool));
-  return { read: tools.length - write.length, write: write.length };
+  const writing = new Set(entry.tools.write);
+  return tools.map((name) => ({
+    name,
+    writing: writing.has(name) || !read.has(name),
+  }));
+}
+
+function ToolList({
+  entry,
+  tools,
+}: {
+  entry: CatalogEntry;
+  tools: readonly string[];
+}) {
+  const t = useTranslations("mcp");
+  const kinds = toolKinds(entry, tools);
+  const writing = kinds.filter((tool) => tool.writing).length;
+  return (
+    <Stack gap={4}>
+      <span>
+        {t("catalog.grant_plugin_tools", {
+          count: kinds.length,
+          read: kinds.length - writing,
+          write: writing,
+        })}
+      </span>
+      {kinds.map((tool) => (
+        <Row key={tool.name} gap={8}>
+          <Code size={12} color="text">
+            {tool.name}
+          </Code>
+          <Hint>
+            {t(tool.writing ? "catalog.tool_writing" : "catalog.tool_reading")}
+          </Hint>
+        </Row>
+      ))}
+    </Stack>
+  );
 }
 
 export function GrantStep({
@@ -98,7 +207,7 @@ export function GrantStep({
 }: {
   entry: CatalogEntry;
   server: CatalogServer;
-  grants: Resource<PluginMcpGrants> | null;
+  grants: Resource<PluginMcpGrants | undefined> | null;
   /** Display name from the store; the id only while it loads or fails. */
   pluginName?: string;
 }) {
@@ -133,7 +242,6 @@ export function GrantStep({
   }
 
   const wanted = requestedTools(grants?.data, entry.catalogId);
-  const split = toolSplit(entry, wanted);
   const done = grantComplete(entry, server, grants?.data);
   return (
     <Stack gap={12}>
@@ -155,13 +263,11 @@ export function GrantStep({
                   })}
                 </Td>
                 <Td>
-                  {wanted.length > 0
-                    ? t("catalog.grant_plugin_tools", {
-                        count: wanted.length,
-                        read: split.read,
-                        write: split.write,
-                      })
-                    : t("catalog.grant_plugin_none")}
+                  {wanted.length > 0 ? (
+                    <ToolList entry={entry} tools={wanted} />
+                  ) : (
+                    t("catalog.grant_plugin_none")
+                  )}
                 </Td>
                 <Td>
                   <Status tone={done ? "ok" : "neutral"}>
