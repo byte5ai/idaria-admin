@@ -53,7 +53,12 @@ export function PublishState({
         </Button>
       </Row>
       {Boolean(error) && (
-        <ErrorBlock error={error} what={t("publish.enable_failed")} />
+        <ErrorBlock
+          error={error}
+          what={t("publish.enable_failed")}
+          todo={t("publish.enable_failed_next")}
+          onRetry={() => void enable()}
+        />
       )}
     </Stack>
   );

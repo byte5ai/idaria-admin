@@ -669,7 +669,12 @@ export function ChatScreen() {
             <Hint>{t("chat.persistence")}</Hint>
             {published && (
               <Stack gap={8}>
-                <PublishState workflow={published} />
+                <PublishState
+                  workflow={published}
+                  onEnabled={() =>
+                    setPublished({ ...published, status: "enabled" })
+                  }
+                />
                 <TextLink
                   icon="arrow-right"
                   href={`/flows/workflows/${published.slug}`}
