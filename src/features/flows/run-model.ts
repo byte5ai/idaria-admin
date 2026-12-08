@@ -47,24 +47,10 @@ export const ITEM_STATUSES = [
 ] as const;
 export type ItemStatus = (typeof ITEM_STATUSES)[number];
 
-/** The kernel draft named the statuses in German; both spellings read the same. */
-const STATUS_ALIASES: Record<string, ItemStatus> = {
-  offen: "open",
-  erinnert: "reminded",
-  zweite_erinnerung: "second_reminder",
-  eskaliert: "escalated",
-  erledigt: "resolved",
-  nicht_erreichbar: "unreachable",
-  kein_beleg: "no_receipt",
-};
-
+/** The kernel's closed English list (ADR 0417); anything else is unknown. */
 export function readItemStatus(value: unknown): ItemStatus | null {
   if (typeof value !== "string") return null;
-  return (
-    ITEM_STATUSES.find((status) => status === value) ??
-    STATUS_ALIASES[value] ??
-    null
-  );
+  return ITEM_STATUSES.find((status) => status === value) ?? null;
 }
 
 export type ItemField = {
@@ -291,8 +277,9 @@ function readItems(value: unknown, stepId: string): RunItem[] {
 function readMessages(value: unknown, stepId: string): RunMessage[] {
   return list(value).flatMap((entry) => {
     if (!isObj(entry)) return [];
-    const to = str(entry["to"]);
-    if (!to) return [];
+    // After the retention period or a purge the kernel keeps the message with
+    // an empty `to` (ADR 0417): channel, outcome and time stay, the person goes.
+    const to = str(entry["to"]) ?? "";
     const outcomeRaw = str(entry["outcome"]) ?? "";
     const message: RunMessage = {
       to,
@@ -379,33 +366,14 @@ export function readRunItems(body: unknown): StepOutcome[] {
 export type RunItemsPage = {
   steps: StepOutcome[];
   /** Where the next page starts; null when this was the last one. */
-  next: { cursor?: string; offset?: number } | null;
+  next: { cursor: string } | null;
 };
 
-/**
- * One page of the items read. The kernel pages either with `nextCursor` or
- * with `offset`/`limit` and per-step totals; both are understood.
- */
+/** One page of the items read; the kernel pages with `nextCursor` only. */
 export function readRunItemsPage(body: unknown): RunItemsPage {
   const steps = readRunItems(body);
-  if (!isObj(body)) return { steps, next: null };
-  const cursor = str(body["nextCursor"]);
-  if (cursor) return { steps, next: { cursor } };
-  const offset = typeof body["offset"] === "number" ? body["offset"] : 0;
-  const limit = typeof body["limit"] === "number" ? body["limit"] : 0;
-  const total = list(body["steps"]).reduce<number>((max, entry) => {
-    if (!isObj(entry)) return max;
-    const items =
-      typeof entry["itemTotal"] === "number" ? entry["itemTotal"] : 0;
-    const messages =
-      typeof entry["messageTotal"] === "number" ? entry["messageTotal"] : 0;
-    return Math.max(max, items, messages);
-  }, 0);
-  return {
-    steps,
-    next:
-      limit > 0 && offset + limit < total ? { offset: offset + limit } : null,
-  };
+  const cursor = isObj(body) ? str(body["nextCursor"]) : undefined;
+  return { steps, next: cursor ? { cursor } : null };
 }
 
 /** Per step id, the result head of its newest execution. */
@@ -432,10 +400,17 @@ export function mergeItems(outcomes: readonly StepOutcome[]): RunItem[] {
   // Pages repeat steps; a stable sort keeps the run order across pages.
   const ordered = [...outcomes].sort((a, b) => a.seq - b.seq);
   for (const outcome of ordered) {
+    // Once personal data is gone the ids are per-step counters: items of
+    // different steps must not fall together.
+    const keyOf = (id: string) =>
+      outcome.personalDataRemovedAt
+        ? `${outcome.stepId}:${outcome.seq}:${id}`
+        : id;
     for (const item of outcome.items) {
-      const earlier = byId.get(item.id);
+      const key = keyOf(item.id);
+      const earlier = byId.get(key);
       byId.set(
-        item.id,
+        key,
         earlier
           ? {
               ...earlier,

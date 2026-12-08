@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  allMessages,
   groupByPhase,
   isReportRun,
   mergeItems,
@@ -9,6 +10,7 @@ import {
   readItemStatus,
   readPhases,
   readRunItems,
+  readRunItemsPage,
   readStepDisplay,
   readStepResultHead,
   stepResultHeads,
@@ -56,10 +58,10 @@ describe("graph display fields (ADR 0417)", () => {
 });
 
 describe("item status", () => {
-  it("accepts the English ids and the German draft spelling", () => {
+  it("accepts only the kernel's closed English list", () => {
     expect(readItemStatus("reminded")).toBe("reminded");
-    expect(readItemStatus("zweite_erinnerung")).toBe("second_reminder");
-    expect(readItemStatus("kein_beleg")).toBe("no_receipt");
+    expect(readItemStatus("second_reminder")).toBe("second_reminder");
+    expect(readItemStatus("zweite_erinnerung")).toBeNull();
     expect(readItemStatus("something_else")).toBeNull();
   });
 });
@@ -113,7 +115,7 @@ describe("step results", () => {
               },
             ],
           },
-          { id: "exp_2", subject: "Bahn", status: "offen" },
+          { id: "exp_2", subject: "Bahn", status: "open" },
           { subject: "no id" },
         ],
       },
@@ -237,5 +239,53 @@ describe("run states", () => {
       ["read", 1],
       [UNPHASED, 2],
     ]);
+  });
+});
+
+describe("after the personal data is gone (ADR 0417)", () => {
+  const removedAt = "2026-12-01T00:00:00Z";
+  const body = {
+    steps: [
+      {
+        stepId: "read",
+        seq: 1,
+        summary: [],
+        items: [{ id: "1", subject: "Taxi", status: "open" }],
+        messages: [],
+        personalDataRemovedAt: removedAt,
+      },
+      {
+        stepId: "remind",
+        seq: 2,
+        summary: [],
+        items: [{ id: "1", subject: "Hotel", status: "reminded" }],
+        messages: [
+          { to: "", channel: "teams", at: removedAt, outcome: "sent" },
+        ],
+        personalDataRemovedAt: removedAt,
+      },
+    ],
+  };
+
+  it("does not merge items of different steps whose ids are counters now", () => {
+    const merged = mergeItems(readRunItems(body));
+    expect(merged.map((item) => item.subject)).toEqual(["Taxi", "Hotel"]);
+  });
+
+  it("keeps messages without a recipient", () => {
+    const messages = allMessages(readRunItems(body));
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toMatchObject({ to: "", channel: "teams" });
+  });
+});
+
+describe("readRunItemsPage", () => {
+  it("pages by cursor only", () => {
+    expect(readRunItemsPage({ steps: [], nextCursor: "c2" }).next).toEqual({
+      cursor: "c2",
+    });
+    expect(
+      readRunItemsPage({ steps: [], offset: 0, limit: 200 }).next,
+    ).toBeNull();
   });
 });

@@ -105,7 +105,13 @@ export function RunMessages({
                   ) : null
                 }
               >
-                <Td strong>{message.to}</Td>
+                <Td strong={message.to !== ""}>
+                  {message.to || (
+                    <span className="text-meta">
+                      {t("messages.person_removed")}
+                    </span>
+                  )}
+                </Td>
                 <Td>
                   <span className="flex flex-col gap-2">
                     <span>
