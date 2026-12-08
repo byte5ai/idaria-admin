@@ -22,6 +22,12 @@ type Props = {
   onConnect: (entry: CatalogEntry) => void;
   onOther: () => void;
   onSkip: () => void;
+  /** How many draft steps need this service; one card stands for all. */
+  steps?: number;
+  /** The technical refs, folded away under the card. */
+  details?: ReactNode;
+  /** Above the fallback when the catalog did not answer (not „no entry“). */
+  unavailable?: ReactNode;
   /** Shown when the catalog has no entry, is not set up or does not answer. */
   fallback: ReactNode;
 };
@@ -38,6 +44,9 @@ export function CatalogMatchCard({
   onConnect,
   onOther,
   onSkip,
+  steps,
+  details,
+  unavailable,
   fallback,
 }: Props) {
   const t = useTranslations("mcp");
@@ -45,7 +54,17 @@ export function CatalogMatchCard({
   if (listing.loading && !listing.data) return null;
   const entry =
     listing.data?.status === "ok" ? listing.data.entries[0] : undefined;
-  if (!entry) return <>{fallback}</>;
+  if (!entry) {
+    // Degraded is not empty: a catalog that did not answer says so.
+    const down =
+      Boolean(listing.error) || listing.data?.status === "catalog_unavailable";
+    return (
+      <>
+        {down && unavailable}
+        {fallback}
+      </>
+    );
+  }
   if (connected) {
     return (
       <Status tone="ok">
@@ -57,6 +76,8 @@ export function CatalogMatchCard({
     <MatchBody
       entry={entry}
       query={query}
+      steps={steps}
+      details={details}
       frozen={frozen}
       onConnect={onConnect}
       onOther={onOther}
@@ -72,7 +93,11 @@ function MatchBody({
   onConnect,
   onOther,
   onSkip,
-}: Omit<Props, "fallback" | "connected"> & { entry: CatalogEntry }) {
+  steps,
+  details,
+}: Omit<Props, "fallback" | "connected" | "unavailable"> & {
+  entry: CatalogEntry;
+}) {
   const t = useTranslations("mcp");
   // „im Katalog geprüft“ only after the kernel read the server's metadata.
   const verify = useResource(
@@ -111,6 +136,11 @@ function MatchBody({
           writing,
         })}
       </span>
+      {steps !== undefined && steps > 0 && (
+        <span className="text-13 text-text">
+          {t("catalog.card_steps", { count: steps, name: entry.name })}
+        </span>
+      )}
       <Hint>{t("catalog.card_found", { query })}</Hint>
       <Row gap={8}>
         <Button
@@ -128,6 +158,7 @@ function MatchBody({
           {t("catalog.card_skip", { name: entry.name })}
         </Button>
       </Row>
+      {details}
     </Stack>
   );
 }

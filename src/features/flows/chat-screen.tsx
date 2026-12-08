@@ -7,7 +7,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AgentDot,
   Button,
-  Code,
   ErrorBlock,
   Field,
   Hint,
@@ -16,15 +15,12 @@ import {
   PageHeader,
   Pane,
   Row,
-  Select,
   Stack,
   Status,
   TextArea,
   TextInput,
   TextLink,
 } from "@/components/ui";
-import { type CatalogEntry } from "@/features/mcp/catalog/catalog-api";
-import { CatalogMatchCard } from "@/features/mcp/catalog/catalog-card";
 import { CatalogWizard } from "@/features/mcp/catalog/catalog-wizard";
 import {
   type ConductorBuilderMessage,
@@ -46,20 +42,17 @@ import { useResource } from "@/lib/use-resource";
 import { apiCode, codedErrors, type CodedMessage, safeJson } from "./api";
 import { useCodedText } from "./coded-text";
 import { ConnectMcpModal } from "./connect-mcp-modal";
-import {
-  describeActionId,
-  EMPTY_GRAPH,
-  slugifyLive,
-  storeHandoff,
-  storeProposal,
-} from "./graph";
+import { EMPTY_GRAPH, slugifyLive, storeHandoff, storeProposal } from "./graph";
 import {
   resetStepPrincipal,
   setStepActionId,
   setStepPrincipal,
   stepChannel,
 } from "./graph-edits";
-import { mcpServerOfAction } from "./mcp-pick";
+import {
+  type CatalogChoice,
+  MissingCapabilities,
+} from "./missing-capabilities";
 import { type PublishedWorkflow, PublishState } from "./publish-state";
 import { useCatalogs } from "./use-catalogs";
 import { useClickGuard } from "./use-click-guard";
@@ -129,101 +122,6 @@ function slotCoverage(
     if (proposal.prefill.text?.[slot.key]?.trim()) filled += 1;
   }
   return { filled, total };
-}
-
-function MissingCard({
-  item,
-  connected,
-  frozen,
-  actions,
-  onPick,
-  onConnect,
-  onReset,
-  catalog,
-}: {
-  item: ConductorMissingCapability;
-  connected?: string;
-  frozen: boolean;
-  actions: readonly string[];
-  onPick: (actionId: string) => void;
-  /** Opens the inline MCP connect; a server id jumps to that server's tools. */
-  onConnect: (serverId?: string) => void;
-  onReset: () => void;
-  /** ADR 0418 — the catalog card for this item's query; absent: plain path. */
-  catalog?: {
-    connected: boolean;
-    onStart: (entry: CatalogEntry) => void;
-    onSkip: () => void;
-  };
-}) {
-  const t = useTranslations("workflows");
-  if (item.kind === "agent") {
-    return (
-      <Hint>
-        {t("chat.missing_agent")} <Code size={13}>{item.ref}</Code>
-      </Hint>
-    );
-  }
-  if (connected) {
-    return (
-      <Row gap={8}>
-        <Status tone="ok">{t("chat.connected", { step: item.stepId })}</Status>
-        <Code size={13} color="text">
-          {describeActionId(connected).label}
-        </Code>
-        {mcpServerOfAction(connected) && (
-          <TextLink
-            onClick={() => onConnect(mcpServerOfAction(connected) ?? undefined)}
-          >
-            {t("chat.mcp_change")}
-          </TextLink>
-        )}
-        <TextLink onClick={onReset}>{t("chat.reset")}</TextLink>
-      </Row>
-    );
-  }
-  const plain = (
-    <Row gap={8}>
-      <Button size={32} disabled={frozen} onClick={() => onConnect()}>
-        {t("chat.connect_mcp")}
-      </Button>
-      {actions.length > 0 && (
-        <Select
-          searchable
-          disabled={frozen}
-          className="w-260"
-          aria-label={t("chat.pick_tool")}
-          placeholder={t("chat.pick_tool")}
-          onChange={(actionId: string) => onPick(actionId)}
-          options={actions.map((action) => ({
-            value: action,
-            label: describeActionId(action).label,
-            mono: true,
-          }))}
-        />
-      )}
-    </Row>
-  );
-  return (
-    <Stack gap={6}>
-      <Hint>
-        {t("chat.missing_action")} <Code size={13}>{item.ref}</Code>
-      </Hint>
-      {catalog && item.suggestedQuery.trim() ? (
-        <CatalogMatchCard
-          query={item.suggestedQuery}
-          connected={catalog.connected}
-          frozen={frozen}
-          onConnect={catalog.onStart}
-          onOther={() => onConnect()}
-          onSkip={catalog.onSkip}
-          fallback={plain}
-        />
-      ) : (
-        plain
-      )}
-    </Stack>
-  );
 }
 
 function PersonCard({
@@ -305,28 +203,8 @@ export function ChatScreen() {
     query: string;
   } | null>(null);
   const [catalogState, setCatalogState] = useState<
-    Record<string, "connected" | "skipped">
+    Record<string, CatalogChoice>
   >({});
-  /** One card per query: the first missing action that names it. */
-  const catalogFor = (
-    capability: ConductorMissingCapability,
-    index: number,
-    all: readonly ConductorMissingCapability[],
-  ) => {
-    const query = capability.suggestedQuery.trim().toLowerCase();
-    const first =
-      all.findIndex(
-        (other) => other.suggestedQuery.trim().toLowerCase() === query,
-      ) === index;
-    if (!query || !first || catalogState[query] === "skipped") return undefined;
-    return {
-      connected: catalogState[query] === "connected",
-      onStart: (entry: CatalogEntry) =>
-        setCatalogWizard({ catalogId: entry.catalogId, query }),
-      onSkip: () =>
-        setCatalogState((current) => ({ ...current, [query]: "skipped" })),
-    };
-  };
   const [publishing, setPublishing] = useState(false);
   const [published, setPublished] = useState<PublishedWorkflow | null>(null);
   const [publishFailure, setPublishFailure] = useState<unknown>(undefined);
@@ -566,23 +444,27 @@ export function ChatScreen() {
                   ))}
                 {item === lastAssistant && (
                   <>
-                    {(item.missingCapabilities ?? []).map(
-                      (capability, index, all) => (
-                        <MissingCard
-                          catalog={catalogFor(capability, index, all)}
-                          key={`${capability.stepId}-${capability.ref}`}
-                          item={capability}
-                          connected={connected[capability.stepId]}
-                          frozen={busy}
-                          actions={catalogs.actions}
-                          onPick={(actionId) => pickTool(capability, actionId)}
-                          onConnect={(serverId) =>
-                            setConnectFor({ item: capability, serverId })
-                          }
-                          onReset={() => resetTool(capability)}
-                        />
-                      ),
-                    )}
+                    <MissingCapabilities
+                      items={item.missingCapabilities ?? []}
+                      connected={connected}
+                      frozen={busy}
+                      actions={catalogs.actions}
+                      onPick={pickTool}
+                      onConnect={(capability, serverId) =>
+                        setConnectFor({ item: capability, serverId })
+                      }
+                      onReset={resetTool}
+                      choices={catalogState}
+                      onCatalogStart={(entry, query) =>
+                        setCatalogWizard({ catalogId: entry.catalogId, query })
+                      }
+                      onCatalogSkip={(query) =>
+                        setCatalogState((current) => ({
+                          ...current,
+                          [query]: "skipped",
+                        }))
+                      }
+                    />
                     {(item.personSuggestions ?? []).map((suggestion) => (
                       <PersonCard
                         key={suggestion.stepId}
@@ -768,6 +650,15 @@ export function ChatScreen() {
         <CatalogWizard
           catalogId={catalogWizard.catalogId}
           onClose={() => setCatalogWizard(null)}
+          onManual={() => {
+            const item = lastAssistant?.missingCapabilities?.find(
+              (capability) =>
+                capability.suggestedQuery.trim().toLowerCase() ===
+                catalogWizard.query,
+            );
+            setCatalogWizard(null);
+            if (item) setConnectFor({ item });
+          }}
           onDone={() =>
             setCatalogState((current) => ({
               ...current,

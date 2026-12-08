@@ -67,7 +67,9 @@
     "unavailable": "The conversational builder is unavailable. Check the LLM access.",
     "use_template": "Use template",
     "valid": "Draft is valid",
-    "you": "You"
+    "you": "You",
+    "missing_details": "Technical details",
+    "catalog_unavailable": "The MCP catalog is not answering right now. You can enter the server's address yourself."
   },
   "condition": {
     "add": "Add condition",
