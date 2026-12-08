@@ -20,6 +20,7 @@ import {
   Field,
   Hint,
   Icon,
+  InlineNotice,
   Pane,
   Row,
   Segmented,
@@ -95,6 +96,8 @@ import { useCatalogs } from "./use-catalogs";
 import { useClickGuard } from "./use-click-guard";
 import { useRunPoll } from "./use-run-poll";
 import { useWorkflowIncident } from "./use-workflow-incident";
+import { hasPassProblems, REFUSED_TRIGGER_KINDS } from "./workflow-trigger";
+import { WorkflowTriggerFields } from "./workflow-trigger-fields";
 
 const TRIGGER_POSITION = { x: 20, y: 20 };
 
@@ -169,15 +172,16 @@ function toNodes(
     : nodes;
 }
 
-export function DesignerScreen({ id }: { id: string }) {
+/** `runId` opens that run over the canvas (links between chained runs). */
+export function DesignerScreen({ id, runId }: { id: string; runId?: string }) {
   return (
     <ReactFlowProvider>
-      <Designer id={id} />
+      <Designer id={id} runId={runId} />
     </ReactFlowProvider>
   );
 }
 
-function Designer({ id }: { id: string }) {
+function Designer({ id, runId }: { id: string; runId?: string }) {
   const t = useTranslations("workflows");
   const locale = useLocale();
   const router = useRouter();
@@ -311,6 +315,13 @@ function Designer({ id }: { id: string }) {
     [locale, stepNodes],
   );
   const canvasRun = useCanvasRun(publishedSlug, stepRefs, phases, locale);
+  // A link to a run (from its source or follow-up) lays it over the canvas.
+  const [linkedRun, setLinkedRun] = useState<string | undefined>(undefined);
+  if (runId && runId !== linkedRun) {
+    setLinkedRun(runId);
+    canvasRun.setChoice(runId);
+    setRunDetail(true);
+  }
   const serverName = useCallback(
     (serverId: string) => catalogs.serverNames[serverId],
     [catalogs.serverNames],
@@ -638,9 +649,11 @@ function Designer({ id }: { id: string }) {
       triggerValue:
         trigger.kind === "event" || trigger.kind === "webhook"
           ? trigger.eventId
-          : trigger.kind === "cron"
-            ? trigger.cron
-            : "",
+          : trigger.kind === "workflow"
+            ? trigger.workflow.sources.join(", ")
+            : trigger.kind === "cron"
+              ? trigger.cron
+              : "",
       agentName: (agentSlug: string) =>
         catalogs.agents.find((agent) => agent.slug === agentSlug)?.name,
       roleName: (key: string) =>
@@ -671,7 +684,12 @@ function Designer({ id }: { id: string }) {
 
   const slugReserved = slug.startsWith("eph-");
   const busy = saving || live.runningSlug !== null;
-  const canPublish = slug.length > 0 && name.trim().length > 0 && !slugReserved;
+  const passBlocked =
+    trigger.kind === "workflow" &&
+    !trigger.foreignKind &&
+    hasPassProblems(trigger.workflow.pass);
+  const canPublish =
+    slug.length > 0 && name.trim().length > 0 && !slugReserved && !passBlocked;
   const headerMeta = [
     slug,
     version !== null ? t("designer.version", { version }) : null,
@@ -822,6 +840,8 @@ function Designer({ id }: { id: string }) {
                   trigger={trigger}
                   events={catalogs.events}
                   zones={zones}
+                  workflows={workflows.data?.workflows}
+                  ownSlug={slug}
                   onChange={setTrigger}
                 />
                 {showLoad ? (
@@ -985,16 +1005,25 @@ function TriggerFields({
   trigger,
   events,
   zones,
+  workflows,
+  ownSlug,
   onChange,
 }: {
   trigger: TriggerDraft;
   events: readonly string[];
   zones: ScheduleZones | null;
+  workflows: readonly { slug: string; name: string }[] | undefined;
+  ownSlug: string;
   onChange: (trigger: TriggerDraft) => void;
 }) {
   const t = useTranslations("workflows");
   const eventList = "designer-event-list";
-  if (trigger.foreignKind) {
+  // ADR 0435 — `channel` and `agent` never start a run and a new version
+  // refuses them; the operator replaces them here instead of keeping them.
+  const refused =
+    trigger.foreignKind !== null &&
+    REFUSED_TRIGGER_KINDS.includes(trigger.foreignKind);
+  if (trigger.foreignKind && !refused) {
     return (
       <Stack gap={8}>
         <span className="text-13 font-medium text-meta">
@@ -1012,23 +1041,48 @@ function TriggerFields({
       <span className="text-13 font-medium text-meta">
         {t("designer.trigger_label")}
       </span>
-      <Segmented<TriggerKind>
+      {refused && (
+        <InlineNotice tone="warn" title={t("designer.trigger_refused_title")}>
+          {t(
+            trigger.foreignKind === "channel"
+              ? "designer.trigger_refused_channel"
+              : "designer.trigger_refused_agent",
+          )}
+        </InlineNotice>
+      )}
+      <Segmented<TriggerKind | "">
         aria-label={t("designer.trigger_label")}
-        value={trigger.kind}
-        onChange={(kind) => onChange({ ...trigger, kind })}
+        value={refused ? "" : trigger.kind}
+        onChange={(kind) => {
+          if (!kind) return;
+          onChange(
+            refused
+              ? { ...trigger, kind, foreignKind: null, raw: null }
+              : { ...trigger, kind },
+          );
+        }}
         options={[
           { value: "manual", label: t("trigger.manual_title") },
           { value: "event", label: t("trigger.event_title") },
           { value: "cron", label: t("trigger.cron_title") },
           { value: "webhook", label: t("trigger.webhook_title") },
+          { value: "workflow", label: t("trigger.workflow_title") },
         ]}
       />
+      {!refused && trigger.kind === "workflow" && (
+        <WorkflowTriggerFields
+          value={trigger.workflow}
+          workflows={workflows}
+          ownSlug={ownSlug}
+          onChange={(workflow) => onChange({ ...trigger, workflow })}
+        />
+      )}
       <datalist id={eventList}>
         {events.map((item) => (
           <option key={item} value={item} />
         ))}
       </datalist>
-      {(trigger.kind === "event" || trigger.kind === "webhook") && (
+      {!refused && (trigger.kind === "event" || trigger.kind === "webhook") && (
         <Field
           hint={
             events.length > 0
@@ -1051,7 +1105,7 @@ function TriggerFields({
           />
         </Field>
       )}
-      {trigger.kind === "cron" && (
+      {!refused && trigger.kind === "cron" && (
         <Stack gap={8}>
           <ScheduleBuilder
             value={trigger.cron}

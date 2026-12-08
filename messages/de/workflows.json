@@ -204,7 +204,10 @@
     "schedule_zone_label": "Zeitzone",
     "schedule_zone_hint": "Der Zeitplan läuft in dieser Zone, Sommer- und Winterzeit eingeschlossen. In Zonen mit Sommerzeit 02:00 bis 02:59 meiden: die Stunde fällt einmal im Jahr aus und läuft einmal doppelt.",
     "schedule_zone_keep": "Gespeicherte Zone beibehalten",
-    "schedule_zone_keep_hint": "Die gespeicherte Zone dieses Zeitplans ließ sich nicht lesen. Ohne Auswahl bleibt sie, wie sie ist; ein neuer Zeitplan läuft in UTC."
+    "schedule_zone_keep_hint": "Die gespeicherte Zone dieses Zeitplans ließ sich nicht lesen. Ohne Auswahl bleibt sie, wie sie ist; ein neuer Zeitplan läuft in UTC.",
+    "trigger_refused_title": "Dieser Auslöser startet keinen Lauf",
+    "trigger_refused_channel": "Die Art „Kanal“ hat nie einen Lauf gestartet, und eine neue Version nimmt sie nicht mehr an. Wähle unten Event und das Ereignis des Kanals, etwa teams.message.posted.",
+    "trigger_refused_agent": "Die Art „Agent“ hat nie einen Lauf gestartet, und eine neue Version nimmt sie nicht mehr an. Agenten starten nur kuratierte Muster. Wähle unten Manuell, Event, Zeitplan oder Workflow."
   },
   "duration": {
     "days": "Tage",
@@ -296,7 +299,10 @@
       "action_tool_error": "Dienst meldete einen Fehler",
       "action_plugin_error": "Plugin-Aktion gescheitert",
       "action_result_invalid": "Plugin-Aktion lieferte ein ungültiges Ergebnis",
-      "start_failed": "Geplanter Start gescheitert"
+      "start_failed": "Geplanter Start gescheitert",
+      "trigger_cycle": "Nicht gestartet: Der Workflow steht schon in der Kette",
+      "trigger_chain_too_deep": "Nicht gestartet: Die Kette hat ihre größte Tiefe erreicht",
+      "trigger_rate_limited": "Nicht gestartet: zu viele Starts in der letzten Stunde"
     },
     "error_disabled": "Der Workflow ist deaktiviert und startet nicht.",
     "error_not_found": "Dieser Workflow existiert nicht mehr.",
@@ -502,7 +508,8 @@
     "manual_title": "Manuell",
     "webhook": "Webhook",
     "webhook_title": "Webhook",
-    "workflow": "Workflow"
+    "workflow": "Workflow",
+    "workflow_title": "Workflow"
   },
   "when": {
     "date": "{day} {time}",
@@ -603,7 +610,22 @@
     "raw_category": "Ursache laut Kernel:",
     "acknowledged_at": "Quittiert {when}. Die Störung endet mit dem nächsten Lauf ohne Fehler.",
     "ack_failed_404": "Diese Störung gibt es nicht mehr. Ein erfolgreicher Lauf hat sie vermutlich geschlossen.",
-    "ack_failed_409": "Die Störung hat sich inzwischen geändert. Lade die Seite neu und quittiere sie erneut."
+    "ack_failed_409": "Die Störung hat sich inzwischen geändert. Lade die Seite neu und quittiere sie erneut.",
+    "held_back": "{count, plural, one {# Start zurückgehalten.} other {# Starts zurückgehalten.}}",
+    "code": {
+      "trigger_cycle": {
+        "title": "Start zurückgehalten: Kreislauf",
+        "todo": "Ein Lauf hätte diesen Workflow gestartet, obwohl er schon in der Kette davor steht. Prüfe die Workflow-Auslöser der beteiligten Workflows."
+      },
+      "trigger_chain_too_deep": {
+        "title": "Start zurückgehalten: Kette zu lang",
+        "todo": "Nach dem ersten Lauf starten höchstens 3 Folge-Workflows. Kürze die Kette oder starte diesen Workflow auf anderem Weg."
+      },
+      "trigger_rate_limited": {
+        "title": "Start zurückgehalten: zu viele Starts",
+        "todo": "Der vorherige Workflow hat diesen in der letzten Stunde 60-mal gestartet. Prüfe, warum er so oft endet, oder schränke den Auslöser mit einer Bedingung ein."
+      }
+    }
   },
   "positions": {
     "status": {
@@ -703,7 +725,30 @@
   "validation_code": {
     "invalid_cron_timezone": "Auslöser {trigger}: Die Zeitzone „{zone}“ gibt es nicht. Wähle einen IANA-Namen wie Europe/Berlin oder UTC.",
     "conflicting_cron_timezone": "Auslöser {trigger}: Der Zeitplan {cron} steht zweimal mit verschiedenen Zeitzonen im Workflow ({first} und {second}). Gib beiden dieselbe Zone.",
-    "timezone_not_cron": "Auslöser {trigger} ({kind}): Eine Zeitzone gibt es nur bei Zeitplan-Auslösern."
+    "timezone_not_cron": "Auslöser {trigger} ({kind}): Eine Zeitzone gibt es nur bei Zeitplan-Auslösern.",
+    "unsupported_trigger_kind_channel": "Auslöser {trigger}: Die Art „{kind}“ startet keinen Lauf und wird in einer neuen Version nicht angenommen. Nimm einen Event-Auslöser auf das Ereignis des Kanals, etwa teams.message.posted.",
+    "unsupported_trigger_kind_agent": "Auslöser {trigger}: Die Art „{kind}“ startet keinen Lauf und wird in einer neuen Version nicht angenommen. Nimm Manuell, Event, Zeitplan oder Workflow.",
+    "unknown_workflow_ref": "Auslöser {trigger}: Den Workflow {slug} gibt es nicht.",
+    "workflow_trigger_cycle": "Die Workflow-Auslöser ergäben einen Kreislauf: {chain}. Entferne einen davon.",
+    "workflow_trigger_chain_long": "Die Kette {chain} hat {count} Folge-Workflows. Nach einem ersten Lauf starten nur {max}, die übrigen nur, wenn sie selbst gestartet werden.",
+    "human_response_schema_invalid": "Schritt {step}: Das Antwortschema ist kein gültiges JSON Schema ({problem}).",
+    "invalid_workflow_trigger": {
+      "sources_missing": "Auslöser {trigger}: Wähle mindestens einen Workflow, nach dem dieser startet.",
+      "sources_too_many": "Auslöser {trigger}: {count} Workflows gewählt, erlaubt sind {max}.",
+      "source_empty": "Auslöser {trigger}: Ein gewählter Workflow ist leer oder hat Leerzeichen am Rand.",
+      "source_pattern": "Auslöser {trigger}: {slug} ist ein Muster. Nenne Workflows mit ihrer genauen ID.",
+      "source_twice": "Auslöser {trigger}: {slug} steht zweimal in der Liste.",
+      "source_ephemeral": "Auslöser {trigger}: {slug} wurde von einem Agenten erzeugt. Solche Workflows starten keinen anderen.",
+      "source_self": "Auslöser {trigger}: Ein Workflow kann nicht nach seinen eigenen Läufen starten ({slug}).",
+      "outcomes": "Auslöser {trigger}: Wähle abgeschlossen, fehlgeschlagen oder beides. Ein abgebrochener Lauf startet nichts.",
+      "pass_too_many": "Auslöser {trigger}: {count} Felder weitergegeben, erlaubt sind {max}.",
+      "pass_empty": "Auslöser {trigger}: Ein weitergegebenes Feld hat keinen Schlüssel oder keinen Pfad.",
+      "pass_key": "Auslöser {trigger}: Der Schlüssel „{key}“ geht nicht. Erlaubt sind Buchstaben, Ziffern und _, nicht am Anfang eine Ziffer.",
+      "pass_transcript": "Auslöser {trigger}: {path} ({key}) ist das Transkript. Es geht nie in einen anderen Workflow über.",
+      "pass_agent_output": "Auslöser {trigger}: {path} ({key}) ist die Antwort eines Agent-Schritts in {slug}. Sie bleibt im Lauf. Gib IDs, Status oder Ergebnisse von Aktions- und Freigabe-Schritten weiter.",
+      "field_not_on_workflow": "Auslöser {trigger}: Das Feld {field} gibt es bei einem Workflow-Auslöser nicht.",
+      "field_only_workflow": "Auslöser {trigger} ({kind}): Das Feld {field} gibt es nur bei einem Workflow-Auslöser."
+    }
   },
   "chain": {
     "title": "Schritte des Laufs",
@@ -726,5 +771,47 @@
     "duration_seconds": "{value} s",
     "duration_minutes": "{minutes} min {seconds} s",
     "duration_hours": "{hours} h {minutes} min"
+  },
+  "workflow_trigger": {
+    "sources": "Startet nach",
+    "sources_hint": "Bis zu {max} Workflows. Dieser Workflow startet, wenn ein Lauf von einem davon endet.",
+    "sources_full": "{max} Workflows gewählt, mehr nimmt der Auslöser nicht an.",
+    "sources_pick": "Workflow wählen",
+    "sources_loading": "Workflows werden geladen",
+    "source_unknown": "nicht in der Bibliothek",
+    "source_remove": "{slug} entfernen",
+    "outcomes": "Wenn der Lauf",
+    "outcome": {
+      "completed": "abgeschlossen ist",
+      "failed": "fehlgeschlagen ist"
+    },
+    "outcomes_hint": "Ein abgebrochener Lauf startet nichts.",
+    "filter": "Nur wenn",
+    "filter_hint": "Ohne Bedingung startet jeder passende Lauf. stepResult ist der endende Lauf (outcome, errorCode), ctx sein Kontext. Die Bedingung liest nur, sie gibt nichts weiter.",
+    "pass": "Weitergeben",
+    "pass_key": "Schlüssel",
+    "pass_path": "Pfad im endenden Lauf",
+    "pass_hint": "Bis zu {max} Felder. Der Folge-Workflow liest sie unter ihrem Schlüssel in ctx.input. Nur kurze Werte gehen über: Text bis 1.000 Zeichen, Zahl, Ja/Nein. Antworten von Agent-Schritten und das Transkript bleiben im Lauf. Keine Personendaten weitergeben.",
+    "pass_add": "Feld hinzufügen",
+    "pass_full": "{max} Felder, mehr nimmt der Auslöser nicht an.",
+    "pass_problem": {
+      "key": "Ein Schlüssel besteht aus Buchstaben, Ziffern und _ und beginnt nicht mit einer Ziffer.",
+      "path_empty": "Gib den Pfad im endenden Lauf an.",
+      "transcript": "Das Transkript geht nie in einen anderen Workflow über.",
+      "duplicate": "Diesen Schlüssel gibt es schon.",
+      "prefix": "Der Pfad beginnt schon im Kontext des endenden Laufs. Lass ctx. und stepResult. weg, etwa steps.read.output.batchId."
+    },
+    "pass_path_example": "steps.read.output.batchId"
+  },
+  "run_chain": {
+    "source": "Gestartet, als dieser Lauf endete:",
+    "source_completed": "Gestartet, als dieser Lauf abgeschlossen war:",
+    "source_failed": "Gestartet, als dieser Lauf fehlschlug:",
+    "depth": "Folge {depth} der Kette",
+    "follow_ups": "Folge-Läufe",
+    "follow_ups_none": "Unter den letzten 50 Läufen der Workflows, die nach diesem starten, hat ihn keiner als Quelle.",
+    "follow_ups_failed": "Die Folge-Läufe ließen sich nicht laden.",
+    "follow_ups_search": "Folge-Läufe suchen",
+    "follow_ups_no_followers": "Kein Workflow startet nach diesem."
   }
 }

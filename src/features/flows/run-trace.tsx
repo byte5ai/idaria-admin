@@ -24,6 +24,7 @@ import { useResource } from "@/lib/use-resource";
 
 import { apiCode, type FlowAwait, listFlowAwaits } from "./api";
 import { useErrorCodeText } from "./run-chain";
+import { RunFollowUps, RunSourceLink } from "./run-chain-links";
 import { type RunGraphInfo, RunResults } from "./run-results";
 import { actorLabel, isActiveRun, RunStatus } from "./run-status";
 import { useClickGuard } from "./use-click-guard";
@@ -274,6 +275,8 @@ export function RunTrace({
           />
         </Row>
       )}
+      <RunSourceLink run={run} />
+      {slug && <RunFollowUps run={run} slug={slug} />}
       {run.cancelRequestedAt && isActiveRun(run.status) && (
         <Hint>{t("run.cancel_pending")}</Hint>
       )}

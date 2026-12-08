@@ -25,10 +25,28 @@ export function useIncidentTitle(): (
   service?: string,
 ) => string {
   const t = useTranslations("workflows");
-  return (incident, service) =>
-    incident.error.category === "auth" && service
+  return (incident, service) => {
+    const own = incidentCodeKey(incident);
+    if (own) return t(`incident.code.${own}.title`);
+    return incident.error.category === "auth" && service
       ? t("incident.title_auth_service", { service })
       : t(`incident.category.${incident.error.category}`);
+  };
+}
+
+/**
+ * ADR 0435 — a follow-up a `workflow` trigger's bound held back. No run
+ * exists, so these incidents get their own words instead of the category's.
+ */
+const OWN_CODES: ReadonlySet<string> = new Set([
+  "trigger_cycle",
+  "trigger_chain_too_deep",
+  "trigger_rate_limited",
+]);
+
+export function incidentCodeKey(incident: WorkflowIncident): string | null {
+  const { code } = incident.error;
+  return code && OWN_CODES.has(code) ? code : null;
 }
 
 export function IncidentStatus({ incident }: { incident: WorkflowIncident }) {
@@ -107,6 +125,7 @@ export function IncidentNotice({
   };
 
   const acknowledged = incident.acknowledgedAt !== null;
+  const ownCode = incidentCodeKey(incident);
   const reconnect = reconnectHref(incident);
 
   return (
@@ -145,21 +164,27 @@ export function IncidentNotice({
       >
         <span className="flex flex-col gap-4">
           <span>
-            {t("incident.failures", { count: incident.failureCount })}
+            {t(ownCode ? "incident.held_back" : "incident.failures", {
+              count: incident.failureCount,
+            })}
             {notRun.length > 0 &&
               ` ${t("incident.not_run", {
                 count: notRun.length,
                 steps: notRun.slice(0, 3).join(", "),
               })}`}
           </span>
-          <span>{t(`incident.todo.${incident.error.category}`)}</span>
+          <span>
+            {ownCode
+              ? t(`incident.code.${ownCode}.todo`)
+              : t(`incident.todo.${incident.error.category}`)}
+          </span>
           {incident.error.rawCategory && (
             <span className="text-13 text-meta">
               {t("incident.raw_category")}{" "}
               <span className="font-mono">{incident.error.rawCategory}</span>
             </span>
           )}
-          {incident.error.message && (
+          {incident.error.message && !ownCode && (
             <span className="text-13 break-words text-meta">
               {incident.error.message}
             </span>
