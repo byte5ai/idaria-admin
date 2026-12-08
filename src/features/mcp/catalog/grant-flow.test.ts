@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { listMcpServers } from "@/lib/core/agent-builder";
 import {
   getStorePlugin,
   listInstalledSecretKeys,
@@ -14,6 +15,7 @@ import {
 } from "./catalog-api";
 import {
   alreadyGranted,
+  currentWritingTools,
   doneHintKey,
   grantAction,
   grantPlugin,
@@ -35,6 +37,11 @@ vi.mock("./catalog-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./catalog-api")>()),
   setMcpServerPluginOnly: vi.fn(),
   setPluginMcpTools: vi.fn(),
+}));
+
+vi.mock("@/lib/core/agent-builder", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/core/agent-builder")>()),
+  listMcpServers: vi.fn(),
 }));
 
 vi.mock("@/lib/core/api", async (importOriginal) => ({
@@ -190,6 +197,17 @@ describe("open server without a plugin", () => {
   it("lists write tools and discovered tools not listed as reading", () => {
     expect(writingTools(noPlugin, discovered)).toEqual(["pay", "refund"]);
     expect(writingTools(noPlugin, SERVER)).toEqual(["pay"]);
+  });
+
+  it("asks with the tools discovered since the list was cached", async () => {
+    vi.mocked(listMcpServers).mockResolvedValue({
+      servers: [discovered],
+    } as unknown as Awaited<ReturnType<typeof listMcpServers>>);
+    expect(await currentWritingTools(noPlugin, SERVER)).toEqual([
+      "pay",
+      "refund",
+    ]);
+    expect(listMcpServers).toHaveBeenCalledOnce();
   });
 });
 

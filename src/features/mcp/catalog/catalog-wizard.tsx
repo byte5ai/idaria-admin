@@ -9,6 +9,7 @@ import {
   ConfirmDialog,
   Hint,
   Modal,
+  Skeleton,
   Stack,
   type StepItem,
   WizardSteps,
@@ -38,12 +39,12 @@ import { GrantReceipt } from "./grant-receipt";
 import {
   alreadyGranted,
   canGrant,
+  currentWritingTools,
   doneHintKey,
   grantAction,
   GrantStep,
   type GrantWrite,
   onlyReservationFailed,
-  writingTools,
 } from "./grant-step";
 import {
   isManualEndpoint,
@@ -129,7 +130,11 @@ export function CatalogWizard({
     : (known ?? null);
   const [chosen, setStep] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  // The open-without-plugin question; `tools` is null while the server list
+  // is read again (the confirm button waits for it).
+  const [confirmOpen, setConfirmOpen] = useState<{
+    tools: string[] | null;
+  } | null>(null);
   const [error, setError] = useState<unknown>();
   const [auth, setAuth] = useState<{ ready: boolean; summary?: string }>({
     ready: false,
@@ -237,6 +242,18 @@ export function CatalogWizard({
       .catch((cause: unknown) => setError(cause));
     setBusy(false);
   };
+  const askOpen = async (current: CatalogEntry, target: CatalogServer) => {
+    setError(undefined);
+    setConfirmOpen({ tools: null });
+    const [tools] = await Promise.all([
+      currentWritingTools(current, target).catch((cause: unknown) => {
+        setError(cause);
+        return null;
+      }),
+      servers.reload(),
+    ]);
+    setConfirmOpen(tools ? { tools } : null);
+  };
   const working = busy || flow.busy;
   const verified =
     entry !== undefined && isCatalogVerified(entry, verify.data?.verdict);
@@ -304,14 +321,18 @@ export function CatalogWizard({
                       await servers.reload();
                     }, 1)
             }
-            onNext={() => go(step + 1)}
+            onNext={() => {
+              // The test's tools/list discovery changed `discoveredTools`.
+              if (step === 2) void servers.reload();
+              go(step + 1);
+            }}
             onGrant={() => {
               if (!server) return;
               // Without a plugin there is nothing to write: no empty grant
               // run; a server the catalog wants reserved needs a yes first.
               const action = grantAction(entry, server);
               if (action === "run") void flow.run();
-              else if (action === "confirm_open") setConfirmOpen(true);
+              else if (action === "confirm_open") void askOpen(entry, server);
               else go(4);
             }}
             onSkipReservation={
@@ -390,12 +411,12 @@ export function CatalogWizard({
       {confirmOpen && entry && server && (
         <OpenServerDialog
           name={entry.name}
-          tools={writingTools(entry, server)}
+          tools={confirmOpen.tools}
           onConfirm={() => {
-            setConfirmOpen(false);
+            setConfirmOpen(null);
             go(4);
           }}
-          onCancel={() => setConfirmOpen(false)}
+          onCancel={() => setConfirmOpen(null)}
         />
       )}
       {flow.question && server && (
@@ -422,7 +443,8 @@ function OpenServerDialog({
   onCancel,
 }: {
   name: string;
-  tools: readonly string[];
+  /** null while the server list is read again. */
+  tools: readonly string[] | null;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -436,6 +458,7 @@ function OpenServerDialog({
       confirmLabel={t("catalog.open_confirm")}
       confirmVariant="primary"
       acknowledgeLabel={t("catalog.open_confirm_ack")}
+      busy={tools === null}
       onConfirm={onConfirm}
       onCancel={onCancel}
       onClose={onCancel}
@@ -443,12 +466,13 @@ function OpenServerDialog({
       <Stack gap={8}>
         <Hint>
           {t(
-            tools.length > 0
+            tools === null || tools.length > 0
               ? "catalog.open_confirm_text"
               : "catalog.open_confirm_text_unknown",
           )}
         </Hint>
-        {tools.map((tool) => (
+        {tools === null && <Skeleton height={20} />}
+        {tools?.map((tool) => (
           <Code key={tool} size={12} color="text">
             {tool}
           </Code>

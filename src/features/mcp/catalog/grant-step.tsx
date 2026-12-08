@@ -17,6 +17,7 @@ import {
   Th,
   Tr,
 } from "@/components/ui";
+import { listMcpServers } from "@/lib/core/agent-builder";
 import { ApiError } from "@/lib/core/api";
 import type { Resource } from "@/lib/use-resource";
 
@@ -176,6 +177,22 @@ export function writingTools(
     .map((tool) => tool.name)
     .filter((name) => !read.has(name));
   return [...new Set([...entry.tools.write, ...discovered])];
+}
+
+/**
+ * The writing tools from a freshly read server list: the test step's
+ * tools/list discovery changes `discoveredTools`, a cached copy may predate
+ * it. Falls back to the given server when the list no longer has it.
+ */
+export async function currentWritingTools(
+  entry: CatalogEntry,
+  server: CatalogServer,
+): Promise<string[]> {
+  const { servers } = await listMcpServers();
+  const fresh = (servers as CatalogServer[]).find(
+    (item) => item.id === server.id,
+  );
+  return writingTools(entry, fresh ?? server);
 }
 
 /** What the primary button of step 3 does. */
