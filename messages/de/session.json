@@ -18,7 +18,7 @@
   "renewed": "Sitzung bis {time}",
   "expired": {
     "title": "Sitzung abgelaufen",
-    "body": "Du warst länger als 4 Stunden nicht aktiv. Melde dich neu an, du landest wieder auf dieser Seite."
+    "body": "Deine Sitzung ist abgelaufen. Melde dich neu an, du landest wieder auf dieser Seite."
   },
   "ended": {
     "title": "Sitzung beendet",

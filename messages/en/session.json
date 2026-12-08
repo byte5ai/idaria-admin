@@ -18,7 +18,7 @@
   "renewed": "Session until {time}",
   "expired": {
     "title": "Session expired",
-    "body": "You were inactive for more than 4 hours. Sign in again, you will land back on this page."
+    "body": "Your session has ended. Sign in again, you will land back on this page."
   },
   "ended": {
     "title": "Session ended",
