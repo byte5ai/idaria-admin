@@ -120,11 +120,11 @@
       "pending": "declaration pending"
     },
     "action": {
-      "delete": "Rows are deleted",
-      "anonymize": "Rows are anonymized"
+      "delete": "Delete",
+      "anonymize": "Anonymize"
     },
     "withdrawn": "no longer declared by the plugin, its last declaration still applies",
-    "count_failed": "count failed (SQLSTATE class <code>{sqlStateClass}</code>), deleted anyway",
+    "count_failed": "count failed (SQLSTATE class <code>{sqlStateClass}</code>), the table is processed anyway",
     "not_counted": "not counted",
     "undeclared_tables": "{count, plural, one {# table} other {# tables}}",
     "undeclared_detail": "The purge does not search these tables",
@@ -142,8 +142,8 @@
     "plugin_data_purge_failed": "A plugin's data could not be deleted. Nothing was deleted, in any layer."
   },
   "error_todo": {
-    "plugin_data_busy": "Delete again in a few minutes. The message names the plugin.",
-    "plugin_data_purge_failed": "The message and the audit log name the plugin and the table. Fix the cause, then delete again with a new preview."
+    "plugin_data_busy": "Delete again in a few minutes. The details below name the plugin.",
+    "plugin_data_purge_failed": "The details below and the audit log say what failed. Fix the cause, then delete again with a new preview."
   },
   "ownerless": {
     "title": "Memories without an owner",

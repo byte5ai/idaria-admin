@@ -166,4 +166,41 @@ describe("plugin layer of the user purge", () => {
     expect(view.textContent).toContain(messages.error.plugin_data_busy);
     expect(view.textContent).toContain(messages.error_todo.plugin_data_busy);
   });
+
+  it("explains plugin_data_purge_failed: nothing deleted, fix and repeat", () => {
+    const view = render(
+      createElement(MemoryPurgeError, {
+        error: new ApiError(
+          500,
+          "x",
+          JSON.stringify({ error: "plugin_data_purge_failed", message: "m" }),
+        ),
+      }),
+    );
+    expect(view.textContent).toContain(messages.error.plugin_data_purge_failed);
+    expect(view.textContent).toContain(
+      messages.error_todo.plugin_data_purge_failed,
+    );
+  });
+
+  it("shows the result shape without counts or pending declarations", () => {
+    const view = render(
+      createElement(PluginTables, {
+        data: {
+          tables: [
+            {
+              pluginId: "@acme/crm",
+              table: "plg_acme_crm_people",
+              action: "delete",
+              rows: 2,
+            },
+          ],
+          unreachable: [],
+          undeclared: [],
+        },
+      }),
+    );
+    expect(view.querySelectorAll("tbody tr")).toHaveLength(1);
+    expect(view.textContent).toContain(messages.plugin_tables.state.reached);
+  });
 });

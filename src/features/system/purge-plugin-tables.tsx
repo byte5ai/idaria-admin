@@ -27,10 +27,9 @@ const TONE = {
   pending: "warn",
 } as const;
 
-function key(entry: PluginTableState): string {
-  return "table" in entry
-    ? `${entry.state}:${entry.pluginId}/${entry.table}`
-    : `${entry.state}:${entry.pluginId}`;
+function key(entry: PluginTableState, index: number): string {
+  const table = "table" in entry ? entry.table : "";
+  return `${index}\u0000${entry.state}\u0000${entry.pluginId}\u0000${table}`;
 }
 
 function TableCell({ entry }: { entry: PluginTableState }) {
@@ -109,8 +108,8 @@ export function PluginTables({ data }: { data: PurgePluginData | undefined }) {
               </tr>
             </thead>
             <tbody>
-              {states.map((entry) => (
-                <tr key={key(entry)}>
+              {states.map((entry, index) => (
+                <tr key={key(entry, index)}>
                   <Td>
                     <Code color="ink">{entry.pluginId}</Code>
                   </Td>

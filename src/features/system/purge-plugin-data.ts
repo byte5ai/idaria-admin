@@ -196,7 +196,7 @@ export function pluginTableStates(
         tables: u.tables,
       })),
   ];
-  return states.toSorted(
+  return [...states].sort(
     (a, b) =>
       a.pluginId.localeCompare(b.pluginId) ||
       STATE_ORDER[a.state] - STATE_ORDER[b.state],

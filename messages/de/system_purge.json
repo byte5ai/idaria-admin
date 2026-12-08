@@ -120,11 +120,11 @@
       "pending": "Deklaration ausstehend"
     },
     "action": {
-      "delete": "Zeilen werden gelöscht",
-      "anonymize": "Zeilen werden anonymisiert"
+      "delete": "Löschen",
+      "anonymize": "Anonymisieren"
     },
     "withdrawn": "vom Plugin nicht mehr deklariert, die letzte Deklaration gilt weiter",
-    "count_failed": "Zählung fehlgeschlagen (SQLSTATE-Klasse <code>{sqlStateClass}</code>), gelöscht wird trotzdem",
+    "count_failed": "Zählung fehlgeschlagen (SQLSTATE-Klasse <code>{sqlStateClass}</code>), die Tabelle wird trotzdem bearbeitet",
     "not_counted": "nicht gezählt",
     "undeclared_tables": "{count, plural, one {# Tabelle} other {# Tabellen}}",
     "undeclared_detail": "Die Löschung durchsucht diese Tabellen nicht",
@@ -142,8 +142,8 @@
     "plugin_data_purge_failed": "Die Daten eines Plugins ließen sich nicht löschen. Es wurde nichts gelöscht, in keiner Ebene."
   },
   "error_todo": {
-    "plugin_data_busy": "In ein paar Minuten erneut löschen. Welches Plugin betroffen ist, steht in der Meldung.",
-    "plugin_data_purge_failed": "Plugin und Tabelle stehen in der Meldung und im Audit-Log. Ursache beheben, dann mit neuer Vorschau erneut löschen."
+    "plugin_data_busy": "In ein paar Minuten erneut löschen. Welches Plugin betroffen ist, steht in den Details unten.",
+    "plugin_data_purge_failed": "Was scheiterte, steht in den Details unten und im Audit-Log. Ursache beheben, dann mit neuer Vorschau erneut löschen."
   },
   "ownerless": {
     "title": "Erinnerungen ohne Eigentümer",
