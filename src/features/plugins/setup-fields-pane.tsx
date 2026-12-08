@@ -23,10 +23,6 @@ import {
 import { McpServerSelect } from "@/features/mcp/catalog/mcp-server-select";
 import { isMcpServerField } from "@/features/mcp/catalog/plugin-setting";
 import {
-  parseActivationResult,
-  type PluginActivationResult,
-} from "@/lib/core/activation-error";
-import {
   ApiError,
   listInstalledSecretKeys,
   patchInstalledSecrets,
@@ -38,6 +34,10 @@ import {
 } from "@/lib/core/setup-field-pattern";
 import type { PluginSetupField } from "@/lib/core/store-types";
 
+import {
+  type FeatureActivationResult,
+  parseFeatureActivation,
+} from "./activation-codes";
 import { OptionsField } from "./options-field";
 import { ActivationNotice } from "./plugin-text";
 import { oauthStartUrl, parseErrorBody } from "./plugins-api";
@@ -86,7 +86,7 @@ export function SetupFieldsPane({
     key: string | undefined;
     text: string;
   } | null>(null);
-  const [activation, setActivation] = useState<PluginActivationResult | null>(
+  const [activation, setActivation] = useState<FeatureActivationResult | null>(
     null,
   );
 
@@ -165,7 +165,7 @@ export function SetupFieldsPane({
         setValues(state.config_values ?? {});
         setStates({});
         setSaved(true);
-        setActivation(parseActivationResult(state.activation));
+        setActivation(parseFeatureActivation(state.activation));
         onChanged();
         return state;
       })
@@ -182,7 +182,7 @@ export function SetupFieldsPane({
   };
 
   const onOptionsSaved = (raw: unknown) => {
-    setActivation(parseActivationResult(raw));
+    setActivation(parseFeatureActivation(raw));
     onChanged();
   };
 

@@ -10,6 +10,8 @@
 import {
   type ActivationErrorCode,
   parseActivationErrorCode,
+  parseActivationResult,
+  type PluginActivationResult,
 } from "@/lib/core/activation-error";
 
 export const FEATURE_ACTIVATION_CODES = ["person_data_invalid"] as const;
@@ -41,6 +43,26 @@ export function rawActivationCode(
       ? (activation as Record<string, unknown>)["error_code"]
       : undefined;
   return isFeatureCode(raw) ? raw : parsed;
+}
+
+export type FeatureActivationResult = Omit<
+  PluginActivationResult,
+  "error_code"
+> & { error_code: ActivationCopyCode | null };
+
+/** `parseActivationResult`, keeping the codes this feature knows. */
+export function parseFeatureActivation(
+  raw: unknown,
+): FeatureActivationResult | null {
+  const parsed = parseActivationResult(raw);
+  if (!parsed) return null;
+  return {
+    ...parsed,
+    error_code:
+      parsed.state === "errored"
+        ? rawActivationCode(raw, parsed.error_code)
+        : null,
+  };
 }
 
 /** Problems of a person-data declaration only the kernel sees. */

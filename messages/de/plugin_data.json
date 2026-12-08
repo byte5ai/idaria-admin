@@ -28,7 +28,8 @@
     "memory_trees": "{count, plural, one {# Gedächtnisbereich} other {# Gedächtnisbereiche}}",
     "rows": "≈ {count, plural, one {# Zeile} other {# Zeilen}}",
     "tables": "{count, plural, one {# Tabelle} other {# Tabellen}}",
-    "unattributed": "{count, plural, one {# Tabelle ohne Nachweis} other {# Tabellen ohne Nachweis}}"
+    "unattributed": "{count, plural, one {# Tabelle ohne eindeutige Zuordnung} other {# Tabellen ohne eindeutige Zuordnung}}",
+    "person_data_declarations": "{count, plural, one {# Eintrag der Deklaration personenbezogener Daten} other {# Einträge der Deklaration personenbezogener Daten}}"
   },
   "unknown": {
     "column_kind": "Art",
@@ -98,10 +99,10 @@
   "unattributed": {
     "also_prefix_of": "Passt auch zum Präfix von <code>{plugins}</code>",
     "column_select": "Mit löschen",
-    "description": "Sie tragen das Präfix des Plugins, aber nichts im Paket belegt, dass sie zu ihm gehören. Sie bleiben, solange du sie nicht einzeln auswählst.",
+    "description": "Sie tragen das Präfix des Plugins, aber idaria kann sie ihm nicht eindeutig zuordnen: Entweder belegt nichts im Paket, dass sie zu ihm gehören, oder sie passen auch zum Präfix eines anderen Plugins. Sie bleiben, solange du sie nicht einzeln auswählst.",
     "risk": "Wählst du eine Tabelle aus, die einem anderen Plugin gehört, ist sie danach weg. Nur auswählen, wenn du sicher bist.",
     "select": "{name} mit löschen",
-    "title": "Tabellen ohne Nachweis",
+    "title": "Tabellen ohne eindeutige Zuordnung",
     "evidence": "Nachweis: {evidence}"
   },
   "contested": {
@@ -157,7 +158,7 @@
   "delete": {
     "action": "Daten endgültig löschen",
     "after": "Das lässt sich nicht rückgängig machen. Die Löschung steht mit deinem Namen im Audit-Log.",
-    "blocked_incomplete": "Löschen ist gesperrt, solange idaria nicht alle Plugins lesen kann.",
+    "blocked_incomplete": "Löschen ist gesperrt, solange idaria nicht alle Plugins lesen kann. Lade die Vorschau neu, um zu sehen, ob sie wieder lesbar sind.",
     "expires": "Die Vorschau gilt bis {time}.",
     "no_token": "Für diese Auswahl gibt es gerade keine Vorschau. Lade sie neu.",
     "nothing": "In dieser Auswahl ist nichts, das gelöscht würde.",
@@ -165,7 +166,7 @@
     "reload": "Vorschau neu laden",
     "title": "Endgültig löschen",
     "type": "Zum Bestätigen die Plugin-ID eintippen: <code>{id}</code>",
-    "blocked_declarations": "Löschen ist gesperrt, bis die neueste Deklaration personenbezogener Daten gespeichert ist."
+    "blocked_declarations": "Löschen ist gesperrt, bis die neueste Deklaration personenbezogener Daten gespeichert ist. Lade die Vorschau in ein paar Minuten neu."
   },
   "result": {
     "archetype": "Archetyp-Schema und Datenbankrollen gelöscht",

@@ -28,7 +28,8 @@
     "memory_trees": "{count, plural, one {# memory area} other {# memory areas}}",
     "rows": "≈ {count, plural, one {# row} other {# rows}}",
     "tables": "{count, plural, one {# table} other {# tables}}",
-    "unattributed": "{count, plural, one {# table without evidence} other {# tables without evidence}}"
+    "unattributed": "{count, plural, one {# table without a clear owner} other {# tables without a clear owner}}",
+    "person_data_declarations": "{count, plural, one {# person-data declaration entry} other {# person-data declaration entries}}"
   },
   "unknown": {
     "column_kind": "Kind",
@@ -98,10 +99,10 @@
   "unattributed": {
     "also_prefix_of": "Also matches the prefix of <code>{plugins}</code>",
     "column_select": "Delete too",
-    "description": "They carry the plugin's prefix, but nothing in the package proves they belong to it. They stay unless you select them one by one.",
+    "description": "They carry the plugin's prefix, but idaria cannot attribute them to it unambiguously: either nothing in the package proves they belong to it, or they also match another plugin's prefix. They stay unless you select them one by one.",
     "risk": "If you select a table that belongs to another plugin, it is gone afterwards. Only select what you are sure about.",
     "select": "Delete {name} too",
-    "title": "Tables without evidence",
+    "title": "Tables without a clear owner",
     "evidence": "Evidence: {evidence}"
   },
   "contested": {
@@ -157,7 +158,7 @@
   "delete": {
     "action": "Delete data for good",
     "after": "This cannot be undone. The delete is recorded in the audit log with your name.",
-    "blocked_incomplete": "Deleting is blocked while idaria cannot read every plugin.",
+    "blocked_incomplete": "Deleting is blocked while idaria cannot read every plugin. Reload the preview to see whether they can be read again.",
     "expires": "The preview is valid until {time}.",
     "no_token": "There is no preview for this selection right now. Reload it.",
     "nothing": "Nothing in this selection would be deleted.",
@@ -165,7 +166,7 @@
     "reload": "Reload preview",
     "title": "Delete for good",
     "type": "To confirm, type the plugin id: <code>{id}</code>",
-    "blocked_declarations": "Deleting is blocked until the newest person-data declaration is stored."
+    "blocked_declarations": "Deleting is blocked until the newest person-data declaration is stored. Reload the preview in a few minutes."
   },
   "result": {
     "archetype": "Archetype schema and database roles deleted",

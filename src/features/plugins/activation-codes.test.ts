@@ -7,6 +7,7 @@ import en from "../../../messages/en/plugins.json";
 import {
   activationCopyCode,
   FEATURE_ACTIVATION_CODES,
+  parseFeatureActivation,
   PERSON_DATA_PROBLEMS,
   personDataProblems,
   rawActivationCode,
@@ -78,5 +79,22 @@ describe("personDataProblems", () => {
       expect(de.activation.person_data_problem[problem]).toBeTruthy();
       expect(en.activation.person_data_problem[problem]).toBeTruthy();
     }
+  });
+});
+
+describe("parseFeatureActivation", () => {
+  it("keeps person_data_invalid of a failed activation after a setup save", () => {
+    expect(
+      parseFeatureActivation({
+        state: "errored",
+        error: MESSAGE,
+        error_code: "person_data_invalid",
+      }),
+    ).toMatchObject({ state: "errored", error_code: "person_data_invalid" });
+  });
+
+  it("has no code for an active plugin and nothing for a malformed value", () => {
+    expect(parseFeatureActivation({ state: "active" })?.error_code).toBeNull();
+    expect(parseFeatureActivation("x")).toBeNull();
   });
 });

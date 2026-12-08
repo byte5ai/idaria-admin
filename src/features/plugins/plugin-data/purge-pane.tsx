@@ -131,7 +131,14 @@ export function PurgePane({
             </Button>
             <Hint>{t("delete.after")}</Hint>
           </Row>
-          {block && <Hint>{t(BLOCK_TEXT[block])}</Hint>}
+          {block && (
+            <Row>
+              <Hint>{t(BLOCK_TEXT[block])}</Hint>
+              <Button disabled={!fresh} onClick={reload}>
+                {t("delete.reload")}
+              </Button>
+            </Row>
+          )}
           {!fresh && <Hint>{t("delete.refreshing")}</Hint>}
           {fresh && previewToken === undefined && (
             <Hint>{t("delete.no_token")}</Hint>

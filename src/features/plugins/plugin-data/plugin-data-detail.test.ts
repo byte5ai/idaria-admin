@@ -363,7 +363,7 @@ describe("PluginDataDetail", () => {
   });
 
   it("blocks the delete while the newest declaration is not stored", async () => {
-    installKernel((call) =>
+    const calls = installKernel((call) =>
       json({
         ...previewFor(includeOf(call.url)),
         inventory: {
@@ -377,6 +377,14 @@ describe("PluginDataDetail", () => {
     await type(confirmInput(view), ID);
     expect(deleteButton(view).disabled).toBe(true);
     expect(view.textContent).toContain(de.delete.blocked_declarations);
+    const reads = calls.filter((c) => c.method === "GET").length;
+    const reload = [...view.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === de.delete.reload,
+    );
+    expect(reload).toBeDefined();
+    await click(reload!);
+    await settle();
+    expect(calls.filter((c) => c.method === "GET").length).toBe(reads + 1);
   });
 
   it("offers no delete for an installed plugin", async () => {

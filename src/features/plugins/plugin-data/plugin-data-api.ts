@@ -148,6 +148,9 @@ export interface LeftoverPlugin {
   owned_rows: number;
   kernel_tables_with_rows: number;
   memory_trees: number;
+  /** ADR 0426 D2 — stored person-data declaration rows. Absent on kernels
+   *  before it. */
+  person_data_declarations?: number;
 }
 
 export interface UnknownNamespace {
