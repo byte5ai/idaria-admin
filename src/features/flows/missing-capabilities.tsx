@@ -14,9 +14,13 @@ import {
   TextLink,
   Unfold,
 } from "@/components/ui";
-import type { CatalogEntry } from "@/features/mcp/catalog/catalog-api";
+import {
+  type CatalogEntry,
+  searchMcpCatalog,
+} from "@/features/mcp/catalog/catalog-api";
 import { CatalogMatchCard } from "@/features/mcp/catalog/catalog-card";
 import type { ConductorMissingCapability } from "@/lib/core/api";
+import { useResource } from "@/lib/use-resource";
 
 import { describeActionId } from "./graph";
 import { mcpServerOfAction } from "./mcp-pick";
@@ -200,6 +204,60 @@ export function MissingCapabilities({
         </Stack>
       ))}
       {single.map(card)}
+    </>
+  );
+}
+
+/** One status line for a service the catalog knows; otherwise a plain count. */
+function ServiceLine({ query, count }: { query: string; count: number }) {
+  const t = useTranslations("workflows");
+  const listing = useResource(() => searchMcpCatalog(query), [query]);
+  const entry =
+    listing.data?.status === "ok" ? listing.data.entries[0] : undefined;
+  if (listing.loading && !listing.data) return null;
+  return (
+    <Status tone="warn">
+      {entry
+        ? t("chat.missing_service", { name: entry.name })
+        : t("chat.missing_count", { count })}
+    </Status>
+  );
+}
+
+/**
+ * The draft pane counts what is missing the way the chat shows it: one line
+ * per service, not one per action.
+ */
+export function MissingSummary({
+  items,
+  choices,
+}: {
+  items: readonly ConductorMissingCapability[];
+  choices: Readonly<Record<string, CatalogChoice>>;
+}) {
+  const t = useTranslations("workflows");
+  const byQuery = new Map<string, number>();
+  let rest = 0;
+  for (const item of items) {
+    const query = queryOf(item);
+    if (
+      query &&
+      choices[query] !== "skipped" &&
+      choices[query] !== "connected"
+    ) {
+      byQuery.set(query, (byQuery.get(query) ?? 0) + 1);
+    } else {
+      rest += 1;
+    }
+  }
+  return (
+    <>
+      {[...byQuery].map(([query, count]) => (
+        <ServiceLine key={query} query={query} count={count} />
+      ))}
+      {rest > 0 && (
+        <Status tone="warn">{t("chat.missing_count", { count: rest })}</Status>
+      )}
     </>
   );
 }

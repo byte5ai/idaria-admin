@@ -52,6 +52,7 @@ import {
 import {
   type CatalogChoice,
   MissingCapabilities,
+  MissingSummary,
 } from "./missing-capabilities";
 import { type PublishedWorkflow, PublishState } from "./publish-state";
 import { useCatalogs } from "./use-catalogs";
@@ -553,7 +554,9 @@ export function ChatScreen() {
             <Hint>
               {t("chat.summary", {
                 steps: summary.steps,
-                trigger: summary.trigger,
+                trigger: t.has(`trigger.${summary.trigger}`)
+                  ? t(`trigger.${summary.trigger}`)
+                  : summary.trigger,
               })}
             </Hint>
             {lastValidation &&
@@ -562,11 +565,7 @@ export function ChatScreen() {
               ) : (
                 <Status tone="warn">{t("chat.invalid_short")}</Status>
               ))}
-            {unresolved.length > 0 && (
-              <Status tone="warn">
-                {t("chat.missing_count", { count: unresolved.length })}
-              </Status>
-            )}
+            <MissingSummary items={unresolved} choices={catalogState} />
             <Field label={t("designer.name")}>
               <TextInput
                 value={name}

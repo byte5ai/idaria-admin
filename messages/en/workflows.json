@@ -69,7 +69,8 @@
     "valid": "Draft is valid",
     "you": "You",
     "missing_details": "Technical details",
-    "catalog_unavailable": "The MCP catalog is not answering right now. You can enter the server's address yourself."
+    "catalog_unavailable": "The MCP catalog is not answering right now. You can enter the server's address yourself.",
+    "missing_service": "{name} not connected"
   },
   "condition": {
     "add": "Add condition",
