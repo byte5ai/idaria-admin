@@ -24,6 +24,7 @@ import type {
   UploadPackageResponse,
 } from "@/lib/core/store-types";
 
+import { rawActivationCode } from "./activation-codes";
 import {
   type UpdateReason,
   type UpdateRefusalExtras,
@@ -68,7 +69,10 @@ function humanBytes(bytes: number): string {
 function failureOf(response: UploadPackageResponse): Failure | null {
   const activation = parseActivationResult(response.activation);
   if (activation?.state === "errored") {
-    return { code: activation.error_code, detail: activation.error };
+    return {
+      code: rawActivationCode(response.activation, activation.error_code),
+      detail: activation.error,
+    };
   }
   return response.activation_error
     ? { code: undefined, detail: response.activation_error }

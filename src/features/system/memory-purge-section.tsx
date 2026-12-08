@@ -37,6 +37,12 @@ import {
   reportLayers,
   unsupportedLayers,
 } from "./purge-counts";
+import {
+  PLUGIN_WARNING_CODES,
+  type PurgePluginData,
+  unreachableReasonKey,
+  unreachableTables,
+} from "./purge-plugin-data";
 
 const AXES: readonly MemoryPurgeAxis[] = [
   "all",
@@ -63,6 +69,7 @@ const WARNING_CODES = new Set([
   "generated_files_pending",
   "sessions_not_revoked",
   "workflow_results_skipped",
+  ...PLUGIN_WARNING_CODES,
 ]);
 
 const ERROR_CODES = new Set([
@@ -91,15 +98,48 @@ function useWarningParams(): (
   };
 }
 
-function Warning({ warning }: { warning: MemoryPurgeWarning }) {
+export function Warning({ warning }: { warning: MemoryPurgeWarning }) {
   const t = useTranslations("system_purge");
   const paramsOf = useWarningParams();
   return (
     <Status tone="warn" className="whitespace-normal!">
       <Code color="text">{warning.code}</Code>
-      {WARNING_CODES.has(warning.code) &&
-        ` · ${t(`warning.${warning.code}`, paramsOf(warning))}`}
+      {WARNING_CODES.has(warning.code) && (
+        <>
+          {" · "}
+          {t.rich(`warning.${warning.code}`, {
+            ...paramsOf(warning),
+            code: (chunks) => <Code color="text">{chunks}</Code>,
+          })}
+        </>
+      )}
     </Status>
+  );
+}
+
+/** ADR 0426 — plugin tables the purge skips, each with its reason. */
+export function PluginUnreachable({
+  data,
+}: {
+  data: PurgePluginData | undefined;
+}) {
+  const t = useTranslations("system_purge");
+  const tables = unreachableTables(data);
+  if (tables.length === 0) return null;
+  return (
+    <Stack gap={4}>
+      <Hint>{t("plugin_unreachable.title")}</Hint>
+      {tables.map((u) => (
+        <Status
+          key={`${u.pluginId}/${u.table}`}
+          tone="warn"
+          className="whitespace-normal!"
+        >
+          <Code color="text">{`${u.pluginId}/${u.table}`}</Code>
+          {` · ${t(unreachableReasonKey(u.reason))}`}
+        </Status>
+      ))}
+    </Stack>
   );
 }
 
@@ -316,6 +356,7 @@ export function MemoryPurgeSection() {
             {preview.warnings.map((warning) => (
               <Warning key={warning.code} warning={warning} />
             ))}
+            <PluginUnreachable data={preview.pluginData} />
             <Hint>{t("preview.scope")}</Hint>
           </Stack>
         )}
@@ -383,6 +424,7 @@ export function MemoryPurgeSection() {
             {result.warnings.map((warning) => (
               <Warning key={warning.code} warning={warning} />
             ))}
+            <PluginUnreachable data={result.pluginData} />
           </Stack>
         </Pane>
       )}

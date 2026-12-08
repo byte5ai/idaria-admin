@@ -33,6 +33,7 @@ import {
 import { deriveInitials } from "@/lib/core/plugin-initials";
 import type { Plugin, StoreGetResponse } from "@/lib/core/store-types";
 
+import { rawActivationCode } from "./activation-codes";
 import {
   NO_UPDATE_EXTRAS,
   type UpdateReason,
@@ -176,7 +177,7 @@ export function PluginHeader({
         if (activation?.state === "errored") {
           setUpdateFailure({
             kind: "activation",
-            code: activation.error_code,
+            code: rawActivationCode(result.activation, activation.error_code),
             detail: activation.error,
           });
         } else if (result.activation_error) {

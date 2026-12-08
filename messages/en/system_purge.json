@@ -79,7 +79,32 @@
     "user_layers_unsupported": "This instance cannot delete this data of the person: {layers}",
     "generated_files_pending": "Generated files not deleted yet: {count}",
     "sessions_not_revoked": "Open sign-ins of the person stay until they expire",
-    "workflow_results_skipped": "Workflow results that kept changing during the purge and were not cleaned: {count}. Run the purge again"
+    "workflow_results_skipped": "Workflow results that kept changing during the purge and were not cleaned: {count}. Run the purge again",
+    "plugin_data_undeclared": "Plugins with tables that no person-data declaration covers: {count}. The purge does not search these tables: <code>{plugins}</code>",
+    "plugin_data_unreachable": "Plugin tables the purge skips: {count}. The reasons are listed below",
+    "plugin_free_text_not_searched": "The purge does not search free-text columns of plugins: <code>{tables}</code>",
+    "plugin_files_left": "Plugin attachments not deleted yet: {count}",
+    "plugin_count_failed": "Plugin tables that could not be counted: {count}. They are deleted anyway: <code>{tables}</code>",
+    "plugin_data_declarations_pending": "Plugins whose newest person-data declaration is not stored yet: {count}. The purge uses the last stored one: <code>{plugins}</code>",
+    "plugin_ledger_unreadable": "Plugins whose migration ledger could not be read: {count}. The purge may not reach all of their tables: <code>{plugins}</code>",
+    "plugin_evidence_unavailable": "The plugins' migrations could not be read. The purge ran without this evidence"
+  },
+  "plugin_unreachable": {
+    "title": "The purge skips these plugin tables:",
+    "column_missing": "A declared column is missing from the table",
+    "json_path_not_json": "A key with a JSON path is on a column that holds no JSON",
+    "set_type_mismatch": "The replacement value does not fit the column's type",
+    "set_not_nullable": "The replacement value is empty and the column does not allow that",
+    "set_too_long": "The replacement value is too long for the column",
+    "set_unique_conflict": "The replacement value would break a unique index",
+    "json_column_without_path": "A key on a JSON column has no JSON path",
+    "array_column": "A key is on a list column",
+    "contested": "More than one plugin claims the table",
+    "invalid_declaration": "The stored declaration is invalid",
+    "kernel_relation": "The declaration names a table of idaria",
+    "sql_not_declared": "The plugin had declared no database access",
+    "unique_check_failed": "The check for duplicate values in a unique index failed",
+    "unknown": "A reason this interface does not know"
   },
   "error": {
     "forbidden": "Not allowed (403).",

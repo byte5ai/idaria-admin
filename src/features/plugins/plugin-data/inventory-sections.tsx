@@ -29,7 +29,12 @@ import type {
   KernelTableInventory,
   PluginMemoryTree,
 } from "./plugin-data-api";
-import { INVENTORY_WARNING_CODES } from "./plugin-data-model";
+import { evidenceKey, INVENTORY_WARNING_CODES } from "./plugin-data-model";
+
+/** Plugin ids inside a sentence, in mono. */
+const monoIds = {
+  code: (chunks: ReactNode) => <Code color="text">{chunks}</Code>,
+};
 
 /** A count, „≈“ when estimated, a dash for views and sequences. */
 export function RowCount({
@@ -104,7 +109,9 @@ export function RelationsSection({
                 <Td align="right">
                   <RowCount relation={r} />
                 </Td>
-                <Td>{t(`relations.evidence_${r.evidence}`)}</Td>
+                <Td>
+                  {t(evidenceKey(r.evidence) ?? "relations.evidence_unknown")}
+                </Td>
               </tr>
             ))}
           </tbody>
@@ -159,6 +166,7 @@ export function SelectableSection({
           <tbody>
             {relations.map((r) => {
               const others = r.also_prefix_of;
+              const evidence = evidenceKey(r.evidence);
               return (
                 <tr key={r.name}>
                   <Td>
@@ -173,10 +181,16 @@ export function SelectableSection({
                   </Td>
                   <Td>
                     <Code color="ink">{r.name}</Code>
+                    {evidence && (
+                      <span className="block text-12 text-meta">
+                        {t("unattributed.evidence", { evidence: t(evidence) })}
+                      </span>
+                    )}
                     {others.length > 0 && (
                       <span className="block text-12 text-meta">
-                        {t("unattributed.also_prefix_of", {
+                        {t.rich("unattributed.also_prefix_of", {
                           plugins: others.join(", "),
+                          ...monoIds,
                         })}
                       </span>
                     )}
@@ -232,8 +246,9 @@ export function ContestedSection({
                 <Td>
                   <Code color="ink">{r.name}</Code>
                   <span className="block text-12 text-meta">
-                    {t(contestKey(r), {
+                    {t.rich(contestKey(r), {
                       plugins: r.claimed_by.join(", "),
+                      ...monoIds,
                     })}
                   </span>
                 </Td>
@@ -247,6 +262,23 @@ export function ContestedSection({
         </Table>
       </TableScroll>
     </Section>
+  );
+}
+
+/** ADR 0426 D2 — the plugin's stored person-data declaration. It outlives
+ *  the uninstall and goes only with a purge. */
+export function DeclarationsSection({ rows }: { rows: number }) {
+  const t = useTranslations("plugin_data");
+  if (rows === 0) return null;
+  return (
+    <Pane title={t("declarations.title")} pad={16}>
+      <Stack gap={6}>
+        <span className="text-14 leading-[1.5] text-text tabular-nums">
+          {t("declarations.rows", { count: rows })}
+        </span>
+        <Hint>{t("declarations.description")}</Hint>
+      </Stack>
+    </Pane>
   );
 }
 

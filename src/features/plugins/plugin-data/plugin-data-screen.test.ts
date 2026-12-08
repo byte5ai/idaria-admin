@@ -60,6 +60,19 @@ describe("PluginDataScreen", () => {
     expect(text).not.toContain("Migrations-Ledger");
   });
 
+  it("lists a plugin whose only leftover is its person-data declaration", async () => {
+    installKernel(() =>
+      json({
+        plugins: [leftover({ person_data_declarations: 2 })],
+        unknown_namespaces: [],
+      }),
+    );
+    const view = await mount(createElement(PluginDataScreen));
+    expect(view.textContent).toContain(
+      "2 Einträge der Deklaration personenbezogener Daten",
+    );
+  });
+
   it("names a ledger that no table or schema stands for", async () => {
     installKernel(() =>
       json({

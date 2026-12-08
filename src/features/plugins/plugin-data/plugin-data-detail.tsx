@@ -19,6 +19,7 @@ import { pluginHref } from "../plugins-api";
 import {
   ArchetypeSection,
   ContestedSection,
+  DeclarationsSection,
   InventoryWarnings,
   KernelTablesSection,
   MemorySection,
@@ -32,6 +33,7 @@ import {
 } from "./plugin-data-api";
 import { PluginDataError } from "./plugin-data-error";
 import {
+  declarationRows,
   hasAnyData,
   previewMatches,
   toggledInclude,
@@ -76,6 +78,7 @@ function Inventory({
       <ArchetypeSection archetype={inventory.archetype} />
       <KernelTablesSection tables={inventory.kernel_tables} />
       <MemorySection trees={inventory.memory} />
+      <DeclarationsSection rows={declarationRows(inventory)} />
     </Stack>
   );
 }

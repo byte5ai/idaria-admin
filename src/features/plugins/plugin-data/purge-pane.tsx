@@ -24,7 +24,13 @@ import {
   confirmMatches,
   hasDeletable,
   pluginDataErrorCode,
+  purgeBlock,
 } from "./plugin-data-model";
+
+const BLOCK_TEXT = {
+  known_ids_incomplete: "delete.blocked_incomplete",
+  declarations_pending: "delete.blocked_declarations",
+} as const;
 
 /**
  * The typed confirmation and the delete. The button stays off until the
@@ -54,7 +60,8 @@ export function PurgePane({
 
   const { inventory, previewToken, previewExpiresAt } = preview;
   const deletable = hasDeletable(inventory);
-  const blocked = inventory.known_ids_incomplete;
+  const block = purgeBlock(inventory);
+  const blocked = block !== null;
   const ready =
     fresh &&
     deletable &&
@@ -124,7 +131,14 @@ export function PurgePane({
             </Button>
             <Hint>{t("delete.after")}</Hint>
           </Row>
-          {blocked && <Hint>{t("delete.blocked_incomplete")}</Hint>}
+          {block && (
+            <Row>
+              <Hint>{t(BLOCK_TEXT[block])}</Hint>
+              <Button disabled={!fresh} onClick={reload}>
+                {t("delete.reload")}
+              </Button>
+            </Row>
+          )}
           {!fresh && <Hint>{t("delete.refreshing")}</Hint>}
           {fresh && previewToken === undefined && (
             <Hint>{t("delete.no_token")}</Hint>

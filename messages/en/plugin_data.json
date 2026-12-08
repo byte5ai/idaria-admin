@@ -28,7 +28,8 @@
     "memory_trees": "{count, plural, one {# memory area} other {# memory areas}}",
     "rows": "≈ {count, plural, one {# row} other {# rows}}",
     "tables": "{count, plural, one {# table} other {# tables}}",
-    "unattributed": "{count, plural, one {# table without evidence} other {# tables without evidence}}"
+    "unattributed": "{count, plural, one {# table without a clear owner} other {# tables without a clear owner}}",
+    "person_data_declarations": "{count, plural, one {# person-data declaration entry} other {# person-data declaration entries}}"
   },
   "unknown": {
     "column_kind": "Kind",
@@ -91,23 +92,26 @@
     "estimated_hint": "≈: estimated, because counting would have taken too long.",
     "evidence_ledger": "Migration ledger",
     "evidence_migration": "Migration in the package",
-    "title": "Tables of the plugin"
+    "title": "Tables of the plugin",
+    "evidence_declaration": "Person-data declaration",
+    "evidence_unknown": "other evidence"
   },
   "unattributed": {
-    "also_prefix_of": "Also matches the prefix of {plugins}",
+    "also_prefix_of": "Also matches the prefix of <code>{plugins}</code>",
     "column_select": "Delete too",
-    "description": "They carry the plugin's prefix, but nothing in the package proves they belong to it. They stay unless you select them one by one.",
+    "description": "They carry the plugin's prefix, but idaria cannot attribute them to it unambiguously: either nothing in the package proves they belong to it, or they also match another plugin's prefix. They stay unless you select them one by one.",
     "risk": "If you select a table that belongs to another plugin, it is gone afterwards. Only select what you are sure about.",
     "select": "Delete {name} too",
-    "title": "Tables without evidence"
+    "title": "Tables without a clear owner",
+    "evidence": "Evidence: {evidence}"
   },
   "contested": {
-    "claimed_by": "Also named by {plugins}",
+    "claimed_by": "Also named by <code>{plugins}</code>",
     "description": "Another plugin also names these tables as its own. They stay and cannot be deleted here, only by hand in the database.",
-    "reason_claimed": "Also named by {plugins}",
-    "reason_foreign_prefix": "Carries the prefix of {plugins}",
-    "reason_installed_prefix": "Matches the prefix of the installed plugin {plugins}",
-    "reason_unreadable_migrations": "May belong to {plugins}; its migrations could not be read",
+    "reason_claimed": "Also named by <code>{plugins}</code>",
+    "reason_foreign_prefix": "Carries the prefix of <code>{plugins}</code>",
+    "reason_installed_prefix": "Matches the prefix of the installed plugin <code>{plugins}</code>",
+    "reason_unreadable_migrations": "May belong to <code>{plugins}</code>; its migrations could not be read",
     "stays": "stays",
     "title": "Contested tables"
   },
@@ -148,19 +152,21 @@
     "migration_unparsed": "A migration in the package could not be evaluated. Tables from it may be missing above.",
     "migrations_unreadable": "The package's migrations could not be read. Tables from them may be missing above.",
     "title": "Notes on the preview",
-    "unknown": "The preview reports a note this interface does not know."
+    "unknown": "The preview reports a note this interface does not know.",
+    "declarations_pending": "The plugin's newest person-data declaration is not stored yet. Deleting is blocked until it is."
   },
   "delete": {
     "action": "Delete data for good",
     "after": "This cannot be undone. The delete is recorded in the audit log with your name.",
-    "blocked_incomplete": "Deleting is blocked while idaria cannot read every plugin.",
+    "blocked_incomplete": "Deleting is blocked while idaria cannot read every plugin. Reload the preview to see whether they can be read again.",
     "expires": "The preview is valid until {time}.",
     "no_token": "There is no preview for this selection right now. Reload it.",
     "nothing": "Nothing in this selection would be deleted.",
     "refreshing": "The preview is being updated for the new selection.",
     "reload": "Reload preview",
     "title": "Delete for good",
-    "type": "To confirm, type the plugin id: <code>{id}</code>"
+    "type": "To confirm, type the plugin id: <code>{id}</code>",
+    "blocked_declarations": "Deleting is blocked until the newest person-data declaration is stored. Reload the preview in a few minutes."
   },
   "result": {
     "archetype": "Archetype schema and database roles deleted",
@@ -176,7 +182,8 @@
     "objects_skipped": "{count, plural, one {# attachment stays, because it is still in use} other {# attachments stay, because they are still in use}}",
     "partial_body": "The tables are deleted. Some of the memory or file storage is still there. The audit log says so too.",
     "partial_title": "Not everything could be deleted",
-    "title": "Deleted"
+    "title": "Deleted",
+    "declarations": "{count, plural, one {# person-data declaration entry deleted} other {# person-data declaration entries deleted}}"
   },
   "error": {
     "audit_failed": "The audit log entry could not be written, so nothing was deleted.",
@@ -199,7 +206,8 @@
     "read_failed": "The data could not be read.",
     "sql_granted": "The plugin still has database access. Nothing was deleted.",
     "timeout": "The delete took too long and was stopped. Nothing was deleted.",
-    "unavailable": "Without a database there is no plugin data to review."
+    "unavailable": "Without a database there is no plugin data to review.",
+    "declarations_pending": "The plugin's newest person-data declaration is not stored yet and would come back after the delete. Nothing was deleted."
   },
   "todo": {
     "audit_failed": "Try again. If it persists, check the database.",
@@ -222,12 +230,18 @@
     "read_failed": "Try again.",
     "sql_granted": "Reload the page. If it persists, install the plugin, revoke its database access under “Grants” and uninstall it again.",
     "timeout": "Try again later, when the database is less busy.",
-    "unavailable": "This view needs a Postgres database."
+    "unavailable": "This view needs a Postgres database.",
+    "declarations_pending": "Try again in a few minutes and reload the preview to do so."
   },
   "outside_prefix": {
     "column_select": "Delete too",
-    "description": "The plugin's migrations created these tables, but they do not carry its prefix. Other parts of idaria might use them too. They stay unless you select them one by one.",
+    "description": "The plugin's migrations or its person-data declaration name these tables, but they do not carry its prefix. Other parts of idaria may use them too. They stay unless you select them one by one.",
     "select": "Delete {name} too",
     "title": "Tables outside the plugin's prefix"
+  },
+  "declarations": {
+    "title": "Person-data declaration",
+    "rows": "{count, plural, one {# stored entry} other {# stored entries}}",
+    "description": "The plugin stated which tables and memory areas hold data about people. These entries stay after the uninstall and are deleted with the data."
   }
 }

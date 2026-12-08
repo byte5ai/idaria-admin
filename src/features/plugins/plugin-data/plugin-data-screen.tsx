@@ -69,6 +69,10 @@ function useLeftoverText() {
             })),
       entry.memory_trees > 0 &&
         t("count.memory_trees", { count: entry.memory_trees }),
+      (entry.person_data_declarations ?? 0) > 0 &&
+        t("count.person_data_declarations", {
+          count: entry.person_data_declarations ?? 0,
+        }),
     ]
       .filter((part): part is string => typeof part === "string")
       .join(" · ");

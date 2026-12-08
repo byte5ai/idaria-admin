@@ -21,8 +21,13 @@ export interface CountedRelation {
   estimated: boolean;
 }
 
+/** Which of the plugin's own evidence names a relation (`OwnEvidence` in
+ *  `pluginDataAttribution.ts`). `declaration`: only its stored person-data
+ *  declaration (ADR 0426 D2, evidence (e)), no migration behind it. */
+export type OwnEvidence = "ledger" | "migration" | "declaration";
+
 export interface AttributedRelation extends CountedRelation {
-  evidence: "ledger" | "migration";
+  evidence: OwnEvidence;
 }
 
 /** A relation the operator may include: unattributed under the prefix, or
@@ -32,6 +37,10 @@ export interface IncludableRelation extends CountedRelation {
   /** Other (not installed) known ids whose `plg_<folded>_` prefix this name
    *  also starts with. */
   also_prefix_of: string[];
+  /** ADR 0426 — what names it as the plugin's: a migration file (or the
+   *  ledger), or only its stored declaration. `null`: no evidence (a name
+   *  under the prefix). Absent on kernels before ADR 0426. */
+  evidence?: OwnEvidence | null;
 }
 
 export type ContestReason =
@@ -102,6 +111,9 @@ export interface PluginDataInventory {
   /** The memory store could not be read: memory is neither listed nor
    *  deleted. */
   memory_unavailable: boolean;
+  /** ADR 0426 D2 — rows of `plugin_person_data_declarations` the plugin has.
+   *  A purge deletes them with the data. Absent on kernels before it. */
+  person_data_declarations?: number;
   /** Unattributed (or outside-prefix) relations selected for deletion. */
   include: string[];
   warnings: InventoryWarning[];
@@ -136,6 +148,9 @@ export interface LeftoverPlugin {
   owned_rows: number;
   kernel_tables_with_rows: number;
   memory_trees: number;
+  /** ADR 0426 D2 — stored person-data declaration rows. Absent on kernels
+   *  before it. */
+  person_data_declarations?: number;
 }
 
 export interface UnknownNamespace {
@@ -171,6 +186,8 @@ export interface PluginDataPurgeResult {
   objects: ObjectDeleteOutcome;
   /** No memory store was reachable: the memory trees were not deleted. */
   memory_unavailable?: true;
+  /** ADR 0426 D2 — declaration rows deleted with the data. */
+  person_data_declarations_deleted?: number;
   followup_audit_failed?: true;
 }
 

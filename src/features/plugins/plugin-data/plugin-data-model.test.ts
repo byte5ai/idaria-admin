@@ -7,6 +7,8 @@ import de from "../../../../messages/de/plugin_data.json";
 import en from "../../../../messages/en/plugin_data.json";
 import {
   confirmMatches,
+  declarationRows,
+  evidenceKey,
   hasAnyData,
   hasDeletable,
   offersReload,
@@ -14,6 +16,7 @@ import {
   PLUGIN_DATA_ERROR_CODES,
   pluginDataErrorCode,
   previewMatches,
+  purgeBlock,
   summarizeInventory,
   toggledInclude,
 } from "./plugin-data-model";
@@ -45,6 +48,7 @@ describe("pluginDataErrorCode", () => {
       "preview_invalid",
       "confirm_mismatch",
       "outcome_unknown",
+      "declarations_pending",
     ]) {
       expect(pluginDataErrorCode(coded(`plugin_data.${code}`))).toBe(code);
     }
@@ -70,6 +74,7 @@ describe("pluginDataErrorCode", () => {
     expect(offersReload("preview_invalid")).toBe(true);
     expect(offersReload("include_invalid")).toBe(true);
     expect(offersReload("known_ids_incomplete")).toBe(true);
+    expect(offersReload("declarations_pending")).toBe(true);
     expect(offersReload("busy")).toBe(false);
     expect(offersReload(null)).toBe(false);
     expect(outcomeUnknown("outcome_unknown")).toBe(true);
@@ -177,5 +182,47 @@ describe("the delete gate", () => {
     expect(hasAnyData(inventory())).toBe(false);
     expect(hasAnyData(inventory({ ledger_present: true }))).toBe(true);
     expect(hasDeletable(inventory({ ledger_present: true }))).toBe(false);
+  });
+});
+
+describe("ADR 0426 evidence and declarations", () => {
+  it("names each kind of own evidence, and nothing without one", () => {
+    expect(evidenceKey("ledger")).toBe("relations.evidence_ledger");
+    expect(evidenceKey("migration")).toBe("relations.evidence_migration");
+    expect(evidenceKey("declaration")).toBe("relations.evidence_declaration");
+    expect(evidenceKey("brand_new")).toBe("relations.evidence_unknown");
+    expect(evidenceKey(null)).toBeNull();
+    expect(evidenceKey(undefined)).toBeNull();
+  });
+
+  it("has a text for every evidence key in both languages", () => {
+    for (const evidence of ["ledger", "migration", "declaration", "x"]) {
+      const key = evidenceKey(evidence)!.split(".")[1]!;
+      expect(de.relations).toHaveProperty(key);
+      expect(en.relations).toHaveProperty(key);
+    }
+  });
+
+  it("counts stored declaration rows as data a purge deletes", () => {
+    const declared = inventory({ person_data_declarations: 2 });
+    expect(declarationRows(declared)).toBe(2);
+    expect(declarationRows(inventory())).toBe(0);
+    expect(hasAnyData(declared)).toBe(true);
+    expect(hasDeletable(declared)).toBe(true);
+    expect(hasAnyData(inventory())).toBe(false);
+  });
+
+  it("blocks the delete for incomplete ids first, then a pending declaration", () => {
+    const pending = { warnings: [{ code: "declarations_pending" }] };
+    expect(purgeBlock(inventory())).toBeNull();
+    expect(purgeBlock(inventory(pending))).toBe("declarations_pending");
+    expect(
+      purgeBlock(inventory({ ...pending, known_ids_incomplete: true })),
+    ).toBe("known_ids_incomplete");
+  });
+
+  it("has a text for the pending-declaration warning in both languages", () => {
+    expect(de.warning).toHaveProperty("declarations_pending");
+    expect(en.warning).toHaveProperty("declarations_pending");
   });
 });

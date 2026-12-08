@@ -79,7 +79,32 @@
     "user_layers_unsupported": "Diese Daten der Person kann diese Instanz nicht löschen: {layers}",
     "generated_files_pending": "Erzeugte Dateien, die noch nicht gelöscht sind: {count}",
     "sessions_not_revoked": "Offene Anmeldungen der Person bleiben bestehen, bis sie ablaufen",
-    "workflow_results_skipped": "Workflow-Ergebnisse, die sich während der Löschung laufend änderten und nicht bereinigt wurden: {count}. Löschung wiederholen"
+    "workflow_results_skipped": "Workflow-Ergebnisse, die sich während der Löschung laufend änderten und nicht bereinigt wurden: {count}. Löschung wiederholen",
+    "plugin_data_undeclared": "Plugins mit Tabellen, für die keine Deklaration personenbezogener Daten vorliegt: {count}. Diese Tabellen durchsucht die Löschung nicht: <code>{plugins}</code>",
+    "plugin_data_unreachable": "Tabellen von Plugins, die die Löschung auslässt: {count}. Die Gründe stehen unten",
+    "plugin_free_text_not_searched": "Freitext-Spalten von Plugins durchsucht die Löschung nicht: <code>{tables}</code>",
+    "plugin_files_left": "Dateianhänge von Plugins, die noch nicht gelöscht sind: {count}",
+    "plugin_count_failed": "Tabellen von Plugins, die sich nicht zählen ließen: {count}. Gelöscht wird trotzdem: <code>{tables}</code>",
+    "plugin_data_declarations_pending": "Plugins, deren neueste Deklaration personenbezogener Daten noch nicht gespeichert ist: {count}. Die Löschung nutzt die zuletzt gespeicherte: <code>{plugins}</code>",
+    "plugin_ledger_unreadable": "Plugins, deren Migrations-Ledger sich nicht lesen ließ: {count}. Ihre Tabellen erreicht die Löschung womöglich nicht alle: <code>{plugins}</code>",
+    "plugin_evidence_unavailable": "Die Migrationen der Plugins ließen sich nicht lesen. Die Löschung lief ohne diesen Nachweis"
+  },
+  "plugin_unreachable": {
+    "title": "Diese Tabellen von Plugins lässt die Löschung aus:",
+    "column_missing": "Eine deklarierte Spalte fehlt in der Tabelle",
+    "json_path_not_json": "Ein Schlüssel mit JSON-Pfad liegt auf einer Spalte ohne JSON",
+    "set_type_mismatch": "Der Ersatzwert passt nicht zum Typ der Spalte",
+    "set_not_nullable": "Der Ersatzwert ist leer, die Spalte erlaubt das nicht",
+    "set_too_long": "Der Ersatzwert ist zu lang für die Spalte",
+    "set_unique_conflict": "Der Ersatzwert würde einen eindeutigen Index verletzen",
+    "json_column_without_path": "Ein Schlüssel auf einer JSON-Spalte hat keinen JSON-Pfad",
+    "array_column": "Ein Schlüssel liegt auf einer Listen-Spalte",
+    "contested": "Mehr als ein Plugin beansprucht die Tabelle",
+    "invalid_declaration": "Die gespeicherte Deklaration ist ungültig",
+    "kernel_relation": "Die Deklaration nennt eine Tabelle von idaria",
+    "sql_not_declared": "Das Plugin hatte keinen Zugriff auf die Datenbank angemeldet",
+    "unique_check_failed": "Die Prüfung auf doppelte Werte in einem eindeutigen Index ist fehlgeschlagen",
+    "unknown": "Grund, den diese Oberfläche nicht kennt"
   },
   "error": {
     "forbidden": "Nicht erlaubt (403).",
