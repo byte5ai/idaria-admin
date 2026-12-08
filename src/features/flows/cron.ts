@@ -142,3 +142,33 @@ export function scheduleZoneMap(
 export function zoneForCron(zones: ScheduleZones, cron: string): string {
   return zones[cron.trim()] ?? DEFAULT_SCHEDULE_ZONE;
 }
+
+/**
+ * The zone a loaded cron trigger is edited in: the one its graph names, else
+ * the stored one. Null while the stored zones are unknown (older kernel), so
+ * a republish does not overwrite them.
+ */
+export function initialZone(
+  named: string | null,
+  cron: string,
+  zones: ScheduleZones | null,
+): string | null {
+  if (named) return named;
+  if (!zones) return null;
+  return zoneForCron(zones, cron);
+}
+
+/** Choices for the zone picker: UTC first, the current value always present. */
+export function zoneChoices(
+  current: string,
+  supported: readonly string[] = supportedZones(),
+): string[] {
+  const rest = supported.filter((zone) => zone !== DEFAULT_SCHEDULE_ZONE);
+  const list = [DEFAULT_SCHEDULE_ZONE, ...rest];
+  return list.includes(current) ? list : [current, ...list];
+}
+
+function supportedZones(): string[] {
+  const intl = Intl as { supportedValuesOf?: (key: string) => string[] };
+  return intl.supportedValuesOf?.("timeZone") ?? [];
+}

@@ -58,7 +58,6 @@
     "placeholder": "When a PR is merged, ask the on-call engineer for review, then post to the team channel.",
     "publish": "Publish draft",
     "publish_invalid": "The server rejects the draft:",
-    "published": "{slug} published and enabled.",
     "reset": "Change",
     "send": "Send",
     "show_in_designer": "Show in designer",
@@ -168,7 +167,6 @@
     "quorum_any": "First answer is enough",
     "reminder": "Reminder",
     "schedule_missed": "Missed slots expire and are recorded in the server log.",
-    "schedule_zone": "Time zone: {zone}",
     "server_checks": "The server checks on publish",
     "slug": "Slug",
     "slug_exists": "This slug belongs to a deleted workflow and is not free.",
@@ -189,7 +187,9 @@
     "validation": "Validation",
     "version": "v{version}",
     "warning": "Warning",
-    "workflow_title": "Workflow"
+    "workflow_title": "Workflow",
+    "schedule_zone_label": "Time zone",
+    "schedule_zone_hint": "The schedule runs in this zone, daylight saving time included. In zones with daylight saving time avoid 02:00 to 02:59: that hour is skipped once a year and runs twice once."
   },
   "duration": {
     "days": "days",
@@ -515,5 +515,14 @@
     "status_enabled": "active",
     "template_published": "Template {id} published as v{version}.",
     "waiting_approval": "waiting for approval"
+  },
+  "publish": {
+    "inactive": "{slug} published, not enabled yet. It starts only once you enable it.",
+    "enabled": "{slug} published and enabled.",
+    "enable_failed": "The workflow could not be enabled."
+  },
+  "validation_code": {
+    "invalid_cron_timezone": "Unknown time zone in the schedule. Expected an IANA name such as Europe/Berlin.",
+    "conflicting_cron_timezone": "The same schedule appears twice in the workflow with different time zones. Give both the same zone."
   }
 }

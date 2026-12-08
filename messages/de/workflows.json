@@ -58,7 +58,6 @@
     "placeholder": "Wenn ein PR gemergt wird, bitte den Bereitschafts-Engineer um Review und poste danach in den Team-Kanal.",
     "publish": "Entwurf veröffentlichen",
     "publish_invalid": "Der Server lehnt den Entwurf ab:",
-    "published": "{slug} veröffentlicht und aktiviert.",
     "reset": "Ändern",
     "send": "Senden",
     "show_in_designer": "Im Designer zeigen",
@@ -168,7 +167,6 @@
     "quorum_any": "Erste Antwort genügt",
     "reminder": "Erinnerung",
     "schedule_missed": "Verpasste Zeitpunkte verfallen und stehen im Server-Log.",
-    "schedule_zone": "Zeitzone: {zone}",
     "server_checks": "Server prüft beim Veröffentlichen",
     "slug": "Slug",
     "slug_exists": "Dieser Slug gehört zu einem gelöschten Workflow und ist nicht frei.",
@@ -189,7 +187,9 @@
     "validation": "Validierung",
     "version": "v{version}",
     "warning": "Warnung",
-    "workflow_title": "Workflow"
+    "workflow_title": "Workflow",
+    "schedule_zone_label": "Zeitzone",
+    "schedule_zone_hint": "Der Zeitplan läuft in dieser Zone, Sommer- und Winterzeit eingeschlossen. In Zonen mit Sommerzeit 02:00 bis 02:59 meiden: die Stunde fällt einmal im Jahr aus und läuft einmal doppelt."
   },
   "duration": {
     "days": "Tage",
@@ -515,5 +515,14 @@
     "status_enabled": "aktiv",
     "template_published": "Vorlage {id} als v{version} veröffentlicht.",
     "waiting_approval": "wartet auf Freigabe"
+  },
+  "publish": {
+    "inactive": "{slug} veröffentlicht, noch nicht aktiv. Er startet erst, wenn du ihn aktivierst.",
+    "enabled": "{slug} veröffentlicht und aktiv.",
+    "enable_failed": "Der Workflow ließ sich nicht aktivieren."
+  },
+  "validation_code": {
+    "invalid_cron_timezone": "Unbekannte Zeitzone im Zeitplan. Erwartet wird ein IANA-Name wie Europe/Berlin.",
+    "conflicting_cron_timezone": "Derselbe Zeitplan steht mit zwei verschiedenen Zeitzonen im Workflow. Gib beiden dieselbe Zone."
   }
 }
