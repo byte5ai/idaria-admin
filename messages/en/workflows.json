@@ -274,7 +274,14 @@
       "step_not_in_graph": "Step is not in the published graph",
       "step_timeout": "Step exceeded its time budget",
       "timer_misconfigured": "Timer step is misconfigured",
-      "unknown_step": "Transition target is not a known step"
+      "unknown_step": "Transition target is not a known step",
+      "action_auth_required": "Sign-in to the service expired",
+      "action_unreachable": "Service unreachable",
+      "action_refused": "Call refused before it reached the service",
+      "action_tool_error": "Service reported an error",
+      "action_plugin_error": "Plugin action failed",
+      "action_result_invalid": "Plugin action returned an invalid result",
+      "start_failed": "Scheduled start failed"
     },
     "error_disabled": "The workflow is disabled and does not start.",
     "error_not_found": "This workflow no longer exists.",

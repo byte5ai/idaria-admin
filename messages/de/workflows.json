@@ -274,7 +274,14 @@
       "step_not_in_graph": "Schritt ist nicht im veröffentlichten Graph",
       "step_timeout": "Schritt hat sein Zeitbudget überschritten",
       "timer_misconfigured": "Timer-Schritt ist falsch konfiguriert",
-      "unknown_step": "Ziel der Transition ist kein bekannter Schritt"
+      "unknown_step": "Ziel der Transition ist kein bekannter Schritt",
+      "action_auth_required": "Anmeldung beim Dienst abgelaufen",
+      "action_unreachable": "Dienst nicht erreichbar",
+      "action_refused": "Aufruf abgewiesen, bevor er den Dienst erreichte",
+      "action_tool_error": "Dienst meldete einen Fehler",
+      "action_plugin_error": "Plugin-Aktion gescheitert",
+      "action_result_invalid": "Plugin-Aktion lieferte ein ungültiges Ergebnis",
+      "start_failed": "Geplanter Start gescheitert"
     },
     "error_disabled": "Der Workflow ist deaktiviert und startet nicht.",
     "error_not_found": "Dieser Workflow existiert nicht mehr.",
