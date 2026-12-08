@@ -120,6 +120,8 @@ describe("buildChain", () => {
           { stepId: "load", label: "Load orders" },
           { stepId: "later", label: "Later" },
         ],
+        steps: [{ stepId: "load", seq: 1 }],
+        heads: new Map(),
         states: new Map<string, NodeRunState>([
           ["load", "done"],
           ["later", "skipped"],
@@ -137,7 +139,30 @@ describe("buildChain", () => {
     expect(rows.map((row) => row.label)).toEqual(["load", "check", "notify"]);
   });
 
-  it("names a failed and a recovered step as problems", () => {
+  it("keeps steps the current graph no longer has, after the graph's", () => {
+    const rows = buildChain(
+      input({
+        phases: [],
+        graphSteps: [{ stepId: "load", label: "Load orders" }],
+      }),
+    );
+    expect(rows.map((row) => row.label)).toEqual([
+      "Load orders",
+      "check",
+      "notify",
+    ]);
+    // With phases they land in the implicit last phase.
+    const phased = buildChain(
+      input({ graphSteps: [{ stepId: "load", phase: "read" }] }),
+    );
+    expect(phased.map((row) => row.label)).toEqual(["Read", "Other steps"]);
+    expect(phased[1]?.groups.map((group) => group.stepId)).toEqual([
+      "check",
+      "notify",
+    ]);
+  });
+
+  it("names a failed and a recovered step as problems, causes only", () => {
     const rows = buildChain(
       input({
         run: { status: "failed", currentStepId: "notify" },
@@ -152,15 +177,43 @@ describe("buildChain", () => {
       }),
     );
     expect(rows[0]?.problems).toEqual([
-      { stepId: "load", code: "await_timeout", tone: "warn" },
+      {
+        stepId: "load",
+        label: "Load orders",
+        code: "await_timeout",
+        count: 1,
+        tone: "warn",
+      },
     ]);
     expect(rows[1]).toMatchObject({
       state: "failed",
       problems: [{ stepId: "notify", code: "action_failed", tone: "down" }],
     });
+    // A single step in its row needs no name in front of its cause.
+    expect(rows[1]?.problems[0]?.label).toBeUndefined();
   });
 
-  it("takes the run's cause for a failed step without its own row", () => {
+  it("counts only the newest execution of a failed step as the failure", () => {
+    const rows = buildChain(
+      input({
+        phases: [],
+        graphSteps: [{ stepId: "notify", label: "Notify" }],
+        run: { status: "failed", currentStepId: "notify" },
+        steps: [
+          { stepId: "notify", seq: 1, errorCode: "action_failed" },
+          { stepId: "notify", seq: 2, errorCode: "action_failed" },
+          { stepId: "notify", seq: 3, errorCode: "action_failed" },
+        ],
+        states: new Map<string, NodeRunState>([["notify", "failed"]]),
+      }),
+    );
+    expect(rows[0]?.problems).toEqual([
+      { stepId: "notify", code: "action_failed", count: 2, tone: "warn" },
+      { stepId: "notify", code: "action_failed", count: 1, tone: "down" },
+    ]);
+  });
+
+  it("marks a row failed when the run failed there without a step error", () => {
     const rows = buildChain(
       input({
         run: {
@@ -169,28 +222,50 @@ describe("buildChain", () => {
           errorCode: "plugin_unavailable",
           errorMessage: "gone",
         },
-        steps: [{ stepId: "load", seq: 1 }],
+        steps: [
+          { stepId: "load", seq: 1 },
+          { stepId: "notify", seq: 2 },
+        ],
         states: new Map<string, NodeRunState>([
           ["load", "done"],
-          ["notify", "failed"],
+          ["notify", "done"],
         ]),
       }),
     );
-    expect(rows[1]?.problems).toEqual([
-      {
-        stepId: "notify",
-        code: "plugin_unavailable",
-        message: "gone",
-        tone: "down",
-      },
-    ]);
+    expect(rows[1]).toMatchObject({
+      state: "failed",
+      problems: [
+        {
+          stepId: "notify",
+          code: "plugin_unavailable",
+          count: 1,
+          tone: "down",
+        },
+      ],
+    });
+  });
+
+  it("tells a waiting row from a running one", () => {
+    const rows = buildChain(
+      input({
+        run: { status: "waiting", currentStepId: "notify" },
+        states: new Map<string, NodeRunState>([
+          ["load", "done"],
+          ["check", "done"],
+          ["notify", "waiting"],
+        ]),
+      }),
+    );
+    expect(rows[1]).toMatchObject({ state: "current", waiting: true });
+    expect(rows[0]?.waiting).toBe(false);
   });
 });
 
 describe("headlineAlert", () => {
+  const completed = { status: "completed", currentStepId: null } as const;
+
   it("prefers a failed step, then danger, then warning numbers", () => {
-    const rows = buildChain(input());
-    const alert = headlineAlert(rows);
+    const alert = headlineAlert(buildChain(input()), completed);
     expect(alert?.top).toMatchObject({
       kind: "number",
       row: "Read",
@@ -198,16 +273,39 @@ describe("headlineAlert", () => {
     });
     expect(alert?.more).toBe(1);
 
+    const run = { status: "failed", currentStepId: "notify" } as const;
     const failed = headlineAlert(
       buildChain(
         input({
-          run: { status: "failed", currentStepId: "notify" },
+          run,
           steps: [{ stepId: "notify", seq: 1, errorCode: "action_failed" }],
           states: new Map<string, NodeRunState>([["notify", "failed"]]),
         }),
       ),
+      run,
     );
     expect(failed?.top).toMatchObject({ kind: "problem", row: "Act" });
+  });
+
+  it("names a failed run even when no row holds its step", () => {
+    const run = {
+      status: "failed",
+      currentStepId: null,
+      errorCode: "plugin_unavailable",
+    } as const;
+    const alert = headlineAlert(
+      buildChain(input({ run, graphSteps: [], heads: new Map() })),
+      run,
+    );
+    expect(alert?.top).toEqual({
+      kind: "problem",
+      problem: {
+        stepId: "",
+        code: "plugin_unavailable",
+        count: 1,
+        tone: "down",
+      },
+    });
   });
 
   it("picks the larger of two numbers of the same weight", () => {
@@ -220,6 +318,7 @@ describe("headlineAlert", () => {
           ]),
         }),
       ),
+      completed,
     );
     expect(alert?.top).toMatchObject({ entry: { key: "large" } });
   });
@@ -230,6 +329,7 @@ describe("headlineAlert", () => {
         buildChain(
           input({ heads: new Map([["notify", head([entry("sent", 3)])]]) }),
         ),
+        completed,
       ),
     ).toBeNull();
   });

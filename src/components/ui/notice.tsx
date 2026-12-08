@@ -31,6 +31,9 @@ export type NoticeProps = {
   onDismiss?: () => void;
   /** Overrides „Später“. */
   dismissLabel?: string;
+  /** Off for content that changes while it is read (a polled run): no live
+   *  region, so it is not announced again on every update. */
+  live?: boolean;
   className?: string;
 };
 
@@ -42,13 +45,14 @@ export function InlineNotice({
   actions,
   onDismiss,
   dismissLabel,
+  live = true,
   className,
 }: NoticeProps) {
   const t = useTranslations("global");
   const icon = ICON[tone];
   return (
     <div
-      role="status"
+      role={live ? "status" : undefined}
       className={cn(
         "glass-lit flex items-start gap-12 rounded-12 border border-line px-16 py-14 shadow-lit",
         className,

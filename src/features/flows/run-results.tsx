@@ -26,7 +26,6 @@ import {
   stepStates,
 } from "./run-model";
 import { RunPositions } from "./run-positions";
-import { isActiveRun } from "./run-status";
 import { useRunItems } from "./use-run-items";
 
 export type RunGraphInfo = {
@@ -53,6 +52,8 @@ export function graphInfoOf(graph: unknown, locale: string): RunGraphInfo {
     }),
   };
 }
+
+const EMPTY_INFO: RunGraphInfo = { phases: [], steps: [] };
 
 type Tab = "positions" | "messages" | "steps";
 
@@ -85,7 +86,7 @@ export function RunResults({
           ),
     [slug, graphInfo, locale],
   );
-  const info = graph.data ?? { phases: [], steps: [] };
+  const info = graph.data ?? EMPTY_INFO;
 
   const heads = useMemo(() => stepResultHeads(result.steps), [result.steps]);
   const typed = heads.size > 0;
@@ -125,7 +126,10 @@ export function RunResults({
       }),
     [heads, info.phases, info.steps, result.run, result.steps, t],
   );
-  const alert = useMemo(() => headlineAlert(chain), [chain]);
+  const alert = useMemo(
+    () => headlineAlert(chain, result.run),
+    [chain, result.run],
+  );
 
   if (!typed) return <>{steps}</>;
 
@@ -140,15 +144,9 @@ export function RunResults({
       <RunHeadline
         report={report}
         messageTotal={messageTotal}
-        delivered={
-          !report && items.outcomes !== undefined && !items.hasMore
-            ? messages.filter((message) => message.outcome === "delivered")
-                .length
-            : undefined
-        }
         itemTotal={itemTotal}
         alert={alert}
-        active={isActiveRun(result.run.status)}
+        status={result.run.status}
       />
       {Boolean(graph.error) && !graph.data && (
         <ErrorBlock

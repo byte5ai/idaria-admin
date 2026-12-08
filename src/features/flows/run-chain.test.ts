@@ -49,6 +49,7 @@ const ROWS: ChainRow[] = [
     state: "done",
     startedAt: "2026-01-05T08:00:00.000Z",
     durationMs: 1400,
+    waiting: false,
     problems: [],
     groups: [
       {
@@ -74,13 +75,18 @@ const ROWS: ChainRow[] = [
     id: "act",
     label: "Benachrichtigen",
     state: "failed",
-    problems: [{ stepId: "notify", code: "made_up_code", tone: "down" }],
+    waiting: false,
+    problems: [
+      { stepId: "notify", code: "made_up_code", count: 1, tone: "down" },
+      { stepId: "retry", code: "another_code", count: 3, tone: "warn" },
+    ],
     groups: [],
   },
   {
     id: "rest",
     label: "Abschließen",
     state: "skipped",
+    waiting: false,
     problems: [],
     groups: [],
   },
@@ -102,15 +108,21 @@ describe("RunChain", () => {
     const metrics = [...(first?.querySelectorAll("ul > li") ?? [])].map(
       (li) => li.textContent,
     );
-    expect(metrics).toEqual(["7kaputte Zeilen", "12offen"]);
-    expect(first?.textContent).not.toContain("verspätet");
+    // The tone is spoken, not only colored; value and label keep a space.
+    expect(metrics.slice(0, 2)).toEqual([
+      "Fehler: 7 kaputte Zeilen",
+      "12 offen",
+    ]);
+    const zeroList = first?.querySelectorAll("ul")[1];
+    expect(zeroList?.hidden).toBe(true);
 
     const toggle = first?.querySelector("button[aria-expanded]");
     expect(toggle?.textContent).toBe("+ 2 ohne Treffer");
     expect(toggle?.getAttribute("aria-expanded")).toBe("false");
     act(() => (toggle as HTMLButtonElement).click());
     expect(toggle?.getAttribute("aria-expanded")).toBe("true");
-    expect(first?.textContent).toContain("verspätet");
+    expect(zeroList?.hidden).toBe(false);
+    expect(zeroList?.textContent).toContain("verspätet");
     const controlled = toggle?.getAttribute("aria-controls") ?? "";
     expect(view.querySelector(`[id="${controlled}"]`)).not.toBeNull();
   });
@@ -120,6 +132,13 @@ describe("RunChain", () => {
     const failed = view.querySelectorAll("ol > li")[1];
     expect(failed?.textContent).toContain("made up code");
     expect(failed?.textContent).toContain("(gescheitert)");
+    const problems = [...(failed?.querySelectorAll("ul > li") ?? [])].map(
+      (li) => li.textContent,
+    );
+    expect(problems).toEqual([
+      "Fehler: made up code",
+      "Warnung: another code 3-mal über Ersatzpfad",
+    ]);
   });
 
   it("speaks the UI language for its own words", () => {
@@ -136,12 +155,12 @@ describe("RunHeadline", () => {
     messageTotal: 8,
     itemTotal: 30,
     alert: null,
-    active: false,
+    status: "completed",
   };
 
   it("says a report run sent nothing and what it would have sent", () => {
     const view = render(createElement(RunHeadline, base));
-    expect(view.textContent).toContain("Berichtslauf: nichts gesendet");
+    expect(view.textContent).toContain("Berichtsmodus: nichts gesendet");
     expect(view.textContent).toContain("8 Nachrichten wären gesendet worden");
     expect(view.textContent).toContain("30 Positionen");
     expect(view.textContent).toContain("Keine Auffälligkeiten gemeldet.");
@@ -152,7 +171,7 @@ describe("RunHeadline", () => {
       createElement(RunHeadline, {
         ...base,
         report: false,
-        delivered: 1,
+        messageTotal: 1,
         alert: {
           top: {
             kind: "number",
@@ -169,15 +188,30 @@ describe("RunHeadline", () => {
         },
       }),
     );
-    expect(view.textContent).toContain("Live-Lauf: 1 Nachricht gesendet");
+    expect(view.textContent).toContain("Live-Modus: 1 Nachricht");
     expect(view.textContent).toContain("7 kaputte Zeilen");
     expect(view.textContent).toContain("in „Bestellungen lesen“");
     expect(view.textContent).toContain("und 2 weitere Auffälligkeiten");
     expect(view.textContent).not.toContain("Keine Auffälligkeiten");
   });
 
-  it("gives no verdict while the run is still going", () => {
-    const view = render(createElement(RunHeadline, { ...base, active: true }));
+  it("gives no verdict and no live region while the run is still going", () => {
+    const view = render(
+      createElement(RunHeadline, { ...base, status: "running" }),
+    );
+    expect(view.textContent).not.toContain("Keine Auffälligkeiten");
+    expect(view.querySelector('[role="status"]')).toBeNull();
+  });
+
+  it("announces the finished run once as a status", () => {
+    const view = render(createElement(RunHeadline, base));
+    expect(view.querySelector('[role="status"]')).not.toBeNull();
+  });
+
+  it("never says „no findings“ for a failed run", () => {
+    const view = render(
+      createElement(RunHeadline, { ...base, status: "failed" }),
+    );
     expect(view.textContent).not.toContain("Keine Auffälligkeiten");
   });
 });
