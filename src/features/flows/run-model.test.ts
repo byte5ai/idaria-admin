@@ -243,6 +243,62 @@ describe("step results", () => {
     expect(head?.summary[0]?.label).toBe("würde erinnern");
   });
 
+  it("reads unusable labels tolerantly", () => {
+    const [step] = readRunItems(
+      {
+        steps: [
+          {
+            stepId: "read",
+            seq: 1,
+            summary: [
+              { key: "a", label: { en: 5 }, value: 1 },
+              { key: "b", label: { en: "open", de: "  " }, value: 1 },
+              { key: "c", label: JSON.parse('{"__proto__":"x"}'), value: 1 },
+            ],
+            items: [
+              {
+                id: "exp_1",
+                subject: "Taxi",
+                status: "open",
+                link: {
+                  label: { de: "nur deutsch" },
+                  url: "https://example.com/1",
+                },
+              },
+            ],
+          },
+        ],
+      },
+      "de",
+    );
+    expect(step?.summary.map((entry) => entry.label)).toEqual(["open"]);
+    expect(step?.items[0]?.link?.label).toBe("nur deutsch");
+    const [en] = readRunItems(
+      {
+        steps: [
+          {
+            stepId: "read",
+            seq: 1,
+            summary: [],
+            items: [
+              {
+                id: "exp_1",
+                subject: "Taxi",
+                status: "open",
+                link: {
+                  label: { de: "nur deutsch" },
+                  url: "https://example.com/1",
+                },
+              },
+            ],
+          },
+        ],
+      },
+      "en",
+    );
+    expect(en?.items[0]?.link?.label).toBe("https://example.com/1");
+  });
+
   it("reports when personal data were removed", () => {
     const head = readStepResultHead(
       {

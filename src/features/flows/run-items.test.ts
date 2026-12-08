@@ -96,4 +96,51 @@ describe("useRunItems", () => {
     expect(urls[2]).toContain("cursor=c2");
     act(() => root.unmount());
   });
+
+  it("drops pages of the old language when the reader's locale changes", async () => {
+    const labelled = (ids: string[], nextCursor: string | null) => ({
+      ...page(ids, nextCursor),
+      steps: page(ids, nextCursor).steps.map((step) => ({
+        ...step,
+        summary: [
+          {
+            key: "open",
+            label: { en: "without receipt", de: "ohne Beleg" },
+            value: ids.length,
+          },
+        ],
+      })),
+    });
+    const answers = [
+      () => json(labelled(["a"], "c2")),
+      () => json(labelled(["b"], null)),
+      () => json(labelled(["a"], "c2")),
+    ];
+    const fetch = vi.fn(async () => answers.shift()!());
+    vi.stubGlobal("fetch", fetch);
+    let state: RunItemsState | undefined;
+    const Probe = ({ locale }: { locale: string }) => {
+      state = useRunItems("w", "r", true, locale);
+      return null;
+    };
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    const settle = () => act(() => new Promise((done) => setTimeout(done, 0)));
+    await act(async () => root.render(createElement(Probe, { locale: "de" })));
+    await settle();
+    await act(async () => state?.loadMore());
+    await settle();
+    expect(state?.outcomes?.map((o) => o.summary[0]?.label)).toEqual([
+      "ohne Beleg",
+      "ohne Beleg",
+    ]);
+
+    await act(async () => root.render(createElement(Probe, { locale: "en" })));
+    await settle();
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(state?.outcomes?.map((o) => o.summary[0]?.label)).toEqual([
+      "without receipt",
+    ]);
+    act(() => root.unmount());
+  });
 });
