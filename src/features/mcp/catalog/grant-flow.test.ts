@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { listMcpServers } from "@/lib/core/agent-builder";
 import {
   getStorePlugin,
   listInstalledSecretKeys,
@@ -12,7 +13,20 @@ import {
   setMcpServerPluginOnly,
   setPluginMcpTools,
 } from "./catalog-api";
-import { grantPlugin, grantSucceeded } from "./grant-step";
+import {
+  alreadyGranted,
+  currentWritingTools,
+  doneHintKey,
+  grantAction,
+  grantPlugin,
+  grantSucceeded,
+  type GrantWrite,
+  onlyReservationFailed,
+  reservationState,
+  reservedWithoutPlugin,
+  toolsWriteFailed,
+  writingTools,
+} from "./grant-step";
 import {
   fillPluginServerSetting,
   planPluginServerSetting,
@@ -23,6 +37,11 @@ vi.mock("./catalog-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./catalog-api")>()),
   setMcpServerPluginOnly: vi.fn(),
   setPluginMcpTools: vi.fn(),
+}));
+
+vi.mock("@/lib/core/agent-builder", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/core/agent-builder")>()),
+  listMcpServers: vi.fn(),
 }));
 
 vi.mock("@/lib/core/api", async (importOriginal) => ({
@@ -54,7 +73,7 @@ beforeEach(() => {
 });
 
 describe("grantPlugin", () => {
-  it("reserves first, then grants the declared tools on the read revision", async () => {
+  it("grants the declared tools first, then reserves the server", async () => {
     const order: string[] = [];
     vi.mocked(setMcpServerPluginOnly).mockImplementation(async () => {
       order.push("plugin_only");
@@ -66,7 +85,7 @@ describe("grantPlugin", () => {
     });
     const reloads = vi.fn(async () => order.push("reload"));
     const writes = await grantPlugin(ENTRY, SERVER, GRANTS, reloads);
-    expect(order).toEqual(["plugin_only", "reload", "tools", "reload"]);
+    expect(order).toEqual(["tools", "reload", "plugin_only", "reload"]);
     expect(setPluginMcpTools).toHaveBeenCalledWith(
       ENTRY.plugin,
       [{ server_id: "srv-1", tools: ["a", "b"] }],
@@ -75,14 +94,33 @@ describe("grantPlugin", () => {
     expect(grantSucceeded(writes)).toBe(true);
   });
 
-  it("stops after a refused reservation and reports it", async () => {
-    vi.mocked(setMcpServerPluginOnly).mockRejectedValue(new Error("409"));
+  it("never reserves when the tool grant failed", async () => {
+    vi.mocked(setPluginMcpTools).mockRejectedValue(new Error("400"));
     const writes = await grantPlugin(ENTRY, SERVER, GRANTS);
-    expect(setPluginMcpTools).not.toHaveBeenCalled();
+    expect(setMcpServerPluginOnly).not.toHaveBeenCalled();
     expect(writes).toEqual([
-      { kind: "plugin_only", ok: false, error: expect.any(Error) },
+      { kind: "tools", ok: false, error: expect.any(Error) },
     ]);
     expect(grantSucceeded(writes)).toBe(false);
+  });
+
+  it("reports a refused reservation after the tools were granted", async () => {
+    vi.mocked(setPluginMcpTools).mockResolvedValue({ state: "active" });
+    vi.mocked(setMcpServerPluginOnly).mockRejectedValue(new Error("409"));
+    const writes = await grantPlugin(ENTRY, SERVER, GRANTS);
+    expect(writes.map((w) => [w.kind, w.ok])).toEqual([
+      ["tools", true],
+      ["plugin_only", false],
+    ]);
+    expect(grantSucceeded(writes)).toBe(false);
+  });
+
+  it("never reserves a catalog server for an entry without a plugin", async () => {
+    const noPlugin = { ...ENTRY, plugin: null } as CatalogEntry;
+    const writes = await grantPlugin(noPlugin, SERVER, GRANTS);
+    expect(setMcpServerPluginOnly).not.toHaveBeenCalled();
+    expect(setPluginMcpTools).not.toHaveBeenCalled();
+    expect(writes).toEqual([]);
   });
 
   it("writes nothing when there is no tool to grant", async () => {
@@ -108,8 +146,152 @@ describe("grantPlugin", () => {
       restart_pending: true,
     });
     const writes = await grantPlugin(ENTRY, SERVER, GRANTS);
-    expect(writes.at(-1)).toMatchObject({ after: "restart_pending" });
+    expect(writes.find((w) => w.kind === "tools")).toMatchObject({
+      after: "restart_pending",
+    });
     expect(grantSucceeded(writes)).toBe(false);
+  });
+});
+
+describe("entry without a plugin", () => {
+  const noPlugin = { ...ENTRY, plugin: null } as CatalogEntry;
+
+  it("counts as granted, so step 3 runs no empty grant", () => {
+    expect(alreadyGranted(noPlugin, SERVER, undefined)).toBe(true);
+    expect(alreadyGranted(ENTRY, SERVER, GRANTS)).toBe(false);
+  });
+
+  it("never claims a plugin-only grant at the end", () => {
+    expect(doneHintKey(noPlugin, SERVER, [])).toBe(
+      "catalog.done_hint_no_plugin",
+    );
+    expect(
+      doneHintKey(
+        { ...noPlugin, source: "manual" } as CatalogEntry,
+        SERVER,
+        [],
+      ),
+    ).toBe("catalog.done_hint_no_plugin");
+    expect(reservationState(noPlugin, SERVER, [])).toBe("open");
+  });
+});
+
+describe("open server without a plugin", () => {
+  const noPlugin = {
+    ...ENTRY,
+    plugin: null,
+    tools: { read: ["list_people"], write: ["pay"] },
+  } as CatalogEntry;
+  const discovered = {
+    ...SERVER,
+    discoveredTools: [{ name: "list_people" }, { name: "refund" }],
+  } as CatalogServer;
+
+  it("asks before step 4 when the catalog wants it reserved", () => {
+    expect(grantAction(noPlugin, SERVER)).toBe("confirm_open");
+    const open = { ...noPlugin, recommendedAccess: "open" } as CatalogEntry;
+    expect(grantAction(open, SERVER)).toBe("finish");
+    expect(grantAction(ENTRY, SERVER)).toBe("run");
+  });
+
+  it("lists write tools and discovered tools not listed as reading", () => {
+    expect(writingTools(noPlugin, discovered)).toEqual(["pay", "refund"]);
+    expect(writingTools(noPlugin, SERVER)).toEqual(["pay"]);
+  });
+
+  it("asks with the tools discovered since the list was cached", async () => {
+    vi.mocked(listMcpServers).mockResolvedValue({
+      servers: [discovered],
+    } as unknown as Awaited<ReturnType<typeof listMcpServers>>);
+    expect(await currentWritingTools(noPlugin, SERVER)).toEqual([
+      "pay",
+      "refund",
+    ]);
+    expect(listMcpServers).toHaveBeenCalledOnce();
+  });
+});
+
+describe("reserved server without a plugin", () => {
+  const noPlugin = { ...ENTRY, plugin: null } as CatalogEntry;
+  const reserved = { ...SERVER, pluginOnly: true } as CatalogServer;
+
+  it("shows locked, says nobody can use it, and asks nothing", () => {
+    expect(reservedWithoutPlugin(noPlugin, reserved)).toBe(true);
+    expect(reservationState(noPlugin, reserved, [])).toBe("locked");
+    expect(doneHintKey(noPlugin, reserved, [])).toBe(
+      "catalog.done_hint_reserved_no_plugin",
+    );
+    expect(grantAction(noPlugin, reserved)).toBe("finish");
+    expect(reservedWithoutPlugin(ENTRY, reserved)).toBe(false);
+  });
+});
+
+describe("reservation display", () => {
+  const refused: GrantWrite[] = [
+    { kind: "plugin_only", ok: false, error: new Error("409") },
+  ];
+
+  it("shows locked only when the server says so", () => {
+    expect(reservationState(ENTRY, { ...SERVER, pluginOnly: true }, [])).toBe(
+      "locked",
+    );
+    expect(reservationState(ENTRY, SERVER, [])).toBe("pending");
+  });
+
+  it("shows the server open once the reservation was refused", () => {
+    expect(reservationState(ENTRY, SERVER, refused)).toBe("open");
+    const open = { ...ENTRY, recommendedAccess: "open" } as CatalogEntry;
+    expect(reservationState(open, SERVER, [])).toBe("open");
+  });
+});
+
+describe("refused reservation after granted tools", () => {
+  const tools: GrantWrite = {
+    kind: "tools",
+    ok: true,
+    tools: ["a", "b"],
+    after: "running",
+    activationError: null,
+  };
+  const refused: GrantWrite = {
+    kind: "plugin_only",
+    ok: false,
+    error: new Error("409"),
+  };
+  const setting: GrantWrite = {
+    kind: "setting",
+    ok: true,
+    keys: ["server"],
+    kept: [],
+  };
+
+  it("still writes the setting: only a failed tool write stops it", () => {
+    expect(toolsWriteFailed([tools, refused])).toBe(false);
+    expect(
+      toolsWriteFailed([{ kind: "tools", ok: false, error: new Error("x") }]),
+    ).toBe(true);
+  });
+
+  it("lets the operator go on without the reservation", () => {
+    expect(onlyReservationFailed([tools, refused, setting])).toBe(true);
+    expect(grantSucceeded([tools, refused, setting])).toBe(false);
+    expect(
+      onlyReservationFailed([
+        tools,
+        refused,
+        { kind: "setting", ok: false, error: new Error("x") },
+      ]),
+    ).toBe(false);
+    expect(onlyReservationFailed([tools, setting])).toBe(false);
+  });
+
+  it("ends by saying the server stays open", () => {
+    expect(doneHintKey(ENTRY, SERVER, [tools, refused, setting])).toBe(
+      "catalog.done_hint_open",
+    );
+    expect(doneHintKey(ENTRY, SERVER, [tools, setting])).toBe(
+      "catalog.done_hint",
+    );
   });
 });
 

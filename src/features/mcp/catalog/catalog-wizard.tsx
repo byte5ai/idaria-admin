@@ -5,9 +5,11 @@ import { useEffect, useMemo, useState } from "react";
 
 import {
   Button,
+  Code,
   ConfirmDialog,
   Hint,
   Modal,
+  Skeleton,
   Stack,
   type StepItem,
   WizardSteps,
@@ -35,11 +37,14 @@ import {
 } from "./catalog-api";
 import { GrantReceipt } from "./grant-receipt";
 import {
+  alreadyGranted,
   canGrant,
-  grantComplete,
+  currentWritingTools,
+  doneHintKey,
+  grantAction,
   GrantStep,
   type GrantWrite,
-  needsPluginOnly,
+  onlyReservationFailed,
 } from "./grant-step";
 import {
   isManualEndpoint,
@@ -125,6 +130,11 @@ export function CatalogWizard({
     : (known ?? null);
   const [chosen, setStep] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  // The open-without-plugin question; `tools` is null while the server list
+  // is read again (the confirm button waits for it).
+  const [confirmOpen, setConfirmOpen] = useState<{
+    tools: string[] | null;
+  } | null>(null);
   const [error, setError] = useState<unknown>();
   const [auth, setAuth] = useState<{ ready: boolean; summary?: string }>({
     ready: false,
@@ -232,14 +242,25 @@ export function CatalogWizard({
       .catch((cause: unknown) => setError(cause));
     setBusy(false);
   };
+  const askOpen = async (current: CatalogEntry, target: CatalogServer) => {
+    setError(undefined);
+    setConfirmOpen({ tools: null });
+    const [tools] = await Promise.all([
+      currentWritingTools(current, target).catch((cause: unknown) => {
+        setError(cause);
+        return null;
+      }),
+      servers.reload(),
+    ]);
+    setConfirmOpen(tools ? { tools } : null);
+  };
   const working = busy || flow.busy;
   const verified =
     entry !== undefined && isCatalogVerified(entry, verify.data?.verdict);
   const manualFallback = !manual && offersManualFallback(verify.error);
   const granted =
     entry !== undefined && server !== null
-      ? grantComplete(entry, server, grants.data) &&
-        !needsPluginOnly(entry, server)
+      ? alreadyGranted(entry, server, grants.data)
       : false;
 
   return (
@@ -282,10 +303,7 @@ export function CatalogWizard({
               authReady: auth.ready,
               tested: test.passed,
               grantable:
-                granted ||
-                (server !== null &&
-                  (canGrant(entry, grants.data) ||
-                    (!entry.plugin && needsPluginOnly(entry, server)))),
+                granted || (server !== null && canGrant(entry, grants.data)),
             }}
             granted={granted}
             existingName={existing?.name}
@@ -303,8 +321,23 @@ export function CatalogWizard({
                       await servers.reload();
                     }, 1)
             }
-            onNext={() => go(step + 1)}
-            onGrant={() => void flow.run()}
+            onNext={() => {
+              // The test's tools/list discovery changed `discoveredTools`.
+              if (step === 2) void servers.reload();
+              go(step + 1);
+            }}
+            onGrant={() => {
+              if (!server) return;
+              // Without a plugin there is nothing to write: no empty grant
+              // run; a server the catalog wants reserved needs a yes first.
+              const action = grantAction(entry, server);
+              if (action === "run") void flow.run();
+              else if (action === "confirm_open") void askOpen(entry, server);
+              else go(4);
+            }}
+            onSkipReservation={
+              onlyReservationFailed(flow.writes) ? () => go(4) : undefined
+            }
             onFinish={() => {
               if (server) onDone?.(server);
               onClose();
@@ -375,6 +408,17 @@ export function CatalogWizard({
         {Boolean(error) && <McpError error={error} />}
         {Boolean(flow.error) && <McpError error={flow.error} />}
       </Stack>
+      {confirmOpen && entry && server && (
+        <OpenServerDialog
+          name={entry.name}
+          tools={confirmOpen.tools}
+          onConfirm={() => {
+            setConfirmOpen(null);
+            go(4);
+          }}
+          onCancel={() => setConfirmOpen(null)}
+        />
+      )}
       {flow.question && server && (
         <ReplaceSettingDialog
           question={flow.question}
@@ -385,6 +429,56 @@ export function CatalogWizard({
         />
       )}
     </Modal>
+  );
+}
+
+/**
+ * Level 2: without a plugin the server stays open to every agent and
+ * workflow, writing tools included. Step 4 only after an explicit yes.
+ */
+function OpenServerDialog({
+  name,
+  tools,
+  onConfirm,
+  onCancel,
+}: {
+  name: string;
+  /** null while the server list is read again. */
+  tools: readonly string[] | null;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const t = useTranslations("mcp");
+  return (
+    <ConfirmDialog
+      open
+      level={2}
+      tone="warn"
+      title={t("catalog.open_confirm_title", { name })}
+      confirmLabel={t("catalog.open_confirm")}
+      confirmVariant="primary"
+      acknowledgeLabel={t("catalog.open_confirm_ack")}
+      busy={tools === null}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+      onClose={onCancel}
+    >
+      <Stack gap={8}>
+        <Hint>
+          {t(
+            tools === null || tools.length > 0
+              ? "catalog.open_confirm_text"
+              : "catalog.open_confirm_text_unknown",
+          )}
+        </Hint>
+        {tools === null && <Skeleton height={20} />}
+        {tools?.map((tool) => (
+          <Code key={tool} size={12} color="text">
+            {tool}
+          </Code>
+        ))}
+      </Stack>
+    </ConfirmDialog>
   );
 }
 
@@ -519,28 +613,19 @@ function GrantPane({
         : Promise.resolve(undefined),
     [entry.plugin],
   );
-  const kept = writes.some(
-    (write) => write.ok && write.kind === "setting" && write.kept.length > 0,
-  );
   return (
     <Stack gap={12}>
       <GrantStep
         entry={entry}
         server={server}
         grants={entry.plugin ? grants : null}
+        writes={writes}
         pluginName={plugin.data ?? undefined}
       />
       <GrantReceipt writes={writes} />
       {done && (
         <Hint>
-          {t(
-            entry.source === "manual"
-              ? "catalog.done_hint_manual"
-              : kept
-                ? "catalog.done_hint_kept"
-                : "catalog.done_hint",
-            { name: entry.name },
-          )}
+          {t(doneHintKey(entry, server, writes), { name: entry.name })}
         </Hint>
       )}
     </Stack>

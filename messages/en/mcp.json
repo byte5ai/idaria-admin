@@ -611,13 +611,26 @@
     "grant_steps_open": "possible",
     "none": "none",
     "locked": "locked",
+    "locking": "will be locked",
     "no_plugin": "There is no plugin for this service. Manage access under MCP servers.",
     "plugin_missing": "Plugin {plugin} is not installed",
     "plugin_missing_next": "Install the plugin, then open this assistant again. The connection stays.",
     "plugin_open": "Open plugin",
     "done_hint": "{name} is connected and granted to the plugin only. The server is set in the plugin's settings.",
+    "done_hint_open": "{name} is connected and granted to the plugin. The server stays open to agents; you decide who may use it under MCP servers.",
+    "done_hint_no_plugin": "{name} is connected. The server is open to agents; you decide who may use it under MCP servers.",
+    "reserved_no_plugin": "The server is reserved for plugins, but no plugin uses it",
+    "reserved_no_plugin_next": "So nobody can use it, neither agents nor workflows. Lift the reservation under MCP servers.",
+    "reserved_no_plugin_open": "Open under MCP servers",
+    "done_hint_reserved_no_plugin": "{name} is connected, but reserved for plugins and no plugin uses it. Nobody can use the server until you lift the reservation under MCP servers.",
+    "open_confirm_title": "Leave {name} open without a plugin?",
+    "open_confirm_text": "Without a plugin the server stays open to all agents and workflows, including these writing tools:",
+    "open_confirm_text_unknown": "Without a plugin the server stays open to all agents and workflows, including tools that change data. Which ones is not known yet.",
+    "open_confirm_ack": "I understand that agents and workflows can also change data with this server.",
+    "open_confirm": "Leave open and continue",
     "back": "Back",
     "continue": "Continue",
+    "continue_without_reservation": "Continue without lock",
     "connect": "Connect {name}",
     "grant_and_continue": "Grant and continue",
     "to_workflow": "On to the workflow",
@@ -692,6 +705,7 @@
       "setting_kept": "Setting {keys} kept, it names another server"
     },
     "write_stopped": "The remaining steps were not carried out.",
+    "reservation_failed_hint": "The server stays open to agents. Withdraw the grants listed above and try again.",
     "holders_agents": "Agents: {names}",
     "holders_workflows": "Workflows: {names}",
     "holders_helpers": "{count, plural, one {One grant without an agent} other {# grants without an agent}}",
@@ -699,6 +713,7 @@
     "holders_plugins": "Plugins with access to the whole server: {names}",
     "sources_unavailable": "Not reachable: {sources}. A match from there may be missing.",
     "link_server_missing": "This server does not exist",
-    "link_server_missing_next": "The link names the server {id}, which is not connected here. It may have been removed."
+    "link_server_missing_next": "The link names the server {id}, which is not connected here. It may have been removed.",
+    "no_plugin_stays_open": "The catalog names no plugin for this service, so the server stays open to agents. You decide who may use it under MCP servers."
   }
 }

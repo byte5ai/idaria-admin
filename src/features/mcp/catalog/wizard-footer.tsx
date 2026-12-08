@@ -53,6 +53,7 @@ export function WizardFooter({
   onGrant,
   onFinish,
   onManual,
+  onSkipReservation,
 }: {
   step: number;
   busy: boolean;
@@ -72,12 +73,19 @@ export function WizardFooter({
   onGrant: () => void;
   onFinish: () => void;
   onManual: () => void;
+  /** Only the reservation failed: go on with the server open for agents. */
+  onSkipReservation?: () => void;
 }) {
   const t = useTranslations("mcp");
   const enabled = canContinue(step, gate);
   const back = step > 0 && step < 4 && (
     <Button variant="secondary" disabled={busy} onClick={onBack}>
       {t("catalog.back")}
+    </Button>
+  );
+  const skip = step === 3 && onSkipReservation && (
+    <Button variant="secondary" disabled={busy} onClick={onSkipReservation}>
+      {t("catalog.continue_without_reservation")}
     </Button>
   );
   const primary = (() => {
@@ -137,6 +145,7 @@ export function WizardFooter({
   return (
     <>
       {back}
+      {skip}
       {primary}
     </>
   );
