@@ -95,6 +95,17 @@
     "kind_retired": {
       "what": "This plugin is of the retired kind 'agent'. idaria no longer runs plugins with an agent of their own.",
       "next": "Nothing in the setup fixes this. Update the plugin to a version that delivers capabilities (or agent templates), or uninstall it. Its setup values are kept for the new version."
+    },
+    "person_data_invalid": {
+      "what": "The plugin's person-data declaration is invalid.",
+      "next": "Nothing to change in your setup. The publisher has to fix the declaration in the manifest; until then the plugin does not start."
+    },
+    "person_data_problem": {
+      "sql_not_declared": "The plugin names tables with data about people but declares no database access.",
+      "foreign_prefix": "A named table carries another plugin's prefix.",
+      "kernel_relation": "A named table belongs to idaria, not to the plugin.",
+      "ledger_with_keys": "The plugin's migration ledger is declared with person keys.",
+      "foreign_tree": "A named memory path lies outside the plugin's own areas."
     }
   },
   "admin_ui": {

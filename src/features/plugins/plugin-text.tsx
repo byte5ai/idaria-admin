@@ -6,11 +6,11 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { Icon, InlineNotice, Stack } from "@/components/ui";
-import { parseActivationErrorCode } from "@/lib/core/activation-error";
 import { pickLocalized } from "@/lib/core/localized";
 import { packageErrorText, UPLOAD_ERRORS } from "@/lib/core/package-error-text";
 import type { Plugin } from "@/lib/core/store-types";
 
+import { activationCopyCode, personDataProblems } from "./activation-codes";
 import { parseErrorBody, stringParams } from "./plugins-api";
 
 /** Success counterpart of `InlineNotice`, as on the detail board. */
@@ -72,7 +72,9 @@ export function ActivationNotice({
   lead?: ReactNode;
 }) {
   const t = useTranslations("plugins");
-  const key = parseActivationErrorCode(code);
+  const key = activationCopyCode(code);
+  const problems =
+    key === "person_data_invalid" ? personDataProblems(detail) : [];
   return (
     <InlineNotice
       tone="down"
@@ -89,6 +91,11 @@ export function ActivationNotice({
     >
       <Stack gap={6}>
         <span>{t(`activation.${key}.next`)}</span>
+        {problems.map((problem) => (
+          <span key={problem}>
+            {t(`activation.person_data_problem.${problem}`)}
+          </span>
+        ))}
         {detail ? <TechnicalDetail>{detail}</TechnicalDetail> : null}
       </Stack>
     </InlineNotice>
@@ -97,7 +104,7 @@ export function ActivationNotice({
 
 export function useActivationLabel(): (code: unknown) => string {
   const t = useTranslations("plugins");
-  return (code) => t(`activation.${parseActivationErrorCode(code)}.what`);
+  return (code) => t(`activation.${activationCopyCode(code)}.what`);
 }
 
 /** Manifest guide or similar operator-facing Markdown. */

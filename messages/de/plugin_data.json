@@ -91,23 +91,26 @@
     "estimated_hint": "≈: geschätzt, weil Zählen zu lange gedauert hätte.",
     "evidence_ledger": "Migrations-Ledger",
     "evidence_migration": "Migration im Paket",
-    "title": "Tabellen des Plugins"
+    "title": "Tabellen des Plugins",
+    "evidence_declaration": "Deklaration personenbezogener Daten",
+    "evidence_unknown": "anderer Nachweis"
   },
   "unattributed": {
-    "also_prefix_of": "Passt auch zum Präfix von {plugins}",
+    "also_prefix_of": "Passt auch zum Präfix von <code>{plugins}</code>",
     "column_select": "Mit löschen",
     "description": "Sie tragen das Präfix des Plugins, aber nichts im Paket belegt, dass sie zu ihm gehören. Sie bleiben, solange du sie nicht einzeln auswählst.",
     "risk": "Wählst du eine Tabelle aus, die einem anderen Plugin gehört, ist sie danach weg. Nur auswählen, wenn du sicher bist.",
     "select": "{name} mit löschen",
-    "title": "Tabellen ohne Nachweis"
+    "title": "Tabellen ohne Nachweis",
+    "evidence": "Nachweis: {evidence}"
   },
   "contested": {
-    "claimed_by": "Auch genannt von {plugins}",
+    "claimed_by": "Auch genannt von <code>{plugins}</code>",
     "description": "Auch ein anderes Plugin nennt diese Tabellen als seine. Sie bleiben und lassen sich hier nicht löschen, nur von Hand in der Datenbank.",
-    "reason_claimed": "Auch genannt von {plugins}",
-    "reason_foreign_prefix": "Trägt das Präfix von {plugins}",
-    "reason_installed_prefix": "Passt zum Präfix des installierten Plugins {plugins}",
-    "reason_unreadable_migrations": "Könnte zu {plugins} gehören; dessen Migrationen ließen sich nicht lesen",
+    "reason_claimed": "Auch genannt von <code>{plugins}</code>",
+    "reason_foreign_prefix": "Trägt das Präfix von <code>{plugins}</code>",
+    "reason_installed_prefix": "Passt zum Präfix des installierten Plugins <code>{plugins}</code>",
+    "reason_unreadable_migrations": "Könnte zu <code>{plugins}</code> gehören; dessen Migrationen ließen sich nicht lesen",
     "stays": "bleibt",
     "title": "Umstrittene Tabellen"
   },
@@ -148,7 +151,8 @@
     "migration_unparsed": "Eine Migration im Paket ließ sich nicht auswerten. Tabellen daraus fehlen womöglich oben.",
     "migrations_unreadable": "Die Migrationen im Paket ließen sich nicht lesen. Tabellen daraus fehlen womöglich oben.",
     "title": "Hinweise zur Vorschau",
-    "unknown": "Die Vorschau meldet einen Hinweis, den diese Oberfläche nicht kennt."
+    "unknown": "Die Vorschau meldet einen Hinweis, den diese Oberfläche nicht kennt.",
+    "declarations_pending": "Die neueste Deklaration personenbezogener Daten des Plugins ist noch nicht gespeichert. Löschen ist gesperrt, bis sie gespeichert ist."
   },
   "delete": {
     "action": "Daten endgültig löschen",
@@ -160,7 +164,8 @@
     "refreshing": "Die Vorschau wird für die neue Auswahl aktualisiert.",
     "reload": "Vorschau neu laden",
     "title": "Endgültig löschen",
-    "type": "Zum Bestätigen die Plugin-ID eintippen: <code>{id}</code>"
+    "type": "Zum Bestätigen die Plugin-ID eintippen: <code>{id}</code>",
+    "blocked_declarations": "Löschen ist gesperrt, bis die neueste Deklaration personenbezogener Daten gespeichert ist."
   },
   "result": {
     "archetype": "Archetyp-Schema und Datenbankrollen gelöscht",
@@ -176,7 +181,8 @@
     "objects_skipped": "{count, plural, one {# Dateianhang bleibt, weil er noch verwendet wird} other {# Dateianhänge bleiben, weil sie noch verwendet werden}}",
     "partial_body": "Die Tabellen sind gelöscht. Einiges im Gedächtnis oder im Dateispeicher ist noch da. Das steht auch im Audit-Log.",
     "partial_title": "Nicht alles ließ sich löschen",
-    "title": "Gelöscht"
+    "title": "Gelöscht",
+    "declarations": "{count, plural, one {# Eintrag der Deklaration personenbezogener Daten gelöscht} other {# Einträge der Deklaration personenbezogener Daten gelöscht}}"
   },
   "error": {
     "audit_failed": "Der Eintrag im Audit-Log ließ sich nicht schreiben. Deshalb wurde nichts gelöscht.",
@@ -199,7 +205,8 @@
     "read_failed": "Die Daten ließen sich nicht lesen.",
     "sql_granted": "Das Plugin hat noch Zugriff auf die Datenbank. Es wurde nichts gelöscht.",
     "timeout": "Das Löschen hat zu lange gedauert und wurde abgebrochen. Es wurde nichts gelöscht.",
-    "unavailable": "Ohne Datenbank gibt es keine Daten von Plugins zu prüfen."
+    "unavailable": "Ohne Datenbank gibt es keine Daten von Plugins zu prüfen.",
+    "declarations_pending": "Die neueste Deklaration personenbezogener Daten des Plugins ist noch nicht gespeichert. Sie käme nach dem Löschen zurück. Es wurde nichts gelöscht."
   },
   "todo": {
     "audit_failed": "Versuch es noch einmal. Bleibt es dabei, prüf die Datenbank.",
@@ -222,12 +229,18 @@
     "read_failed": "Versuch es noch einmal.",
     "sql_granted": "Lade die Seite neu. Bleibt es dabei, installier das Plugin, nimm ihm unter „Grants“ den Datenbankzugriff und deinstallier es wieder.",
     "timeout": "Versuch es später noch einmal, wenn die Datenbank weniger zu tun hat.",
-    "unavailable": "Diese Ansicht braucht eine Postgres-Datenbank."
+    "unavailable": "Diese Ansicht braucht eine Postgres-Datenbank.",
+    "declarations_pending": "Versuch es in ein paar Minuten noch einmal und lade dafür die Vorschau neu."
   },
   "outside_prefix": {
     "column_select": "Mit löschen",
-    "description": "Die Migrationen des Plugins haben diese Tabellen angelegt, aber sie tragen nicht sein Präfix. Andere Teile von idaria könnten sie mitbenutzen. Sie bleiben, solange du sie nicht einzeln auswählst.",
+    "description": "Die Migrationen oder die Deklaration personenbezogener Daten des Plugins nennen diese Tabellen, aber sie tragen nicht sein Präfix. Andere Teile von idaria könnten sie mitbenutzen. Sie bleiben, solange du sie nicht einzeln auswählst.",
     "select": "{name} mit löschen",
     "title": "Tabellen außerhalb des Plugin-Präfixes"
+  },
+  "declarations": {
+    "title": "Deklaration personenbezogener Daten",
+    "rows": "{count, plural, one {# gespeicherter Eintrag} other {# gespeicherte Einträge}}",
+    "description": "Das Plugin hat angegeben, in welchen Tabellen und Gedächtnisbereichen es Daten von Personen ablegt. Die Angaben bleiben nach der Deinstallation und werden mit den Daten gelöscht."
   }
 }

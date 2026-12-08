@@ -95,6 +95,17 @@
     "kind_retired": {
       "what": "Dieses Plugin hat die ausgemusterte Art 'agent'. idaria führt Plugins mit eigenem Agenten nicht mehr aus.",
       "next": "In der Einrichtung lässt sich das nicht beheben. Aktualisiere das Plugin auf eine Version, die Fähigkeiten (oder Agent-Vorlagen) liefert, oder deinstalliere es. Seine Einrichtungswerte bleiben für die neue Version erhalten."
+    },
+    "person_data_invalid": {
+      "what": "Die Deklaration personenbezogener Daten im Plugin ist ungültig.",
+      "next": "An deiner Einrichtung ist nichts zu ändern. Der Herausgeber muss die Deklaration im Manifest korrigieren; bis dahin startet das Plugin nicht."
+    },
+    "person_data_problem": {
+      "sql_not_declared": "Das Plugin nennt Tabellen mit Daten von Personen, hat aber keinen Zugriff auf die Datenbank angemeldet.",
+      "foreign_prefix": "Eine genannte Tabelle trägt das Präfix eines anderen Plugins.",
+      "kernel_relation": "Eine genannte Tabelle gehört idaria, nicht dem Plugin.",
+      "ledger_with_keys": "Das Migrations-Ledger des Plugins ist mit Personenschlüsseln angegeben.",
+      "foreign_tree": "Ein genannter Gedächtnispfad liegt außerhalb der Bereiche des Plugins."
     }
   },
   "admin_ui": {

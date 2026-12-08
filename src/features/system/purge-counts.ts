@@ -3,6 +3,8 @@ import type {
   MemoryPurgeResult,
 } from "@/lib/core/api";
 
+import type { PurgePluginData } from "./purge-plugin-data";
+
 /**
  * Counts newer kernels add to the purge preview. Each is absent on a kernel
  * that does not know the layer, which is not the same as zero.
@@ -10,17 +12,20 @@ import type {
  * - `workflowPositionCount`, `workflowMessageCount`: ADR 0417, positions of
  *   typed workflow results that name the person and the messages to them.
  * - `directSendCount`: ADR 0420, rows of the operator direct-send log.
+ * - `pluginData`: ADR 0426, the plugin layer of a `user` purge.
  */
 export type PurgePreview = MemoryPurgePreviewResult & {
   workflowPositionCount?: number;
   workflowMessageCount?: number;
   directSendCount?: number;
+  pluginData?: PurgePluginData;
 };
 
 export type PurgeReport = MemoryPurgeResult & {
   workflowPositionsCleared?: number;
   workflowMessagesCleared?: number;
   directSendsDeleted?: number;
+  pluginData?: PurgePluginData;
 };
 
 /** The person-related layers, in display order. */

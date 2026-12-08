@@ -293,6 +293,92 @@ describe("PluginDataDetail", () => {
     expect(view.textContent).toContain(de.delete.blocked_incomplete);
   });
 
+  it("names the 409 declarations_pending and offers a fresh preview", async () => {
+    kernel(() =>
+      json({ code: "plugin_data.declarations_pending", message: "raw" }, 409),
+    );
+    const view = await mount(createElement(PluginDataDetail, { pluginId: ID }));
+    await type(confirmInput(view), ID);
+    await click(deleteButton(view));
+    expect(view.textContent).toContain(de.error.declarations_pending);
+    expect(view.textContent).toContain(de.todo.declarations_pending);
+    expect(view.textContent).not.toContain("raw");
+    const reload = [...view.querySelectorAll("button, a")].find(
+      (b) => b.textContent?.trim() === de.delete.reload,
+    );
+    expect(reload).toBeDefined();
+  });
+
+  it("shows declaration evidence, claimants in mono and the stored declaration", async () => {
+    installKernel((call) =>
+      json({
+        ...previewFor(includeOf(call.url)),
+        inventory: {
+          ...previewFor(includeOf(call.url)).inventory,
+          relations: [
+            {
+              name: "plg_p_people",
+              kind: "table",
+              rows: 2,
+              estimated: false,
+              evidence: "declaration",
+            },
+          ],
+          named_outside_prefix: [
+            {
+              name: "shared_people",
+              kind: "table",
+              rows: 1,
+              estimated: false,
+              also_prefix_of: [],
+              evidence: "declaration",
+            },
+          ],
+          contested: [
+            {
+              name: "plg_p_x_votes",
+              kind: "table",
+              reason: "foreign_prefix",
+              claimed_by: ["@idaria/p-x"],
+            },
+          ],
+          person_data_declarations: 3,
+        },
+      }),
+    );
+    const view = await mount(createElement(PluginDataDetail, { pluginId: ID }));
+    expect(view.textContent).toContain(de.relations.evidence_declaration);
+    expect(view.textContent).toContain(
+      de.unattributed.evidence.replace(
+        "{evidence}",
+        de.relations.evidence_declaration,
+      ),
+    );
+    const claimant = [...view.querySelectorAll("code")].find(
+      (c) => c.textContent === "@idaria/p-x",
+    );
+    expect(claimant).toBeDefined();
+    expect(view.textContent).toContain(de.declarations.title);
+    expect(view.textContent).toContain("3 gespeicherte Einträge");
+  });
+
+  it("blocks the delete while the newest declaration is not stored", async () => {
+    installKernel((call) =>
+      json({
+        ...previewFor(includeOf(call.url)),
+        inventory: {
+          ...previewFor(includeOf(call.url)).inventory,
+          warnings: [{ code: "declarations_pending" }],
+        },
+      }),
+    );
+    const view = await mount(createElement(PluginDataDetail, { pluginId: ID }));
+    expect(view.textContent).toContain(de.warning.declarations_pending);
+    await type(confirmInput(view), ID);
+    expect(deleteButton(view).disabled).toBe(true);
+    expect(view.textContent).toContain(de.delete.blocked_declarations);
+  });
+
   it("offers no delete for an installed plugin", async () => {
     installKernel(() =>
       json({ inventory: { ...previewFor([]).inventory, installed: true } }),

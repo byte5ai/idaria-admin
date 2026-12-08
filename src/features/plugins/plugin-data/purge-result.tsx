@@ -75,6 +75,10 @@ export function PurgeResult({ result }: { result: PluginDataPurgeResult }) {
       t("result.memory", { count: result.memory.deleted.length }),
     result.objects.deleted > 0 &&
       t("result.objects", { count: result.objects.deleted }),
+    (result.person_data_declarations_deleted ?? 0) > 0 &&
+      t("result.declarations", {
+        count: result.person_data_declarations_deleted ?? 0,
+      }),
   ].filter((line): line is string => typeof line === "string");
   return (
     <Pane title={t("result.title")} tone="ok" pad={16}>

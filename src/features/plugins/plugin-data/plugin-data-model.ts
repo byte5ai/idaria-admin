@@ -19,6 +19,7 @@ export const PLUGIN_DATA_ERROR_CODES = [
   "busy",
   "confirm_mismatch",
   "database_rights_missing",
+  "declarations_pending",
   "dependent_objects",
   "include_invalid",
   "installed",
@@ -44,6 +45,7 @@ const KNOWN: ReadonlySet<string> = new Set(PLUGIN_DATA_ERROR_CODES);
 /** Refusals a fresh preview resolves: the button reloads it. A preview reads
  *  the known ids again, so it also shows whether they are complete now. */
 const RELOADABLE: ReadonlySet<PluginDataErrorCode> = new Set([
+  "declarations_pending",
   "inventory_changed",
   "known_ids_incomplete",
   "preview_invalid",
@@ -79,6 +81,7 @@ export function selectableOf(inv: PluginDataInventory): IncludableRelation[] {
 /** Warning codes of the inventory with a text under `warning.<code>`. */
 export const INVENTORY_WARNING_CODES: ReadonlySet<string> = new Set([
   "archetype_name_shared",
+  "declarations_pending",
   "kernel_relation_named",
   "known_ids_incomplete",
   "ledger_unreadable",
@@ -89,6 +92,28 @@ export const INVENTORY_WARNING_CODES: ReadonlySet<string> = new Set([
   "migration_unparsed",
   "migrations_unreadable",
 ]);
+
+const EVIDENCE: ReadonlySet<string> = new Set([
+  "declaration",
+  "ledger",
+  "migration",
+]);
+
+/** The text key for what names a relation as the plugin's; `null` when
+ *  nothing does (or the kernel predates ADR 0426 and does not say). */
+export function evidenceKey(
+  evidence: string | null | undefined,
+): string | null {
+  if (!evidence) return null;
+  return EVIDENCE.has(evidence)
+    ? `relations.evidence_${evidence}`
+    : "relations.evidence_unknown";
+}
+
+/** Stored person-data declaration rows a purge deletes (ADR 0426 D2). */
+export function declarationRows(inv: PluginDataInventory): number {
+  return inv.person_data_declarations ?? 0;
+}
 
 const TABLE_KINDS: ReadonlySet<string> = new Set([
   "table",
@@ -163,6 +188,18 @@ export function dropsArchetype(inv: PluginDataInventory): boolean {
   );
 }
 
+/** Why the kernel would refuse a delete of this preview outright, if it
+ *  would: not every known id could be read (503), or the plugin's newest
+ *  person-data declaration is not stored yet (409, ADR 0426 D2). */
+export function purgeBlock(
+  inv: PluginDataInventory,
+): "known_ids_incomplete" | "declarations_pending" | null {
+  if (inv.known_ids_incomplete) return "known_ids_incomplete";
+  return inv.warnings.some((w) => w.code === "declarations_pending")
+    ? "declarations_pending"
+    : null;
+}
+
 /** Whether a purge of this selection would delete anything at all. */
 export function hasDeletable(inv: PluginDataInventory): boolean {
   return (
@@ -170,7 +207,8 @@ export function hasDeletable(inv: PluginDataInventory): boolean {
     inv.include.length > 0 ||
     dropsArchetype(inv) ||
     inv.kernel_tables.some(holdsRows) ||
-    inv.memory.length > 0
+    inv.memory.length > 0 ||
+    declarationRows(inv) > 0
   );
 }
 
@@ -185,7 +223,8 @@ export function hasAnyData(inv: PluginDataInventory): boolean {
     inv.archetype.schema_exists ||
     inv.archetype.roles.length > 0 ||
     inv.kernel_tables.some(holdsRows) ||
-    inv.memory.length > 0
+    inv.memory.length > 0 ||
+    declarationRows(inv) > 0
   );
 }
 
