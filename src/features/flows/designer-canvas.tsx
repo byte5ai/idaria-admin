@@ -185,6 +185,12 @@ function NodeCard({
           {detail}
         </span>
       )}
+      {/* The tooltip is mouse-only; screen readers get the same text here. */}
+      {(description || hideDetail) && (
+        <span className="sr-only">
+          {[description, hideDetail ? detail : null].filter(Boolean).join(". ")}
+        </span>
+      )}
       {run && <RunLine state={run.state} summary={run.summary} />}
     </div>
   );
