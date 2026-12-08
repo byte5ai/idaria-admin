@@ -774,6 +774,44 @@ export async function setAgentFastLane(
   );
 }
 
+// ── #2582 (ADR-0428) — the agent's automatic memory ─────────────────────
+
+export interface AgentAutoMemoryDto {
+  slug: string;
+  /** Fact extraction and auto-promotion may write this agent's turns into
+   *  long-term memory. The kernel reads anything but an explicit `true` as off. */
+  enabled: boolean;
+  /** #2315 (ADR-0277) — sent back as `expected_revision` on the next save. */
+  revision?: number;
+}
+
+export async function getAgentAutoMemory(
+  slug: string,
+): Promise<AgentAutoMemoryDto> {
+  const res = await callJson<AgentAutoMemoryDto>(
+    `/v1/operator/agents/${encodeURIComponent(slug)}/auto-memory`,
+  );
+  return {
+    slug: res.slug,
+    enabled: res.enabled === true,
+    ...(typeof res.revision === "number" ? { revision: res.revision } : {}),
+  };
+}
+
+export async function setAgentAutoMemory(
+  slug: string,
+  enabled: boolean,
+  expectedRevision?: number,
+): Promise<{ ok: boolean; enabled: boolean; revision?: number }> {
+  return callJson<{ ok: boolean; enabled: boolean; revision?: number }>(
+    `/v1/operator/agents/${encodeURIComponent(slug)}/auto-memory`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ enabled, ...revisionField(expectedRevision) }),
+    },
+  );
+}
+
 // ── #1018 — agent-to-agent switches ─────────────────────────────────────
 
 export const AGENT_TO_AGENT_MODES = ["off", "on"] as const;
