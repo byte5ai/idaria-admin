@@ -32,3 +32,16 @@ export async function handoffStart(
     );
   return { enable, zones };
 }
+
+/**
+ * A workflow instantiated from a template and never published again carries
+ * the template's positions, not the operator's: it opens arranged by phase.
+ * `activeVersionNumber` is read defensively (older kernels omit it).
+ */
+export function isUntouchedTemplateCopy(workflow: unknown): boolean {
+  const w = workflow as {
+    template?: unknown;
+    activeVersionNumber?: unknown;
+  } | null;
+  return Boolean(w?.template) && w?.activeVersionNumber === 1;
+}
