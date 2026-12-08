@@ -517,8 +517,9 @@
     "waiting_approval": "waiting for approval"
   },
   "publish": {
-    "inactive": "{slug} published, not enabled yet. It starts only once you enable it.",
-    "enabled": "{slug} published and enabled.",
+    "inactive": "Published, not enabled yet",
+    "inactive_hint": "{slug} starts only once you enable it.",
+    "enabled": "Published and enabled",
     "enable_failed": "The workflow could not be enabled."
   },
   "validation_code": {

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { Button, ErrorBlock, Row, Stack, Status } from "@/components/ui";
+import { Button, ErrorBlock, Hint, Row, Stack, Status } from "@/components/ui";
 import { setConductorWorkflowStatus } from "@/lib/core/api";
 
 export type PublishedWorkflow = {
@@ -41,16 +41,13 @@ export function PublishState({
   };
 
   if (enabled) {
-    return (
-      <Status tone="ok">{t("publish.enabled", { slug: workflow.slug })}</Status>
-    );
+    return <Status tone="ok">{t("publish.enabled")}</Status>;
   }
   return (
     <Stack gap={8}>
+      <Status tone="rest">{t("publish.inactive")}</Status>
+      <Hint>{t("publish.inactive_hint", { slug: workflow.slug })}</Hint>
       <Row gap={12}>
-        <Status tone="rest">
-          {t("publish.inactive", { slug: workflow.slug })}
-        </Status>
         <Button size={32} loading={busy} onClick={() => void enable()}>
           {t("workflow.enable")}
         </Button>

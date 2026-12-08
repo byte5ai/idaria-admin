@@ -517,8 +517,9 @@
     "waiting_approval": "wartet auf Freigabe"
   },
   "publish": {
-    "inactive": "{slug} veröffentlicht, noch nicht aktiv. Er startet erst, wenn du ihn aktivierst.",
-    "enabled": "{slug} veröffentlicht und aktiv.",
+    "inactive": "Veröffentlicht, noch nicht aktiv",
+    "inactive_hint": "{slug} startet erst, wenn du ihn aktivierst.",
+    "enabled": "Veröffentlicht und aktiv",
     "enable_failed": "Der Workflow ließ sich nicht aktivieren."
   },
   "validation_code": {
