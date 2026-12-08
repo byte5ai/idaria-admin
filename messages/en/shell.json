@@ -19,7 +19,8 @@
     "approvals": "{count, plural, one {# open approval} other {# open approvals}}",
     "fields": "{count, plural, one {# field to review} other {# fields to review}}",
     "reports": "{count, plural, one {# open report} other {# open reports}}",
-    "open": "{count} open"
+    "open": "{count} open",
+    "incidents": "{count, plural, one {# workflow with an incident} other {# workflows with an incident}}"
   },
   "group": {
     "agents": "Agents",

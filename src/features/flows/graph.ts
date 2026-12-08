@@ -39,6 +39,8 @@ export type EdgeDraft = {
   target: string;
   /** JSON text. */
   guard: string;
+  /** Transition fields the designer does not edit (ADR 0417 `label` …), kept on save. */
+  extra?: Record<string, unknown>;
 };
 
 export type PositionedStep = {
@@ -66,6 +68,8 @@ export type HydratedGraph = {
   edges: EdgeDraft[];
   trigger: TriggerDraft;
   nextId: number;
+  /** Graph fields the designer does not edit (ADR 0417 `phases` …) survive a save. */
+  extra: Record<string, unknown>;
 };
 
 export const CHANNELS = ["teams", "telegram", "discord", "whatsapp"];
@@ -223,27 +227,36 @@ export function hydrateGraph(graph: unknown): HydratedGraph | null {
     steps?: unknown;
     transitions?: unknown;
     triggers?: unknown;
+    [field: string]: unknown;
   } | null;
   if (!shape || !Array.isArray(shape.steps)) return null;
+  const {
+    entryStepId: _entry,
+    steps: _steps,
+    transitions: _transitions,
+    triggers: _triggers,
+    ...extra
+  } = shape;
   const transitions = Array.isArray(shape.transitions)
     ? (shape.transitions as Record<string, unknown>[])
     : [];
   const steps = (shape.steps as Record<string, unknown>[]).map((step, index) =>
     hydrateStep(step, index, shape.entryStepId),
   );
-  const edges = transitions.map((transition) => ({
-    id: String(transition["id"]),
-    source: String(transition["source"]),
-    target: String(transition["target"]),
-    guard:
-      transition["guard"] === undefined
-        ? ""
-        : JSON.stringify(transition["guard"]),
-  }));
+  const edges = transitions.map(
+    ({ id, source, target, guard, ...rest }): EdgeDraft => ({
+      id: String(id),
+      source: String(source),
+      target: String(target),
+      guard: guard === undefined ? "" : JSON.stringify(guard),
+      ...(Object.keys(rest).length > 0 ? { extra: rest } : {}),
+    }),
+  );
   return {
     steps,
     edges,
     trigger: hydrateTrigger(shape.triggers),
+    extra,
     nextId: highestId([
       ...steps.map((step) => step.data.stepId),
       ...edges.map((edge) => edge.id),
@@ -339,10 +352,12 @@ export function serializeGraph(
   steps: readonly PositionedStep[],
   edges: readonly EdgeDraft[],
   trigger: TriggerDraft,
+  extra: Record<string, unknown> = {},
 ): unknown {
   const byNode = new Map(steps.map((step) => [step.id, step.data.stepId]));
   const transitions = edges.map((edge) => {
     const transition: Record<string, unknown> = {
+      ...edge.extra,
       id: edge.id,
       source: byNode.get(edge.source) ?? edge.source,
       target: byNode.get(edge.target) ?? edge.target,
@@ -354,6 +369,7 @@ export function serializeGraph(
   });
   const entry = steps.find((step) => step.data.isEntry) ?? steps[0];
   return {
+    ...extra,
     entryStepId: entry?.data.stepId ?? "",
     steps: steps.map(serializeStep),
     transitions,
@@ -387,12 +403,19 @@ export function slugifyLive(value: string): string {
 export function describeActionId(actionId: string): {
   label: string;
   isMcp: boolean;
+  /** The MCP server id of an `mcp:<server>:<tool>` action. */
+  server?: string;
 } {
   if (!actionId.startsWith("mcp:")) return { label: actionId, isMcp: false };
   const rest = actionId.slice("mcp:".length);
   const separator = rest.indexOf(":");
   const tool = separator >= 0 ? rest.slice(separator + 1) : rest;
-  return { label: tool || actionId, isMcp: true };
+  const server = separator > 0 ? rest.slice(0, separator) : undefined;
+  return {
+    label: tool || actionId,
+    isMcp: true,
+    ...(server ? { server } : {}),
+  };
 }
 
 const HANDOFF_KEY = "idaria.flows.designer-handoff";
