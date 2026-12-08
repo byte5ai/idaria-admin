@@ -5,6 +5,7 @@ import de from "../../../messages/de/system_purge.json";
 import en from "../../../messages/en/system_purge.json";
 import {
   PLUGIN_WARNING_CODES,
+  pluginTableStates,
   UNREACHABLE_REASONS,
   unreachableReasonKey,
   unreachableTables,
@@ -27,7 +28,7 @@ describe("unreachableReasonKey", () => {
   });
 
   it("has a text for every reason in both languages", () => {
-    for (const reason of [...UNREACHABLE_REASONS, "unknown", "title"]) {
+    for (const reason of [...UNREACHABLE_REASONS, "unknown"]) {
       expect(de.plugin_unreachable).toHaveProperty(reason);
       expect(en.plugin_unreachable).toHaveProperty(reason);
     }
@@ -60,5 +61,106 @@ describe("unreachableTables", () => {
   it("is empty for an older kernel without the block", () => {
     expect(unreachableTables(undefined)).toEqual([]);
     expect(unreachableTables({})).toEqual([]);
+  });
+});
+
+describe("pluginTableStates", () => {
+  it("is empty for an older kernel without the block", () => {
+    expect(pluginTableStates(undefined)).toEqual([]);
+    expect(pluginTableStates({})).toEqual([]);
+  });
+
+  it("names every state, grouped by plugin", () => {
+    expect(
+      pluginTableStates({
+        tables: [
+          {
+            pluginId: "@acme/notes",
+            table: "plg_acme_notes_people",
+            action: "anonymize",
+            rows: 3,
+            withdrawn: true,
+          },
+          {
+            pluginId: "@acme/crm",
+            table: "plg_acme_crm_contacts",
+            action: "delete",
+            rows: null,
+          },
+        ],
+        unreachable: [
+          {
+            pluginId: "@acme/crm",
+            table: "plg_acme_crm_deals",
+            reason: "column_missing",
+          },
+        ],
+        undeclared: [{ pluginId: "@acme/crm", tables: 2 }],
+        countFailed: [
+          {
+            pluginId: "@acme/crm",
+            table: "plg_acme_crm_contacts",
+            sqlStateClass: "57",
+          },
+        ],
+        declarationsPending: ["@acme/notes"],
+      }),
+    ).toEqual([
+      {
+        state: "reached",
+        pluginId: "@acme/crm",
+        table: "plg_acme_crm_contacts",
+        action: "delete",
+        rows: null,
+        withdrawn: false,
+        countFailedClass: "57",
+      },
+      {
+        state: "unreachable",
+        pluginId: "@acme/crm",
+        table: "plg_acme_crm_deals",
+        reason: "column_missing",
+      },
+      { state: "undeclared", pluginId: "@acme/crm", tables: 2 },
+      { state: "pending", pluginId: "@acme/notes" },
+      {
+        state: "reached",
+        pluginId: "@acme/notes",
+        table: "plg_acme_notes_people",
+        action: "anonymize",
+        rows: 3,
+        withdrawn: true,
+      },
+    ]);
+  });
+
+  it("keeps a failed count the table list does not name, as reached", () => {
+    expect(
+      pluginTableStates({
+        countFailed: [
+          { pluginId: "@acme/p", table: "plg_acme_p_t", sqlStateClass: "42" },
+        ],
+      }),
+    ).toEqual([
+      {
+        state: "reached",
+        pluginId: "@acme/p",
+        table: "plg_acme_p_t",
+        action: "delete",
+        rows: null,
+        withdrawn: false,
+        countFailedClass: "42",
+      },
+    ]);
+  });
+
+  it("drops malformed entries", () => {
+    expect(
+      pluginTableStates({
+        tables: [{ pluginId: "@acme/p" } as never],
+        undeclared: [{ pluginId: "@acme/p" } as never],
+        declarationsPending: [7 as never],
+      }),
+    ).toEqual([]);
   });
 });

@@ -90,7 +90,6 @@
     "plugin_evidence_unavailable": "Die Migrationen der Plugins ließen sich nicht lesen. Die Löschung lief ohne diesen Nachweis"
   },
   "plugin_unreachable": {
-    "title": "Diese Tabellen von Plugins lässt die Löschung aus:",
     "column_missing": "Eine deklarierte Spalte fehlt in der Tabelle",
     "json_path_not_json": "Ein Schlüssel mit JSON-Pfad liegt auf einer Spalte ohne JSON",
     "set_type_mismatch": "Der Ersatzwert passt nicht zum Typ der Spalte",
@@ -106,13 +105,45 @@
     "unique_check_failed": "Die Prüfung auf doppelte Werte in einem eindeutigen Index ist fehlgeschlagen",
     "unknown": "Grund, den diese Oberfläche nicht kennt"
   },
+  "plugin_tables": {
+    "title": "Tabellen von Plugins:",
+    "empty": "Kein Plugin hat Tabellen, die zu dieser Person gehören können.",
+    "column_plugin": "Plugin",
+    "column_table": "Tabelle",
+    "column_state": "Zustand",
+    "column_detail": "Einzelheiten",
+    "column_rows": "Zeilen",
+    "state": {
+      "reached": "erreicht",
+      "unreachable": "unerreichbar",
+      "undeclared": "nicht deklariert",
+      "pending": "Deklaration ausstehend"
+    },
+    "action": {
+      "delete": "Zeilen werden gelöscht",
+      "anonymize": "Zeilen werden anonymisiert"
+    },
+    "withdrawn": "vom Plugin nicht mehr deklariert, die letzte Deklaration gilt weiter",
+    "count_failed": "Zählung fehlgeschlagen (SQLSTATE-Klasse <code>{sqlStateClass}</code>), gelöscht wird trotzdem",
+    "not_counted": "nicht gezählt",
+    "undeclared_tables": "{count, plural, one {# Tabelle} other {# Tabellen}}",
+    "undeclared_detail": "Die Löschung durchsucht diese Tabellen nicht",
+    "all_tables": "alle Tabellen",
+    "pending_detail": "Die neueste Deklaration ist noch nicht gespeichert. Die Löschung nutzt die zuletzt gespeicherte"
+  },
   "error": {
     "forbidden": "Nicht erlaubt (403).",
     "invalid_selector": "Der Selektor muss channelType~id lauten.",
     "selector_required": "Für diese Achse ist ein Selektor Pflicht.",
     "preview_required": "Die Vorschau ist abgelaufen oder gehört zu einer anderen Auswahl. Erstell sie neu.",
     "confirmation_mismatch": "Die Bestätigung stimmt nicht.",
-    "audit_write_failed": "Das Audit-Log ließ sich nicht schreiben, es wurde nichts gelöscht."
+    "audit_write_failed": "Das Audit-Log ließ sich nicht schreiben, es wurde nichts gelöscht.",
+    "plugin_data_busy": "Ein anderer Vorgang hält gerade die Sperre der Daten eines Plugins. Es wurde nichts gelöscht.",
+    "plugin_data_purge_failed": "Die Daten eines Plugins ließen sich nicht löschen. Es wurde nichts gelöscht, in keiner Ebene."
+  },
+  "error_todo": {
+    "plugin_data_busy": "In ein paar Minuten erneut löschen. Welches Plugin betroffen ist, steht in der Meldung.",
+    "plugin_data_purge_failed": "Plugin und Tabelle stehen in der Meldung und im Audit-Log. Ursache beheben, dann mit neuer Vorschau erneut löschen."
   },
   "ownerless": {
     "title": "Erinnerungen ohne Eigentümer",
