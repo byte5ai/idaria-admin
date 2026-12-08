@@ -27,13 +27,13 @@
   },
   "meta": {
     "answered_waiting": "Deine Antwort ist erfasst. Es fehlen noch weitere Antworten.",
-    "holders": "Inhaber: {names}",
-    "no_holder": "kein Inhaber",
+    "holders": "Zuständig: {names}",
+    "no_holder": "niemand zuständig",
     "quorum_all": "alle müssen antworten",
     "quorum_any": "erste Antwort genügt",
     "to_role": "an Gruppe {role}",
     "to_user": "an {user}",
-    "unreachable": "Inhaber nicht erreichbar: keine Kanalbindung"
+    "unreachable": "Zuständige nicht erreichbar: keine Kanalbindung"
   },
   "result": {
     "approved": "Freigegeben. Der Lauf geht weiter.",
@@ -42,9 +42,9 @@
   "situation": {
     "count": "{count, plural, =0 {Nichts offen.} other {# offen.}}",
     "count_capped": "Mindestens {limit} offen.",
-    "no_holder": "{count, plural, one {Eine Freigabe hat keinen Inhaber.} other {# Freigaben haben keinen Inhaber.}}",
+    "no_holder": "{count, plural, one {Für eine Freigabe ist niemand zuständig.} other {Für # Freigaben ist niemand zuständig.}}",
     "overdue": "{count, plural, one {Eine Frist ist seit {hours, plural, one {einer Stunde} other {# Stunden}} überschritten.} other {# Fristen sind überschritten.}}",
-    "unreachable": "{count, plural, one {Eine Freigabe erreicht ihren Inhaber nicht.} other {# Freigaben erreichen ihre Inhaber nicht.}}"
+    "unreachable": "{count, plural, one {Eine Freigabe erreicht die Zuständigen nicht.} other {# Freigaben erreichen die Zuständigen nicht.}}"
   },
   "title": "Freigaben",
   "when": {

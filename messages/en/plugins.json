@@ -316,7 +316,7 @@
     "public_path_body": "Served without a session once you grant it. Until you do, the path is not reachable at all, not even when signed in.",
     "public_path_row": "Public path",
     "public_paths_intro": "These paths answer without an idaria login, because the caller has none to present. Each one is still authenticated by the plugin itself.",
-    "refresh_failed_body": "After the save in the Access section the current state could not be loaded. Load it before you change anything here; a save on the old state is refused.",
+    "refresh_failed_body": "After the save in the Access section the current state could not be loaded. Load it before you change anything here; a save on the old state is refused. Loading discards unsaved changes here.",
     "refresh_failed_title": "State not updated",
     "reload": "Load current state",
     "restart_pending": "Saved. The change takes effect at the next restart of the instance. Until then the running plugin still uses the previous state.",

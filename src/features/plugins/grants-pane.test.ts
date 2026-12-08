@@ -323,3 +323,58 @@ describe("GrantsPane reads that answer late or fail", () => {
     expect(container.textContent).not.toContain(de.grant.refresh_failed_title);
   });
 });
+
+describe("GrantsPane when a refresh overtakes the first load", () => {
+  /** The first read never answers; later reads answer with `later`. */
+  function stubReads(later: () => Response) {
+    let reads = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        reads += 1;
+        return reads === 1 ? new Promise<Response>(() => undefined) : later();
+      }),
+    );
+  }
+
+  async function mountRefreshed() {
+    container = document.createElement("div");
+    document.body.append(container);
+    root = createRoot(container);
+    await act(async () =>
+      root.render(
+        createElement(
+          NextIntlClientProvider,
+          INTL,
+          createElement(GrantsPane, {
+            pluginId: "p",
+            refresh: 1,
+            onChanged: vi.fn(),
+          }),
+        ),
+      ),
+    );
+    await settle();
+  }
+
+  it("shows the view the refresh read", async () => {
+    stubReads(
+      () =>
+        new Response(
+          JSON.stringify(grantsView({ paths: ["/a"], revision: "r1" })),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+    );
+    await mountRefreshed();
+    expect(
+      container.querySelector('[role="switch"][aria-label="/a"]'),
+    ).not.toBeNull();
+  });
+
+  it("shows the load error with a retry when the refresh fails", async () => {
+    stubReads(() => new Response("{}", { status: 502 }));
+    await mountRefreshed();
+    expect(container.textContent).toContain(de.grant.load_failed);
+    expect(container.textContent).not.toContain(de.grant.refresh_failed_title);
+  });
+});

@@ -208,6 +208,8 @@ export function GrantsPane({
           dirtyRef.current,
           grantsHalf,
         );
+        // This read may have replaced a first load still on its way.
+        setLoading(false);
         if (decision === "keep") {
           viewRef.current = next;
           setView(next);
@@ -221,8 +223,16 @@ export function GrantsPane({
         }
         return next;
       })
-      .catch(() => {
-        if (seq === seqRef.current) setRefreshFailed(true);
+      .catch((cause: unknown) => {
+        if (seq !== seqRef.current) return;
+        // Without a first view there is nothing to keep: show the load
+        // error with its retry instead of a skeleton that never ends.
+        if (viewRef.current === null) {
+          setError(cause);
+          setLoading(false);
+          return;
+        }
+        setRefreshFailed(true);
       });
   }, [pluginId, refresh, showView]);
 
