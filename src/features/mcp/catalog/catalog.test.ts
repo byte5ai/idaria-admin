@@ -8,7 +8,7 @@ import {
   requestedTools,
 } from "./catalog-api";
 import { resolveMcpDeepLink } from "./deep-link";
-import { grantComplete } from "./grant-step";
+import { canGrant, grantComplete, grantPlugin } from "./grant-step";
 import { catalogWizardHref } from "./mcp-server-select";
 import {
   fieldCatalogId,
@@ -149,5 +149,24 @@ describe("MCP deep links", () => {
       atAuth: false,
       serverId: null,
     });
+  });
+});
+
+describe("grant guard (never send an empty tool list)", () => {
+  const WITH_PLUGIN = {
+    ...ENTRY,
+    plugin: "@idaria/integration-pleo",
+  } as CatalogEntry;
+  it("cannot grant while the plugin's grants are not loaded", () => {
+    expect(canGrant(WITH_PLUGIN, undefined)).toBe(false);
+  });
+  it("cannot grant when the plugin declares no tool for the entry", () => {
+    expect(canGrant(WITH_PLUGIN, { declared: {} })).toBe(false);
+    expect(canGrant(WITH_PLUGIN, GRANTS)).toBe(true);
+  });
+  it("refuses before writing anything", async () => {
+    await expect(
+      grantPlugin(WITH_PLUGIN, SERVER, { declared: {} }),
+    ).rejects.toThrow(/no tool to grant/);
   });
 });

@@ -30,7 +30,7 @@ import {
   requestedTools,
   verifyCatalogEntry,
 } from "./catalog-api";
-import { grantComplete, grantPlugin, GrantStep } from "./grant-step";
+import { canGrant, grantComplete, grantPlugin, GrantStep } from "./grant-step";
 import {
   isManualEndpoint,
   type ManualServer,
@@ -522,6 +522,7 @@ function WizardFooter({
           <Button
             variant="primary"
             loading={busy}
+            disabled={!granted && !canGrant(entry, grants)}
             onClick={() => void (granted ? setStep(4) : grant())}
           >
             {t(granted ? "catalog.continue" : "catalog.grant_and_continue")}

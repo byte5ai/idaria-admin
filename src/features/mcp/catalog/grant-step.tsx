@@ -45,21 +45,41 @@ export function grantComplete(
 }
 
 /**
+ * True when the grant can be written: without a plugin there is nothing to
+ * list; with one, its grants must be loaded and name at least one tool. An
+ * empty list would REVOKE the plugin's tools on the server, never grant them.
+ */
+export function canGrant(
+  entry: CatalogEntry,
+  grants: PluginMcpGrants | undefined,
+): boolean {
+  if (!entry.plugin) return true;
+  return (
+    grants !== undefined && requestedTools(grants, entry.catalogId).length > 0
+  );
+}
+
+/**
  * Reserves the server for plugins when the catalog recommends it, then grants
  * the plugin exactly the tools it declared. A 409 names who would lose access.
+ * Refuses before writing anything when there is no tool to grant.
  */
 export async function grantPlugin(
   entry: CatalogEntry,
   server: CatalogServer,
   grants: PluginMcpGrants | undefined,
 ): Promise<void> {
+  if (!canGrant(entry, grants)) {
+    throw new Error(
+      "no tool to grant: the plugin's declared tools are not loaded or empty",
+    );
+  }
   if (entry.recommendedAccess === "plugin_only" && server.pluginOnly !== true) {
     await setMcpServerPluginOnly(server.id, true);
   }
   if (!entry.plugin) return;
-  await setPluginMcpTools(entry.plugin, [
-    { server_id: server.id, tools: requestedTools(grants, entry.catalogId) },
-  ]);
+  const tools = requestedTools(grants, entry.catalogId);
+  await setPluginMcpTools(entry.plugin, [{ server_id: server.id, tools }]);
 }
 
 function toolSplit(entry: CatalogEntry, tools: readonly string[]) {
