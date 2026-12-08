@@ -1,10 +1,12 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import {
+  Button,
   Checkbox,
+  Code,
   Field,
   Hint,
   IconButton,
@@ -12,6 +14,7 @@ import {
   Row,
   Segmented,
   Select,
+  Skeleton,
   Stack,
   Status,
   Switch,
@@ -24,8 +27,10 @@ import { zoneChoices } from "../flows/cron";
 import { shortDateTime } from "../shared/date-text";
 import { channelName } from "./channel-names";
 import {
+  channelChoices,
   DAILY_LIMIT_PER_RECIPIENT_MAX,
   type DirectMessagesGrantView,
+  INSTANCE_ZONE,
   type PolicyDraft,
   type PolicyProblem,
   policyProblems,
@@ -33,6 +38,7 @@ import {
   toggledWeekday,
   WEEKDAYS,
 } from "./direct-messages-policy";
+import { NAMES_PAGE, type PersonLookup } from "./directory-lookup";
 import { DirectoryPersonSearch, useDirectoryNames } from "./directory-people";
 
 /** A whole number from a field, `null` when it is empty. */
@@ -74,13 +80,70 @@ function Effect({
         days,
         from: draft.window.from,
         until: draft.window.until,
-        zone: draft.window.timezone,
+        zone:
+          draft.window.timezone === INSTANCE_ZONE
+            ? t("direct_messages.zone_instance")
+            : draft.window.timezone,
       })}
     </Hint>
   );
 }
 
-/** Who the plugin may write to: named people, or the whole directory. */
+/** One listed person: name and mail, or why there is none; always removable. */
+function RecipientRow({
+  id,
+  lookup,
+  disabled,
+  onRemove,
+}: {
+  id: string;
+  lookup: PersonLookup | undefined;
+  disabled: boolean;
+  onRemove: () => void;
+}) {
+  const t = useTranslations("plugins");
+  const named = lookup?.kind === "named" ? lookup : null;
+  return (
+    <Row gap={8}>
+      {lookup === undefined ? (
+        <Skeleton height={14} width={180} />
+      ) : named ? (
+        <>
+          <span className="text-14 text-ink">{named.name}</span>
+          {named.mail && (
+            <span className="text-13 text-meta">{named.mail}</span>
+          )}
+        </>
+      ) : (
+        <>
+          <span className="text-14 text-ink">
+            {t(
+              lookup.kind === "gone"
+                ? "direct_messages.person_gone"
+                : "direct_messages.person_unread",
+            )}
+          </span>
+          <Code>{id}</Code>
+        </>
+      )}
+      <IconButton
+        icon="x"
+        label={
+          named
+            ? t("direct_messages.remove_person", { name: named.name })
+            : t("direct_messages.remove_person_id", { id })
+        }
+        disabled={disabled}
+        onClick={onRemove}
+      />
+    </Row>
+  );
+}
+
+/**
+ * Who the plugin may write to: named people, or the whole directory. The
+ * list reads names {@link NAMES_PAGE} at a time; every listed id has a row.
+ */
 function Recipients({
   draft,
   disabled,
@@ -91,8 +154,14 @@ function Recipients({
   onChange: (next: Partial<PolicyDraft>) => void;
 }) {
   const t = useTranslations("plugins");
-  const names = useDirectoryNames(draft.personIds);
-  const unnamed = draft.personIds.filter((id) => !names.has(id)).length;
+  const [shownCount, setShownCount] = useState(NAMES_PAGE);
+  const shown = useMemo(
+    () => draft.personIds.slice(0, shownCount),
+    [draft.personIds, shownCount],
+  );
+  const { names, retry } = useDirectoryNames(shown);
+  const hidden = draft.personIds.length - shown.length;
+  const failed = shown.filter((id) => names.get(id)?.kind === "failed").length;
   return (
     <Field label={t("direct_messages.recipients")}>
       <Stack gap={10}>
@@ -117,38 +186,49 @@ function Recipients({
             {draft.personIds.length === 0 && (
               <Hint>{t("direct_messages.list_empty")}</Hint>
             )}
-            {draft.personIds.map((id) => {
-              const person = names.get(id);
-              if (person === undefined) return null;
-              return (
-                <Row key={id} gap={8}>
-                  <span className="text-14 text-ink">
-                    {person?.name ?? t("direct_messages.person_gone")}
-                  </span>
-                  {person?.mail && (
-                    <span className="text-13 text-meta">{person.mail}</span>
-                  )}
-                  <IconButton
-                    icon="x"
-                    label={t("direct_messages.remove_person", {
-                      name: person?.name ?? "",
-                    })}
-                    disabled={disabled}
-                    onClick={() =>
-                      onChange({
-                        personIds: draft.personIds.filter(
-                          (entry) => entry !== id,
-                        ),
-                      })
-                    }
-                  />
-                </Row>
-              );
-            })}
-            {unnamed > 0 && (
-              <Hint>
-                {t("direct_messages.more_people", { count: unnamed })}
-              </Hint>
+            {failed > 0 && (
+              <InlineNotice
+                tone="warn"
+                title={t("direct_messages.names_failed_title", {
+                  count: failed,
+                })}
+                actions={
+                  <Button size={32} onClick={retry}>
+                    {t("direct_messages.names_retry")}
+                  </Button>
+                }
+              >
+                {t("direct_messages.names_failed_body")}
+              </InlineNotice>
+            )}
+            {shown.map((id) => (
+              <RecipientRow
+                key={id}
+                id={id}
+                lookup={names.get(id)}
+                disabled={disabled}
+                onRemove={() =>
+                  onChange({
+                    personIds: draft.personIds.filter((entry) => entry !== id),
+                  })
+                }
+              />
+            ))}
+            {hidden > 0 && (
+              <Row gap={8}>
+                <Hint>
+                  {t("direct_messages.more_people", { count: hidden })}
+                </Hint>
+                <Button
+                  variant="ghost"
+                  size={32}
+                  onClick={() => setShownCount((count) => count + NAMES_PAGE)}
+                >
+                  {t("direct_messages.show_more_people", {
+                    count: Math.min(hidden, NAMES_PAGE),
+                  })}
+                </Button>
+              </Row>
             )}
             <DirectoryPersonSearch
               exclude={draft.personIds}
@@ -189,7 +269,8 @@ export function DirectMessagesSection({
   const agentName = (slug: string) =>
     agentList.find((agent) => agent.slug === slug)?.name ?? slug;
   const declared = dm.declared?.channels ?? [];
-  const problems = policyProblems(draft);
+  const channels = channelChoices(dm, draft);
+  const problems = policyProblems(draft, declared);
   const gaps = reachGaps(draft);
   const set = (patch: Partial<PolicyDraft>) => onChange({ ...draft, ...patch });
   const setWindow = (patch: Partial<PolicyDraft["window"]>) =>
@@ -198,6 +279,17 @@ export function DirectMessagesSection({
     const found = problems.find((entry) => keys.includes(entry));
     return found ? problemText(found) : undefined;
   };
+  // Until the operator picks one, the window stays in the instance's zone,
+  // which the grants view does not name.
+  const instanceZone = draft.window.timezone === INSTANCE_ZONE;
+  const zoneOptions = [
+    ...(instanceZone
+      ? [{ value: INSTANCE_ZONE, label: t("direct_messages.zone_instance") }]
+      : []),
+    ...zoneChoices(instanceZone ? "UTC" : draft.window.timezone).map(
+      (zone) => ({ value: zone, label: zone, mono: true }),
+    ),
+  ];
   // Agents on record that this instance no longer lists stay visible.
   const agentSlugs = [
     ...agentList.map((agent) => agent.slug),
@@ -252,23 +344,38 @@ export function DirectMessagesSection({
       </Row>
       {draft.enabled && (
         <Stack gap={16}>
-          <Field label={t("direct_messages.channels")}>
+          <Field
+            label={t("direct_messages.channels")}
+            error={problem("channel_not_declared")}
+          >
             <Row gap={16}>
-              {declared.map((type) => (
-                <Checkbox
-                  key={type}
-                  label={channelName(type)}
-                  checked={draft.channelTypes.includes(type)}
-                  disabled={disabled}
-                  onChange={(event) =>
-                    set({
-                      channelTypes: event.target.checked
-                        ? [...draft.channelTypes, type]
-                        : draft.channelTypes.filter((entry) => entry !== type),
-                    })
-                  }
-                />
-              ))}
+              {channels.map(({ type, declared: asked }) => {
+                const checked = draft.channelTypes.includes(type);
+                return (
+                  <Row key={type} gap={6}>
+                    <Checkbox
+                      label={channelName(type)}
+                      checked={checked}
+                      // A channel no longer asked for can only be taken away.
+                      disabled={disabled || (!asked && !checked)}
+                      onChange={(event) =>
+                        set({
+                          channelTypes: event.target.checked
+                            ? [...draft.channelTypes, type]
+                            : draft.channelTypes.filter(
+                                (entry) => entry !== type,
+                              ),
+                        })
+                      }
+                    />
+                    {!asked && (
+                      <Status tone="warn">
+                        {t("grant.no_longer_requested")}
+                      </Status>
+                    )}
+                  </Row>
+                );
+              })}
             </Row>
           </Field>
           <Field
@@ -366,7 +473,12 @@ export function DirectMessagesSection({
           <Field
             label={t("direct_messages.window")}
             hint={t("direct_messages.window_hint")}
-            error={problem("weekdays_empty", "window_order", "window_format")}
+            error={problem(
+              "weekdays_empty",
+              "window_order",
+              "window_format",
+              "window_zone_required",
+            )}
           >
             <Stack gap={10}>
               <Row gap={12}>
@@ -409,11 +521,7 @@ export function DirectMessagesSection({
                   value={draft.window.timezone}
                   disabled={disabled}
                   onChange={(timezone) => setWindow({ timezone })}
-                  options={zoneChoices(draft.window.timezone).map((zone) => ({
-                    value: zone,
-                    label: zone,
-                    mono: true,
-                  }))}
+                  options={zoneOptions}
                 />
               </div>
             </Stack>

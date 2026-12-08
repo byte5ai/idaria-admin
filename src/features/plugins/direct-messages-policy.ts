@@ -68,7 +68,10 @@ export type PolicyDraft = {
   window: DeliveryWindow;
 };
 
-/** `direct_messages` of a `PUT …/grants`: `null` revokes. */
+/**
+ * `direct_messages` of a `PUT …/grants`: `null` revokes. Without `window`
+ * the kernel grants its default window in the instance's zone.
+ */
 export type PolicyPayload = {
   channel_types: string[];
   agents: string[];
@@ -76,12 +79,39 @@ export type PolicyPayload = {
   daily_limit_per_recipient: number;
   daily_limit_total?: number;
   rate_per_minute: number;
-  window: DeliveryWindow;
+  window?: DeliveryWindow;
 } | null;
 
+/**
+ * The zone of a window nobody chose yet. The grants view does not carry the
+ * instance's zone, so the UI does not guess one (the browser's may differ):
+ * the payload leaves `window` out and the kernel uses its own.
+ */
+export const INSTANCE_ZONE = "";
+
+const DEFAULT_WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5];
+const DEFAULT_FROM = "09:00";
+const DEFAULT_UNTIL = "17:00";
+
 /** Monday–Friday 09:00–17:00, as the kernel grants without a window. */
-export function defaultWindow(timezone: string): DeliveryWindow {
-  return { timezone, weekdays: [1, 2, 3, 4, 5], from: "09:00", until: "17:00" };
+export function defaultWindow(
+  timezone: string = INSTANCE_ZONE,
+): DeliveryWindow {
+  return {
+    timezone,
+    weekdays: [...DEFAULT_WEEKDAYS],
+    from: DEFAULT_FROM,
+    until: DEFAULT_UNTIL,
+  };
+}
+
+function isDefaultHours(window: DeliveryWindow): boolean {
+  return (
+    window.from === DEFAULT_FROM &&
+    window.until === DEFAULT_UNTIL &&
+    JSON.stringify([...window.weekdays].sort((a, b) => a - b)) ===
+      JSON.stringify(DEFAULT_WEEKDAYS)
+  );
 }
 
 export function directMessagesOf(
@@ -96,11 +126,11 @@ export function showsDirectMessages(view: PluginGrantsView): boolean {
   return dm !== null && (dm.declared !== null || dm.granted !== null);
 }
 
-/** The editor's start: the policy on record, or a closed default. */
-export function draftOf(
-  dm: DirectMessagesGrantView,
-  timezone: string,
-): PolicyDraft {
+/**
+ * The editor's start: the policy on record, or a closed default whose
+ * window stays the kernel's until the operator changes it.
+ */
+export function draftOf(dm: DirectMessagesGrantView): PolicyDraft {
   const granted = dm.granted;
   if (!granted) {
     return {
@@ -112,7 +142,7 @@ export function draftOf(
       dailyLimitPerRecipient: 1,
       dailyLimitTotal: null,
       ratePerMinute: RATE_PER_MINUTE_DEFAULT,
-      window: defaultWindow(timezone),
+      window: defaultWindow(),
     };
   }
   return {
@@ -145,16 +175,20 @@ export function payloadOf(draft: PolicyDraft): PolicyPayload {
       ? { daily_limit_total: draft.dailyLimitTotal }
       : {}),
     rate_per_minute: draft.ratePerMinute,
-    window: {
-      ...draft.window,
-      weekdays: [...draft.window.weekdays].sort((a, b) => a - b),
-    },
+    ...(draft.window.timezone === INSTANCE_ZONE
+      ? {}
+      : {
+          window: {
+            ...draft.window,
+            weekdays: [...draft.window.weekdays].sort((a, b) => a - b),
+          },
+        }),
   };
 }
 
 /** The payload of what is on record, to tell a change from none. */
 function storedPayload(dm: DirectMessagesGrantView): PolicyPayload {
-  return dm.granted ? payloadOf(draftOf(dm, dm.granted.window.timezone)) : null;
+  return dm.granted ? payloadOf(draftOf(dm)) : null;
 }
 
 /**
@@ -176,6 +210,8 @@ export type PolicyProblem =
   | "weekdays_empty"
   | "window_order"
   | "window_format"
+  | "window_zone_required"
+  | "channel_not_declared"
   | "too_many_recipients"
   | "too_many_agents";
 
@@ -185,10 +221,23 @@ function inRange(value: number, max: number): boolean {
   return Number.isInteger(value) && value >= 1 && value <= max;
 }
 
-/** What the kernel would refuse, in the order the editor shows it. */
-export function policyProblems(draft: PolicyDraft): PolicyProblem[] {
+/**
+ * What the kernel would refuse, in the order the editor shows it. With
+ * `declaredChannels`, a granted channel the plugin no longer asks for has to
+ * go before a save (the kernel refuses consent beyond the declaration).
+ */
+export function policyProblems(
+  draft: PolicyDraft,
+  declaredChannels?: readonly string[],
+): PolicyProblem[] {
   if (!draft.enabled) return [];
   const problems: PolicyProblem[] = [];
+  if (
+    declaredChannels &&
+    draft.channelTypes.some((type) => !declaredChannels.includes(type))
+  ) {
+    problems.push("channel_not_declared");
+  }
   if (draft.mode === "directory" && draft.dailyLimitTotal === null) {
     problems.push("total_required");
   }
@@ -213,6 +262,13 @@ export function policyProblems(draft: PolicyDraft): PolicyProblem[] {
   } else if (draft.window.until <= draft.window.from) {
     problems.push("window_order");
   }
+  // Changed hours need a zone: the instance's is not known here.
+  if (
+    draft.window.timezone === INSTANCE_ZONE &&
+    !isDefaultHours(draft.window)
+  ) {
+    problems.push("window_zone_required");
+  }
   if (draft.mode === "list" && draft.personIds.length > MAX_LISTED_RECIPIENTS) {
     problems.push("too_many_recipients");
   }
@@ -221,20 +277,79 @@ export function policyProblems(draft: PolicyDraft): PolicyProblem[] {
   return problems;
 }
 
+/** A limit change for the confirmation: from what is on record to the draft. */
+export type LimitRaise = { from: number; to: number };
+
 /**
- * `true` when the save widens the reach to the whole directory: the one
- * change the operator confirms with the effect spelled out (ADR-0420 names
- * it in the audit row as well).
+ * What the operator confirms before a save that lets the plugin reach more
+ * of the directory (ADR-0420 names it in the audit row as well):
+ * - `directory`: the whole directory is newly granted;
+ * - `widened`: a directory grant on record gets more agents, more channels
+ *   or higher limits.
  */
-export function widensToDirectory(
+export type ReachConfirmation =
+  | { kind: "directory" }
+  | {
+      kind: "widened";
+      addedAgents: string[];
+      addedChannels: string[];
+      total: LimitRaise | null;
+      perRecipient: LimitRaise | null;
+    };
+
+function raise(from: number | null, to: number | null): LimitRaise | null {
+  // `null` on record means no total; nothing to raise from there.
+  if (from === null || to === null || Number.isNaN(to)) return null;
+  return to > from ? { from, to } : null;
+}
+
+export function reachConfirmation(
   dm: DirectMessagesGrantView,
   draft: PolicyDraft,
-): boolean {
-  return (
-    draft.enabled &&
-    draft.mode === "directory" &&
-    dm.granted?.recipients.mode !== "directory"
+): ReachConfirmation | null {
+  if (!draft.enabled || draft.mode !== "directory") return null;
+  const granted = dm.granted;
+  if (granted?.recipients.mode !== "directory") return { kind: "directory" };
+  const addedAgents = draft.agents.filter(
+    (slug) => !granted.agents.includes(slug),
   );
+  const addedChannels = draft.channelTypes.filter(
+    (type) => !granted.channel_types.includes(type),
+  );
+  const total = raise(granted.daily_limit_total, draft.dailyLimitTotal);
+  const perRecipient = raise(
+    granted.daily_limit_per_recipient,
+    draft.dailyLimitPerRecipient,
+  );
+  const widened =
+    addedAgents.length > 0 ||
+    addedChannels.length > 0 ||
+    total !== null ||
+    perRecipient !== null;
+  return widened
+    ? { kind: "widened", addedAgents, addedChannels, total, perRecipient }
+    : null;
+}
+
+/**
+ * The channel boxes: every declared channel, then any granted one the plugin
+ * no longer declares, so the operator sees it and can take it away. The
+ * kernel narrows its view to declared channels today; this keeps the editor
+ * honest should it stop doing so.
+ */
+export function channelChoices(
+  dm: DirectMessagesGrantView,
+  draft: PolicyDraft,
+): { type: string; declared: boolean }[] {
+  const declared = dm.declared?.channels ?? [];
+  // On record or still ticked: an unticked one stays in view until saved.
+  const undeclared = [
+    ...new Set([...(dm.granted?.channel_types ?? []), ...draft.channelTypes]),
+  ].filter((type) => !declared.includes(type));
+  return [
+    ...declared.map((type) => ({ type, declared: true })),
+    ...undeclared.map((type) => ({ type, declared: false })),
+  ];
 }
 
 /** Why a granted policy reaches nobody yet; empty when it reaches someone. */

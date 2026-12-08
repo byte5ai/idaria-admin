@@ -7,6 +7,9 @@ import {
   policyChanged,
   type PolicyDraft,
   type PolicyPayload,
+  policyProblems,
+  type ReachConfirmation,
+  reachConfirmation,
 } from "./direct-messages-policy";
 import { kernelCapabilityGrants } from "./kernel-capability-grants";
 import {
@@ -39,15 +42,7 @@ export type GrantsPayload = {
   direct_messages?: PolicyPayload;
 };
 
-/** The zone a new delivery window starts in: the browser's. */
-function browserTimeZone(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-}
-
-export function grantsSelectionOf(
-  view: PluginGrantsView,
-  timezone: string = browserTimeZone(),
-): GrantsSelection {
+export function grantsSelectionOf(view: PluginGrantsView): GrantsSelection {
   const dm = directMessagesOf(view);
   return {
     ...(view.declared.sql ? { sql: view.granted.sql } : {}),
@@ -55,7 +50,7 @@ export function grantsSelectionOf(
     tls: tlsTrustSelectionOf(view),
     capabilities: [...kernelCapabilityGrants(view).granted],
     capabilitiesTouched: false,
-    directMessages: dm ? draftOf(dm, timezone) : null,
+    directMessages: dm ? draftOf(dm) : null,
   };
 }
 
@@ -192,4 +187,45 @@ export function isGrantsRevisionConflict(error: unknown): boolean {
     error.status === 409 &&
     error.code === "runtime.grants_revision_conflict"
   );
+}
+
+/**
+ * What „Übernehmen“ does with this selection:
+ * - `blocked`: the button is off (stale view, an invalid policy, no change);
+ * - `confirm`: the save lets the plugin reach more of the directory, so the
+ *   operator confirms the effect first (ADR-0420);
+ * - `save`: it saves at once.
+ */
+export type SaveGate =
+  | {
+      kind: "blocked";
+      reason: "revision_unreadable" | "policy_invalid" | "unchanged";
+    }
+  | { kind: "confirm"; reach: ReachConfirmation }
+  | { kind: "save" };
+
+export function saveGate(
+  view: PluginGrantsView,
+  selection: GrantsSelection,
+): SaveGate {
+  if (!isRevisionReadable(view)) {
+    return { kind: "blocked", reason: "revision_unreadable" };
+  }
+  const dm = directMessagesOf(view);
+  const draft = selection.directMessages;
+  if (
+    dm &&
+    draft &&
+    policyProblems(draft, dm.declared?.channels ?? []).length > 0
+  ) {
+    return { kind: "blocked", reason: "policy_invalid" };
+  }
+  if (isEmptyGrantsPayload(grantsPayload(view, selection))) {
+    return { kind: "blocked", reason: "unchanged" };
+  }
+  const reach =
+    dm && draft && policyChanged(dm, draft)
+      ? reachConfirmation(dm, draft)
+      : null;
+  return reach ? { kind: "confirm", reach } : { kind: "save" };
 }

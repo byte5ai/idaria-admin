@@ -56,7 +56,7 @@ export function DirectSendsList({ pluginId }: { pluginId: string }) {
   const [retention, setRetention] = useState(90);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(undefined);
-  const names = useDirectoryNames(rows.map((row) => row.personId));
+  const { names } = useDirectoryNames(rows.map((row) => row.personId));
   const agents = useResource(() => listOperatorAgents(), []);
   const agentName = (slug: string) =>
     agents.data?.agents.find((agent) => agent.slug === slug)?.name ?? slug;
@@ -136,7 +136,13 @@ export function DirectSendsList({ pluginId }: { pluginId: string }) {
                     <Td strong>
                       {person === undefined
                         ? t("direct_sends.person_loading")
-                        : (person?.name ?? t("direct_sends.person_gone"))}
+                        : person.kind === "named"
+                          ? person.name
+                          : t(
+                              person.kind === "gone"
+                                ? "direct_sends.person_gone"
+                                : "direct_messages.person_unread",
+                            )}
                     </Td>
                     <Td>{agentName(row.agentSlug)}</Td>
                     <Td>{channelName(row.channelType)}</Td>
