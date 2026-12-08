@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Button, Code, ConfirmAction, Hint, Stack } from "@/components/ui";
 import type { FieldClassificationItem } from "@/lib/core/api";
 
-import { personalReasons, reasonText } from "./field-text";
+import { ratingReasons, reasonText } from "./field-text";
 
 export type OverrideActionProps = {
   item: FieldClassificationItem;
@@ -25,7 +25,7 @@ export function OverrideAction({
 }: OverrideActionProps) {
   const t = useTranslations("privacy_fields");
   const format = useFormatter();
-  const reasons = personalReasons(item);
+  const reasons = ratingReasons(item);
 
   return (
     <ConfirmAction

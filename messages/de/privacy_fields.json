@@ -150,7 +150,8 @@
     "list": "Feldliste",
     "decision": "Die Entscheidung wurde nicht gespeichert.",
     "preview_load": "Die Vorschau konnte nicht geladen werden.",
-    "declared": "Die von Plugins erklärten Felder konnten nicht geladen werden."
+    "declared": "Die von Plugins erklärten Felder konnten nicht geladen werden.",
+    "declared_accept": "Die Erklärung wurde nicht übernommen."
   },
   "bulk": {
     "title": "Vorschläge übernehmen",
@@ -221,13 +222,13 @@
     "body": "Wenn Sie es freigeben, sieht das Modell die Werte dieser Spalte im Klartext. Nur freigeben, wenn Sie geprüft haben, dass die Spalte keine Personendaten enthält. Die Freigabe wird im Audit-Log festgehalten und lässt sich zurücknehmen.",
     "acknowledge": "Ich habe geprüft, dass diese Spalte keine Personendaten enthält",
     "confirm": "Trotzdem unmaskiert freigeben",
-    "still_masked": "Identitätsmuster und die piiFields des Tools maskiert der Privacy Shield weiterhin, auch nach der Freigabe."
+    "still_masked": "Identitätsmuster und die vom Tool als personenbezogen markierten Felder maskiert der Privacy Shield weiterhin, auch nach der Freigabe."
   },
   "declared": {
     "title": "Von Plugins erklärte Felder",
     "description": "Plugins schlagen Spalten ihrer Tools als nicht personenbezogen vor. Nichts davon gilt, bis Sie die Erklärung eines Plugins übernehmen.",
     "open": "{count} offen",
-    "needs_override": "{count} nur mit Override",
+    "needs_override": "{count} nur einzeln freigebbar",
     "covered": "{count} freigegeben",
     "withdrawn": "{count} zurückgezogen",
     "not_seen_yet": "{count} noch nicht gesehen",
@@ -243,6 +244,7 @@
     "needs_review_hint": "Die Namensprüfung hat in der Stichprobe Beinahe-Treffer gefunden. Diese Felder übernimmt die Erklärung nicht, Sie bestätigen sie einzeln:",
     "open_fields": "Diese Felder werden übernommen",
     "confirm_review": "{count, plural, one {# erklärtes Feld hat Beinahe-Treffer der Namensprüfung und wird nicht übernommen.} other {# erklärte Felder haben Beinahe-Treffer der Namensprüfung und werden nicht übernommen.}}",
-    "receipt_review": "{count, plural, one {# Feld hat Beinahe-Treffer der Namensprüfung, bestätigen Sie es einzeln.} other {# Felder haben Beinahe-Treffer der Namensprüfung, bestätigen Sie sie einzeln.}}"
+    "receipt_review": "{count, plural, one {# Feld hat Beinahe-Treffer der Namensprüfung, bestätigen Sie es einzeln.} other {# Felder haben Beinahe-Treffer der Namensprüfung, bestätigen Sie sie einzeln.}}",
+    "nothing_open": "nichts zu übernehmen"
   }
 }

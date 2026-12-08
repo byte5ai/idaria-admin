@@ -24,7 +24,6 @@ import {
 } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import {
-  ApiError,
   decideFieldClassification,
   type FieldBulkFilter,
   type FieldBulkResult,
@@ -40,12 +39,7 @@ import {
 import { useResource } from "@/lib/use-resource";
 
 import { FIELDS_LEGACY_PATH, FIELDS_PATH, fieldsHref } from "../paths";
-import {
-  conflictEntry,
-  isOverridable,
-  listDeclaredPlugins,
-  overrideFieldClassification,
-} from "./api";
+import { listDeclaredPlugins, overrideFieldClassification } from "./api";
 import {
   BulkAcceptModal,
   BulkReceipt,
@@ -57,6 +51,7 @@ import {
   DeclaredReceipt,
   type DeclaredReceiptState,
 } from "./declared-plugins";
+import { type Notice, noticeOf } from "./field-notice";
 import { FieldRow } from "./field-row";
 import {
   type FieldGroup,
@@ -67,37 +62,7 @@ import {
 } from "./field-text";
 import { RecomputeAction } from "./recompute-action";
 
-type Notice =
-  | { kind: "saved" | "overridden"; entry: string }
-  | {
-      kind:
-        | "stale"
-        | "gone"
-        | "invalid"
-        | "not_allowed"
-        | "overridable"
-        | "override_not_applicable";
-    }
-  | { kind: "legacy"; entry: string }
-  | { kind: "error"; error: unknown };
-
 type Decided = { itemId: string; notice: Notice };
-
-function noticeOf(error: unknown): Notice {
-  if (!(error instanceof ApiError)) return { kind: "error", error };
-  if (error.status === 404) return { kind: "gone" };
-  if (error.status !== 409) return { kind: "error", error };
-  if (error.code === "covered_by_legacy") {
-    return { kind: "legacy", entry: conflictEntry(error) };
-  }
-  if (error.code === "invalid_field") return { kind: "invalid" };
-  if (isOverridable(error)) return { kind: "overridable" };
-  if (error.code === "override_not_applicable") {
-    return { kind: "override_not_applicable" };
-  }
-  if (error.code === "action_not_allowed") return { kind: "not_allowed" };
-  return { kind: "stale" };
-}
 
 function NoticeView({ notice }: { notice: Notice }) {
   const t = useTranslations("privacy_fields");
@@ -250,6 +215,9 @@ function GroupPane({
           }
           onDecide={onDecide}
           onOverride={onOverride}
+          overrideOffered={
+            decided?.itemId === item.id && decided.notice.kind === "overridable"
+          }
         />
       ))}
     </Pane>
@@ -383,8 +351,10 @@ export function FieldsScreen({ status, tool, field }: FieldsScreenProps) {
     setBusy(({ [item.id]: _done, ...rest }) => rest);
   };
 
-  /** "Release anyway": a refusal other than a changed field stays in the
-   *  dialog. */
+  /** "Release anyway". A failure the list does not explain (network,
+   *  server) rejects, so the dialog stays open and shows it; a refusal that
+   *  means the field changed (stale, gone, no longer personal) closes the
+   *  dialog, reloads the list and leaves a notice on the row. */
   const override = (item: FieldClassificationItem) => {
     setDecided(null);
     return overrideFieldClassification(item.id, item.fingerprint)
@@ -583,7 +553,13 @@ export function FieldsScreen({ status, tool, field }: FieldsScreenProps) {
           {declaredReceipt && (
             <DeclaredReceipt
               receipt={declaredReceipt}
-              action={declaredReceipt.result.batchId ? undoControl : undefined}
+              action={
+                // Only while this take-over is still the latest batch.
+                declaredReceipt.result.batchId !== null &&
+                latest.data?.id === declaredReceipt.result.batchId
+                  ? undoControl
+                  : undefined
+              }
             />
           )}
           {undoResult && <UndoReceipt result={undoResult} />}
@@ -595,6 +571,7 @@ export function FieldsScreen({ status, tool, field }: FieldsScreenProps) {
             error={declared.error}
             onRetry={() => void declared.reload()}
             onAccepted={declarationAccepted}
+            onGone={() => void declared.reload()}
           />
           {orphan && <NoticeView notice={orphan.notice} />}
 

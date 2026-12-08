@@ -7,7 +7,7 @@ import {
   type FieldClassificationStatus,
 } from "@/lib/core/api";
 
-import type { FieldReason } from "./api";
+import type { FieldItem, FieldReason } from "./api";
 
 export type Translate = ReturnType<typeof useTranslations>;
 export type Formatter = ReturnType<typeof useFormatter>;
@@ -91,40 +91,45 @@ const SIMPLE_REASONS = new Set([
   "operator_override",
 ]);
 
-/** Reason codes with which the classifier rates a field personal. */
-const PERSONAL_REASONS = new Set([
-  "person_model",
-  "haiku_personal",
-  "identity_hit",
-  "name_hit",
-]);
+/** Reasons that explain the classifier's rating; the declaration has its
+ *  own line and the revocation its own status. */
+const NOT_A_RATING = new Set(["plugin_declared", "auto_revoked"]);
 
 /**
- * The admin may release the field with an explicit override (ADR 0430): it
- * is rated personal, or its auto-approval was revoked and it is personal now.
+ * The admin may release the field only with an explicit override (ADR 0430):
+ * the kernel says so per item (`overridable`), or answered a confirm on it
+ * with 409 `overridable: true` (`offered`). An older kernel says neither.
  */
-export function canOverride(item: FieldClassificationItem): boolean {
-  if (item.status === "personal") return true;
-  return (
-    item.status === "auto_revoked" &&
-    item.reasons.some((reason) => PERSONAL_REASONS.has(reason.code))
-  );
+export function canOverride(item: FieldItem, offered = false): boolean {
+  return item.overridable === true || offered;
 }
 
-/** The reasons with which the classifier rates the field personal. */
-export function personalReasons(item: FieldClassificationItem): FieldReason[] {
-  return item.reasons.filter((reason) => PERSONAL_REASONS.has(reason.code));
+/** The reasons the override dialog names. */
+export function ratingReasons(item: FieldClassificationItem): FieldReason[] {
+  return item.reasons.filter((reason) => !NOT_A_RATING.has(reason.code));
 }
 
-/** The row's regular actions. A plain confirm is refused on a field rated
- *  personal; the override takes its place there. */
+/** The row's regular actions. A plain confirm is refused where only the
+ *  override releases; the override takes its place there. */
 export function rowActions(
-  item: FieldClassificationItem,
+  item: FieldItem,
+  offered = false,
 ): readonly FieldClassificationAction[] {
   const actions = actionsFor(item.status);
-  return canOverride(item)
+  return canOverride(item, offered)
     ? actions.filter((action) => action !== "confirm")
     : actions;
+}
+
+/** Statuses whose field the setting already covers (released). */
+const COVERED_STATUSES: ReadonlySet<FieldClassificationStatus> = new Set([
+  "confirmed",
+  "confirmed_conflict",
+  "auto_approved",
+]);
+
+export function isCovered(status: FieldClassificationStatus): boolean {
+  return COVERED_STATUSES.has(status);
 }
 
 function percent(

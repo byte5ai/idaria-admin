@@ -15,7 +15,7 @@ import {
 import {
   canOverride,
   type Formatter,
-  personalReasons,
+  ratingReasons,
   reasonText,
   rowActions,
   skipReasonCounts,
@@ -90,6 +90,7 @@ describe("declared plugins list", () => {
                 status: "auto_revoked",
               },
               { toolName: "no id" },
+              { id: "x", status: "made_up" },
             ],
             covered: 1,
             withdrawn: 0,
@@ -256,50 +257,32 @@ describe("override of a personal rating", () => {
     expect(isOverridable(new Error("x"))).toBe(false);
   });
 
-  it("is offered on personal fields and revoked personal ones only", () => {
-    expect(canOverride(item({ status: "personal" }))).toBe(true);
-    expect(
-      canOverride(
-        item({
-          status: "auto_revoked",
-          reasons: [{ code: "auto_revoked" }, { code: "name_hit" }],
-        }),
-      ),
-    ).toBe(true);
-    expect(
-      canOverride(
-        item({
-          status: "auto_revoked",
-          reasons: [{ code: "auto_revoked" }, { code: "unknown_model" }],
-        }),
-      ),
-    ).toBe(false);
-    expect(canOverride(item({ status: "suggested" }))).toBe(false);
+  it("is offered only where the kernel says so, or after a 409", () => {
+    const personal = item({ status: "personal" });
+    expect(canOverride({ ...personal, overridable: true })).toBe(true);
+    expect(canOverride({ ...personal, overridable: false })).toBe(false);
+    // An older kernel sends no flag: no override button.
+    expect(canOverride(personal)).toBe(false);
+    expect(canOverride(personal, true)).toBe(true);
   });
 
   it("drops the plain confirm where only the override releases", () => {
+    const revoked = item({ status: "auto_revoked" });
+    expect(rowActions({ ...revoked, overridable: true })).toEqual([
+      "keep_masked",
+    ]);
+    expect(rowActions(revoked, true)).toEqual(["keep_masked"]);
+    expect(rowActions(revoked)).toEqual(["confirm", "keep_masked"]);
     expect(rowActions(item({ status: "personal" }))).toEqual(["keep_masked"]);
-    expect(
-      rowActions(
-        item({
-          status: "auto_revoked",
-          reasons: [{ code: "auto_revoked" }, { code: "person_model" }],
-        }),
-      ),
-    ).toEqual(["keep_masked"]);
-    expect(
-      rowActions(
-        item({ status: "auto_revoked", reasons: [{ code: "auto_revoked" }] }),
-      ),
-    ).toEqual(["confirm", "keep_masked"]);
   });
 
-  it("names only the personal reasons in the warning", () => {
+  it("names the rating's reasons in the warning, not the declaration", () => {
     expect(
-      personalReasons(
+      ratingReasons(
         item({
-          status: "personal",
+          status: "auto_revoked",
           reasons: [
+            { code: "auto_revoked" },
             { code: "identity_hit", hitTypes: ["email"] },
             { code: "plugin_declared" },
           ],

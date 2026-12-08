@@ -27,6 +27,7 @@ import {
   DATASET_TOOL,
   decisionText,
   formatDay,
+  isCovered,
   modelList,
   reasonText,
   rowActions,
@@ -51,6 +52,8 @@ export type FieldRowProps = {
   ) => void;
   /** "Release anyway" on a field rated personal (ADR 0430). */
   onOverride?: (item: FieldClassificationItem) => Promise<unknown>;
+  /** A confirm on this row was answered 409 `overridable: true`. */
+  overrideOffered?: boolean;
 };
 
 function SampleBox({ preview }: { preview: FieldClassificationPreview }) {
@@ -122,6 +125,7 @@ export function FieldRow({
   highlighted = false,
   onDecide,
   onOverride,
+  overrideOffered = false,
 }: FieldRowProps) {
   const t = useTranslations("privacy_fields");
   const format = useFormatter();
@@ -155,7 +159,8 @@ export function FieldRow({
   const reasons = declaredBy
     ? item.reasons.filter((r) => r.code !== "plugin_declared")
     : item.reasons;
-  const overridable = onOverride !== undefined && canOverride(item);
+  const overridable =
+    onOverride !== undefined && canOverride(item, overrideOffered);
 
   return (
     <div
@@ -172,8 +177,9 @@ export function FieldRow({
             {t("field.declared_by")}{" "}
             <Code size={12} color="text">
               {declaredBy}
-            </Code>{" "}
-            · {t("field.declared_note")}
+            </Code>
+            {/* A released field is past the proposal. */}
+            {!isCovered(item.status) && <> · {t("field.declared_note")}</>}
           </span>
         )}
         {(reasons.length > 0 || isDataset) && (
@@ -216,7 +222,7 @@ export function FieldRow({
         {notice}
       </div>
       <div className="flex flex-col items-stretch gap-6">
-        {rowActions(item).map((action, index) => (
+        {rowActions(item, overrideOffered).map((action, index) => (
           <Button
             key={action}
             size={32}

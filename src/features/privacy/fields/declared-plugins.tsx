@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 
 import {
   Button,
@@ -11,8 +12,10 @@ import {
   Pane,
   ResultReceipt,
   Stack,
+  Status,
   TextLink,
 } from "@/components/ui";
+import { ApiError } from "@/lib/core/api";
 
 import { fieldsHref } from "../paths";
 import {
@@ -32,13 +35,19 @@ export type DeclaredReceiptState = {
 
 function PluginCounts({ plugin }: { plugin: DeclaredPlugin }) {
   const t = useTranslations("privacy_fields");
+  // `open` always; the others only where there is something.
+  const optional: [string, number][] = [
+    ["declared.needs_override", plugin.needsOverride.length],
+    ["declared.needs_review", plugin.needsReview.length],
+    ["declared.covered", plugin.covered],
+    ["declared.withdrawn", plugin.withdrawn],
+    ["declared.not_seen_yet", plugin.notSeenYet],
+  ];
   const parts = [
     t("declared.open", { count: plugin.open }),
-    t("declared.needs_override", { count: plugin.needsOverride.length }),
-    t("declared.needs_review", { count: plugin.needsReview.length }),
-    t("declared.covered", { count: plugin.covered }),
-    t("declared.withdrawn", { count: plugin.withdrawn }),
-    t("declared.not_seen_yet", { count: plugin.notSeenYet }),
+    ...optional
+      .filter(([, count]) => count > 0)
+      .map(([key, count]) => t(key, { count })),
   ];
   return (
     <span className="text-12 text-meta tabular-nums">{parts.join(" · ")}</span>
@@ -94,7 +103,7 @@ function FieldJumps({
             >
               <span className="font-mono">{field.fieldPath}</span>
               {" · "}
-              {field.toolName} · {scopeText(field, t)}
+              <Code size={12}>{field.toolName}</Code> · {scopeText(field, t)}
             </TextLink>
           </li>
         ))}
@@ -103,21 +112,96 @@ function FieldJumps({
   );
 }
 
-function PluginRow({
+function TakeOver({
   plugin,
   onAccepted,
+  onGone,
 }: {
   plugin: DeclaredPlugin;
   onAccepted: (state: DeclaredReceiptState) => void;
+  onGone: () => void;
 }) {
   const t = useTranslations("privacy_fields");
-  const ids = plugin.openFields.map((field) => field.id);
+  // What the dialog shows is what is sent, even if the list reloads
+  // meanwhile.
+  const [shown, setShown] = useState<readonly DeclaredFieldRef[]>([]);
   const accept = () =>
-    acceptPluginDeclaration(plugin.pluginId, ids).then((result) => {
-      onAccepted({ pluginId: plugin.pluginId, result });
-      return result;
-    });
+    acceptPluginDeclaration(
+      plugin.pluginId,
+      shown.map((field) => field.id),
+    )
+      .then((result) => {
+        onAccepted({ pluginId: plugin.pluginId, result });
+        return result;
+      })
+      .catch((error: unknown) => {
+        // The plugin no longer declares anything: the list is outdated.
+        if (error instanceof ApiError && error.status === 404) onGone();
+        throw error;
+      });
 
+  if (plugin.openFields.length === 0) {
+    return <Status tone="rest">{t("declared.nothing_open")}</Status>;
+  }
+  return (
+    <ConfirmAction
+      level={1}
+      confirmVariant="primary"
+      width={620}
+      title={t("declared.confirm_title", { plugin: plugin.pluginId })}
+      confirmLabel={t("declared.confirm", { count: shown.length })}
+      onConfirm={accept}
+      renderError={(error) => (
+        <ErrorBlock what={t("error.declared_accept")} error={error} />
+      )}
+      trigger={({ start, busy }) => (
+        <Button
+          size={32}
+          variant="secondary"
+          loading={busy}
+          onClick={() => {
+            setShown(plugin.openFields);
+            start();
+          }}
+        >
+          {t("button.accept_declaration", { count: plugin.openFields.length })}
+        </Button>
+      )}
+    >
+      <Stack>
+        <span className="text-14 leading-[1.5] text-text">
+          {t("declared.confirm_body", { count: shown.length })}
+        </span>
+        {plugin.needsOverride.length > 0 && (
+          <Hint>
+            {t("declared.confirm_personal", {
+              count: plugin.needsOverride.length,
+            })}
+          </Hint>
+        )}
+        {plugin.needsReview.length > 0 && (
+          <Hint>
+            {t("declared.confirm_review", {
+              count: plugin.needsReview.length,
+            })}
+          </Hint>
+        )}
+        <OpenFields fields={shown} />
+      </Stack>
+    </ConfirmAction>
+  );
+}
+
+function PluginRow({
+  plugin,
+  onAccepted,
+  onGone,
+}: {
+  plugin: DeclaredPlugin;
+  onAccepted: (state: DeclaredReceiptState) => void;
+  onGone: () => void;
+}) {
+  const t = useTranslations("privacy_fields");
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-16 border-b border-b-line px-16 py-14">
       <div className="flex min-w-0 flex-col gap-6">
@@ -135,46 +219,7 @@ function PluginRow({
         />
       </div>
       <div className="flex flex-col items-stretch gap-6">
-        <ConfirmAction
-          level={1}
-          confirmVariant="primary"
-          width={620}
-          title={t("declared.confirm_title", { plugin: plugin.pluginId })}
-          confirmLabel={t("declared.confirm", { count: ids.length })}
-          onConfirm={accept}
-          trigger={({ start, busy }) => (
-            <Button
-              size={32}
-              variant="secondary"
-              loading={busy}
-              disabled={ids.length === 0}
-              onClick={start}
-            >
-              {t("button.accept_declaration", { count: ids.length })}
-            </Button>
-          )}
-        >
-          <Stack>
-            <span className="text-14 leading-[1.5] text-text">
-              {t("declared.confirm_body", { count: ids.length })}
-            </span>
-            {plugin.needsOverride.length > 0 && (
-              <Hint>
-                {t("declared.confirm_personal", {
-                  count: plugin.needsOverride.length,
-                })}
-              </Hint>
-            )}
-            {plugin.needsReview.length > 0 && (
-              <Hint>
-                {t("declared.confirm_review", {
-                  count: plugin.needsReview.length,
-                })}
-              </Hint>
-            )}
-            <OpenFields fields={plugin.openFields} />
-          </Stack>
-        </ConfirmAction>
+        <TakeOver plugin={plugin} onAccepted={onAccepted} onGone={onGone} />
       </div>
     </div>
   );
@@ -185,6 +230,8 @@ export type DeclaredPluginsProps = {
   error: unknown;
   onRetry: () => void;
   onAccepted: (state: DeclaredReceiptState) => void;
+  /** A take-over found no declaration (404): reload the list. */
+  onGone: () => void;
 };
 
 /**
@@ -196,6 +243,7 @@ export function DeclaredPlugins({
   error,
   onRetry,
   onAccepted,
+  onGone,
 }: DeclaredPluginsProps) {
   const t = useTranslations("privacy_fields");
   if (error != null && !plugins) {
@@ -215,6 +263,7 @@ export function DeclaredPlugins({
           key={plugin.pluginId}
           plugin={plugin}
           onAccepted={onAccepted}
+          onGone={onGone}
         />
       ))}
     </Pane>

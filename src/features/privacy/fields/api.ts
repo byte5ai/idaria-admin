@@ -1,5 +1,6 @@
 import {
   ApiError,
+  FIELD_CLASSIFICATION_STATUSES,
   type FieldBulkResult,
   type FieldClassificationItem,
   type FieldClassificationReason,
@@ -43,12 +44,16 @@ export function conflictEntry(error: ApiError): string {
 // --- Plugin-declared non-personal columns (ADR 0430 in the core) ------------
 
 const FIELDS_URL = "/bot-api/v1/admin/privacy/field-classification";
+const STATUSES: ReadonlySet<unknown> = new Set(FIELD_CLASSIFICATION_STATUSES);
 
 /** A list item as the kernel sends it since ADR 0430. Older kernels omit
- *  `declaredBy`. */
+ *  `declaredBy` and `overridable`. */
 export type FieldItem = FieldClassificationItem & {
   /** The plugin whose tool declares this column not personal. */
   declaredBy?: string | null;
+  /** The classifier rates the field personal: only the override releases
+   *  it (the kernel's own rule, the same as its decision route). */
+  overridable?: boolean;
 };
 
 /** A reason as the kernel sends it since ADR 0430: `plugin_declared` and
@@ -100,6 +105,19 @@ async function readJson<T>(res: Response, what: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+function postJson<T>(url: string, body: unknown, what: string): Promise<T> {
+  return fetch(url, {
+    method: "POST",
+    credentials: "include",
+    cache: "no-store",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify(body),
+  }).then((res) => readJson<T>(res, what));
+}
+
 function count(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
@@ -122,12 +140,14 @@ function parseFieldRef(raw: unknown): DeclaredFieldRef | null {
   if (typeof raw !== "object" || raw === null) return null;
   const field = raw as Record<string, unknown>;
   if (typeof field["id"] !== "string") return null;
+  // An unknown status would build a deep link to no list.
+  if (!STATUSES.has(field["status"])) return null;
   return {
     id: field["id"],
     toolName: text(field["toolName"]),
     scope: text(field["scope"]),
     fieldPath: text(field["fieldPath"]),
-    status: (text(field["status"]) || "personal") as FieldClassificationStatus,
+    status: field["status"] as FieldClassificationStatus,
   };
 }
 
@@ -195,18 +215,9 @@ export async function acceptPluginDeclaration(
   pluginId: string,
   ids: readonly string[],
 ): Promise<DeclaredAcceptResult> {
-  const res = await fetch(declaredAcceptUrl(pluginId), {
-    method: "POST",
-    credentials: "include",
-    cache: "no-store",
-    headers: {
-      accept: "application/json",
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({ ids }),
-  });
-  const body = await readJson<Partial<DeclaredAcceptResult>>(
-    res,
+  const body = await postJson<Partial<DeclaredAcceptResult>>(
+    declaredAcceptUrl(pluginId),
+    { ids },
     "declared accept",
   );
   return {
@@ -230,21 +241,15 @@ export function skipsWithReason(
  * Release a field the classifier rates personal (the admin's "release
  * anyway"). Audited by the kernel as `privacy.field_override`.
  */
-export async function overrideFieldClassification(
+export function overrideFieldClassification(
   id: string,
   fingerprint: string,
 ): Promise<{ item: FieldClassificationItem }> {
-  const res = await fetch(`${FIELDS_URL}/${encodeURIComponent(id)}/decision`, {
-    method: "POST",
-    credentials: "include",
-    cache: "no-store",
-    headers: {
-      accept: "application/json",
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({ action: "confirm", fingerprint, override: true }),
-  });
-  return readJson<{ item: FieldClassificationItem }>(res, "field override");
+  return postJson<{ item: FieldClassificationItem }>(
+    `${FIELDS_URL}/${encodeURIComponent(id)}/decision`,
+    { action: "confirm", fingerprint, override: true },
+    "field override",
+  );
 }
 
 /** A 409 on a confirm that the override would allow. */
