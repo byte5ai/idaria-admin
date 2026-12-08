@@ -10,6 +10,7 @@ import {
   Stack,
   Status,
 } from "@/components/ui";
+import { ApiError } from "@/lib/core/api";
 
 import {
   acknowledgeIncident,
@@ -46,6 +47,22 @@ export function IncidentStatus({ incident }: { incident: WorkflowIncident }) {
 
 const RECONNECT: ReadonlySet<IncidentCategory> = new Set(["auth"]);
 
+/**
+ * Where „neu verbinden“ leads: the MCP server when the incident names one,
+ * the plugin of a plugin action, otherwise nowhere (no guessing).
+ */
+export function reconnectHref(incident: WorkflowIncident): string | null {
+  if (incident.mcpServerId) {
+    return `/capabilities/mcp?server=${encodeURIComponent(incident.mcpServerId)}`;
+  }
+  const action = incident.actionId ?? "";
+  const dot = action.indexOf(".");
+  if (!action.startsWith("mcp:") && dot > 0) {
+    return `/capabilities/plugins/${encodeURIComponent(action.slice(0, dot))}`;
+  }
+  return null;
+}
+
 export type IncidentNoticeProps = {
   incident: WorkflowIncident;
   /** The service of the failed step, when its action names one. */
@@ -71,6 +88,10 @@ export function IncidentNotice({
   const t = useTranslations("workflows");
   const when = useWhen();
   const title = useIncidentTitle();
+  const ackFailure = (error: unknown): string | undefined =>
+    error instanceof ApiError && (error.status === 404 || error.status === 409)
+      ? t(`incident.ack_failed_${error.status}`)
+      : undefined;
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<unknown>(undefined);
 
@@ -84,6 +105,7 @@ export function IncidentNotice({
   };
 
   const acknowledged = incident.acknowledgedAt !== null;
+  const reconnect = reconnectHref(incident);
 
   return (
     <Stack gap={8}>
@@ -94,8 +116,8 @@ export function IncidentNotice({
         })}`}
         actions={
           <>
-            {RECONNECT.has(incident.error.category) && (
-              <Button size={32} icon="arrow-right" href="/capabilities/mcp">
+            {RECONNECT.has(incident.error.category) && reconnect && (
+              <Button size={32} icon="arrow-right" href={reconnect}>
                 {service
                   ? t("incident.reconnect_service", { service })
                   : t("incident.reconnect")}
@@ -129,6 +151,12 @@ export function IncidentNotice({
               })}`}
           </span>
           <span>{t(`incident.todo.${incident.error.category}`)}</span>
+          {incident.error.rawCategory && (
+            <span className="text-13 text-meta">
+              {t("incident.raw_category")}{" "}
+              <span className="font-mono">{incident.error.rawCategory}</span>
+            </span>
+          )}
           {incident.error.message && (
             <span className="text-13 break-words text-meta">
               {incident.error.message}
@@ -136,15 +164,16 @@ export function IncidentNotice({
           )}
           {acknowledged && (
             <span className="text-13 text-meta">
-              {t("incident.acknowledged", {
-                who: incident.acknowledgedBy ?? "–",
+              {t("incident.acknowledged_at", {
                 when: when(incident.acknowledgedAt ?? "", true),
               })}
             </span>
           )}
         </span>
       </InlineNotice>
-      {failure !== undefined && <ErrorBlock error={failure} />}
+      {failure !== undefined && (
+        <ErrorBlock error={failure} what={ackFailure(failure)} />
+      )}
     </Stack>
   );
 }

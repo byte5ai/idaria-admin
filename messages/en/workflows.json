@@ -546,7 +546,9 @@
     "run_none": "None",
     "run_detail": "Items and messages",
     "run_detail_title": "Run shown",
-    "run_report": "report mode, nothing sent"
+    "run_report": "report mode, nothing sent",
+    "runs_failed": "The runs could not be loaded.",
+    "run_failed": "This run could not be loaded. The canvas does not show it."
   },
   "incident": {
     "title_auth_service": "Sign-in to {service} expired",
@@ -581,7 +583,11 @@
     "reconnect_service": "Reconnect {service}",
     "open_run": "Open run",
     "acknowledge": "Acknowledge",
-    "acknowledged": "Acknowledged by {who}, {when}. The incident ends with the next run without errors."
+    "load_failed": "Whether an incident is open could not be loaded.",
+    "raw_category": "Cause as reported by the kernel:",
+    "acknowledged_at": "Acknowledged {when}. The incident ends with the next run without errors.",
+    "ack_failed_404": "This incident no longer exists. A successful run probably closed it.",
+    "ack_failed_409": "The incident changed in the meantime. Reload the page and acknowledge it again."
   },
   "positions": {
     "status": {
@@ -657,7 +663,8 @@
     "col_channel": "Channel",
     "col_at": "Time",
     "col_outcome": "Result",
-    "col_items": "Items"
+    "col_items": "Items",
+    "person_removed": "personal data removed"
   },
   "results": {
     "report_title": "Report mode: nothing sent",
@@ -667,6 +674,8 @@
     "tab_messages": "Messages",
     "tab_messages_report": "Would send to",
     "tab_steps": "Steps",
-    "items_error": "Items and messages of this run are unavailable."
+    "items_error": "Items and messages of this run are unavailable.",
+    "more_error": "The next page could not be loaded. The rows so far stay.",
+    "graph_error": "The workflow's phases could not be loaded."
   }
 }

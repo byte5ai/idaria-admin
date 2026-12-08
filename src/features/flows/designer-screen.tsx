@@ -293,10 +293,23 @@ function Designer({ id }: { id: string }) {
       })),
     [locale, stepNodes],
   );
+  const incidentEdges = useMemo(
+    () =>
+      edges.map((edge) => {
+        const source = stepNodes.find((step) => step.id === edge.source);
+        const target = stepNodes.find((step) => step.id === edge.target);
+        return {
+          source: source?.data.stepId ?? edge.source,
+          target: target?.data.stepId ?? edge.target,
+        };
+      }),
+    [edges, stepNodes],
+  );
   const incident = useWorkflowIncident(
     publishedSlug,
     incidentSteps,
     serverName,
+    incidentEdges,
   );
   const graphInfo = useMemo(
     () => ({
@@ -690,8 +703,16 @@ function Designer({ id }: { id: string }) {
           }
         />
       )}
+      {Boolean(incident.error) && !incident.incident && (
+        <ErrorBlock
+          what={t("incident.load_failed")}
+          error={incident.error}
+          onRetry={incident.reload}
+        />
+      )}
       {incident.incident && (
         <IncidentNotice
+          key={incident.incident.id}
           incident={incident.incident}
           service={incident.service}
           notRun={incident.notRun}
@@ -700,7 +721,7 @@ function Designer({ id }: { id: string }) {
             canvasRun.setChoice(incident.incident.lastRunId);
             setRunDetail(true);
           }}
-          onAcknowledged={() => incident.reload()}
+          onAcknowledged={incident.acknowledged}
         />
       )}
       {previewing && <BusyNotice label={t("designer.preview_running")} />}

@@ -44,6 +44,8 @@ export type WorkflowIncident = {
   error: {
     code: string | null;
     category: IncidentCategory;
+    /** The kernel's own category when it is none of ours (shown, not hidden). */
+    rawCategory: string | null;
     message: string | null;
   };
   acknowledgedAt: string | null;
@@ -64,8 +66,12 @@ export function readIncident(value: unknown): WorkflowIncident | null {
     return null;
   }
   const error = (item.error ?? {}) as Partial<WorkflowIncident["error"]>;
-  const category =
-    INCIDENT_CATEGORIES.find((entry) => entry === error.category) ?? "internal";
+  const known = INCIDENT_CATEGORIES.find((entry) => entry === error.category);
+  const category = known ?? "internal";
+  const rawCategory =
+    !known && typeof error.category === "string" && error.category
+      ? error.category
+      : null;
   return {
     id: item.id,
     workflowId: item.workflowId ?? "",
@@ -82,6 +88,7 @@ export function readIncident(value: unknown): WorkflowIncident | null {
     error: {
       code: error.code ?? null,
       category,
+      rawCategory,
       message: error.message ?? null,
     },
     acknowledgedAt: item.acknowledgedAt ?? null,

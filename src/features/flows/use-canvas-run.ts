@@ -27,6 +27,8 @@ export type CanvasStepRef = { stepId: string; phase?: string };
 
 export type CanvasRun = {
   runs: ConductorRunListEntry[];
+  /** False until the run list answered once; „keine Läufe“ needs an answer. */
+  runsLoaded: boolean;
   runsError: unknown;
   /** `latest`, `none` or a run id. */
   choice: string;
@@ -36,6 +38,8 @@ export type CanvasRun = {
   overlay: CanvasRunOverlay | null;
   phaseStates: ReadonlyMap<string, PhaseState>;
   reload: () => void;
+  reloadRuns: () => void;
+  reloadResult: () => void;
 };
 
 /** The overlay of one run: states per step, the numbers each step reported. */
@@ -86,9 +90,12 @@ export function useCanvasRun(
   );
 
   const stepIds = useMemo(() => steps.map((step) => step.stepId), [steps]);
+  // A result of the previously chosen run never lies under the new name.
+  const current =
+    result.data && runId && result.data.run.id === runId ? result.data : null;
   const overlay = useMemo(
-    () => (result.data ? overlayFor(result.data, stepIds) : null),
-    [result.data, stepIds],
+    () => (current ? overlayFor(current, stepIds) : null),
+    [current, stepIds],
   );
   const phaseStates = useMemo(() => {
     if (!overlay) return new Map<string, PhaseState>();
@@ -105,10 +112,11 @@ export function useCanvasRun(
 
   return {
     runs: runs.data ?? [],
+    runsLoaded: runs.data !== undefined,
     runsError: runs.error,
     choice,
     setChoice,
-    result: result.data ?? null,
+    result: current,
     resultError: result.error,
     overlay,
     phaseStates,
@@ -116,5 +124,7 @@ export function useCanvasRun(
       void runs.reload();
       void result.reload();
     },
+    reloadRuns: () => void runs.reload(),
+    reloadResult: () => void result.reload(),
   };
 }

@@ -101,13 +101,22 @@ export async function conductorRequest<T>(
       text,
     );
   }
-  return (await res.json()) as T;
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new ApiError(
+      res.status,
+      `${method} ${path} answered no JSON`,
+      text.slice(0, 500),
+    );
+  }
 }
 
 /** Page size of the items read: the kernel serves 200 by default, 500 at most. */
 export const RUN_ITEMS_PAGE = 200;
 
-export type RunItemsCursor = { cursor?: string; offset?: number };
+export type RunItemsCursor = { cursor?: string };
 
 /**
  * ADR 0417 — one page of a run's positions and messages. A kernel without
@@ -120,12 +129,15 @@ export async function getRunItems(
 ): Promise<unknown> {
   const query = new URLSearchParams({ limit: String(RUN_ITEMS_PAGE) });
   if (at.cursor) query.set("cursor", at.cursor);
-  else if (at.offset) query.set("offset", String(at.offset));
   return conductorRequest<unknown>(
     `/v1/operator/conductors/${encodeURIComponent(slug)}/runs/${encodeURIComponent(runId)}/items?${query.toString()}`,
     "GET",
   ).catch((error: unknown) => {
-    if (error instanceof ApiError && error.status === 404) return { steps: [] };
+    // Only a kernel without the route reads as „no typed results“; a 404 with
+    // a code (run not found …) is an error to show.
+    if (error instanceof ApiError && error.status === 404 && !error.code) {
+      return { steps: [] };
+    }
     throw error;
   });
 }

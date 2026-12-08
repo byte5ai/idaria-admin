@@ -182,6 +182,13 @@ export function RunResults({
           {t("results.report_body")}
         </InlineNotice>
       )}
+      {Boolean(graph.error) && !graph.data && (
+        <ErrorBlock
+          error={graph.error}
+          what={t("results.graph_error")}
+          onRetry={() => void graph.reload()}
+        />
+      )}
       {chain.length > 0 && <WizardSteps steps={chain} />}
       <Tabs<Tab>
         aria-label={t("results.tabs")}
@@ -228,7 +235,14 @@ export function RunResults({
           personalDataRemoved={Boolean(removed)}
         />
       )}
-      {tab !== "steps" && items.hasMore && (
+      {tab !== "steps" && items.moreError !== undefined && (
+        <ErrorBlock
+          error={items.moreError}
+          what={t("results.more_error")}
+          onRetry={items.loadMore}
+        />
+      )}
+      {tab !== "steps" && items.hasMore && items.moreError === undefined && (
         <LoadMore onClick={items.loadMore} loading={items.loadingMore} />
       )}
     </Stack>

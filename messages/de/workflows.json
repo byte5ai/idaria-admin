@@ -546,7 +546,9 @@
     "run_none": "Keinen",
     "run_detail": "Positionen und Nachrichten",
     "run_detail_title": "Eingeblendeter Lauf",
-    "run_report": "Berichtsmodus, nichts gesendet"
+    "run_report": "Berichtsmodus, nichts gesendet",
+    "runs_failed": "Die Läufe ließen sich nicht laden.",
+    "run_failed": "Dieser Lauf ließ sich nicht laden. Der Canvas zeigt ihn nicht an."
   },
   "incident": {
     "title_auth_service": "Anmeldung bei {service} abgelaufen",
@@ -581,7 +583,11 @@
     "reconnect_service": "{service} neu verbinden",
     "open_run": "Lauf öffnen",
     "acknowledge": "Quittieren",
-    "acknowledged": "Quittiert von {who}, {when}. Die Störung endet mit dem nächsten Lauf ohne Fehler."
+    "load_failed": "Ob eine Störung offen ist, ließ sich nicht laden.",
+    "raw_category": "Ursache laut Kernel:",
+    "acknowledged_at": "Quittiert {when}. Die Störung endet mit dem nächsten Lauf ohne Fehler.",
+    "ack_failed_404": "Diese Störung gibt es nicht mehr. Ein erfolgreicher Lauf hat sie vermutlich geschlossen.",
+    "ack_failed_409": "Die Störung hat sich inzwischen geändert. Lade die Seite neu und quittiere sie erneut."
   },
   "positions": {
     "status": {
@@ -657,7 +663,8 @@
     "col_channel": "Kanal",
     "col_at": "Zeit",
     "col_outcome": "Ergebnis",
-    "col_items": "Positionen"
+    "col_items": "Positionen",
+    "person_removed": "Personendaten entfernt"
   },
   "results": {
     "report_title": "Berichtsmodus: nichts gesendet",
@@ -667,6 +674,8 @@
     "tab_messages": "Nachrichten",
     "tab_messages_report": "Würde senden an",
     "tab_steps": "Schritte",
-    "items_error": "Positionen und Nachrichten dieses Laufs nicht verfügbar."
+    "items_error": "Positionen und Nachrichten dieses Laufs nicht verfügbar.",
+    "more_error": "Die nächste Seite ließ sich nicht laden. Die bisherigen Zeilen bleiben.",
+    "graph_error": "Die Phasen des Workflows ließen sich nicht laden."
   }
 }
