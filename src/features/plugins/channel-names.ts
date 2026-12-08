@@ -1,6 +1,6 @@
 /** Channel types as people know them. */
 const CHANNEL_NAMES: Record<string, string> = {
-  teams: "Microsoft Teams",
+  teams: "Teams",
   slack: "Slack",
   telegram: "Telegram",
   discord: "Discord",

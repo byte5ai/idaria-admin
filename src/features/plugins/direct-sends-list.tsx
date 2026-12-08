@@ -130,7 +130,7 @@ export function DirectSendsList({ pluginId }: { pluginId: string }) {
                 const person = names.get(row.personId);
                 return (
                   <tr key={row.id}>
-                    <Td className="tabular-nums">
+                    <Td className="whitespace-nowrap tabular-nums">
                       {shortDateTime(row.at, format)}
                     </Td>
                     <Td strong>

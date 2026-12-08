@@ -61,7 +61,7 @@ describe("ManifestSection", () => {
     const shown = text({
       direct_messages: { channels: ["teams"], reason: "Belege nachfordern" },
     });
-    expect(shown).toContain("Microsoft Teams");
+    expect(shown).toContain("Teams");
     expect(shown).toContain("„Belege nachfordern“");
   });
 
