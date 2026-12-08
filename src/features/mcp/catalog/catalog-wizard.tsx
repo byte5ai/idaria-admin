@@ -1,23 +1,22 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Button,
   Hint,
   Modal,
-  Skeleton,
   Stack,
   type StepItem,
   WizardSteps,
 } from "@/components/ui";
-import { getMcpAuthStatus, listMcpServers } from "@/lib/core/agent-builder";
+import { listMcpServers } from "@/lib/core/agent-builder";
 import { getStorePlugin } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
 import { McpError } from "../mcp-error";
-import { ServerAuth, ServerDelegation } from "../server-auth";
+import { AuthStep } from "./auth-step";
 import {
   type CatalogEntry,
   type CatalogServer,
@@ -25,6 +24,7 @@ import {
   getPluginMcpGrants,
   isCatalogVerified,
   type PluginMcpGrants,
+  requestedTools,
   verifyCatalogEntry,
 } from "./catalog-api";
 import { grantComplete, grantPlugin, GrantStep } from "./grant-step";
@@ -48,56 +48,23 @@ type Props = {
   /** Where „Weiter zum Workflow“ leads; without it the button just closes. */
   continueHref?: string;
   onDone?: (server: CatalogServer) => void;
+  /** The catalog cannot help (no answer, no match): enter the address by hand. */
+  onManual?: () => void;
   onClose: () => void;
 };
 
-function AuthStep({
-  server,
-  entry,
-  onReady,
+/** Each done step says what came of it, not just a tick. */
+function Steps({
+  current,
+  results,
 }: {
-  server: CatalogServer;
-  entry: CatalogEntry;
-  onReady: (ready: boolean) => void;
+  current: number;
+  results: readonly (string | undefined)[];
 }) {
-  const t = useTranslations("mcp");
-  const auth = useResource(() => getMcpAuthStatus(server.id), [server.id]);
-  const status = auth.data;
-  const delegation = status?.delegation ?? server.delegation;
-  const ready = Boolean(status && (!status.protected || status.connected));
-  useEffect(() => onReady(ready), [onReady, ready]);
-  if (auth.loading && !status) return <Skeleton height={120} />;
-  return (
-    <Stack gap={16}>
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-28 max-md:grid-cols-1">
-        <ServerAuth
-          server={server}
-          auth={auth}
-          onConnected={() => void auth.reload()}
-        />
-        {delegation && (
-          <ServerDelegation
-            server={server}
-            delegation={delegation}
-            identityResolved={status?.identityResolved}
-            onChanged={async () => {
-              await auth.reload();
-            }}
-          />
-        )}
-      </div>
-      {entry.recommendedDelegation === "service" &&
-        delegation !== "service" && (
-          <Hint>{t("catalog.recommend_service")}</Hint>
-        )}
-    </Stack>
-  );
-}
-
-function Steps({ current }: { current: number }) {
   const t = useTranslations("mcp");
   const steps: StepItem[] = WIZARD_STEPS.map((step, index) => ({
     label: t(`catalog.step.${step}`),
+    meta: index < current ? results[index] : undefined,
     state: index < current ? "done" : index === current ? "current" : "pending",
   }));
   return <WizardSteps steps={steps} />;
@@ -112,6 +79,7 @@ export function CatalogWizard({
   startAt = "service",
   continueHref,
   onDone,
+  onManual,
   onClose,
 }: Props) {
   const t = useTranslations("mcp");
@@ -125,9 +93,32 @@ export function CatalogWizard({
   const [chosen, setStep] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
-  const [authReady, setAuthReady] = useState(false);
-  const [tested, setTested] = useState(false);
+  const [auth, setAuth] = useState<{ ready: boolean; summary?: string }>({
+    ready: false,
+  });
+  const [test, setTest] = useState<{ passed: boolean; summary?: string }>({
+    passed: false,
+  });
   const [grants, setGrants] = useState<PluginMcpGrants | undefined>();
+  // Stable reporters: the panes call them from effects.
+  const reports = useMemo<Reports>(
+    () => ({
+      onAuthReady: (ready, summary) =>
+        setAuth((prev) =>
+          prev.ready === ready && prev.summary === summary
+            ? prev
+            : { ready, summary },
+        ),
+      onTested: (passed, summary) =>
+        setTest((prev) =>
+          prev.passed === passed && prev.summary === summary
+            ? prev
+            : { passed, summary },
+        ),
+      onGrants: setGrants,
+    }),
+    [],
+  );
   // The incident jump lands on „Anmelden“ once the server is known.
   const initial =
     startAt !== "service" && known ? WIZARD_STEPS.indexOf(startAt) : 0;
@@ -152,17 +143,29 @@ export function CatalogWizard({
       open
       onClose={busy ? undefined : onClose}
       width={1120}
-      title={t("catalog.wizard_title", { name: entry?.name ?? catalogId })}
+      title={
+        entry
+          ? t("catalog.wizard_title", { name: entry.name })
+          : t("catalog.wizard_title_generic")
+      }
       footer={
-        entry && (
+        !entry ? (
+          onManual &&
+          Boolean(verify.error) && (
+            <Button variant="primary" onClick={onManual}>
+              {t("catalog.manual")}
+            </Button>
+          )
+        ) : (
           <WizardFooter
             step={step}
             busy={busy}
             entry={entry}
             server={server}
             verified={isCatalogVerified(entry, verify.data?.verdict)}
-            authReady={authReady}
-            tested={tested}
+            authReady={auth.ready}
+            tested={test.passed}
+            onManual={onManual}
             grants={grants}
             continueHref={continueHref}
             onBack={() => go(Math.max(0, step - 1))}
@@ -188,18 +191,29 @@ export function CatalogWizard({
       }
     >
       <Stack gap={20}>
-        <Steps current={step} />
+        <Steps
+          current={step}
+          results={[
+            verify.data &&
+            isCatalogVerified(verify.data.entry, verify.data.verdict)
+              ? t("catalog.verified")
+              : undefined,
+            auth.summary,
+            test.summary,
+            grants && entry && server
+              ? t("catalog.meta_grant", {
+                  count: requestedTools(grants, entry.catalogId).length,
+                })
+              : undefined,
+          ]}
+        />
         {step === 0 && <ServiceStep verify={verify} />}
         {step > 0 && entry && server && (
           <WizardBody
             step={step}
             entry={entry}
             server={server}
-            reports={{
-              onAuthReady: setAuthReady,
-              onTested: setTested,
-              onGrants: setGrants,
-            }}
+            reports={reports}
           />
         )}
         {Boolean(error) && <McpError error={error} />}
@@ -209,8 +223,8 @@ export function CatalogWizard({
 }
 
 type Reports = {
-  onAuthReady: (ready: boolean) => void;
-  onTested: (passed: boolean) => void;
+  onAuthReady: (ready: boolean, summary?: string) => void;
+  onTested: (passed: boolean, summary?: string) => void;
   onGrants: (grants: PluginMcpGrants | undefined) => void;
 };
 
@@ -252,11 +266,19 @@ function TestPane({
 }: {
   entry: CatalogEntry;
   server: CatalogServer;
-  onTested: (passed: boolean) => void;
+  onTested: (passed: boolean, summary?: string) => void;
 }) {
+  const t = useTranslations("mcp");
   const test = useCatalogTest(server.id, entry);
   const passed = testPassed(entry, test.state);
-  useEffect(() => onTested(passed), [onTested, passed]);
+  const listed = test.state.list.kind === "ok" ? test.state.list.count : 0;
+  const summary = passed
+    ? t("catalog.meta_test", {
+        tools: listed ?? 0,
+        calls: entry.testTools.length,
+      })
+    : undefined;
+  useEffect(() => onTested(passed, summary), [onTested, passed, summary]);
   return <TestStep entry={entry} test={test} />;
 }
 
@@ -318,6 +340,7 @@ function WizardFooter({
   setBusy,
   setError,
   setStep,
+  onManual,
 }: {
   step: number;
   busy: boolean;
@@ -332,6 +355,7 @@ function WizardFooter({
   onConnect: () => void;
   onNext: () => void;
   onFinish: () => void;
+  onManual?: () => void;
   setBusy: (busy: boolean) => void;
   setError: (error: unknown) => void;
   setStep: (step: number) => void;
@@ -360,7 +384,13 @@ function WizardFooter({
   const primary = (() => {
     switch (step) {
       case 0:
-        return (
+        return !verified && !server ? (
+          onManual && (
+            <Button variant="primary" onClick={onManual}>
+              {t("catalog.manual")}
+            </Button>
+          )
+        ) : (
           <Button
             variant="primary"
             loading={busy}

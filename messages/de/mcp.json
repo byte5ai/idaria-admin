@@ -560,7 +560,6 @@
       "client_obtainable": "idaria kann sich als Client registrieren",
       "no_auth_advertised": "Server verlangt keine Anmeldung"
     },
-    "recommend_service": "Empfohlen: Geteilte Service-Anmeldung, damit Workflows ohne angemeldete Person laufen.",
     "test_check": "Prüfung",
     "test_tool": "Werkzeug",
     "test_result": "Ergebnis",
@@ -619,6 +618,21 @@
     "setting_pick": "Server wählen",
     "setting_stale": "Der gespeicherte Server ist nicht mehr verbunden.",
     "setting_none": "Noch kein passender Server verbunden.",
-    "setting_connect": "Jetzt verbinden"
+    "setting_connect": "Jetzt verbinden",
+    "card_steps": "{count, plural, one {Ein Schritt im Entwurf braucht {name}.} other {# Schritte im Entwurf brauchen {name}.}}",
+    "manual": "Adresse selbst eingeben",
+    "auth_intro": "Melde dich bei {name} mit dem Konto an, über das idaria liest, zum Beispiel einem eigenen Service-Nutzer. Danach nutzen alle Workflows diese eine Anmeldung.",
+    "recommend_title": "Empfohlen: eine Anmeldung für alle",
+    "recommend_body": "Workflows laufen ohne angemeldete Person. Mit einer gemeinsamen Anmeldung lesen sie {name} über das eine Konto, mit dem du dich gleich anmeldest.",
+    "recommend_action": "Eine Anmeldung für alle einrichten",
+    "delegation_service_explained": "Eine Anmeldung für alle: Jeder Workflow und jeder Aufruf nutzt das Konto, mit dem du dich hier anmeldest.",
+    "delegation_per_user_explained": "Pro Benutzer: Jede Person meldet sich selbst an. Workflows ohne angemeldete Person können {name} dann nicht nutzen.",
+    "auth_pending": "Noch nicht angemeldet. Wurde die Anmeldung abgebrochen, starte sie hier erneut.",
+    "meta_auth": "angemeldet",
+    "meta_auth_as": "angemeldet als {who}",
+    "meta_auth_shared": "eine Anmeldung für alle",
+    "meta_test": "{tools} Werkzeuge gefunden, {calls} Testaufrufe ok",
+    "meta_grant": "{count} Werkzeuge nur für das Plugin",
+    "wizard_title_generic": "Dienst verbinden"
   }
 }

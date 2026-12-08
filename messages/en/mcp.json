@@ -560,7 +560,6 @@
       "client_obtainable": "idaria can register as a client",
       "no_auth_advertised": "Server requires no sign-in"
     },
-    "recommend_service": "Recommended: shared service sign-in, so workflows run without a signed-in person.",
     "test_check": "Check",
     "test_tool": "Tool",
     "test_result": "Result",
@@ -619,6 +618,21 @@
     "setting_pick": "Pick a server",
     "setting_stale": "The saved server is no longer connected.",
     "setting_none": "No matching server connected yet.",
-    "setting_connect": "Connect now"
+    "setting_connect": "Connect now",
+    "card_steps": "{count, plural, one {One step of the draft needs {name}.} other {# steps of the draft need {name}.}}",
+    "manual": "Enter the address yourself",
+    "auth_intro": "Sign in to {name} with the account idaria reads through, for example a dedicated service user. After that every workflow uses this one sign-in.",
+    "recommend_title": "Recommended: one sign-in for all",
+    "recommend_body": "Workflows run without a signed-in person. With a shared sign-in they read {name} through the one account you sign in with next.",
+    "recommend_action": "Set up one sign-in for all",
+    "delegation_service_explained": "One sign-in for all: every workflow and every call uses the account you sign in with here.",
+    "delegation_per_user_explained": "Per user: every person signs in themselves. Workflows without a signed-in person then cannot use {name}.",
+    "auth_pending": "Not signed in yet. If the sign-in was cancelled, start it again here.",
+    "meta_auth": "signed in",
+    "meta_auth_as": "signed in as {who}",
+    "meta_auth_shared": "one sign-in for all",
+    "meta_test": "{tools} tools found, {calls} test calls ok",
+    "meta_grant": "{count} tools for the plugin only",
+    "wizard_title_generic": "Connect a service"
   }
 }

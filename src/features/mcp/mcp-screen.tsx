@@ -233,6 +233,10 @@ export function McpScreen() {
           catalogId={connect}
           startAt={params.get("step") === "auth" ? "auth" : "service"}
           onClose={closeWizard}
+          onManual={() => {
+            closeWizard();
+            setAdding(true);
+          }}
           continueHref="/flows/workflows"
           onDone={(server) => openServer(server.id)}
         />
