@@ -56,6 +56,16 @@
     "pane": "Deleted",
     "reseeded": "Files written back"
   },
+  "layer": {
+    "datasets": "Datasets",
+    "processes": "Processes",
+    "identity": "Identity in the knowledge graph",
+    "sessions": "Accounts with open sign-ins",
+    "generated_files": "Generated files",
+    "workflow_positions": "Positions in workflow runs",
+    "workflow_messages": "Messages in workflow runs",
+    "direct_sends": "Direct message log"
+  },
   "warning": {
     "kg_not_modelled": "The knowledge graph knows {axis, select, team {no teams} channel {no channels} other {no such axis}}, only context trees get deleted",
     "kg_history_unsupported": "This KG provider cannot delete the history",
@@ -63,7 +73,13 @@
     "user_axis_scratch_only": "Only context trees matched, no graph data",
     "audit_unavailable": "No Postgres: the deletion is not recorded",
     "audit_update_failed": "The audit entry {auditId} could not be completed",
-    "reseed_failed": "The defaults could not be written back"
+    "reseed_failed": "The defaults could not be written back",
+    "user_selector_resolved": "The selector was matched to a person {via, select, channel_identity {through a channel identity} account_id {through a user account} other {}}. Everything that belongs to this person is deleted",
+    "user_unknown": "idaria no longer knows a person for this ID. What is still stored under this ID is deleted",
+    "user_layers_unsupported": "This instance cannot delete this data of the person: {layers}",
+    "generated_files_pending": "Generated files not deleted yet: {count}",
+    "sessions_not_revoked": "Open sign-ins of the person stay until they expire",
+    "workflow_results_skipped": "Workflow results that kept changing during the purge and were not cleaned: {count}. Run the purge again"
   },
   "error": {
     "forbidden": "Not allowed (403).",
