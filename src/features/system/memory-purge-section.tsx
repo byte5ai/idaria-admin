@@ -104,7 +104,7 @@ function Warning({ warning }: { warning: MemoryPurgeWarning }) {
 }
 
 /** Person-related layers beyond memory and history; nothing when absent. */
-function LayerFacts({ layers }: { layers: LayerCount[] }) {
+export function LayerFacts({ layers }: { layers: LayerCount[] }) {
   const t = useTranslations("system_purge");
   const format = useFormatter();
   if (layers.length === 0) return null;
