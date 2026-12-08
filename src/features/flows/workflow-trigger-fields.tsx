@@ -10,7 +10,6 @@ import {
   IconButton,
   Row,
   Select,
-  Spacer,
   Stack,
   TextInput,
   TextLink,
@@ -101,17 +100,18 @@ export function WorkflowTriggerFields({
       {value.sources.length > 0 && (
         <Stack gap={4}>
           {value.sources.map((slug) => (
-            <Row key={slug} gap={8}>
-              <span className="min-w-0 truncate text-13 text-ink">
-                {names.get(slug) ?? slug}
+            <div key={slug} className="flex items-start gap-8">
+              <span className="flex min-w-0 flex-1 flex-col gap-2">
+                <span className="truncate text-13 text-ink">
+                  {names.get(slug) ?? slug}
+                </span>
+                <Code size={12} color="meta" className="truncate">
+                  {slug}
+                </Code>
+                {workflows !== undefined && !names.has(slug) && (
+                  <Hint>{t("workflow_trigger.source_unknown")}</Hint>
+                )}
               </span>
-              <Code size={12} color="meta">
-                {slug}
-              </Code>
-              {workflows !== undefined && !names.has(slug) && (
-                <Hint>{t("workflow_trigger.source_unknown")}</Hint>
-              )}
-              <Spacer />
               <IconButton
                 icon="x"
                 size={26}
@@ -123,7 +123,7 @@ export function WorkflowTriggerFields({
                   })
                 }
               />
-            </Row>
+            </div>
           ))}
         </Stack>
       )}
