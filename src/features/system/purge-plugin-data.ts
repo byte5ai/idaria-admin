@@ -11,9 +11,36 @@ export interface PluginUnreachableTable {
   reason: string;
 }
 
+/** A table the plugin layer reaches (planned, or done in the result). */
+export interface PluginReachedTable {
+  pluginId: string;
+  table: string;
+  action: "delete" | "anonymize";
+  /** `null`: the count ran out of its budget; the delete still runs. */
+  rows: number | null;
+  /** The plugin no longer declares the table; its last declaration holds. */
+  withdrawn?: boolean;
+}
+
+/** A plugin whose own tables nobody declared; the kernel names no table. */
+export interface PluginUndeclared {
+  pluginId: string;
+  tables: number;
+}
+
+/** A count of the preview that failed, with the SQLSTATE class only. */
+export interface PluginCountFailure {
+  pluginId: string;
+  table: string;
+  sqlStateClass: string;
+}
+
 /** The parts of the `pluginData` block this screen reads. */
 export interface PurgePluginData {
+  tables?: PluginReachedTable[];
   unreachable?: PluginUnreachableTable[];
+  undeclared?: PluginUndeclared[];
+  countFailed?: PluginCountFailure[];
   declarationsPending?: string[];
 }
 
@@ -68,5 +95,110 @@ export function unreachableTables(
       typeof u.pluginId === "string" &&
       typeof u.table === "string" &&
       typeof u.reason === "string",
+  );
+}
+
+/** One line of the plugin section: the state of a table, or of a plugin
+ *  where the kernel names no table (undeclared, declaration pending). */
+export type PluginTableState =
+  | {
+      state: "reached";
+      pluginId: string;
+      table: string;
+      action: "delete" | "anonymize";
+      rows: number | null;
+      withdrawn: boolean;
+      /** SQLSTATE class of a failed count. */
+      countFailedClass?: string;
+    }
+  | { state: "unreachable"; pluginId: string; table: string; reason: string }
+  | { state: "undeclared"; pluginId: string; tables: number }
+  | { state: "pending"; pluginId: string };
+
+const STATE_ORDER: Record<PluginTableState["state"], number> = {
+  pending: 0,
+  reached: 1,
+  unreachable: 2,
+  undeclared: 3,
+};
+
+function isText(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+function reached(data: PurgePluginData): PluginTableState[] {
+  const failed = (data.countFailed ?? []).filter(
+    (f) => isText(f.pluginId) && isText(f.table) && isText(f.sqlStateClass),
+  );
+  const failedClass = (pluginId: string, table: string) =>
+    failed.find((f) => f.pluginId === pluginId && f.table === table)
+      ?.sqlStateClass;
+  const tables: PluginTableState[] = (data.tables ?? [])
+    .filter((t) => isText(t.pluginId) && isText(t.table))
+    .map((t) => {
+      const countFailedClass = failedClass(t.pluginId, t.table);
+      return {
+        state: "reached",
+        pluginId: t.pluginId,
+        table: t.table,
+        action: t.action === "anonymize" ? "anonymize" : "delete",
+        rows: typeof t.rows === "number" ? t.rows : null,
+        withdrawn: t.withdrawn === true,
+        ...(countFailedClass === undefined ? {} : { countFailedClass }),
+      };
+    });
+  // A failed count the table list does not name is still deleted.
+  const orphans: PluginTableState[] = failed
+    .filter(
+      (f) =>
+        !tables.some(
+          (t) =>
+            t.state === "reached" &&
+            t.pluginId === f.pluginId &&
+            t.table === f.table,
+        ),
+    )
+    .map((f) => ({
+      state: "reached",
+      pluginId: f.pluginId,
+      table: f.table,
+      action: "delete",
+      rows: null,
+      withdrawn: false,
+      countFailedClass: f.sqlStateClass,
+    }));
+  return [...tables, ...orphans];
+}
+
+/**
+ * The state of every plugin table the purge looked at, grouped by plugin:
+ * reached, unreachable with the kernel's reason, not declared, declaration
+ * pending. Empty for an older kernel without the block.
+ */
+export function pluginTableStates(
+  data: PurgePluginData | undefined,
+): PluginTableState[] {
+  if (!data) return [];
+  const states: PluginTableState[] = [
+    ...(data.declarationsPending ?? [])
+      .filter(isText)
+      .map((pluginId): PluginTableState => ({ state: "pending", pluginId })),
+    ...reached(data),
+    ...unreachableTables(data).map((u): PluginTableState => ({
+      state: "unreachable",
+      ...u,
+    })),
+    ...(data.undeclared ?? [])
+      .filter((u) => isText(u.pluginId) && typeof u.tables === "number")
+      .map((u): PluginTableState => ({
+        state: "undeclared",
+        pluginId: u.pluginId,
+        tables: u.tables,
+      })),
+  ];
+  return [...states].sort(
+    (a, b) =>
+      a.pluginId.localeCompare(b.pluginId) ||
+      STATE_ORDER[a.state] - STATE_ORDER[b.state],
   );
 }

@@ -37,12 +37,8 @@ import {
   reportLayers,
   unsupportedLayers,
 } from "./purge-counts";
-import {
-  PLUGIN_WARNING_CODES,
-  type PurgePluginData,
-  unreachableReasonKey,
-  unreachableTables,
-} from "./purge-plugin-data";
+import { PLUGIN_WARNING_CODES } from "./purge-plugin-data";
+import { PluginTables } from "./purge-plugin-tables";
 
 const AXES: readonly MemoryPurgeAxis[] = [
   "all",
@@ -78,7 +74,12 @@ const ERROR_CODES = new Set([
   "preview_required",
   "confirmation_mismatch",
   "audit_write_failed",
+  "plugin_data_busy",
+  "plugin_data_purge_failed",
 ]);
+
+/** Codes after which repeating the purge may help; nothing was deleted. */
+const RETRY_CODES = new Set(["plugin_data_busy", "plugin_data_purge_failed"]);
 
 /** Params a warning sentence reads; layer names are translated here. */
 function useWarningParams(): (
@@ -117,32 +118,6 @@ export function Warning({ warning }: { warning: MemoryPurgeWarning }) {
   );
 }
 
-/** ADR 0426 — plugin tables the purge skips, each with its reason. */
-export function PluginUnreachable({
-  data,
-}: {
-  data: PurgePluginData | undefined;
-}) {
-  const t = useTranslations("system_purge");
-  const tables = unreachableTables(data);
-  if (tables.length === 0) return null;
-  return (
-    <Stack gap={4}>
-      <Hint>{t("plugin_unreachable.title")}</Hint>
-      {tables.map((u) => (
-        <Status
-          key={`${u.pluginId}/${u.table}`}
-          tone="warn"
-          className="whitespace-normal!"
-        >
-          <Code color="text">{`${u.pluginId}/${u.table}`}</Code>
-          {` · ${t(unreachableReasonKey(u.reason))}`}
-        </Status>
-      ))}
-    </Stack>
-  );
-}
-
 /** Person-related layers beyond memory and history; nothing when absent. */
 export function LayerFacts({ layers }: { layers: LayerCount[] }) {
   const t = useTranslations("system_purge");
@@ -159,7 +134,7 @@ export function LayerFacts({ layers }: { layers: LayerCount[] }) {
   );
 }
 
-function PurgeError({ error }: { error: unknown }) {
+export function MemoryPurgeError({ error }: { error: unknown }) {
   const t = useTranslations("system_purge");
   const code = error instanceof ApiError ? error.code : null;
   const known = code !== null && ERROR_CODES.has(code);
@@ -174,6 +149,11 @@ function PurgeError({ error }: { error: unknown }) {
           : known
             ? t(`error.${code}`)
             : (message ?? undefined)
+      }
+      todo={
+        code !== null && RETRY_CODES.has(code)
+          ? t(`error_todo.${code}`)
+          : undefined
       }
     />
   );
@@ -322,7 +302,7 @@ export function MemoryPurgeSection() {
         </Stack>
       </Pane>
 
-      {Boolean(previewError) && <PurgeError error={previewError} />}
+      {Boolean(previewError) && <MemoryPurgeError error={previewError} />}
 
       <Pane title={t("preview.pane")} pad={16}>
         {preview === null ? (
@@ -356,7 +336,7 @@ export function MemoryPurgeSection() {
             {preview.warnings.map((warning) => (
               <Warning key={warning.code} warning={warning} />
             ))}
-            <PluginUnreachable data={preview.pluginData} />
+            <PluginTables data={preview.pluginData} />
             <Hint>{t("preview.scope")}</Hint>
           </Stack>
         )}
@@ -398,7 +378,7 @@ export function MemoryPurgeSection() {
               </Button>
               <Hint>{t("confirm.after")}</Hint>
             </Row>
-            {Boolean(deleteError) && <PurgeError error={deleteError} />}
+            {Boolean(deleteError) && <MemoryPurgeError error={deleteError} />}
           </Stack>
         )}
       </Pane>
@@ -424,7 +404,7 @@ export function MemoryPurgeSection() {
             {result.warnings.map((warning) => (
               <Warning key={warning.code} warning={warning} />
             ))}
-            <PluginUnreachable data={result.pluginData} />
+            <PluginTables data={result.pluginData} />
           </Stack>
         </Pane>
       )}

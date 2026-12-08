@@ -90,7 +90,6 @@
     "plugin_evidence_unavailable": "The plugins' migrations could not be read. The purge ran without this evidence"
   },
   "plugin_unreachable": {
-    "title": "The purge skips these plugin tables:",
     "column_missing": "A declared column is missing from the table",
     "json_path_not_json": "A key with a JSON path is on a column that holds no JSON",
     "set_type_mismatch": "The replacement value does not fit the column's type",
@@ -106,13 +105,45 @@
     "unique_check_failed": "The check for duplicate values in a unique index failed",
     "unknown": "A reason this interface does not know"
   },
+  "plugin_tables": {
+    "title": "Plugin tables:",
+    "empty": "No plugin has tables that can belong to this person.",
+    "column_plugin": "Plugin",
+    "column_table": "Table",
+    "column_state": "State",
+    "column_detail": "Details",
+    "column_rows": "Rows",
+    "state": {
+      "reached": "reached",
+      "unreachable": "unreachable",
+      "undeclared": "not declared",
+      "pending": "declaration pending"
+    },
+    "action": {
+      "delete": "Delete",
+      "anonymize": "Anonymize"
+    },
+    "withdrawn": "no longer declared by the plugin, its last declaration still applies",
+    "count_failed": "count failed (SQLSTATE class <code>{sqlStateClass}</code>), the table is processed anyway",
+    "not_counted": "not counted",
+    "undeclared_tables": "{count, plural, one {# table} other {# tables}}",
+    "undeclared_detail": "The purge does not search these tables",
+    "all_tables": "all tables",
+    "pending_detail": "The newest declaration is not stored yet. The purge uses the last stored one"
+  },
   "error": {
     "forbidden": "Not allowed (403).",
     "invalid_selector": "The selector must read channelType~id.",
     "selector_required": "This axis requires a selector.",
     "preview_required": "The preview expired or belongs to another selection. Create it again.",
     "confirmation_mismatch": "The confirmation does not match.",
-    "audit_write_failed": "The audit log could not be written, nothing was deleted."
+    "audit_write_failed": "The audit log could not be written, nothing was deleted.",
+    "plugin_data_busy": "Another operation holds the lock on a plugin's data right now. Nothing was deleted.",
+    "plugin_data_purge_failed": "A plugin's data could not be deleted. Nothing was deleted, in any layer."
+  },
+  "error_todo": {
+    "plugin_data_busy": "Delete again in a few minutes. The details below name the plugin.",
+    "plugin_data_purge_failed": "The details below and the audit log say what failed. Fix the cause, then delete again with a new preview."
   },
   "ownerless": {
     "title": "Memories without an owner",
