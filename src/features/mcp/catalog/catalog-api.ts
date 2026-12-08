@@ -5,6 +5,7 @@
  */
 import type { McpServerNode } from "@/lib/core/agent-builder";
 import { callJson } from "@/lib/core/agents";
+import { listStorePlugins } from "@/lib/core/api";
 
 export type CatalogAuth = { kind: "oauth"; issuer: string } | { kind: "none" };
 
@@ -23,7 +24,8 @@ export type CatalogEntry = {
   tools: { read: string[]; write: string[] };
   testTools: string[];
   plugin: string | null;
-  source: "catalog" | "registry";
+  /** `manual`: no catalog entry; the operator entered the address (B2). */
+  source: "catalog" | "registry" | "manual";
   registry: string;
 };
 
@@ -167,4 +169,71 @@ export function grantedTools(
     grants?.granted?.mcp_tools?.find((grant) => grant.server_id === serverId)
       ?.tools ?? []
   );
+}
+
+/** What an installed plugin tells about a service the catalog cannot name. */
+export type ManualHint = {
+  /** Plugin whose manifest declares the service (`mcp_dependencies`). */
+  plugin: string | null;
+  /** Display name for the new server. */
+  name: string;
+  /** First `servers_hint` of that plugin, or empty. */
+  endpoint: string;
+};
+
+type StoreItemWithMcp = {
+  id: string;
+  name?: string;
+  mcp_dependencies?: { catalog_id: string }[];
+  permissions_summary?: { mcp_servers_hint?: string[] | null };
+};
+
+/**
+ * Prefill for entering the address by hand: the plugin that declares the
+ * catalog id names the service and, through its manifest hint, the address.
+ * Without such a plugin the name is the catalog id and the address is empty.
+ */
+export async function manualHint(catalogId: string): Promise<ManualHint> {
+  const items = await listStorePlugins()
+    .then((resp) => resp.items as unknown as StoreItemWithMcp[])
+    .catch(() => [] as StoreItemWithMcp[]);
+  const plugin = items.find((item) =>
+    item.mcp_dependencies?.some((dep) => dep.catalog_id === catalogId),
+  );
+  return {
+    plugin: plugin?.id ?? null,
+    name: plugin?.name ?? catalogId,
+    endpoint: plugin?.permissions_summary?.mcp_servers_hint?.[0] ?? "",
+  };
+}
+
+/**
+ * A stand-in entry for a server the operator connects by hand. It vouches for
+ * nothing: no reviewed tools (every tool counts as writing), no test tools
+ * beyond the tool list, never reserved for plugins, never "checked".
+ */
+export function manualEntry(
+  catalogId: string,
+  hint: ManualHint,
+  server: { name: string; endpoint: string },
+  known?: CatalogEntry,
+): CatalogEntry {
+  return {
+    catalogId,
+    name: server.name,
+    serverName: server.name,
+    description: null,
+    endpoint: server.endpoint,
+    aliases: [],
+    vendor: null,
+    vendorVerified: false,
+    auth: known?.auth ?? { kind: "none" },
+    recommendedDelegation: known?.recommendedDelegation ?? "per_user",
+    recommendedAccess: "open",
+    tools: { read: [], write: [] },
+    testTools: [],
+    plugin: known?.plugin ?? hint.plugin,
+    source: "manual",
+    registry: "",
+  };
 }

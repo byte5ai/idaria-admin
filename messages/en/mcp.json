@@ -633,6 +633,15 @@
     "meta_auth_shared": "one sign-in for all",
     "meta_test": "{tools} tools found, {calls} test calls ok",
     "meta_grant": "{count} tools for the plugin only",
-    "wizard_title_generic": "Connect a service"
+    "wizard_title_generic": "Connect a service",
+    "manual_notice_title": "This service is not in the catalog",
+    "manual_notice_body": "idaria connects it anyway, but cannot confirm that the address belongs to the vendor, and cannot keep it for one plugin only. Anyone who is granted the server, an agent included, can use all of its tools. So grant only what you need.",
+    "manual_address": "Server address",
+    "manual_address_from_plugin": "Suggested by the plugin {plugin}. Check that it is right.",
+    "manual_address_invalid": "Enter a full address starting with https://.",
+    "manual_next": "Next you sign in, test the connection and grant the server.",
+    "meta_manual": "by hand, not checked",
+    "done_hint_manual": "{name} is connected and granted to the plugin. Because the service is not in the catalog, it is not reserved for the plugin; the plugin's setting stays empty.",
+    "meta_grant_manual": "{count} tools for the plugin, not reserved"
   }
 }

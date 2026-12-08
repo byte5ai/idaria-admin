@@ -649,15 +649,6 @@ export function ChatScreen() {
         <CatalogWizard
           catalogId={catalogWizard.catalogId}
           onClose={() => setCatalogWizard(null)}
-          onManual={() => {
-            const item = lastAssistant?.missingCapabilities?.find(
-              (capability) =>
-                capability.suggestedQuery.trim().toLowerCase() ===
-                catalogWizard.query,
-            );
-            setCatalogWizard(null);
-            if (item) setConnectFor({ item });
-          }}
           onDone={() =>
             setCatalogState((current) => ({
               ...current,

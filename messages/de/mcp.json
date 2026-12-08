@@ -633,6 +633,15 @@
     "meta_auth_shared": "eine Anmeldung für alle",
     "meta_test": "{tools} Werkzeuge gefunden, {calls} Testaufrufe ok",
     "meta_grant": "{count} Werkzeuge nur für das Plugin",
-    "wizard_title_generic": "Dienst verbinden"
+    "wizard_title_generic": "Dienst verbinden",
+    "manual_notice_title": "Dieser Dienst steht nicht im Katalog",
+    "manual_notice_body": "idaria verbindet ihn trotzdem, kann aber nicht bestätigen, dass die Adresse zum Hersteller gehört, und ihn nicht allein einem Plugin vorbehalten. Wer eine Freigabe für den Server bekommt, auch ein Agent, kann alle seine Werkzeuge nutzen. Gib deshalb nur frei, was du brauchst.",
+    "manual_address": "Adresse des Servers",
+    "manual_address_from_plugin": "Vorgeschlagen vom Plugin {plugin}. Prüfe, dass sie stimmt.",
+    "manual_address_invalid": "Eine vollständige Adresse mit https:// angeben.",
+    "manual_next": "Danach meldest du dich an, testest die Verbindung und gibst den Server frei.",
+    "meta_manual": "von Hand, nicht geprüft",
+    "done_hint_manual": "{name} ist verbunden und dem Plugin freigegeben. Weil der Dienst nicht im Katalog steht, ist er nicht allein für das Plugin reserviert; die Einstellung des Plugins bleibt leer.",
+    "meta_grant_manual": "{count} Werkzeuge für das Plugin, nicht reserviert"
   }
 }
