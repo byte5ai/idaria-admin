@@ -53,7 +53,7 @@ export type TemplateInstantiateProps = {
   initialMapping?: ConductorTemplateSlotMapping;
   onCreated: () => void;
   onCancel: () => void;
-  /** Leaves the dialog for the Rollen tab. */
+  /** Leaves the dialog for the groups (roles) tab. */
   onOpenRoles: () => void;
 };
 

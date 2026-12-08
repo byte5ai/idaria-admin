@@ -13,14 +13,14 @@
     "in_minutes": "Deadline in {minutes} min",
     "overdue": "Deadline passed {hours} h ago"
   },
-  "description": "Open human steps of all workflows, oldest first. Role holders and addressed people may approve.",
+  "description": "Open human steps of all workflows, oldest first. Members of the addressed group and addressed people may approve.",
   "empty": {
     "message": "As soon as a human step waits, it shows up here.",
     "title": "No open approvals"
   },
   "error": {
     "forbidden": "You may not answer this approval.",
-    "forbidden_todo": "Only role holders and addressed people may approve.",
+    "forbidden_todo": "Only members of the addressed group and addressed people may approve.",
     "gone": "This approval is no longer open. Someone else answered or the deadline passed.",
     "gone_todo": "The list now shows the current state.",
     "load": "Approvals unavailable"
@@ -31,7 +31,7 @@
     "no_holder": "no holder",
     "quorum_all": "everyone must answer",
     "quorum_any": "first answer is enough",
-    "to_role": "to role {role}",
+    "to_role": "to group {role}",
     "to_user": "to {user}",
     "unreachable": "Holder unreachable: no channel binding"
   },

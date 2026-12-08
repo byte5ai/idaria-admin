@@ -13,14 +13,14 @@
     "in_minutes": "Frist in {minutes} min",
     "overdue": "Frist überschritten seit {hours} h"
   },
-  "description": "Offene Menschen-Schritte aller Workflows, älteste zuerst. Freigeben dürfen Rolleninhaber und adressierte Personen.",
+  "description": "Offene Menschen-Schritte aller Workflows, älteste zuerst. Freigeben dürfen Mitglieder der adressierten Gruppe und adressierte Personen.",
   "empty": {
     "message": "Sobald ein Menschen-Schritt wartet, steht er hier.",
     "title": "Keine offenen Freigaben"
   },
   "error": {
     "forbidden": "Du bist für diese Freigabe nicht berechtigt.",
-    "forbidden_todo": "Freigeben dürfen nur Rolleninhaber und adressierte Personen.",
+    "forbidden_todo": "Freigeben dürfen nur Mitglieder der adressierten Gruppe und adressierte Personen.",
     "gone": "Diese Freigabe ist nicht mehr offen. Jemand anderes hat geantwortet oder die Frist ist abgelaufen.",
     "gone_todo": "Die Liste zeigt jetzt den aktuellen Stand.",
     "load": "Freigaben nicht verfügbar"
@@ -31,7 +31,7 @@
     "no_holder": "kein Inhaber",
     "quorum_all": "alle müssen antworten",
     "quorum_any": "erste Antwort genügt",
-    "to_role": "an Rolle {role}",
+    "to_role": "an Gruppe {role}",
     "to_user": "an {user}",
     "unreachable": "Inhaber nicht erreichbar: keine Kanalbindung"
   },
