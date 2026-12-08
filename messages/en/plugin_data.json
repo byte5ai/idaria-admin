@@ -1,0 +1,231 @@
+{
+  "page": {
+    "title": "Data of uninstalled plugins",
+    "description": "What uninstalled plugins left in the database and in memory. Review it, then delete it for good if you need to.",
+    "section": "Capabilities",
+    "plugins": "Plugins",
+    "never": "Uninstalling deletes only a plugin's secrets. Tables, entries and memory stay, so a new installation picks up where the old one left off. Deleting happens only here, after a preview and with your confirmation."
+  },
+  "situation": {
+    "count": "{count, plural, =0 {No uninstalled plugin left data behind.} one {One uninstalled plugin left data behind.} other {# uninstalled plugins left data behind.}}"
+  },
+  "list": {
+    "column_plugin": "Plugin",
+    "column_data": "What is still there",
+    "column_package": "Package",
+    "empty": "No uninstalled plugin left data behind.",
+    "load_failed": "The list could not be loaded.",
+    "open": "View data",
+    "package_missing": "no longer in the catalog",
+    "package_present": "in the catalog"
+  },
+  "count": {
+    "archetype_roles": "{count, plural, one {# database role} other {# database roles}}",
+    "archetype_schema": "Archetype schema",
+    "kernel_tables": "Entries in {count, plural, one {# idaria table} other {# idaria tables}}",
+    "memory_trees": "{count, plural, one {# memory area} other {# memory areas}}",
+    "tables": "{count, plural, one {# table} other {# tables}}",
+    "unattributed": "{count, plural, one {# table without evidence} other {# tables without evidence}}"
+  },
+  "unknown": {
+    "column_kind": "Kind",
+    "column_name": "Name",
+    "description": "These names start with plg_, but no known plugin matches them. They are not deleted. If you know which plugin they belong to, open its data by plugin id.",
+    "kind_relation": "Table",
+    "kind_role": "Database role",
+    "kind_schema": "Schema",
+    "title": "Without a known plugin"
+  },
+  "open_id": {
+    "action": "View data",
+    "invalid": "This is not a valid plugin id.",
+    "label": "Plugin id",
+    "title": "Open a plugin's data by id"
+  },
+  "summary": {
+    "archetype": "the archetype schema <code>{schema}</code>",
+    "kernel_tables": "entries in {count, plural, one {# idaria table} other {# idaria tables}}",
+    "lead": "After the uninstall, this stays:",
+    "memory": "{count, plural, one {# memory area} other {# memory areas}}",
+    "neutral": "Data the plugin stored stays after the uninstall.",
+    "nothing": "The plugin stored no data that would stay.",
+    "object_files": "attachments in the file storage",
+    "pointer": "You can delete it after the uninstall under Capabilities › Plugins › “Data of uninstalled plugins”.",
+    "rows": "{count, plural, one {# row} other {# rows}}",
+    "rows_estimated": "about {count, plural, one {# row} other {# rows}}",
+    "tables": "{count, plural, one {# table} other {# tables}} with {rows}"
+  },
+  "detail": {
+    "installed_body": "Its data can only be deleted once it is uninstalled. This page only shows what it stored.",
+    "installed_title": "This plugin is installed",
+    "load_failed": "The plugin's data could not be read.",
+    "nothing": "Nothing of this plugin is left.",
+    "package_missing_body": "Without the package, idaria cannot prove which tables belong to the plugin. Tables with its prefix are listed below without evidence and can be selected one by one. Tables without that prefix cannot be found without the package.",
+    "package_missing_title": "The package is no longer in the catalog",
+    "prefix": "Prefix",
+    "to_list": "Back to the overview",
+    "to_plugin": "Open the plugin"
+  },
+  "kind": {
+    "materialized_view": "Materialized view",
+    "partitioned_table": "Partitioned table",
+    "sequence": "Sequence",
+    "table": "Table",
+    "view": "View"
+  },
+  "rows": {
+    "estimated": "≈ {count, number}",
+    "exact": "{count, number}",
+    "none": "–",
+    "unknown": "unknown"
+  },
+  "relations": {
+    "column_evidence": "Evidence",
+    "column_kind": "Kind",
+    "column_name": "Name",
+    "column_rows": "Rows",
+    "description": "The plugin's package proves these tables belong to it. They are deleted.",
+    "estimated_hint": "≈: estimated, because counting would have taken too long.",
+    "evidence_ledger": "Migration ledger",
+    "evidence_migration": "Migration in the package",
+    "title": "Tables of the plugin"
+  },
+  "unattributed": {
+    "also_prefix_of": "Also matches the prefix of {plugins}",
+    "column_select": "Delete too",
+    "description": "They carry the plugin's prefix, but nothing in the package proves they belong to it. They stay unless you select them one by one.",
+    "risk": "If you select a table that belongs to another plugin, it is gone afterwards. Only select what you are sure about.",
+    "select": "Delete {name} too",
+    "title": "Tables without evidence"
+  },
+  "contested": {
+    "claimed_by": "Also named by {plugins}",
+    "description": "Another plugin also names these tables as its own. They stay and cannot be deleted here, only by hand in the database.",
+    "reason_claimed": "Also named by {plugins}",
+    "reason_foreign_prefix": "Carries the prefix of {plugins}",
+    "reason_installed_prefix": "Matches the prefix of the installed plugin {plugins}",
+    "reason_unreadable_migrations": "May belong to {plugins}; its migrations could not be read",
+    "stays": "stays",
+    "title": "Contested tables"
+  },
+  "archetype": {
+    "agents_body": "After the delete, they lack their process data. The agents themselves remain.",
+    "agents_title": "Agents of this archetype stay disabled",
+    "dropped": "Schema and database roles are deleted.",
+    "none": "none",
+    "relations": "Tables in it",
+    "roles": "Database roles",
+    "schema": "Schema",
+    "shared": "Stays: {plugins} would use this schema and these roles too.",
+    "title": "Archetype schema"
+  },
+  "kernel_tables": {
+    "description": "These tables belong to idaria. Only the plugin's entries are deleted; the tables stay.",
+    "object_files": "with attachments in the file storage",
+    "object_files_hint": "idaria deletes the attachments after the entries. Whatever fails there is listed in the result.",
+    "rows_only": "entries only",
+    "title": "Entries in idaria tables"
+  },
+  "memory": {
+    "description": "These memory areas belong to the plugin. idaria deletes them after the tables.",
+    "kind_agent_scope": "Area of an agent",
+    "kind_claimed_tree": "Own area",
+    "kind_plugin_wide": "Area of the plugin",
+    "title": "Memory"
+  },
+  "warning": {
+    "archetype_name_shared": "Another plugin uses the same archetype names. Schema and roles therefore stay.",
+    "kernel_relation_named": "The package names an idaria table. It stays.",
+    "known_ids_incomplete": "idaria could not read every known plugin. The attribution may therefore be incomplete, and deleting is blocked until all plugins can be read.",
+    "ledger_unreadable": "The plugin's migration ledger could not be read. Tables from it may be missing above.",
+    "memory_tree_invalid": "A memory area the plugin claims has an invalid name. It stays.",
+    "memory_unavailable": "Memory could not be read. Areas in it may be missing above.",
+    "migration_not_sql": "A migration in the package is not SQL. Tables from it may be missing above.",
+    "migration_too_large": "A migration in the package is too large to read. Tables from it may be missing above.",
+    "migration_unparsed": "A migration in the package could not be evaluated. Tables from it may be missing above.",
+    "migrations_unreadable": "The package's migrations could not be read. Tables from them may be missing above.",
+    "title": "Notes on the preview",
+    "unknown": "The preview reports a note this interface does not know."
+  },
+  "delete": {
+    "action": "Delete data for good",
+    "after": "This cannot be undone. The delete is recorded in the audit log with your name.",
+    "blocked_incomplete": "Deleting is blocked while idaria cannot read every plugin.",
+    "expires": "The preview is valid until {time}.",
+    "no_token": "There is no preview for this selection right now. Reload it.",
+    "nothing": "Nothing in this selection would be deleted.",
+    "refreshing": "The preview is being updated for the new selection.",
+    "reload": "Reload preview",
+    "title": "Delete for good",
+    "type": "To confirm, type the plugin id: <code>{id}</code>"
+  },
+  "result": {
+    "archetype": "Archetype schema and database roles deleted",
+    "dropped": "{count, plural, one {# table deleted} other {# tables deleted}}",
+    "emptied": "Entries in {count, plural, one {# idaria table} other {# idaria tables}} deleted",
+    "followup_audit_failed": "The second audit log entry (memory and attachments) could not be written.",
+    "memory": "{count, plural, one {# memory area deleted} other {# memory areas deleted}}",
+    "memory_failed": "Still in memory:",
+    "memory_unavailable": "Memory was not reachable. The plugin's memory areas are still there.",
+    "objects": "{count, plural, one {# attachment deleted} other {# attachments deleted}}",
+    "objects_failed": "{count, plural, one {# attachment could not be deleted} other {# attachments could not be deleted}}",
+    "objects_keys_left": "{count, plural, one {# attachment is still in the file storage} other {# attachments are still in the file storage}}",
+    "objects_not_deleted": "{count, plural, one {# attachment stays, because the file storage cannot delete} other {# attachments stay, because the file storage cannot delete}}",
+    "objects_skipped": "{count, plural, one {# attachment stays, because it is still in use} other {# attachments stay, because they are still in use}}",
+    "partial_body": "The tables are deleted. Some of the memory or file storage is still there. The audit log says so too.",
+    "partial_title": "Not everything could be deleted",
+    "title": "Deleted"
+  },
+  "error": {
+    "audit_failed": "The audit log entry could not be written, so nothing was deleted.",
+    "audit_unavailable": "Without a database for the audit log, idaria deletes nothing.",
+    "busy": "This plugin is being installed or set up right now. Nothing was deleted.",
+    "confirm_mismatch": "The typed id is not the plugin id. Nothing was deleted.",
+    "database_rights_missing": "idaria lacks the database rights to delete. Nothing was deleted.",
+    "dependent_objects": "Something outside the plugin depends on these tables. Nothing was deleted.",
+    "generic": "That did not work.",
+    "include_invalid": "A selected table cannot be deleted with the rest. Nothing was deleted.",
+    "installed": "The plugin is installed. Nothing was deleted.",
+    "invalid_body": "The request was incomplete. Nothing was deleted.",
+    "invalid_id": "This is not a valid plugin id.",
+    "inventory_changed": "The data changed since the preview. Nothing was deleted.",
+    "other_plugin_installed": "A selected table matches the prefix of an installed plugin. Nothing was deleted.",
+    "outcome_unknown": "It is unclear whether anything was deleted: the answer did not come back in full. Parts of the data may already be gone.",
+    "preview_invalid": "The preview expired or belongs to another selection. Nothing was deleted.",
+    "purge_failed": "The delete failed. Nothing was deleted.",
+    "read_failed": "The data could not be read.",
+    "sql_granted": "The plugin still has database access. Nothing was deleted.",
+    "timeout": "The delete took too long and was stopped. Nothing was deleted.",
+    "unavailable": "Without a database there is no plugin data to review.",
+    "unavailable_delete": "idaria could not read every plugin, so it cannot tell for sure what belongs to which plugin. Nothing was deleted."
+  },
+  "todo": {
+    "audit_failed": "Try again. If it persists, check the database.",
+    "audit_unavailable": "This delete needs a Postgres database so that it is recorded in the audit log.",
+    "busy": "Try again in a few minutes.",
+    "confirm_mismatch": "Type the plugin id exactly as shown above.",
+    "database_rights_missing": "idaria's database role needs the right to manage roles (CREATEROLE). Otherwise the data can only be removed by hand.",
+    "dependent_objects": "Ask someone with database access to check what depends on the tables.",
+    "generic": "Try again. If it persists, report the problem.",
+    "include_invalid": "Reload the preview and select the tables again.",
+    "installed": "Uninstall the plugin first if its data should go.",
+    "invalid_body": "Reload the page and try again.",
+    "invalid_id": "Check how the plugin id is spelled.",
+    "inventory_changed": "Reload the preview and review it before you delete.",
+    "other_plugin_installed": "Reload the preview and leave that table out.",
+    "outcome_unknown": "Reload the preview and check what is still there. The audit log shows what was deleted.",
+    "preview_invalid": "Reload the preview.",
+    "purge_failed": "Try again. If it persists, report the problem.",
+    "read_failed": "Try again.",
+    "sql_granted": "Reload the page. If it persists, install the plugin, revoke its database access under “Grants” and uninstall it again.",
+    "timeout": "Try again later, when the database is less busy.",
+    "unavailable": "This view needs a Postgres database.",
+    "unavailable_delete": "Try again later. If it persists, check the plugin registries."
+  },
+  "outside_prefix": {
+    "column_select": "Delete too",
+    "description": "The plugin's migrations created these tables, but they do not carry its prefix. Other parts of idaria might use them too. They stay unless you select them one by one.",
+    "select": "Delete {name} too",
+    "title": "Tables outside the plugin's prefix"
+  }
+}

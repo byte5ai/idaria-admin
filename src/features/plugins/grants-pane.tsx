@@ -43,6 +43,15 @@ import {
 import { kernelCapabilityGrants } from "./kernel-capability-grants";
 import { useKernelCapabilityText } from "./kernel-capability-text";
 import {
+  existingDataOf,
+  type ExistingDataSummary,
+  withAdoption,
+} from "./plugin-data/existing-data";
+import {
+  ExistingDataNotice,
+  GrantSaveError,
+} from "./plugin-data/existing-data-notice";
+import {
   networkHostsOf,
   showsTlsTrust,
   storedTlsTrustOf,
@@ -105,6 +114,9 @@ export function GrantsPane({
   const [error, setError] = useState<unknown>(undefined);
   /** idaria-admin#51 — the save was refused because the view was stale. */
   const [conflict, setConflict] = useState(false);
+  /** #2574 — the kernel's summary after a 409 `runtime.sql_existing_data`. */
+  const [existing, setExisting] = useState<ExistingDataSummary | null>(null);
+  const [adopt, setAdopt] = useState(false);
 
   /** `true` when the stored state was read. */
   const load = useCallback(
@@ -137,15 +149,25 @@ export function GrantsPane({
     setSaved(false);
     setError(undefined);
     setConflict(false);
-    await setPluginGrants(pluginId, withExpectedRevision(view, payload))
+    await setPluginGrants(
+      pluginId,
+      withExpectedRevision(
+        view,
+        withAdoption(payload, existing !== null && adopt),
+      ),
+    )
       .then((next) => {
         setView(next);
         setSelection(grantsSelectionOf(next));
         setSaved(true);
+        setExisting(null);
+        setAdopt(false);
         onChanged();
         return next;
       })
       .catch(async (cause: unknown) => {
+        const summary = existingDataOf(cause);
+        if (summary) return setExisting(summary);
         if (!isGrantsRevisionConflict(cause)) return setError(cause);
         // Changed elsewhere since this view loaded: show the stored state;
         // the operator makes the change again on it. Should the reload
@@ -344,6 +366,14 @@ export function GrantsPane({
             </Table>
           </TableScroll>
         )}
+        {existing && selection.sql === true && (
+          <ExistingDataNotice
+            summary={existing}
+            adopt={adopt}
+            disabled={saving}
+            onAdopt={setAdopt}
+          />
+        )}
         {declared.public_paths.length > 0 && (
           <Hint>{t("grant.public_paths_intro")}</Hint>
         )}
@@ -395,7 +425,7 @@ export function GrantsPane({
         )}
         {error !== undefined && (
           <Stack gap={6}>
-            <ErrorBlock error={error} what={t("grant.save_failed")} />
+            <GrantSaveError error={error} />
             {tlsTrustDetail(error) && (
               <Hint>
                 {t("grant.server_message", {

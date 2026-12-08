@@ -3476,7 +3476,9 @@ export interface DeclaredSqlPermission {
 
 /** One thing the manifest asked for that the operator has not granted. */
 export type MissingGrant =
-  | { kind: "sql"; ledger: string }
+  /** #2574 (ADR 0425, D4) — `existing_data`: an earlier installation left SQL
+   *  data, so the grant needs `adopt_existing_data: true` (install job only). */
+  | { kind: "sql"; ledger: string; existing_data?: true }
   | { kind: "public_path"; path: string }
   | { kind: "kernel_capability"; capability: string };
 
@@ -3617,6 +3619,10 @@ export async function setPluginGrants(
     /** idaria-admin#51 — the `revision` of the view the change was made on;
      *  a stale one is refused with 409 `runtime.grants_revision_conflict`. */
     expected_revision?: string;
+    /** #2574 (ADR 0425, D4) — a first SQL grant over data an earlier
+     *  installation left is refused with 409 `runtime.sql_existing_data`
+     *  unless this is `true`. */
+    adopt_existing_data?: boolean;
   },
 ): Promise<PluginGrantsView> {
   const forwarded = await forwardCookieHeader();

@@ -44,6 +44,7 @@ import {
   useRefusalConfirmLabel,
   useRefusalTitle,
 } from "./install-confirm-body";
+import { hasExistingDataHint } from "./plugin-data/existing-data";
 import {
   ActivationNotice,
   OkNotice,
@@ -76,7 +77,7 @@ type Phase =
       activation?: { code: unknown; detail: string | null };
     }
   | { kind: "wizard"; resolution: InstallChainResolution }
-  | { kind: "permissions"; grants: PluginGrantsView }
+  | { kind: "permissions"; grants: PluginGrantsView; existingData: boolean }
   | { kind: "success" };
 
 const KNOWN_STEPS = new Set([
@@ -229,7 +230,11 @@ export function InstallFlow({
       .then((view) => view)
       .catch(() => null);
     if (grants && hasGrantsToAsk(grants)) {
-      setPhase({ kind: "permissions", grants });
+      setPhase({
+        kind: "permissions",
+        grants,
+        existingData: hasExistingDataHint(job.activation_state?.missing),
+      });
       return;
     }
     if (job.state === "errored") {
@@ -470,7 +475,11 @@ export function InstallFlow({
           </>
         )}
         {phase.kind === "permissions" && (
-          <GrantStep grants={phase.grants} onFinish={onDone} />
+          <GrantStep
+            grants={phase.grants}
+            existingData={phase.existingData}
+            onFinish={onDone}
+          />
         )}
         {phase.kind === "success" && <OkNotice title={t("install.success")} />}
         {phase.kind === "error" &&

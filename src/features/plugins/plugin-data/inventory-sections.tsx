@@ -1,0 +1,414 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+
+import {
+  Checkbox,
+  Code,
+  Fact,
+  FactGrid,
+  Hint,
+  InlineNotice,
+  Pane,
+  Stack,
+  Status,
+  Table,
+  TableScroll,
+  Td,
+  Th,
+} from "@/components/ui";
+
+import type {
+  ArchetypeInventory,
+  AttributedRelation,
+  ContestedRelation,
+  CountedRelation,
+  InventoryWarning,
+  KernelTableInventory,
+  PluginMemoryTree,
+  UnattributedRelation,
+} from "./plugin-data-api";
+import { INVENTORY_WARNING_CODES } from "./plugin-data-model";
+
+/** A count, „≈“ when estimated, a dash for views and sequences. */
+export function RowCount({
+  relation,
+}: {
+  relation: Pick<CountedRelation, "rows" | "estimated" | "kind">;
+}) {
+  const t = useTranslations("plugin_data");
+  if (relation.kind === "view" || relation.kind === "sequence") {
+    return <span className="text-meta">{t("rows.none")}</span>;
+  }
+  if (relation.rows === null) {
+    return <span className="text-meta">{t("rows.unknown")}</span>;
+  }
+  return (
+    <span className="tabular-nums">
+      {t(relation.estimated ? "rows.estimated" : "rows.exact", {
+        count: relation.rows,
+      })}
+    </span>
+  );
+}
+
+function Section({
+  title,
+  description,
+  children,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <Pane flush title={title} description={description}>
+      {children}
+    </Pane>
+  );
+}
+
+export function RelationsSection({
+  relations,
+}: {
+  relations: AttributedRelation[];
+}) {
+  const t = useTranslations("plugin_data");
+  if (relations.length === 0) return null;
+  const estimated = relations.some((r) => r.estimated);
+  return (
+    <Section
+      title={t("relations.title")}
+      description={t("relations.description")}
+    >
+      <TableScroll>
+        <Table>
+          <thead>
+            <tr>
+              <Th>{t("relations.column_name")}</Th>
+              <Th className="w-200">{t("relations.column_kind")}</Th>
+              <Th className="w-140" align="right">
+                {t("relations.column_rows")}
+              </Th>
+              <Th className="w-200">{t("relations.column_evidence")}</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {relations.map((r) => (
+              <tr key={r.name}>
+                <Td>
+                  <Code color="ink">{r.name}</Code>
+                </Td>
+                <Td>{t(`kind.${r.kind}`)}</Td>
+                <Td align="right">
+                  <RowCount relation={r} />
+                </Td>
+                <Td>{t(`relations.evidence_${r.evidence}`)}</Td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </TableScroll>
+      {estimated && (
+        <div className="px-16 pb-14">
+          <Hint>{t("relations.estimated_hint")}</Hint>
+        </div>
+      )}
+    </Section>
+  );
+}
+
+/**
+ * Relations kept unless the operator includes them one by one: unattributed
+ * names under the prefix, and tables the migrations created outside it.
+ * Unchecked by default; each check asks the kernel for a new preview.
+ */
+export function SelectableSection({
+  group,
+  relations,
+  include,
+  disabled,
+  onToggle,
+}: {
+  group: "unattributed" | "outside_prefix";
+  relations: (CountedRelation | UnattributedRelation)[];
+  include: readonly string[];
+  disabled: boolean;
+  onToggle: (name: string, on: boolean) => void;
+}) {
+  const t = useTranslations("plugin_data");
+  if (relations.length === 0) return null;
+  return (
+    <Section
+      title={t(`${group}.title`)}
+      description={t(`${group}.description`)}
+    >
+      <TableScroll>
+        <Table>
+          <thead>
+            <tr>
+              <Th className="w-120">{t(`${group}.column_select`)}</Th>
+              <Th>{t("relations.column_name")}</Th>
+              <Th className="w-200">{t("relations.column_kind")}</Th>
+              <Th className="w-140" align="right">
+                {t("relations.column_rows")}
+              </Th>
+            </tr>
+          </thead>
+          <tbody>
+            {relations.map((r) => {
+              const others = "also_prefix_of" in r ? r.also_prefix_of : [];
+              return (
+                <tr key={r.name}>
+                  <Td>
+                    <Checkbox
+                      aria-label={t(`${group}.select`, { name: r.name })}
+                      checked={include.includes(r.name)}
+                      disabled={disabled}
+                      onChange={(event) =>
+                        onToggle(r.name, event.target.checked)
+                      }
+                    />
+                  </Td>
+                  <Td>
+                    <Code color="ink">{r.name}</Code>
+                    {others.length > 0 && (
+                      <span className="block text-12 text-meta">
+                        {t("unattributed.also_prefix_of", {
+                          plugins: others.join(", "),
+                        })}
+                      </span>
+                    )}
+                  </Td>
+                  <Td>{t(`kind.${r.kind}`)}</Td>
+                  <Td align="right">
+                    <RowCount relation={r} />
+                  </Td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </Table>
+      </TableScroll>
+      <div className="px-16 pb-14">
+        <Hint>{t("unattributed.risk")}</Hint>
+      </div>
+    </Section>
+  );
+}
+
+const CONTEST_REASONS: ReadonlySet<string> = new Set([
+  "claimed",
+  "foreign_prefix",
+  "installed_prefix",
+  "unreadable_migrations",
+]);
+
+function contestKey(relation: ContestedRelation): string {
+  return relation.reason && CONTEST_REASONS.has(relation.reason)
+    ? `contested.reason_${relation.reason}`
+    : "contested.claimed_by";
+}
+
+export function ContestedSection({
+  relations,
+}: {
+  relations: ContestedRelation[];
+}) {
+  const t = useTranslations("plugin_data");
+  if (relations.length === 0) return null;
+  return (
+    <Section
+      title={t("contested.title")}
+      description={t("contested.description")}
+    >
+      <TableScroll>
+        <Table>
+          <tbody>
+            {relations.map((r) => (
+              <tr key={r.name}>
+                <Td>
+                  <Code color="ink">{r.name}</Code>
+                  <span className="block text-12 text-meta">
+                    {t(contestKey(r), {
+                      plugins: r.claimed_by.join(", "),
+                    })}
+                  </span>
+                </Td>
+                <Td className="w-200">{t(`kind.${r.kind}`)}</Td>
+                <Td className="w-140">
+                  <Status tone="rest">{t("contested.stays")}</Status>
+                </Td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </TableScroll>
+    </Section>
+  );
+}
+
+export function ArchetypeSection({
+  archetype,
+}: {
+  archetype: ArchetypeInventory;
+}) {
+  const t = useTranslations("plugin_data");
+  if (!archetype.schema_exists && archetype.roles.length === 0) return null;
+  const shared = archetype.shared_with.length > 0;
+  return (
+    <Pane title={t("archetype.title")} pad={16}>
+      <Stack>
+        <FactGrid columns={3}>
+          <Fact label={t("archetype.schema")}>
+            {archetype.schema_exists ? (
+              <Code color="ink">{archetype.schema}</Code>
+            ) : (
+              t("archetype.none")
+            )}
+          </Fact>
+          <Fact label={t("archetype.relations")}>
+            <span className="tabular-nums">{archetype.relations.length}</span>
+          </Fact>
+          <Fact label={t("archetype.roles")}>
+            {archetype.roles.length > 0 ? (
+              <Code color="ink">{archetype.roles.join(", ")}</Code>
+            ) : (
+              t("archetype.none")
+            )}
+          </Fact>
+        </FactGrid>
+        {shared ? (
+          <Status tone="rest">
+            {t("archetype.shared", {
+              plugins: archetype.shared_with.join(", "),
+            })}
+          </Status>
+        ) : (
+          <Hint>{t("archetype.dropped")}</Hint>
+        )}
+        {archetype.agents_stay_disabled && (
+          <InlineNotice tone="warn" title={t("archetype.agents_title")}>
+            {t("archetype.agents_body")}
+          </InlineNotice>
+        )}
+      </Stack>
+    </Pane>
+  );
+}
+
+export function KernelTablesSection({
+  tables,
+}: {
+  tables: KernelTableInventory[];
+}) {
+  const t = useTranslations("plugin_data");
+  const withRows = tables.filter(
+    (table) => table.rows === null || table.rows > 0,
+  );
+  if (withRows.length === 0) return null;
+  const files = withRows.some((table) => table.holds_object_files === true);
+  return (
+    <Section
+      title={t("kernel_tables.title")}
+      description={t("kernel_tables.description")}
+    >
+      <TableScroll>
+        <Table>
+          <tbody>
+            {withRows.map((table) => (
+              <tr key={table.name}>
+                <Td>
+                  <Code color="ink">{table.name}</Code>
+                  {table.holds_object_files && (
+                    <span className="block text-12 text-meta">
+                      {t("kernel_tables.object_files")}
+                    </span>
+                  )}
+                </Td>
+                <Td className="w-200">
+                  <Status tone="rest">{t("kernel_tables.rows_only")}</Status>
+                </Td>
+                <Td className="w-140" align="right">
+                  <RowCount relation={{ ...table, kind: "table" }} />
+                </Td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </TableScroll>
+      {files && (
+        <div className="px-16 pb-14">
+          <Hint>{t("kernel_tables.object_files_hint")}</Hint>
+        </div>
+      )}
+    </Section>
+  );
+}
+
+export function MemorySection({ trees }: { trees: PluginMemoryTree[] }) {
+  const t = useTranslations("plugin_data");
+  if (trees.length === 0) return null;
+  return (
+    <Section title={t("memory.title")} description={t("memory.description")}>
+      <TableScroll>
+        <Table>
+          <tbody>
+            {trees.map((tree) => (
+              <tr key={tree.path}>
+                <Td>
+                  <Code color="ink">{tree.path}</Code>
+                </Td>
+                <Td className="w-240">{t(`memory.kind_${tree.kind}`)}</Td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </TableScroll>
+    </Section>
+  );
+}
+
+/**
+ * The inventory's notes. `known_ids_incomplete` and `memory_unavailable` are
+ * flags on a newer kernel and warnings as well; each is shown once.
+ */
+export function InventoryWarnings({
+  warnings: listed,
+  knownIdsIncomplete,
+  memoryUnavailable,
+}: {
+  warnings: InventoryWarning[];
+  knownIdsIncomplete: boolean;
+  memoryUnavailable: boolean;
+}) {
+  const t = useTranslations("plugin_data");
+  const flagged = [
+    ...(knownIdsIncomplete ? ["known_ids_incomplete"] : []),
+    ...(memoryUnavailable ? ["memory_unavailable"] : []),
+  ]
+    .filter((code) => !listed.some((w) => w.code === code))
+    .map((code) => ({ code }));
+  const warnings: InventoryWarning[] = [...flagged, ...listed];
+  if (warnings.length === 0) return null;
+  return (
+    <InlineNotice tone="warn" title={t("warning.title")}>
+      <Stack gap={4}>
+        {warnings.map((warning, index) => (
+          <span key={`${warning.code}:${String(index)}`}>
+            {INVENTORY_WARNING_CODES.has(warning.code)
+              ? t(`warning.${warning.code}`)
+              : t("warning.unknown")}
+            {(warning.file ?? warning.name) && (
+              <>
+                {" "}
+                <Code color="text">{warning.file ?? warning.name}</Code>
+              </>
+            )}
+          </span>
+        ))}
+      </Stack>
+    </InlineNotice>
+  );
+}

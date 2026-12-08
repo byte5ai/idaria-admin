@@ -137,6 +137,7 @@
     "kind_label": "Kind",
     "load_failed": "Catalog not loaded",
     "load_failed_todo": "Check that the middleware is reachable and /api/v1/store/plugins answers.",
+    "plugin_data": "Data of uninstalled plugins",
     "registries": "Registries",
     "registries_manage": "Manage registries",
     "registry_error_badIndex": "The registry index is invalid.",
@@ -238,6 +239,8 @@
     "unavailable": "Whether another plugin already writes the same entity systems could not be checked."
   },
   "grant": {
+    "adopt": "Adopt the existing data",
+    "adopt_hint": "The plugin then works on with its old data. Unticked, it gets no database access; the old data can be deleted after an uninstall under “Data of uninstalled plugins”.",
     "apply": "Apply",
     "apply_hint": "Writes the complete consent set. Drift is removed.",
     "column_declared": "Declared",
@@ -246,6 +249,11 @@
     "conflict_body": "Someone saved the permissions of this plugin since you opened them, so your change was not saved. The current state is shown above; make your change again on it.",
     "conflict_title": "Changed elsewhere",
     "drift_cleared_by_apply": "no longer in effect",
+    "existing_body": "The plugin was installed here before. The database still holds:",
+    "existing_hint": "Data from an earlier installation is still in the database. When you grant access, idaria asks whether the plugin adopts it.",
+    "existing_title": "Data from an earlier installation",
+    "existing_unreadable": "idaria could not check whether an earlier installation left data. Nothing was granted.",
+    "existing_unreadable_todo": "Try again in a moment.",
     "grant_and_activate": "Grant and activate",
     "granted": "granted",
     "kernel_capabilities_intro": "The plugin wants to use these built-in capabilities of idaria without an agent, from its jobs or routes. The request alone grants nothing; each one takes effect only once you grant it.",

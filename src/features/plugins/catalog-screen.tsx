@@ -43,6 +43,7 @@ import {
 } from "./catalog-params";
 import { PackagelessEntries } from "./packageless-entries";
 import { PluginCard } from "./plugin-card";
+import { PLUGIN_DATA_PATH } from "./plugin-data/plugin-data-paths";
 import { usePluginSituation } from "./plugin-situation";
 import { TechnicalDetail } from "./plugin-text";
 import { ProfileModal } from "./profile-modal";
@@ -363,6 +364,9 @@ export function CatalogScreen({
         description={t("catalog.description")}
         actions={
           <>
+            <Button variant="ghost" href={PLUGIN_DATA_PATH}>
+              {t("catalog.plugin_data")}
+            </Button>
             <Button variant="ghost" icon="box" href="/system/registries">
               {t("catalog.registries")}
             </Button>
