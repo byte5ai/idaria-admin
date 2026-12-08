@@ -20,6 +20,7 @@ import {
   TextInput,
   TextLink,
 } from "@/components/ui";
+import { ServiceDelegationConfirm } from "@/features/mcp/service-delegation-confirm";
 import {
   authorizeMcpServer,
   disconnectMcpServer,
@@ -89,12 +90,17 @@ function ClientForm({
 
 function Delegation({
   status,
+  serverName,
   busy,
-  onSwitch,
+  onToService,
+  onToUser,
 }: {
   status: McpAuthStatus;
+  serverName: string;
   busy: boolean;
-  onSwitch: () => void;
+  /** Sends the confirmed switch; resolves once the kernel stored it. */
+  onToService: () => Promise<unknown>;
+  onToUser: () => void;
 }) {
   const t = useTranslations("workbench");
   const perUser = status.delegation === "per_user";
@@ -105,9 +111,26 @@ function Delegation({
           {t("mcp.delegation")}:{" "}
           {t(perUser ? "mcp.delegation_user" : "mcp.delegation_service")}
         </span>
-        <Button size={32} variant="ghost" disabled={busy} onClick={onSwitch}>
-          {t(perUser ? "mcp.to_service" : "mcp.to_user")}
-        </Button>
+        {perUser ? (
+          <ServiceDelegationConfirm
+            serverName={serverName}
+            onConfirm={onToService}
+            trigger={({ start, busy: confirming }) => (
+              <Button
+                size={32}
+                variant="ghost"
+                disabled={busy || confirming}
+                onClick={start}
+              >
+                {t("mcp.to_service")}
+              </Button>
+            )}
+          />
+        ) : (
+          <Button size={32} variant="ghost" disabled={busy} onClick={onToUser}>
+            {t("mcp.to_user")}
+          </Button>
+        )}
       </Row>
       <Hint>
         {t(perUser ? "mcp.delegation_user_why" : "mcp.delegation_service_why")}
@@ -119,7 +142,13 @@ function Delegation({
   );
 }
 
-function ConnectBody({ serverId }: { serverId: string }) {
+function ConnectBody({
+  serverId,
+  serverName,
+}: {
+  serverId: string;
+  serverName: string;
+}) {
   const t = useTranslations("workbench");
   const [status, setStatus] = useState<McpAuthStatus | null>(null);
   const [busy, setBusy] = useState(false);
@@ -172,11 +201,16 @@ function ConnectBody({ serverId }: { serverId: string }) {
     await connect();
   };
 
-  const switchDelegation = async () => {
-    await setMcpServerDelegation(
-      serverId,
-      status?.delegation === "per_user" ? "service" : "per_user",
-    );
+  // ADR-0208 — only the dialog sends `confirm: true`; a refusal stays in it.
+  // After the switch is stored, a failed status read shows below as usual.
+  const toService = () =>
+    setMcpServerDelegation(serverId, "service", { confirm: true }).then(() => {
+      setError(undefined);
+      void refresh();
+    });
+
+  const toUser = async () => {
+    await setMcpServerDelegation(serverId, "per_user");
     await refresh();
   };
 
@@ -244,8 +278,10 @@ function ConnectBody({ serverId }: { serverId: string }) {
       {status.delegation && (
         <Delegation
           status={status}
+          serverName={serverName}
           busy={busy}
-          onSwitch={() => void run(switchDelegation)}
+          onToService={toService}
+          onToUser={() => void run(toUser)}
         />
       )}
       {Boolean(error) && <ErrorBlock error={error} />}
@@ -283,7 +319,7 @@ export function McpAuthCard({ auth }: { auth: McpAuthRequired }) {
             </Button>
           }
         >
-          <ConnectBody serverId={auth.serverId} />
+          <ConnectBody serverId={auth.serverId} serverName={auth.server} />
         </Modal>
       )}
     </>
