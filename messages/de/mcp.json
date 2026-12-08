@@ -419,6 +419,80 @@
     "delegation_confirmation_required": {
       "what": "idaria verlangt für den Wechsel auf Dienst eine Bestätigung.",
       "next": "Bestätige den Wechsel im Dialog. Kommt die Meldung wieder, lade die Seite neu."
+    },
+    "catalog_entry_not_found": {
+      "what": "Diesen Dienst gibt es im Katalog nicht.",
+      "next": "Gib die Adresse des Servers selbst ein."
+    },
+    "catalog_entry_not_verified": {
+      "what": "Die Metadaten des Servers passen nicht zum Katalogeintrag. idaria verbindet ihn deshalb nicht.",
+      "next": "Prüfe die Adresse beim Hersteller oder gib sie selbst ein."
+    },
+    "no_catalog_source": {
+      "what": "Auf dieser Instanz ist kein MCP-Katalog eingerichtet.",
+      "next": "Gib die Adresse des Servers selbst ein."
+    },
+    "catalog_unavailable": {
+      "what": "Der MCP-Katalog antwortet gerade nicht.",
+      "next": "Versuche es gleich noch einmal oder gib die Adresse selbst ein."
+    },
+    "invalid_catalog_id": {
+      "what": "Die Kennung des Dienstes ist ungültig.",
+      "next": "Öffne den Assistenten erneut aus dem Workflow."
+    },
+    "mcp_server_exists": {
+      "what": "Ein MCP-Server mit diesem Namen besteht schon.",
+      "next": "Öffne den vorhandenen Server unter MCP-Server."
+    },
+    "mcp_server_has_other_holders": {
+      "what": "Der Server ist schon Agenten, Workflows oder anderen Plugins freigegeben. Erst ohne diese Freigaben lässt er sich für das Plugin reservieren.",
+      "next": "Entferne die Freigaben unter MCP-Server und versuche es erneut."
+    },
+    "mcp_server_not_from_catalog": {
+      "what": "Dieser Server stammt nicht aus dem Katalog.",
+      "next": "Teste ihn unter MCP-Server."
+    },
+    "mcp_server_endpoint_mismatch": {
+      "what": "Die Adresse des Servers weicht vom Katalogeintrag ab.",
+      "next": "Verbinde den Dienst neu aus dem Katalog."
+    },
+    "not_a_catalog_test_tool": {
+      "what": "Dieses Werkzeug darf der Test nicht aufrufen.",
+      "next": "Der Test nutzt nur die lesenden Werkzeuge aus dem Katalog."
+    },
+    "runtime": {
+      "mcp_grants_unavailable": {
+        "what": "Freigaben für MCP-Werkzeuge sind gerade nicht verfügbar.",
+        "next": "Versuche es gleich noch einmal."
+      },
+      "mcp_not_declared": {
+        "what": "Das Plugin erklärt diesen Dienst nicht.",
+        "next": "Prüfe, ob die installierte Version des Plugins aktuell ist."
+      },
+      "mcp_tool_not_declared": {
+        "what": "Das Plugin erklärt eines der Werkzeuge nicht.",
+        "next": "Prüfe, ob die installierte Version des Plugins aktuell ist."
+      },
+      "mcp_tool_unknown": {
+        "what": "Der Server kennt eines der Werkzeuge nicht.",
+        "next": "Teste die Verbindung erneut, damit die Werkzeugliste neu gelesen wird."
+      },
+      "mcp_server_not_found": {
+        "what": "Den Server gibt es nicht mehr.",
+        "next": "Verbinde den Dienst neu."
+      },
+      "invalid_mcp_tools": {
+        "what": "Die Freigabe ist ungültig.",
+        "next": "Öffne den Assistenten erneut."
+      },
+      "mcp_dependency_required": {
+        "what": "Das Plugin braucht diesen Dienst.",
+        "next": "Die Freigabe lässt sich nicht ganz entfernen, solange das Plugin installiert ist."
+      }
+    },
+    "name_taken": {
+      "what": "Ein MCP-Server mit diesem Namen besteht schon.",
+      "next": "Öffne den vorhandenen Server unter MCP-Server."
     }
   },
   "situation": {
@@ -454,5 +528,97 @@
       "headers_not_supported": "Ein stdio-Server bekommt seine Zugangsdaten als Config-Felder, nicht als Header.",
       "secrets_unavailable": "Es ist kein Vault konfiguriert, daher lassen sich keine geheimen Header speichern."
     }
+  },
+  "catalog": {
+    "wizard_title": "{name} verbinden",
+    "step": {
+      "service": "Dienst",
+      "auth": "Anmelden",
+      "test": "Testen",
+      "grant": "Freigeben",
+      "next": "Weiter zum Workflow"
+    },
+    "verified": "im Katalog geprüft",
+    "not_from_vendor": "nicht vom Hersteller",
+    "verdict_mismatch": "Metadaten passen nicht",
+    "verdict_unavailable": "Metadaten nicht lesbar",
+    "verdict_verified": "geprüft",
+    "address": "Adresse (aus dem Katalog)",
+    "origin": "Herkunft",
+    "sign_in": "Anmeldung",
+    "auth_oauth": "per OAuth ({vendor}-Konto)",
+    "auth_none": "keine",
+    "tools": "Werkzeuge",
+    "tools_value": "{total} Werkzeuge, davon {writing} schreibend",
+    "nothing_connected": "Die Metadaten des Servers wurden gelesen, es wurde nichts verbunden.",
+    "check": {
+      "trusted_source": "Eintrag aus dem idaria-Katalog",
+      "metadata_readable": "Metadaten des Servers lesbar",
+      "resource_matches": "Server meldet dieselbe Adresse",
+      "issuer_matches": "Anmeldung beim erwarteten Anbieter",
+      "pkce_s256": "Anmeldung mit PKCE (S256)",
+      "client_obtainable": "idaria kann sich als Client registrieren",
+      "no_auth_advertised": "Server verlangt keine Anmeldung"
+    },
+    "recommend_service": "Empfohlen: Geteilte Service-Anmeldung, damit Workflows ohne angemeldete Person laufen.",
+    "test_check": "Prüfung",
+    "test_tool": "Werkzeug",
+    "test_result": "Ergebnis",
+    "test_running": "läuft",
+    "test_list": "Werkzeuge gelesen",
+    "test_list_ok": "{count} Werkzeuge",
+    "test_read": "Lesend aufrufbar",
+    "test_read_ok": "antwortet",
+    "test_write": "Schreibende Werkzeuge",
+    "test_write_tools": "{count, plural, one {# Werkzeug} other {# Werkzeuge}}",
+    "test_write_skipped": "nicht geprüft, schreibend",
+    "test_again": "Erneut testen",
+    "test_never_writes": "Der Test ruft nur lesende Werkzeuge auf und schreibt nichts.",
+    "test_status": {
+      "list_failed": "Werkzeugliste nicht lesbar",
+      "call_failed": "Aufruf gescheitert",
+      "auth_required": "Anmeldung nötig",
+      "error": "Fehler"
+    },
+    "grant_who": "Wer",
+    "grant_access": "Zugriff",
+    "grant_state": "Stand",
+    "grant_plugin": "Plugin {plugin}",
+    "grant_plugin_tools": "{count} Werkzeuge ({read} lesend, {write} schreibend)",
+    "grant_plugin_none": "Das Plugin erklärt keine Werkzeuge für diesen Dienst",
+    "granted": "freigegeben",
+    "proposed": "vorgeschlagen",
+    "grant_agents": "Agenten",
+    "grant_agents_none": "keiner, Agenten nutzen nur die Werkzeuge des Plugins",
+    "grant_agents_open": "einzeln je Agent freigeben",
+    "grant_by_agent": "unter MCP-Server",
+    "grant_steps": "Workflow-Schritte direkt",
+    "grant_steps_open": "möglich",
+    "none": "keiner",
+    "locked": "gesperrt",
+    "no_plugin": "Zu diesem Dienst gibt es kein Plugin. Den Zugriff regelst du unter MCP-Server.",
+    "plugin_missing": "Plugin {plugin} ist nicht installiert",
+    "plugin_missing_next": "Installiere das Plugin und öffne den Assistenten danach erneut. Die Verbindung bleibt bestehen.",
+    "plugin_open": "Plugin öffnen",
+    "done_hint": "{name} ist verbunden und nur für das Plugin freigegeben. Der Server steht in den Einstellungen des Plugins.",
+    "back": "Zurück",
+    "continue": "Weiter",
+    "connect": "{name} verbinden",
+    "grant_and_continue": "Freigeben und weiter",
+    "to_workflow": "Weiter zum Workflow",
+    "finish": "Fertig",
+    "card_title": "{name} · offizieller MCP-Server",
+    "card_title_registry": "{name} · MCP-Server",
+    "card_meta": "Anmeldung {auth} · {tools} Werkzeuge, davon {writing} schreibend",
+    "card_found": "Gefunden über das Wort „{query}“ in deiner Nachricht. Es wurde nichts verbunden.",
+    "card_connect": "{name} verbinden",
+    "card_other": "Andere Adresse eingeben",
+    "card_skip": "Ohne {name} weiter",
+    "card_connected": "{name} ist verbunden",
+    "checking": "wird geprüft",
+    "setting_pick": "Server wählen",
+    "setting_stale": "Der gespeicherte Server ist nicht mehr verbunden.",
+    "setting_none": "Noch kein passender Server verbunden.",
+    "setting_connect": "Jetzt verbinden"
   }
 }

@@ -13,6 +13,8 @@ import {
   TextArea,
   TextInput,
 } from "@/components/ui";
+import { McpServerSelect } from "@/features/mcp/catalog/mcp-server-select";
+import { isMcpServerField } from "@/features/mcp/catalog/plugin-setting";
 import { enumOptionLabel, pickLocalized } from "@/lib/core/localized";
 import {
   nativePatternAttribute,
@@ -287,6 +289,25 @@ function SetupFieldInput({
           )
         }
       />
+    );
+  }
+
+  if (isMcpServerField(field)) {
+    return (
+      <Field
+        label={label}
+        required={field.required}
+        hint={help}
+        error={errorText}
+      >
+        <McpServerSelect
+          field={field}
+          label={label}
+          value={text}
+          disabled={disabled}
+          onChange={onChange}
+        />
+      </Field>
     );
   }
 

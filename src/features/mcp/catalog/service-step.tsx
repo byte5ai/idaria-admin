@@ -1,0 +1,82 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
+import { Fact, FactGrid, Hint, Skeleton, Stack, Status } from "@/components/ui";
+import type { Resource } from "@/lib/use-resource";
+
+import { McpError } from "../mcp-error";
+import {
+  type CatalogEntry,
+  type CatalogVerification,
+  isCatalogVerified,
+  type VerifiedEntry,
+} from "./catalog-api";
+
+/** Origin line of an entry: vouched catalog with vendor, or a plain registry. */
+export function CatalogOrigin({
+  entry,
+  verdict,
+}: {
+  entry: CatalogEntry;
+  verdict: CatalogVerification["verdict"] | undefined;
+}) {
+  const t = useTranslations("mcp");
+  if (isCatalogVerified(entry, verdict)) {
+    return <Status tone="ok">{t("catalog.verified")}</Status>;
+  }
+  if (entry.source === "registry") {
+    return <Status tone="warn">{t("catalog.not_from_vendor")}</Status>;
+  }
+  return (
+    <Status tone="down">
+      {t(`catalog.verdict_${verdict ?? "unavailable"}`)}
+    </Status>
+  );
+}
+
+export function ServiceStep({ verify }: { verify: Resource<VerifiedEntry> }) {
+  const t = useTranslations("mcp");
+  if (verify.loading && !verify.data) return <Skeleton height={160} />;
+  if (!verify.data) {
+    return (
+      <McpError error={verify.error} onRetry={() => void verify.reload()} />
+    );
+  }
+  const { entry, verdict, checks } = verify.data;
+  const writing = entry.tools.write.length;
+  return (
+    <Stack gap={16}>
+      <FactGrid columns={2}>
+        <Fact label={t("catalog.address")}>
+          <span className="font-mono">{entry.endpoint}</span>
+        </Fact>
+        <Fact label={t("catalog.origin")}>
+          <CatalogOrigin entry={entry} verdict={verdict} />
+        </Fact>
+        <Fact label={t("catalog.sign_in")}>
+          {entry.auth.kind === "oauth"
+            ? t("catalog.auth_oauth", { vendor: entry.vendor ?? entry.name })
+            : t("catalog.auth_none")}
+        </Fact>
+        <Fact label={t("catalog.tools")}>
+          {t("catalog.tools_value", {
+            total: entry.tools.read.length + writing,
+            writing,
+          })}
+        </Fact>
+      </FactGrid>
+      {entry.description && <Hint>{entry.description}</Hint>}
+      <Stack gap={4}>
+        {checks.map((check) => (
+          <Status key={check.check} tone={check.ok ? "ok" : "down"} size={12}>
+            {t.has(`catalog.check.${check.check}`)
+              ? t(`catalog.check.${check.check}`)
+              : check.check}
+          </Status>
+        ))}
+      </Stack>
+      <Hint>{t("catalog.nothing_connected")}</Hint>
+    </Stack>
+  );
+}

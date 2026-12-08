@@ -419,6 +419,80 @@
     "delegation_confirmation_required": {
       "what": "idaria needs a confirmation for the switch to service.",
       "next": "Confirm the switch in the dialog. If this comes back, reload the page."
+    },
+    "catalog_entry_not_found": {
+      "what": "This service is not in the catalog.",
+      "next": "Enter the server's address yourself."
+    },
+    "catalog_entry_not_verified": {
+      "what": "The server's metadata does not match the catalog entry, so idaria does not connect it.",
+      "next": "Check the address with the vendor or enter it yourself."
+    },
+    "no_catalog_source": {
+      "what": "No MCP catalog is set up on this instance.",
+      "next": "Enter the server's address yourself."
+    },
+    "catalog_unavailable": {
+      "what": "The MCP catalog is not answering right now.",
+      "next": "Try again shortly or enter the address yourself."
+    },
+    "invalid_catalog_id": {
+      "what": "The service id is invalid.",
+      "next": "Open the assistant again from the workflow."
+    },
+    "mcp_server_exists": {
+      "what": "An MCP server with this name already exists.",
+      "next": "Open the existing server under MCP servers."
+    },
+    "mcp_server_has_other_holders": {
+      "what": "The server is already granted to agents, workflows or other plugins. It can only be reserved for the plugin without those grants.",
+      "next": "Remove the grants under MCP servers and try again."
+    },
+    "mcp_server_not_from_catalog": {
+      "what": "This server did not come from the catalog.",
+      "next": "Test it under MCP servers."
+    },
+    "mcp_server_endpoint_mismatch": {
+      "what": "The server's address differs from the catalog entry.",
+      "next": "Connect the service again from the catalog."
+    },
+    "not_a_catalog_test_tool": {
+      "what": "The test may not call this tool.",
+      "next": "The test only uses the reading tools from the catalog."
+    },
+    "runtime": {
+      "mcp_grants_unavailable": {
+        "what": "Grants for MCP tools are not available right now.",
+        "next": "Try again shortly."
+      },
+      "mcp_not_declared": {
+        "what": "The plugin does not declare this service.",
+        "next": "Check that the installed plugin version is current."
+      },
+      "mcp_tool_not_declared": {
+        "what": "The plugin does not declare one of the tools.",
+        "next": "Check that the installed plugin version is current."
+      },
+      "mcp_tool_unknown": {
+        "what": "The server does not know one of the tools.",
+        "next": "Test the connection again so the tool list is read anew."
+      },
+      "mcp_server_not_found": {
+        "what": "The server no longer exists.",
+        "next": "Connect the service again."
+      },
+      "invalid_mcp_tools": {
+        "what": "The grant is invalid.",
+        "next": "Open the assistant again."
+      },
+      "mcp_dependency_required": {
+        "what": "The plugin needs this service.",
+        "next": "The grant cannot be removed completely while the plugin is installed."
+      }
+    },
+    "name_taken": {
+      "what": "An MCP server with this name already exists.",
+      "next": "Open the existing server under MCP servers."
     }
   },
   "situation": {
@@ -454,5 +528,97 @@
       "headers_not_supported": "A stdio server takes its credentials as config fields, not headers.",
       "secrets_unavailable": "No vault is configured, so secret headers cannot be stored."
     }
+  },
+  "catalog": {
+    "wizard_title": "Connect {name}",
+    "step": {
+      "service": "Service",
+      "auth": "Sign in",
+      "test": "Test",
+      "grant": "Grant",
+      "next": "On to the workflow"
+    },
+    "verified": "checked in the catalog",
+    "not_from_vendor": "not from the vendor",
+    "verdict_mismatch": "metadata does not match",
+    "verdict_unavailable": "metadata not readable",
+    "verdict_verified": "checked",
+    "address": "Address (from the catalog)",
+    "origin": "Origin",
+    "sign_in": "Sign-in",
+    "auth_oauth": "via OAuth ({vendor} account)",
+    "auth_none": "none",
+    "tools": "Tools",
+    "tools_value": "{total} tools, {writing} of them writing",
+    "nothing_connected": "The server's metadata was read; nothing was connected.",
+    "check": {
+      "trusted_source": "Entry from the idaria catalog",
+      "metadata_readable": "Server metadata readable",
+      "resource_matches": "Server reports the same address",
+      "issuer_matches": "Sign-in at the expected provider",
+      "pkce_s256": "Sign-in with PKCE (S256)",
+      "client_obtainable": "idaria can register as a client",
+      "no_auth_advertised": "Server requires no sign-in"
+    },
+    "recommend_service": "Recommended: shared service sign-in, so workflows run without a signed-in person.",
+    "test_check": "Check",
+    "test_tool": "Tool",
+    "test_result": "Result",
+    "test_running": "running",
+    "test_list": "Tools read",
+    "test_list_ok": "{count} tools",
+    "test_read": "Callable, reading",
+    "test_read_ok": "answers",
+    "test_write": "Writing tools",
+    "test_write_tools": "{count, plural, one {# tool} other {# tools}}",
+    "test_write_skipped": "not checked, writing",
+    "test_again": "Test again",
+    "test_never_writes": "The test only calls reading tools and writes nothing.",
+    "test_status": {
+      "list_failed": "tool list not readable",
+      "call_failed": "call failed",
+      "auth_required": "sign-in needed",
+      "error": "error"
+    },
+    "grant_who": "Who",
+    "grant_access": "Access",
+    "grant_state": "State",
+    "grant_plugin": "Plugin {plugin}",
+    "grant_plugin_tools": "{count} tools ({read} reading, {write} writing)",
+    "grant_plugin_none": "The plugin declares no tools for this service",
+    "granted": "granted",
+    "proposed": "proposed",
+    "grant_agents": "Agents",
+    "grant_agents_none": "none, agents only use the plugin's tools",
+    "grant_agents_open": "grant per agent",
+    "grant_by_agent": "under MCP servers",
+    "grant_steps": "Workflow steps directly",
+    "grant_steps_open": "possible",
+    "none": "none",
+    "locked": "locked",
+    "no_plugin": "There is no plugin for this service. Manage access under MCP servers.",
+    "plugin_missing": "Plugin {plugin} is not installed",
+    "plugin_missing_next": "Install the plugin, then open this assistant again. The connection stays.",
+    "plugin_open": "Open plugin",
+    "done_hint": "{name} is connected and granted to the plugin only. The server is set in the plugin's settings.",
+    "back": "Back",
+    "continue": "Continue",
+    "connect": "Connect {name}",
+    "grant_and_continue": "Grant and continue",
+    "to_workflow": "On to the workflow",
+    "finish": "Done",
+    "card_title": "{name} · official MCP server",
+    "card_title_registry": "{name} · MCP server",
+    "card_meta": "Sign-in {auth} · {tools} tools, {writing} of them writing",
+    "card_found": "Found through the word “{query}” in your message. Nothing was connected.",
+    "card_connect": "Connect {name}",
+    "card_other": "Enter another address",
+    "card_skip": "Continue without {name}",
+    "card_connected": "{name} is connected",
+    "checking": "checking",
+    "setting_pick": "Pick a server",
+    "setting_stale": "The saved server is no longer connected.",
+    "setting_none": "No matching server connected yet.",
+    "setting_connect": "Connect now"
   }
 }
