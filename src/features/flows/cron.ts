@@ -142,3 +142,55 @@ export function scheduleZoneMap(
 export function zoneForCron(zones: ScheduleZones, cron: string): string {
   return zones[cron.trim()] ?? DEFAULT_SCHEDULE_ZONE;
 }
+
+/**
+ * The zone a loaded cron trigger is edited in: the one its graph names, else
+ * the stored one. Null while the stored zones are unknown (a handoff whose
+ * slug could not be looked up), so a republish does not overwrite them. The
+ * UI expects a kernel with zone support (Core #2565); the admin pin in the
+ * core keeps both in step.
+ */
+export function initialZone(
+  named: string | null,
+  cron: string,
+  zones: ScheduleZones | null,
+): string | null {
+  if (named) return named;
+  if (!zones) return null;
+  return zoneForCron(zones, cron);
+}
+
+/** Choices for the zone picker: UTC first, the current value always present. */
+export function zoneChoices(
+  current: string,
+  supported: readonly string[] = supportedZones(),
+): string[] {
+  const rest = supported.filter((zone) => zone !== DEFAULT_SCHEDULE_ZONE);
+  const list = [DEFAULT_SCHEDULE_ZONE, ...rest];
+  return list.includes(current) ? list : [current, ...list];
+}
+
+/** Field value for „keep the stored zone“: nothing is sent. */
+export const KEEP_ZONE = "";
+
+/** What the picker shows: the chosen zone, the stored one, or „keep“. */
+export function zoneFieldValue(
+  timezone: string | null,
+  zones: ScheduleZones | null,
+  cron: string,
+): string {
+  if (timezone) return timezone;
+  return zones ? zoneForCron(zones, cron) : KEEP_ZONE;
+}
+
+/** The trigger's zone for a picked field value; „keep“ sends nothing. */
+export function zoneFromField(value: string): string | null {
+  return value === KEEP_ZONE ? null : value;
+}
+
+function supportedZones(): string[] {
+  const intl = Intl as { supportedValuesOf?: (key: string) => string[] };
+  // Engines without `Intl.supportedValuesOf` (before 2022) get UTC and the
+  // current zone only; the kernel still checks every name.
+  return intl.supportedValuesOf?.("timeZone") ?? [];
+}
