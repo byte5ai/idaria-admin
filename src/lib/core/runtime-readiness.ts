@@ -192,8 +192,9 @@ export function runtimeStateOf(
  * A 5xx IS about the runtime. In the stock stack `/bot-api/*` is served by
  * web-ui's own proxy route (`middleware-proxy.ts`), which answers a failed
  * relay with a 502 in the core's envelope (idaria-admin#73; before that a
- * bare 500), and a reverse proxy in front answers 502/504 the same way. The old probe cleared the card for every
- * `status !== 503` and hid exactly the state it exists to report.
+ * bare 500), and a reverse proxy in front answers 502/504 the same way. The
+ * old probe cleared the card for every `status !== 503` and hid exactly the
+ * state it exists to report.
  */
 export function classifyProbeResponse(
   status: number,

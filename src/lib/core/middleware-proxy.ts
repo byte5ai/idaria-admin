@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 
 import { PROXY_MAX_BODY_BYTES } from "./proxy-body-limit";
+import { PROXY_UPSTREAM_FAILED_CODE } from "./proxy-error-code";
 import { publicScheme } from "./public-scheme";
 
 /**
@@ -45,8 +46,7 @@ const HOP_BY_HOP = new Set([
  */
 const NOT_RELAYED = new Set(["expect"]);
 
-/** idaria-admin#73 — the envelope a failed relay answers with (the core's shape). */
-export const PROXY_UPSTREAM_FAILED_CODE = "proxy.upstream_failed";
+export { PROXY_UPSTREAM_FAILED_CODE };
 
 type RouteContext = { params: Promise<{ path?: string[] }> };
 
@@ -120,8 +120,10 @@ export function createMiddlewareProxy(
       // idaria-admin#73 — a relay that fails (core down, refused request)
       // answers in the core's envelope instead of a bare 500. The cause
       // stays in the server log; the client gets no internal error text.
+      // The encoded path (no query): a decoded segment could carry a line break.
+      const loggedPath = new URL(target).pathname;
       console.error(
-        `[bot-api proxy] relay to the core failed (${req.method} ${targetPrefix}/${path.join("/")}):`,
+        `[bot-api proxy] relay to the core failed (${req.method} ${loggedPath}):`,
         relayFailureText(err),
       );
       return Response.json(
@@ -155,12 +157,20 @@ export function createMiddlewareProxy(
   };
 }
 
-/** The error and its cause (undici wraps the real one) for the server log. */
+/** The error and its cause (undici wraps the real one) for the server log.
+ *  A dual-stack connect failure is an AggregateError with an empty message:
+ *  its inner errors carry the codes (ECONNREFUSED per address). */
 function relayFailureText(err: unknown): string {
   if (!(err instanceof Error)) return String(err);
   const cause =
-    err.cause instanceof Error
-      ? ` (cause: ${err.cause.name}: ${err.cause.message})`
-      : "";
+    err.cause === undefined ? "" : ` (cause: ${describeCause(err.cause)})`;
   return `${err.name}: ${err.message}${cause}`;
+}
+
+function describeCause(cause: unknown): string {
+  if (!(cause instanceof Error)) return String(cause);
+  const code = (cause as { code?: unknown }).code;
+  const head = `${cause.name}${typeof code === "string" ? ` ${code}` : ""}: ${cause.message}`;
+  if (!(cause instanceof AggregateError)) return head;
+  return `${head} [${cause.errors.map((inner: unknown) => describeCause(inner)).join("; ")}]`;
 }

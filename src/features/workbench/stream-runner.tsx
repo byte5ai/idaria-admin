@@ -8,6 +8,7 @@ import {
   applyStreamEvent,
   type ChatStreamEvent,
 } from "@/lib/core/chat-stream-events";
+import { PROXY_UPSTREAM_FAILED_CODE } from "@/lib/core/proxy-error-code";
 import {
   type ClaimedRequest,
   type StreamPhase,
@@ -153,11 +154,11 @@ function patchFor(event: ChatStreamEvent): {
   }
 }
 
-/** Reads a non-streaming answer: the 503s and proxy failures. */
-async function failedResponseText(
+/** Reads a non-streaming answer: the 503s and proxy failures. Exported for tests. */
+export async function failedResponseText(
   res: Response,
   sessionId: string,
-  deps: Deps,
+  deps: Pick<Deps, "t" | "store">,
 ): Promise<string> {
   const { t, store } = deps;
   const contentType = res.headers.get("content-type") ?? "";
@@ -179,6 +180,11 @@ async function failedResponseText(
     parsed = JSON.parse(body) as typeof parsed;
   } catch {
     return body || t("error.proxy", { status: res.status });
+  }
+  // idaria-admin#73 — the proxy's own envelope: show the localized proxy
+  // text (with its "check the middleware logs" hint), not its English message.
+  if ((parsed as { code?: unknown }).code === PROXY_UPSTREAM_FAILED_CODE) {
+    return t("error.proxy", { status: res.status });
   }
   const refusal = classifyStreamRefusal(res.status, parsed);
   switch (refusal.kind) {
