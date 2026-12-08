@@ -152,12 +152,15 @@ function RefDetails({
 export function MissingCapabilities({
   items,
   choices,
+  catalogServers = {},
   onCatalogStart,
   onCatalogSkip,
   ...shared
 }: Shared & {
   items: readonly ConductorMissingCapability[];
   choices: Readonly<Record<string, CatalogChoice>>;
+  /** Server the catalog wizard connected, per query. */
+  catalogServers?: Readonly<Record<string, string>>;
   onCatalogStart: (entry: CatalogEntry, query: string) => void;
   onCatalogSkip: (query: string) => void;
 }) {
@@ -173,7 +176,8 @@ export function MissingCapabilities({
     }
     groups.set(query, [...(groups.get(query) ?? []), item]);
   }
-  const card = (item: ConductorMissingCapability) => (
+  // After the wizard, „connect“ on a step opens that server's tools.
+  const card = (item: ConductorMissingCapability, wizardServer?: string) => (
     <MissingCard
       key={`${item.stepId}-${item.ref}`}
       item={item}
@@ -181,7 +185,7 @@ export function MissingCapabilities({
       frozen={shared.frozen}
       actions={shared.actions}
       onPick={(actionId) => shared.onPick(item, actionId)}
-      onConnect={(serverId) => shared.onConnect(item, serverId)}
+      onConnect={(serverId) => shared.onConnect(item, serverId ?? wizardServer)}
       onReset={() => shared.onReset(item)}
     />
   );
@@ -199,11 +203,13 @@ export function MissingCapabilities({
             onSkip={() => onCatalogSkip(query)}
             unavailable={<Hint>{t("chat.catalog_unavailable")}</Hint>}
             details={<RefDetails items={members} />}
-            fallback={<>{members.map(card)}</>}
+            fallback={
+              <>{members.map((item) => card(item, catalogServers[query]))}</>
+            }
           />
         </Stack>
       ))}
-      {single.map(card)}
+      {single.map((item) => card(item))}
     </>
   );
 }

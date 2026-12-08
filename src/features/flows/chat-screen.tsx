@@ -148,6 +148,9 @@ export function ChatScreen() {
   const [catalogState, setCatalogState] = useState<
     Record<string, CatalogChoice>
   >({});
+  const [catalogServers, setCatalogServers] = useState<Record<string, string>>(
+    {},
+  );
   const [publishing, setPublishing] = useState(false);
   const [published, setPublished] = useState<PublishedWorkflow | null>(null);
   const [publishFailure, setPublishFailure] = useState<unknown>(undefined);
@@ -490,6 +493,7 @@ export function ChatScreen() {
                       }
                       onReset={resetTool}
                       choices={catalogState}
+                      catalogServers={catalogServers}
                       onCatalogStart={(entry, query) =>
                         setCatalogWizard({ catalogId: entry.catalogId, query })
                       }
@@ -697,12 +701,18 @@ export function ChatScreen() {
         <CatalogWizard
           catalogId={catalogWizard.catalogId}
           onClose={() => setCatalogWizard(null)}
-          onDone={() =>
+          onDone={(server) => {
             setCatalogState((current) => ({
               ...current,
               [catalogWizard.query]: "connected",
-            }))
-          }
+            }));
+            setCatalogServers((current) => ({
+              ...current,
+              [catalogWizard.query]: server.id,
+            }));
+            // The new server's tools join the per-step choice.
+            catalogs.reload();
+          }}
         />
       )}
       {connectFor && (

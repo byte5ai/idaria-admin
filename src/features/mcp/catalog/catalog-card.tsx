@@ -16,7 +16,8 @@ import { CatalogOrigin } from "./service-step";
 type Props = {
   /** The builder's `suggestedQuery` for the missing capability. */
   query: string;
-  /** The service is connected already (wizard finished in this chat). */
+  /** The service is connected already (wizard finished in this chat); the
+   *  per-step cards (`fallback`) stay to pick each step's tool. */
   connected?: boolean;
   frozen?: boolean;
   onConnect: (entry: CatalogEntry) => void;
@@ -65,24 +66,38 @@ export function CatalogMatchCard({
       </>
     );
   }
+  const unreachable =
+    listing.data?.status === "ok" ? listing.data.unavailableSources : [];
+  const sources = unreachable.length > 0 && (
+    <Hint>
+      {t("catalog.sources_unavailable", { sources: unreachable.join(", ") })}
+    </Hint>
+  );
   if (connected) {
+    // Each step still picks its tool on the connected server.
     return (
-      <Status tone="ok">
-        {t("catalog.card_connected", { name: entry.name })}
-      </Status>
+      <Stack gap={6}>
+        <Status tone="ok">
+          {t("catalog.card_connected", { name: entry.name })}
+        </Status>
+        {fallback}
+      </Stack>
     );
   }
   return (
-    <MatchBody
-      entry={entry}
-      query={query}
-      steps={steps}
-      details={details}
-      frozen={frozen}
-      onConnect={onConnect}
-      onOther={onOther}
-      onSkip={onSkip}
-    />
+    <>
+      {sources}
+      <MatchBody
+        entry={entry}
+        query={query}
+        steps={steps}
+        details={details}
+        frozen={frozen}
+        onConnect={onConnect}
+        onOther={onOther}
+        onSkip={onSkip}
+      />
+    </>
   );
 }
 
