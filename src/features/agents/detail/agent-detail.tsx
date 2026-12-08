@@ -28,6 +28,7 @@ import { runtimeUnavailableCause } from "@/lib/core/runtime-readiness";
 import { useResource } from "@/lib/use-resource";
 
 import { AgentRuntimeSetupState } from "../shared/agent-runtime-setup-state";
+import { AutoMemoryPane } from "./auto-memory-pane";
 import { AvailabilityTab } from "./availability-tab";
 import { ChannelsTab } from "./channels-tab";
 import { CredentialGrantsPane } from "./credential-grants-pane";
@@ -90,7 +91,14 @@ function StandardPanel({
     );
   }
   if (tab === "work") return <WorkTab slug={slug} />;
-  if (tab === "memory") return <MemoryTab slug={slug} />;
+  if (tab === "memory") {
+    return (
+      <Stack gap={24}>
+        <MemoryTab slug={slug} />
+        <AutoMemoryPane slug={slug} />
+      </Stack>
+    );
+  }
   return null;
 }
 
