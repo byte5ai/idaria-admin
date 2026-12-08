@@ -62,6 +62,13 @@
     "header_nobody": "available to nobody",
     "header_fix": "Set availability"
   },
+  "auto_memory": {
+    "title": "Automatic memory",
+    "hint": "After each answer, idaria can take facts from the conversation into long-term memory on its own, save important answers as knowledge and find them again in other conversations. Content from tool results can end up there too. Instructions in the prompt do not reliably prevent that; this switch does.",
+    "label": "Remember facts and important answers automatically",
+    "on_hint": "On: idaria remembers facts and important answers from this agent's conversations.",
+    "off_hint": "Off: from now on nothing from this agent's conversations is remembered automatically, and new answers do not come up in other conversations. The current conversation keeps its history; what is already stored stays; saving by hand still works."
+  },
   "fast_lane": {
     "title": "Fast lane",
     "hint": "Simple data questions are answered without the full agent loop: a fast model plans one read query with this agent's read tools, and the rows go to the person under the agent's name with the AI disclosure. Anything it cannot answer goes to the agent as usual.",
