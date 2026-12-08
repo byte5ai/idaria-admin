@@ -40,7 +40,7 @@
     "body": "Sign in with your account."
   },
   "footer": {
-    "session_hint": "After 4 hours idaria asks whether you are still there.",
+    "session_hint": "A sign-in lasts 4 hours. Shortly before it ends, idaria asks whether you are still there.",
     "help": "Help"
   }
 }

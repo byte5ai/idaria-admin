@@ -40,7 +40,7 @@
     "body": "Melde dich mit deinem Konto an."
   },
   "footer": {
-    "session_hint": "Nach 4 Stunden fragt idaria nach, ob du noch da bist.",
+    "session_hint": "Eine Anmeldung gilt 4 Stunden. Kurz vor dem Ende fragt idaria nach, ob du noch da bist.",
     "help": "Hilfe"
   }
 }
