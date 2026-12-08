@@ -28,13 +28,16 @@ import {
 
 import { apiCode, errorBody } from "./api";
 import { CHANNELS, storeHandoff } from "./graph";
+import { PersonPicker } from "./person-picker";
 import { TemplatePreview } from "./template-preview";
 import type { Catalogs } from "./use-catalogs";
 
-type SlotKind = "roles" | "agents" | "actions" | "events" | "channels";
+type SlotKind =
+  "roles" | "people" | "agents" | "actions" | "events" | "channels";
 
 const SLOT_KINDS: readonly SlotKind[] = [
   "roles",
+  "people",
   "agents",
   "actions",
   "events",
@@ -77,6 +80,7 @@ export function TemplateInstantiate({
   >(() => {
     const seeded: Record<SlotKind, Record<string, string>> = {
       roles: {},
+      people: {},
       agents: {},
       actions: {},
       events: {},
@@ -248,8 +252,38 @@ export function TemplateInstantiate({
     return list.map((value) => ({ value, label: value, mono: true }));
   };
 
+  const setSlot = (kind: SlotKind, key: string, value: string) => {
+    setMapping((current) => ({
+      ...current,
+      [kind]: { ...current[kind], [key]: value },
+    }));
+    setFlagged((current) => {
+      const next = new Set(current);
+      next.delete(`${kind}:${key}`);
+      return next;
+    });
+  };
+
   const renderSlot = (kind: SlotKind, slot: ConductorTemplateSlot) => {
     const missing = flagged.has(`${kind}:${slot.key}`);
+    if (kind === "people") {
+      // A person of the directory; free text stays valid like in the designer.
+      return (
+        <Field
+          key={slot.key}
+          label={text(slot.label)}
+          hint={slot.description ? text(slot.description) : undefined}
+          error={missing ? t("template.slot_missing") : undefined}
+        >
+          <PersonPicker
+            label={text(slot.label)}
+            invalid={slotEmpty("people", slot)}
+            value={mapping.people[slot.key] ?? ""}
+            onChange={(value) => setSlot("people", slot.key, value)}
+          />
+        </Field>
+      );
+    }
     return (
       <Field
         key={slot.key}
@@ -262,17 +296,7 @@ export function TemplateInstantiate({
           invalid={slotEmpty(kind, slot)}
           placeholder={t("template.slot_pick")}
           value={mapping[kind][slot.key] ?? ""}
-          onChange={(value: string) => {
-            setMapping((current) => ({
-              ...current,
-              [kind]: { ...current[kind], [slot.key]: value },
-            }));
-            setFlagged((current) => {
-              const next = new Set(current);
-              next.delete(`${kind}:${slot.key}`);
-              return next;
-            });
-          }}
+          onChange={(value: string) => setSlot(kind, slot.key, value)}
           options={catalogOptions(kind)}
         />
       </Field>
