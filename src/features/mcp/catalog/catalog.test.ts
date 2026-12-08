@@ -7,6 +7,7 @@ import {
   isCatalogVerified,
   requestedTools,
 } from "./catalog-api";
+import { resolveMcpDeepLink } from "./deep-link";
 import { grantComplete } from "./grant-step";
 import { catalogWizardHref } from "./mcp-server-select";
 import {
@@ -109,5 +110,44 @@ describe("connection test", () => {
     expect(testPassed(ENTRY, { list: { kind: "pending" }, tools: {} })).toBe(
       false,
     );
+  });
+});
+
+describe("MCP deep links", () => {
+  const servers = [
+    { id: "srv-pleo", catalogId: "pleo" },
+    { id: "srv-own", catalogId: null },
+  ] as CatalogServer[];
+  const link = (
+    connect: string | null,
+    server: string | null,
+    step: string | null,
+  ) => resolveMcpDeepLink({ connect, server, step }, servers);
+
+  it("opens the wizard for a catalog entry", () => {
+    expect(link("pleo", null, null)).toEqual({
+      catalogId: "pleo",
+      atAuth: false,
+      serverId: null,
+    });
+    expect(link("pleo", null, "auth").atAuth).toBe(true);
+  });
+
+  it("sends the incident jump of a catalog server to „Anmelden“", () => {
+    expect(link(null, "srv-pleo", "auth")).toEqual({
+      catalogId: "pleo",
+      atAuth: true,
+      serverId: null,
+    });
+  });
+
+  it("opens any other server itself", () => {
+    expect(link(null, "srv-own", "auth").serverId).toBe("srv-own");
+    expect(link(null, "srv-pleo", null).serverId).toBe("srv-pleo");
+    expect(link(null, "gone", "auth")).toEqual({
+      catalogId: null,
+      atAuth: false,
+      serverId: null,
+    });
   });
 });

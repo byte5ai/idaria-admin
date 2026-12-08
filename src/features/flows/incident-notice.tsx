@@ -53,7 +53,9 @@ const RECONNECT: ReadonlySet<IncidentCategory> = new Set(["auth"]);
  */
 export function reconnectHref(incident: WorkflowIncident): string | null {
   if (incident.mcpServerId) {
-    return `/capabilities/mcp?server=${encodeURIComponent(incident.mcpServerId)}`;
+    // A catalog server opens the wizard at „Anmelden“ (ADR 0418), any other
+    // server its own page; `/capabilities/mcp` decides which.
+    return `/capabilities/mcp?server=${encodeURIComponent(incident.mcpServerId)}&step=auth`;
   }
   const action = incident.actionId ?? "";
   const dot = action.indexOf(".");

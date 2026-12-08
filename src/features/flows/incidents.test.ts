@@ -44,7 +44,7 @@ describe("reconnectHref", () => {
 
   it("leads to the MCP server only when the incident names one", () => {
     expect(reconnectHref({ ...incident, mcpServerId: "srv 1" })).toBe(
-      "/capabilities/mcp?server=srv%201",
+      "/capabilities/mcp?server=srv%201&step=auth",
     );
   });
 

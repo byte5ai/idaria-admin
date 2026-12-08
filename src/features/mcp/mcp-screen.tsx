@@ -25,7 +25,9 @@ import { useResource } from "@/lib/use-resource";
 import { AddServerModal } from "./add-server-modal";
 import { AuditPane } from "./audit-pane";
 import { BindingsPane } from "./bindings-pane";
+import type { CatalogServer } from "./catalog/catalog-api";
 import { CatalogWizard } from "./catalog/catalog-wizard";
+import { resolveMcpDeepLink } from "./catalog/deep-link";
 import { GrantsPane } from "./grants-pane";
 import { MarketplacePane } from "./marketplace-pane";
 import { McpError } from "./mcp-error";
@@ -57,7 +59,15 @@ export function McpScreen() {
   // (from an incident, a plugin setting or a link).
   const params = useSearchParams();
   const router = useRouter();
-  const connect = params.get("connect");
+  const link = resolveMcpDeepLink(
+    {
+      connect: params.get("connect"),
+      server: params.get("server"),
+      step: params.get("step"),
+    },
+    servers.data as CatalogServer[] | undefined,
+  );
+  const connect = link.catalogId;
   const closeWizard = () => {
     router.replace("/capabilities/mcp");
     void servers.reload();
@@ -198,7 +208,7 @@ export function McpScreen() {
         <ServersPane
           servers={servers}
           loginNeeded={loginNeeded}
-          selectedId={selectedId}
+          selectedId={selectedId ?? link.serverId}
           onSelect={setSelectedId}
           onAssign={(id) => {
             setAssignServer(id);
@@ -231,7 +241,7 @@ export function McpScreen() {
         <CatalogWizard
           key={connect}
           catalogId={connect}
-          startAt={params.get("step") === "auth" ? "auth" : "service"}
+          startAt={link.atAuth ? "auth" : "service"}
           onClose={closeWizard}
           onManual={() => {
             closeWizard();
