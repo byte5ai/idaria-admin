@@ -189,7 +189,9 @@
     "warning": "Warnung",
     "workflow_title": "Workflow",
     "schedule_zone_label": "Zeitzone",
-    "schedule_zone_hint": "Der Zeitplan läuft in dieser Zone, Sommer- und Winterzeit eingeschlossen. In Zonen mit Sommerzeit 02:00 bis 02:59 meiden: die Stunde fällt einmal im Jahr aus und läuft einmal doppelt."
+    "schedule_zone_hint": "Der Zeitplan läuft in dieser Zone, Sommer- und Winterzeit eingeschlossen. In Zonen mit Sommerzeit 02:00 bis 02:59 meiden: die Stunde fällt einmal im Jahr aus und läuft einmal doppelt.",
+    "schedule_zone_keep": "Gespeicherte Zone beibehalten",
+    "schedule_zone_keep_hint": "Die gespeicherte Zone dieses Zeitplans ließ sich nicht lesen. Ohne Auswahl bleibt sie, wie sie ist; ein neuer Zeitplan läuft in UTC."
   },
   "duration": {
     "days": "Tage",
@@ -520,10 +522,12 @@
     "inactive": "Veröffentlicht, noch nicht aktiv",
     "inactive_hint": "{slug} startet erst, wenn du ihn aktivierst.",
     "enabled": "Veröffentlicht und aktiv",
-    "enable_failed": "Der Workflow ließ sich nicht aktivieren."
+    "enable_failed": "Der Workflow ließ sich nicht aktivieren.",
+    "enable_failed_next": "Versuche es noch einmal. Bleibt es dabei, aktiviere ihn in der Workflow-Liste."
   },
   "validation_code": {
-    "invalid_cron_timezone": "Unbekannte Zeitzone im Zeitplan. Erwartet wird ein IANA-Name wie Europe/Berlin.",
-    "conflicting_cron_timezone": "Derselbe Zeitplan steht mit zwei verschiedenen Zeitzonen im Workflow. Gib beiden dieselbe Zone."
+    "invalid_cron_timezone": "Auslöser {trigger}: Die Zeitzone „{zone}“ gibt es nicht. Wähle einen IANA-Namen wie Europe/Berlin oder UTC.",
+    "conflicting_cron_timezone": "Auslöser {trigger}: Der Zeitplan {cron} steht zweimal mit verschiedenen Zeitzonen im Workflow ({first} und {second}). Gib beiden dieselbe Zone.",
+    "timezone_not_cron": "Auslöser {trigger} ({kind}): Eine Zeitzone gibt es nur bei Zeitplan-Auslösern."
   }
 }

@@ -5,7 +5,14 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { initialZone, scheduleZoneMap, zoneChoices } from "./cron";
+import {
+  initialZone,
+  KEEP_ZONE,
+  scheduleZoneMap,
+  zoneChoices,
+  zoneFieldValue,
+  zoneFromField,
+} from "./cron";
 import { EMPTY_TRIGGER, hydrateGraph, serializeGraph } from "./graph";
 
 const triggerOf = (graph: unknown) =>
@@ -93,5 +100,15 @@ describe("cron trigger zone", () => {
       "UTC",
       "Europe/Berlin",
     ]);
+  });
+
+  it("offers to keep an unknown stored zone instead of showing UTC", () => {
+    expect(zoneFieldValue(null, null, "0 9 * * *")).toBe(KEEP_ZONE);
+    expect(zoneFromField(KEEP_ZONE)).toBeNull();
+    expect(zoneFromField("UTC")).toBe("UTC");
+    expect(zoneFieldValue(null, {}, "0 9 * * *")).toBe("UTC");
+    expect(zoneFieldValue("Europe/Berlin", null, "0 9 * * *")).toBe(
+      "Europe/Berlin",
+    );
   });
 });

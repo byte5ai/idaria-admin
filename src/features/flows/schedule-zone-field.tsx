@@ -5,30 +5,43 @@ import { useMemo } from "react";
 
 import { Field, Select } from "@/components/ui";
 
-import { zoneChoices } from "./cron";
+import { KEEP_ZONE, zoneChoices } from "./cron";
 
-/** IANA zone of a cron trigger (Core ADR 0250); the kernel stores it per expression. */
+/**
+ * IANA zone of a cron trigger (Core ADR 0250); the kernel stores it per
+ * expression. While the stored zone is unknown the field offers to keep it.
+ */
 export function ScheduleZoneField({
   value,
   onChange,
 }: {
+  /** An IANA name, or {@link KEEP_ZONE} while the stored zone is unknown. */
   value: string;
-  onChange: (zone: string) => void;
+  onChange: (value: string) => void;
 }) {
   const t = useTranslations("workflows");
+  const keep = value === KEEP_ZONE;
   const options = useMemo(
-    () =>
-      zoneChoices(value).map((zone) => ({
+    () => [
+      ...(keep
+        ? [{ value: KEEP_ZONE, label: t("designer.schedule_zone_keep") }]
+        : []),
+      ...zoneChoices(keep ? "UTC" : value).map((zone) => ({
         value: zone,
         label: zone,
         mono: true,
       })),
-    [value],
+    ],
+    [keep, t, value],
   );
   return (
     <Field
       label={t("designer.schedule_zone_label")}
-      hint={t("designer.schedule_zone_hint")}
+      hint={
+        keep
+          ? t("designer.schedule_zone_keep_hint")
+          : t("designer.schedule_zone_hint")
+      }
     >
       <Select searchable value={value} onChange={onChange} options={options} />
     </Field>

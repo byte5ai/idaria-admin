@@ -49,7 +49,8 @@ import {
   initialZone,
   scheduleZoneMap,
   type ScheduleZones,
-  zoneForCron,
+  zoneFieldValue,
+  zoneFromField,
 } from "./cron";
 import {
   type CanvasNode,
@@ -62,6 +63,7 @@ import {
   WorkflowCanvas,
 } from "./designer-canvas";
 import { DesignerInspector } from "./designer-inspector";
+import { handoffStart } from "./designer-start";
 import {
   EMPTY_TRIGGER,
   emptyStep,
@@ -191,14 +193,16 @@ function Designer({ id }: { id: string }) {
         const handoff = takeHandoff();
         const graph = handoff ? hydrateGraph(handoff.graph) : null;
         if (!handoff || !graph) return;
-        publishEnable.current = handoff.enable ?? false;
-        setZones(null);
+        const start = await handoffStart(handoff);
+        if (cancelled) return;
+        publishEnable.current = start.enable;
+        setZones(start.zones);
         if (handoff.slug !== undefined) {
           slugEdited.current = true;
           setSlug(handoff.slug);
         }
         if (handoff.name !== undefined) setName(handoff.name);
-        adopt(graph, null);
+        adopt(graph, start.zones);
         return;
       }
       await getConductorWorkflowGraph(id)
@@ -640,7 +644,16 @@ function Designer({ id }: { id: string }) {
                 published={published}
               />
               {publishedWorkflow && (
-                <PublishState workflow={publishedWorkflow} />
+                <PublishState
+                  workflow={publishedWorkflow}
+                  onEnabled={() => {
+                    setPublishedWorkflow({
+                      ...publishedWorkflow,
+                      status: "enabled",
+                    });
+                    void workflows.reload();
+                  }}
+                />
               )}
             </Pane>
           </div>
@@ -780,8 +793,10 @@ function TriggerFields({
             onChange={(cron) => onChange({ ...trigger, cron })}
           />
           <ScheduleZoneField
-            value={trigger.timezone ?? zoneForCron(zones ?? {}, trigger.cron)}
-            onChange={(timezone) => onChange({ ...trigger, timezone })}
+            value={zoneFieldValue(trigger.timezone, zones, trigger.cron)}
+            onChange={(value) =>
+              onChange({ ...trigger, timezone: zoneFromField(value) })
+            }
           />
           <Hint>{t("designer.schedule_missed")}</Hint>
         </Stack>
