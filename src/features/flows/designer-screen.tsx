@@ -44,7 +44,14 @@ import {
 import { useResource } from "@/lib/use-resource";
 
 import { apiCode, codedErrors, type CodedMessage } from "./api";
-import { scheduleZoneMap, type ScheduleZones, zoneForCron } from "./cron";
+import { useCodedText } from "./coded-text";
+import {
+  initialZone,
+  scheduleZoneMap,
+  type ScheduleZones,
+  zoneFieldValue,
+  zoneFromField,
+} from "./cron";
 import {
   type CanvasNode,
   CanvasViewContext,
@@ -56,6 +63,7 @@ import {
   WorkflowCanvas,
 } from "./designer-canvas";
 import { DesignerInspector } from "./designer-inspector";
+import { handoffStart } from "./designer-start";
 import {
   EMPTY_TRIGGER,
   emptyStep,
@@ -71,8 +79,10 @@ import {
   type TriggerDraft,
   type TriggerKind,
 } from "./graph";
+import { type PublishedWorkflow, PublishState } from "./publish-state";
 import { LiveRun } from "./run-panel";
 import { ScheduleBuilder } from "./schedule-builder";
+import { ScheduleZoneField } from "./schedule-zone-field";
 import { useCatalogs } from "./use-catalogs";
 import { useClickGuard } from "./use-click-guard";
 import { useRunPoll } from "./use-run-poll";
@@ -126,7 +136,8 @@ function Designer({ id }: { id: string }) {
   const [slug, setSlug] = useState("");
   const [name, setName] = useState("");
   const [publishedSlug, setPublishedSlug] = useState<string | null>(null);
-  const [zones, setZones] = useState<ScheduleZones>({});
+  // Null while the stored zones are unknown: a handoff, or an older kernel.
+  const [zones, setZones] = useState<ScheduleZones | null>(isNew ? {} : null);
   const [version, setVersion] = useState<number | null>(null);
   const [selection, setSelection] = useState<{
     node?: string;
@@ -142,17 +153,21 @@ function Designer({ id }: { id: string }) {
   const [validation, setValidation] = useState<CodedMessage[]>([]);
   const [warnings, setWarnings] = useState<CodedMessage[]>([]);
   const [published, setPublished] = useState(false);
+  const [publishedWorkflow, setPublishedWorkflow] =
+    useState<PublishedWorkflow | null>(null);
   const [previewing, setPreviewing] = useState(false);
   const [preview, setPreview] = useState<ConductorPreviewResult | null>(null);
   const [previewFailure, setPreviewFailure] = useState<unknown>(undefined);
 
   const slugEdited = useRef(false);
-  const publishEnable = useRef(true);
+  // A new workflow stays off until the operator enables it (PublishState);
+  // only a template instantiation may ask to enable it right away.
+  const publishEnable = useRef(false);
   const nextId = useRef(0);
   const live = useRunPoll();
   const workflows = useResource(() => listConductorWorkflows(), []);
 
-  const adopt = useCallback((graph: Hydrated) => {
+  const adopt = useCallback((graph: Hydrated, known: ScheduleZones | null) => {
     setNodes(toNodes(graph));
     setEdges(
       graph.edges.map((edge) => ({
@@ -163,7 +178,10 @@ function Designer({ id }: { id: string }) {
         data: { guard: edge.guard },
       })),
     );
-    setTrigger(graph.trigger);
+    setTrigger({
+      ...graph.trigger,
+      timezone: initialZone(graph.trigger.timezone, graph.trigger.cron, known),
+    });
     nextId.current = Math.max(nextId.current, graph.nextId);
     setSelection({});
   }, []);
@@ -175,26 +193,29 @@ function Designer({ id }: { id: string }) {
         const handoff = takeHandoff();
         const graph = handoff ? hydrateGraph(handoff.graph) : null;
         if (!handoff || !graph) return;
-        publishEnable.current = handoff.enable ?? true;
+        const start = await handoffStart(handoff);
+        if (cancelled) return;
+        publishEnable.current = start.enable;
+        setZones(start.zones);
         if (handoff.slug !== undefined) {
           slugEdited.current = true;
           setSlug(handoff.slug);
         }
         if (handoff.name !== undefined) setName(handoff.name);
-        adopt(graph);
+        adopt(graph, start.zones);
         return;
       }
       await getConductorWorkflowGraph(id)
         .then(({ workflow, graph, schedules }) => {
           if (cancelled) return workflow;
-          setZones(scheduleZoneMap(schedules));
+          const known = schedules ? scheduleZoneMap(schedules) : null;
+          setZones(known);
           const hydrated = hydrateGraph(graph);
           slugEdited.current = true;
-          publishEnable.current = true;
           setSlug(workflow.slug);
           setName(workflow.name);
           setPublishedSlug(workflow.slug);
-          if (hydrated) adopt(hydrated);
+          if (hydrated) adopt(hydrated, known);
           setLoaded(true);
           return workflow;
         })
@@ -355,6 +376,7 @@ function Designer({ id }: { id: string }) {
     setValidation([]);
     setWarnings([]);
     setPublished(false);
+    setPublishedWorkflow(null);
     const graph = (() => {
       // serializeGraph signals a broken JSON field by throwing.
       try {
@@ -377,6 +399,10 @@ function Designer({ id }: { id: string }) {
       .then((result) => {
         setPublished(true);
         setPublishedSlug(result.workflow.slug);
+        setPublishedWorkflow({
+          slug: result.workflow.slug,
+          status: result.workflow.status,
+        });
         setVersion(result.version.version);
         setWarnings(
           (result.warnings ?? []).map(({ code, message }) => ({
@@ -617,6 +643,18 @@ function Designer({ id }: { id: string }) {
                 warnings={warnings}
                 published={published}
               />
+              {publishedWorkflow && (
+                <PublishState
+                  workflow={publishedWorkflow}
+                  onEnabled={() => {
+                    setPublishedWorkflow({
+                      ...publishedWorkflow,
+                      status: "enabled",
+                    });
+                    void workflows.reload();
+                  }}
+                />
+              )}
             </Pane>
           </div>
           <div className="flex min-w-0 flex-col gap-10">
@@ -686,7 +724,7 @@ function TriggerFields({
 }: {
   trigger: TriggerDraft;
   events: readonly string[];
-  zones: ScheduleZones;
+  zones: ScheduleZones | null;
   onChange: (trigger: TriggerDraft) => void;
 }) {
   const t = useTranslations("workflows");
@@ -754,11 +792,12 @@ function TriggerFields({
             value={trigger.cron}
             onChange={(cron) => onChange({ ...trigger, cron })}
           />
-          <Hint>
-            {t("designer.schedule_zone", {
-              zone: zoneForCron(zones, trigger.cron),
-            })}
-          </Hint>
+          <ScheduleZoneField
+            value={zoneFieldValue(trigger.timezone, zones, trigger.cron)}
+            onChange={(value) =>
+              onChange({ ...trigger, timezone: zoneFromField(value) })
+            }
+          />
           <Hint>{t("designer.schedule_missed")}</Hint>
         </Stack>
       )}
@@ -776,6 +815,7 @@ function Validation({
   published: boolean;
 }) {
   const t = useTranslations("workflows");
+  const codedText = useCodedText();
   return (
     <Stack>
       <Row gap={12}>
@@ -798,7 +838,7 @@ function Validation({
           <Code size={13} color="text">
             {item.code}
           </Code>
-          <Hint>{item.message}</Hint>
+          <Hint>{codedText(item)}</Hint>
         </Row>
       ))}
     </Stack>

@@ -41,6 +41,7 @@ import { FLOWS_CHAT_DRAFT_KEY } from "@/lib/core/chat-cache-key";
 import { useResource } from "@/lib/use-resource";
 
 import { apiCode, codedErrors, type CodedMessage, safeJson } from "./api";
+import { useCodedText } from "./coded-text";
 import { ConnectMcpModal } from "./connect-mcp-modal";
 import {
   describeActionId,
@@ -56,6 +57,7 @@ import {
   stepChannel,
 } from "./graph-edits";
 import { mcpServerOfAction } from "./mcp-pick";
+import { type PublishedWorkflow, PublishState } from "./publish-state";
 import { useCatalogs } from "./use-catalogs";
 import { useClickGuard } from "./use-click-guard";
 
@@ -256,6 +258,7 @@ function PersonCard({
 
 export function ChatScreen() {
   const t = useTranslations("workflows");
+  const codedText = useCodedText();
   const locale = useLocale();
   const router = useRouter();
   const guard = useClickGuard();
@@ -272,7 +275,7 @@ export function ChatScreen() {
     serverId?: string;
   } | null>(null);
   const [publishing, setPublishing] = useState(false);
-  const [published, setPublished] = useState<string | null>(null);
+  const [published, setPublished] = useState<PublishedWorkflow | null>(null);
   const [publishFailure, setPublishFailure] = useState<unknown>(undefined);
   const [publishErrors, setPublishErrors] = useState<CodedMessage[]>([]);
 
@@ -430,9 +433,13 @@ export function ChatScreen() {
     setPublished(null);
     setPublishFailure(undefined);
     setPublishErrors([]);
-    await publishConductorWorkflow({ slug, name, graph, enable: true })
+    // A new workflow stays off until the operator enables it (PublishState).
+    await publishConductorWorkflow({ slug, name, graph, enable: false })
       .then((result) => {
-        setPublished(result.workflow.slug);
+        setPublished({
+          slug: result.workflow.slug,
+          status: result.workflow.status,
+        });
         return result;
       })
       .catch((error: unknown) => {
@@ -661,17 +668,20 @@ export function ChatScreen() {
             </Row>
             <Hint>{t("chat.persistence")}</Hint>
             {published && (
-              <Row gap={8}>
-                <Status tone="ok">
-                  {t("chat.published", { slug: published })}
-                </Status>
+              <Stack gap={8}>
+                <PublishState
+                  workflow={published}
+                  onEnabled={() =>
+                    setPublished({ ...published, status: "enabled" })
+                  }
+                />
                 <TextLink
                   icon="arrow-right"
-                  href={`/flows/workflows/${published}`}
+                  href={`/flows/workflows/${published.slug}`}
                 >
                   {t("chat.open_published")}
                 </TextLink>
-              </Row>
+              </Stack>
             )}
             {publishErrors.length > 0 && (
               <InlineNotice tone="down" title={t("chat.publish_invalid")}>
@@ -679,7 +689,7 @@ export function ChatScreen() {
                   {publishErrors.map((error) => (
                     <li key={`${error.code}-${error.message}`}>
                       <code className="font-mono">{error.code}</code>:{" "}
-                      {error.message}
+                      {codedText(error)}
                     </li>
                   ))}
                 </ul>

@@ -58,7 +58,6 @@
     "placeholder": "When a PR is merged, ask the on-call engineer for review, then post to the team channel.",
     "publish": "Publish draft",
     "publish_invalid": "The server rejects the draft:",
-    "published": "{slug} published and enabled.",
     "reset": "Change",
     "send": "Send",
     "show_in_designer": "Show in designer",
@@ -168,7 +167,6 @@
     "quorum_any": "First answer is enough",
     "reminder": "Reminder",
     "schedule_missed": "Missed slots expire and are recorded in the server log.",
-    "schedule_zone": "Time zone: {zone}",
     "server_checks": "The server checks on publish",
     "slug": "Slug",
     "slug_exists": "This slug belongs to a deleted workflow and is not free.",
@@ -189,7 +187,11 @@
     "validation": "Validation",
     "version": "v{version}",
     "warning": "Warning",
-    "workflow_title": "Workflow"
+    "workflow_title": "Workflow",
+    "schedule_zone_label": "Time zone",
+    "schedule_zone_hint": "The schedule runs in this zone, daylight saving time included. In zones with daylight saving time avoid 02:00 to 02:59: that hour is skipped once a year and runs twice once.",
+    "schedule_zone_keep": "Keep the stored zone",
+    "schedule_zone_keep_hint": "The stored zone of this schedule could not be read. Without a choice it stays as it is; a new schedule runs in UTC."
   },
   "duration": {
     "days": "days",
@@ -515,5 +517,17 @@
     "status_enabled": "active",
     "template_published": "Template {id} published as v{version}.",
     "waiting_approval": "waiting for approval"
+  },
+  "publish": {
+    "inactive": "Published, not enabled yet",
+    "inactive_hint": "{slug} starts only once you enable it.",
+    "enabled": "Published and enabled",
+    "enable_failed": "The workflow could not be enabled.",
+    "enable_failed_next": "Try again. If it keeps failing, enable it in the workflow list."
+  },
+  "validation_code": {
+    "invalid_cron_timezone": "Trigger {trigger}: the time zone “{zone}” does not exist. Pick an IANA name such as Europe/Berlin or UTC.",
+    "conflicting_cron_timezone": "Trigger {trigger}: the schedule {cron} appears twice in the workflow with different time zones ({first} and {second}). Give both the same zone.",
+    "timezone_not_cron": "Trigger {trigger} ({kind}): only schedule triggers take a time zone."
   }
 }

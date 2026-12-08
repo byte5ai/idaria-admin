@@ -58,7 +58,6 @@
     "placeholder": "Wenn ein PR gemergt wird, bitte den Bereitschafts-Engineer um Review und poste danach in den Team-Kanal.",
     "publish": "Entwurf veröffentlichen",
     "publish_invalid": "Der Server lehnt den Entwurf ab:",
-    "published": "{slug} veröffentlicht und aktiviert.",
     "reset": "Ändern",
     "send": "Senden",
     "show_in_designer": "Im Designer zeigen",
@@ -168,7 +167,6 @@
     "quorum_any": "Erste Antwort genügt",
     "reminder": "Erinnerung",
     "schedule_missed": "Verpasste Zeitpunkte verfallen und stehen im Server-Log.",
-    "schedule_zone": "Zeitzone: {zone}",
     "server_checks": "Server prüft beim Veröffentlichen",
     "slug": "Slug",
     "slug_exists": "Dieser Slug gehört zu einem gelöschten Workflow und ist nicht frei.",
@@ -189,7 +187,11 @@
     "validation": "Validierung",
     "version": "v{version}",
     "warning": "Warnung",
-    "workflow_title": "Workflow"
+    "workflow_title": "Workflow",
+    "schedule_zone_label": "Zeitzone",
+    "schedule_zone_hint": "Der Zeitplan läuft in dieser Zone, Sommer- und Winterzeit eingeschlossen. In Zonen mit Sommerzeit 02:00 bis 02:59 meiden: die Stunde fällt einmal im Jahr aus und läuft einmal doppelt.",
+    "schedule_zone_keep": "Gespeicherte Zone beibehalten",
+    "schedule_zone_keep_hint": "Die gespeicherte Zone dieses Zeitplans ließ sich nicht lesen. Ohne Auswahl bleibt sie, wie sie ist; ein neuer Zeitplan läuft in UTC."
   },
   "duration": {
     "days": "Tage",
@@ -515,5 +517,17 @@
     "status_enabled": "aktiv",
     "template_published": "Vorlage {id} als v{version} veröffentlicht.",
     "waiting_approval": "wartet auf Freigabe"
+  },
+  "publish": {
+    "inactive": "Veröffentlicht, noch nicht aktiv",
+    "inactive_hint": "{slug} startet erst, wenn du ihn aktivierst.",
+    "enabled": "Veröffentlicht und aktiv",
+    "enable_failed": "Der Workflow ließ sich nicht aktivieren.",
+    "enable_failed_next": "Versuche es noch einmal. Bleibt es dabei, aktiviere ihn in der Workflow-Liste."
+  },
+  "validation_code": {
+    "invalid_cron_timezone": "Auslöser {trigger}: Die Zeitzone „{zone}“ gibt es nicht. Wähle einen IANA-Namen wie Europe/Berlin oder UTC.",
+    "conflicting_cron_timezone": "Auslöser {trigger}: Der Zeitplan {cron} steht zweimal mit verschiedenen Zeitzonen im Workflow ({first} und {second}). Gib beiden dieselbe Zone.",
+    "timezone_not_cron": "Auslöser {trigger} ({kind}): Eine Zeitzone gibt es nur bei Zeitplan-Auslösern."
   }
 }

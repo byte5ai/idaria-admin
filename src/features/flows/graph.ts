@@ -51,6 +51,11 @@ export type TriggerDraft = {
   kind: TriggerKind;
   eventId: string;
   cron: string;
+  /**
+   * IANA zone the cron expression is read in (Core ADR 0250). Null: not named,
+   * the kernel keeps the zone stored with the expression (UTC for a new one).
+   */
+  timezone: string | null;
   /** A trigger the designer does not edit (webhook, filter …) stays as it is. */
   raw: Record<string, unknown> | null;
   foreignKind: string | null;
@@ -76,6 +81,7 @@ export const EMPTY_TRIGGER: TriggerDraft = {
   kind: "manual",
   eventId: "",
   cron: "",
+  timezone: null,
   raw: null,
   foreignKind: null,
 };
@@ -194,6 +200,10 @@ function hydrateTrigger(triggers: unknown): TriggerDraft {
     kind: known ? kind : "manual",
     eventId: text(first["eventId"]),
     cron: text(first["cron"]),
+    timezone:
+      typeof first["timezone"] === "string" && first["timezone"].trim()
+        ? first["timezone"].trim()
+        : null,
     raw: first,
     foreignKind: known ? null : text(kind),
   };
@@ -307,6 +317,7 @@ function serializeTrigger(trigger: TriggerDraft): Record<string, unknown> {
   };
   delete base["eventId"];
   delete base["cron"];
+  delete base["timezone"];
   if (trigger.kind !== "event" && trigger.kind !== "webhook") {
     delete base["filter"];
   }
@@ -318,6 +329,7 @@ function serializeTrigger(trigger: TriggerDraft): Record<string, unknown> {
   }
   if (trigger.kind === "cron" && trigger.cron.trim()) {
     base["cron"] = trigger.cron.trim();
+    if (trigger.timezone) base["timezone"] = trigger.timezone;
   }
   return base;
 }
