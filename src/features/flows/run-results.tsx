@@ -3,40 +3,27 @@
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState } from "react";
 
-import {
-  ErrorBlock,
-  InlineNotice,
-  LoadMore,
-  Skeleton,
-  Stack,
-  type StepItem,
-  type StepState,
-  Tabs,
-  WizardSteps,
-} from "@/components/ui";
+import { ErrorBlock, LoadMore, Skeleton, Stack, Tabs } from "@/components/ui";
 import {
   type ConductorRunResult,
   getConductorWorkflowGraph,
 } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
+import { RunChain, RunHeadline } from "./run-chain";
+import { buildChain, headlineAlert } from "./run-chain-model";
 import { RunMessages } from "./run-messages";
 import {
   allMessages,
   type GraphPhase,
-  groupByPhase,
   isReportRun,
   mergeItems,
   personalDataRemoved,
-  type PhaseState,
-  phaseState,
   readPhases,
   readStepDisplay,
   type StepDisplay,
   stepResultHeads,
   stepStates,
-  type SummaryEntry,
-  UNPHASED,
 } from "./run-model";
 import { RunPositions } from "./run-positions";
 import { useRunItems } from "./use-run-items";
@@ -66,16 +53,7 @@ export function graphInfoOf(graph: unknown, locale: string): RunGraphInfo {
   };
 }
 
-const PHASE_TO_STEP: Record<PhaseState, StepState> = {
-  done: "done",
-  current: "current",
-  failed: "failed",
-  pending: "pending",
-  skipped: "pending",
-};
-
-const summaryText = (entries: readonly SummaryEntry[]) =>
-  entries.map((entry) => `${entry.value} ${entry.label}`).join(" · ");
+const EMPTY_INFO: RunGraphInfo = { phases: [], steps: [] };
 
 type Tab = "positions" | "messages" | "steps";
 
@@ -108,14 +86,17 @@ export function RunResults({
           ),
     [slug, graphInfo, locale],
   );
-  const info = graph.data ?? { phases: [], steps: [] };
+  const info = graph.data ?? EMPTY_INFO;
 
-  const heads = useMemo(() => stepResultHeads(result.steps), [result.steps]);
+  const heads = useMemo(
+    () => stepResultHeads(result.steps, locale),
+    [result.steps, locale],
+  );
   const typed = heads.size > 0;
   const hasItems = [...heads.values()].some(
     (head) => head.itemCount > 0 || head.messageCount > 0,
   );
-  const items = useRunItems(slug, result.run.id, hasItems);
+  const items = useRunItems(slug, result.run.id, hasItems, locale);
   // Totals come from the step heads, never from the loaded page.
   const itemTotal = Math.max(
     0,
@@ -131,41 +112,27 @@ export function RunResults({
     return (stepId: string) => byId.get(stepId) ?? stepId;
   }, [info.steps]);
 
-  const chain = useMemo((): StepItem[] => {
-    const states = stepStates(
-      result.run,
-      result.steps,
-      info.steps.map((step) => step.stepId),
-    );
-    if (info.phases.length === 0) {
-      return [...heads].map(([stepId, head]) => ({
-        label: label(stepId),
-        meta: summaryText(head.summary) || undefined,
-        state: PHASE_TO_STEP[phaseState([stepId], states)],
-      }));
-    }
-    return groupByPhase(info.steps, info.phases)
-      .filter((group) => group.steps.length > 0)
-      .map((group) => {
-        const ids = group.steps.map((step) => step.stepId);
-        const state = phaseState(ids, states);
-        const meta = ids
-          .map((stepId) => summaryText(heads.get(stepId)?.summary ?? []))
-          .filter(Boolean)
-          .join(" · ");
-        return {
-          label:
-            group.phaseId === UNPHASED
-              ? t("canvas.band_unphased")
-              : (info.phases.find((phase) => phase.id === group.phaseId)
-                  ?.label ?? group.phaseId),
-          meta:
-            meta ||
-            (state === "skipped" ? t("canvas.phase_skipped") : undefined),
-          state: PHASE_TO_STEP[state],
-        };
-      });
-  }, [heads, info.phases, info.steps, label, result.run, result.steps, t]);
+  const chain = useMemo(
+    () =>
+      buildChain({
+        run: result.run,
+        steps: result.steps,
+        states: stepStates(
+          result.run,
+          result.steps,
+          info.steps.map((step) => step.stepId),
+        ),
+        heads,
+        graphSteps: info.steps,
+        phases: info.phases,
+        unphasedLabel: t("canvas.band_unphased"),
+      }),
+    [heads, info.phases, info.steps, result.run, result.steps, t],
+  );
+  const alert = useMemo(
+    () => headlineAlert(chain, result.run),
+    [chain, result.run],
+  );
 
   if (!typed) return <>{steps}</>;
 
@@ -177,11 +144,13 @@ export function RunResults({
 
   return (
     <Stack gap={16}>
-      {report && (
-        <InlineNotice tone="info" title={t("results.report_title")}>
-          {t("results.report_body")}
-        </InlineNotice>
-      )}
+      <RunHeadline
+        report={report}
+        messageTotal={messageTotal}
+        itemTotal={itemTotal}
+        alert={alert}
+        status={result.run.status}
+      />
       {Boolean(graph.error) && !graph.data && (
         <ErrorBlock
           error={graph.error}
@@ -189,7 +158,7 @@ export function RunResults({
           onRetry={() => void graph.reload()}
         />
       )}
-      {chain.length > 0 && <WizardSteps steps={chain} />}
+      {chain.length > 0 && <RunChain rows={chain} />}
       <Tabs<Tab>
         aria-label={t("results.tabs")}
         value={tab}

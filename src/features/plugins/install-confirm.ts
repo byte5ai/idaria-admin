@@ -17,6 +17,10 @@ export const UPDATE_REASONS = [
   "moves_database",
   "adds_kernel_capabilities",
   "becomes_system_module",
+  /** ADR-0416: newly resolves directory people by mail. */
+  "adds_directory",
+  /** ADR-0420: newly asks to write to people directly, or on a new channel. */
+  "adds_direct_messages",
 ] as const;
 
 export type UpdateReason = (typeof UPDATE_REASONS)[number];
@@ -54,20 +58,56 @@ export function updateRefusalReasons(error: unknown): UpdateReason[] | null {
   );
 }
 
-/**
- * ADR-0407: the kernel capabilities a refused update newly asks to run
- * without an agent. Confirming the update grants none of them.
- */
-export function updateRefusalKernelCapabilities(error: unknown): string[] {
-  const raw = updateRefusal(error)?.details?.kernel_capabilities;
+/** The non-empty strings of a details list; anything else is dropped. */
+function stringList(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   return raw.filter(
     (entry): entry is string => typeof entry === "string" && entry !== "",
   );
 }
 
+/**
+ * ADR-0407: the kernel capabilities a refused update newly asks to run
+ * without an agent. Confirming the update grants none of them.
+ */
+export function updateRefusalKernelCapabilities(error: unknown): string[] {
+  return stringList(updateRefusal(error)?.details?.kernel_capabilities);
+}
+
+/** What a refused update names beside its reasons. */
+export type UpdateRefusalExtras = {
+  /** ADR-0407: kernel capabilities newly requested. */
+  kernelCapabilities: string[];
+  /** ADR-0416: what the new version resolves in the directory (`email`). */
+  directoryResolve: string[];
+  /** ADR-0420: channel types newly declared for direct messages. */
+  directMessageChannels: string[];
+};
+
+export const NO_UPDATE_EXTRAS: UpdateRefusalExtras = {
+  kernelCapabilities: [],
+  directoryResolve: [],
+  directMessageChannels: [],
+};
+
+export function updateRefusalExtras(error: unknown): UpdateRefusalExtras {
+  const details = updateRefusal(error)?.details;
+  return {
+    kernelCapabilities: stringList(details?.kernel_capabilities),
+    directoryResolve: stringList(details?.directory_resolve),
+    directMessageChannels: stringList(details?.direct_message_channels),
+  };
+}
+
 type UpdateRefusalDetails =
-  { reasons?: unknown; kernel_capabilities?: unknown } | null | undefined;
+  | {
+      reasons?: unknown;
+      kernel_capabilities?: unknown;
+      directory_resolve?: unknown;
+      direct_message_channels?: unknown;
+    }
+  | null
+  | undefined;
 
 /** `null` when the error is not an update confirmation refusal. */
 function updateRefusal(

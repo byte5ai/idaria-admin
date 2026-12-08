@@ -41,7 +41,9 @@
     "convert": "Konvertieren",
     "back_to_fields": "Zurück zur Feldklassifizierung",
     "undo_confirm": "Rückgängig machen",
-    "recompute_confirm": "Jetzt neu berechnen"
+    "recompute_confirm": "Jetzt neu berechnen",
+    "override": "Trotzdem freigeben",
+    "accept_declaration": "{count, plural, one {Erklärung übernehmen (# Feld)} other {Erklärung übernehmen (# Felder)}}"
   },
   "summary": {
     "suggestion_count": "{count, plural, one {# Vorschlag} other {# Vorschläge}}",
@@ -72,7 +74,9 @@
     "schema_only": "aus Odoo-Schema gelesen am {when}, noch nicht im Chat gesehen",
     "none": "keine",
     "dataset_note": "Spalte eines hochgeladenen Datasets. Stichprobe nur maskiert, die Zeilen gehören dem Uploader.",
-    "today": "heute"
+    "today": "heute",
+    "declared_by": "Vom Plugin erklärt:",
+    "declared_note": "nur ein Vorschlag, die Spalte bleibt maskiert, bis Sie entscheiden"
   },
   "legacy_cover": {
     "status": "durch Legacy-Eintrag abgedeckt",
@@ -111,7 +115,10 @@
     "auto_approved_known": "Vom Auto-Klassifizierer freigegeben: Alle Relationsziele sind bekannt nicht-personenbezogen.",
     "auto_approved_haiku": "Vom Auto-Klassifizierer freigegeben: Schema-Prüfung nicht personenbezogen, Konfidenz {confidence}, Namensprüfung sauber.",
     "auto_revoked": "Automatische Freigabe widerrufen, weil sich das Feld geändert hat. Das Feld ist wieder maskiert.",
-    "unknown": "Anderer Grund ({code})."
+    "unknown": "Anderer Grund ({code}).",
+    "plugin_declared": "Das Plugin {plugin} erklärt diese Spalte als nicht personenbezogen. Das ist ein Vorschlag, die Spalte bleibt maskiert, bis Sie entscheiden.",
+    "declaration_withdrawn": "Das Plugin {plugin} erklärt diese Spalte nicht mehr als nicht personenbezogen. Die Freigabe bleibt bestehen, bis Sie sie bestätigen oder zurücknehmen.",
+    "operator_override": "Von einem Admin trotz Einstufung als personenbezogen freigegeben."
   },
   "sample": {
     "real": "Stichprobe · echte Werte, nur für Admins, jede Ansicht wird auditiert",
@@ -130,7 +137,10 @@
     "recompute_done": "Liste ist aktuell.",
     "undo_not_latest": "Nur die letzte Sammelaktion lässt sich zurücknehmen, und das ist diese nicht mehr.",
     "undo_already": "Diese Sammelaktion wurde bereits rückgängig gemacht.",
-    "undone": "{count, plural, =0 {Kein Eintrag entfernt} one {# Eintrag entfernt, das Feld ist wieder maskiert} other {# Einträge entfernt, die Felder sind wieder maskiert}}"
+    "undone": "{count, plural, =0 {Kein Eintrag entfernt} one {# Eintrag entfernt, das Feld ist wieder maskiert} other {# Einträge entfernt, die Felder sind wieder maskiert}}",
+    "overridden": "Trotz Einstufung freigegeben und im Audit-Log festgehalten: {entry}",
+    "overridable": "Die Klassifizierung stuft dieses Feld inzwischen als personenbezogen ein. Freigeben geht nur noch mit „Trotzdem freigeben“. Die Liste ist neu geladen.",
+    "override_not_applicable": "Dieses Feld gilt nicht mehr als personenbezogen. Die Liste ist neu geladen, geben Sie es regulär frei."
   },
   "empty": {
     "status": "Keine Felder mit diesem Status.",
@@ -139,7 +149,9 @@
   "error": {
     "list": "Feldliste",
     "decision": "Die Entscheidung wurde nicht gespeichert.",
-    "preview_load": "Die Vorschau konnte nicht geladen werden."
+    "preview_load": "Die Vorschau konnte nicht geladen werden.",
+    "declared": "Die von Plugins erklärten Felder konnten nicht geladen werden.",
+    "declared_accept": "Die Erklärung wurde nicht übernommen."
   },
   "bulk": {
     "title": "Vorschläge übernehmen",
@@ -202,5 +214,37 @@
     "confirmed_conflict": "{count, plural, one {# Konflikt ist zu prüfen.} other {# Konflikte sind zu prüfen.}}",
     "auto_revoked": "{count, plural, one {# Auto-Freigabe wurde widerrufen.} other {# Auto-Freigaben wurden widerrufen.}}",
     "not_computed": "Noch nicht berechnet."
+  },
+  "override": {
+    "title": "{field} trotzdem freigeben?",
+    "rated_personal": "Die Klassifizierung stuft dieses Feld als personenbezogen ein. Gründe:",
+    "rated_personal_no_reason": "Die Klassifizierung stuft dieses Feld als personenbezogen ein.",
+    "body": "Wenn Sie es freigeben, sieht das Modell die Werte dieser Spalte im Klartext. Nur freigeben, wenn Sie geprüft haben, dass die Spalte keine Personendaten enthält. Die Freigabe wird im Audit-Log festgehalten und lässt sich zurücknehmen.",
+    "acknowledge": "Ich habe geprüft, dass diese Spalte keine Personendaten enthält",
+    "confirm": "Trotzdem unmaskiert freigeben",
+    "still_masked": "Identitätsmuster und die vom Tool als personenbezogen markierten Felder maskiert der Privacy Shield weiterhin, auch nach der Freigabe."
+  },
+  "declared": {
+    "title": "Von Plugins erklärte Felder",
+    "description": "Plugins schlagen Spalten ihrer Tools als nicht personenbezogen vor. Nichts davon gilt, bis Sie die Erklärung eines Plugins übernehmen.",
+    "open": "{count} offen",
+    "needs_override": "{count} nur einzeln freigebbar",
+    "covered": "{count} freigegeben",
+    "withdrawn": "{count} zurückgezogen",
+    "not_seen_yet": "{count} noch nicht gesehen",
+    "needs_override_hint": "Personenbezogen eingestuft. Diese Felder übernimmt die Erklärung nicht, Sie geben sie einzeln mit „Trotzdem freigeben“ frei:",
+    "confirm_title": "Erklärung von {plugin} übernehmen?",
+    "confirm": "{count, plural, one {# Feld übernehmen} other {# Felder übernehmen}}",
+    "confirm_body": "{count, plural, one {# Feld erhält seinen modellbezogenen Eintrag und geht danach unmaskiert ans Modell.} other {# Felder erhalten ihren modellbezogenen Eintrag und gehen danach unmaskiert ans Modell.}} Der Server prüft jedes Feld erneut. Die Sammelaktion lässt sich rückgängig machen, solange sie die letzte ist.",
+    "confirm_personal": "{count, plural, one {# erklärtes Feld ist personenbezogen eingestuft und wird nicht übernommen.} other {# erklärte Felder sind personenbezogen eingestuft und werden nicht übernommen.}}",
+    "receipt_label": "Quittung · Erklärung von {plugin}",
+    "receipt_personal": "{count, plural, one {# Feld ist personenbezogen eingestuft, es braucht die Einzelfreigabe mit „Trotzdem freigeben“.} other {# Felder sind personenbezogen eingestuft, sie brauchen die Einzelfreigabe mit „Trotzdem freigeben“.}}",
+    "receipt_remaining": "{count, plural, one {# weiteres Feld offen, Erklärung erneut übernehmen.} other {# weitere Felder offen, Erklärung erneut übernehmen.}}",
+    "needs_review": "{count} einzeln prüfen",
+    "needs_review_hint": "Die Namensprüfung hat in der Stichprobe Beinahe-Treffer gefunden. Diese Felder übernimmt die Erklärung nicht, Sie bestätigen sie einzeln:",
+    "open_fields": "Diese Felder werden übernommen",
+    "confirm_review": "{count, plural, one {# erklärtes Feld hat Beinahe-Treffer der Namensprüfung und wird nicht übernommen.} other {# erklärte Felder haben Beinahe-Treffer der Namensprüfung und werden nicht übernommen.}}",
+    "receipt_review": "{count, plural, one {# Feld hat Beinahe-Treffer der Namensprüfung, bestätigen Sie es einzeln.} other {# Felder haben Beinahe-Treffer der Namensprüfung, bestätigen Sie sie einzeln.}}",
+    "nothing_open": "nichts zu übernehmen"
   }
 }

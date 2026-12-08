@@ -18,7 +18,11 @@ import {
   withExpectedRevision,
 } from "./grants-selection";
 
-const NO_CAPABILITIES = { capabilities: [], capabilitiesTouched: false };
+const NO_CAPABILITIES = {
+  capabilities: [],
+  capabilitiesTouched: false,
+  directMessages: null,
+};
 
 const trust = (host: string, applies = true): PluginTlsTrustView => ({
   host,
@@ -189,12 +193,14 @@ describe("kernel capabilities in the pane (ADR-0407)", () => {
     tls: [],
     capabilities,
     capabilitiesTouched: true,
+    directMessages: null,
   });
 
   it("starts from what is granted, untouched", () => {
     expect(grantsSelectionOf(sandbox)).toMatchObject({
       capabilities: ["kernel:sandbox"],
       capabilitiesTouched: false,
+      directMessages: null,
     });
   });
 
@@ -235,6 +241,7 @@ describe("kernel capabilities in the pane (ADR-0407)", () => {
         ...grantsSelectionOf(v),
         capabilities: ["kernel:sandbox"],
         capabilitiesTouched: true,
+        directMessages: null,
       }),
     ).toEqual({ kernel_capabilities: ["kernel:sandbox"] });
   });

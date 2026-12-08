@@ -54,21 +54,32 @@
     "person_none": "Nicht gefunden. Im Designer eintragen.",
     "person_partial": "Verzeichnis unvollständig. Ein fehlender Name beweist nichts.",
     "person_query": "Wer ist „{query}“ (Schritt {step})?",
+    "person_see_question": "Offen: Beantworte die Rückfrage oben.",
+    "person_similar": "ähnlich",
     "pick_tool": "Tool wählen",
     "placeholder": "Wenn ein PR gemergt wird, bitte den Bereitschafts-Engineer um Review und poste danach in den Team-Kanal.",
     "publish": "Entwurf veröffentlichen",
     "publish_invalid": "Der Server lehnt den Entwurf ab:",
     "published": "{slug} veröffentlicht und aktiviert.",
+    "question_no_target": "Diese Rückfrage gehört zu keinem Schritt und keiner Vorlage dieses Entwurfs. Nenne die Person in deiner nächsten Nachricht so, wie sie im Verzeichnis steht.",
+    "question_other": "Jemand anderes? Im Verzeichnis suchen:",
+    "question_search": "Im Verzeichnis suchen:",
+    "question_search_label": "Person für „{query}“ suchen",
     "reset": "Ändern",
     "send": "Senden",
     "show_in_designer": "Im Designer zeigen",
+    "slot_person": "{slot}: „{name}“",
+    "slot_person_none": "Nicht im Verzeichnis gefunden. Im Formular der Vorlage wählen.",
     "summary": "{steps, plural, one {# Schritt} other {# Schritte}} · Auslöser {trigger}",
     "thinking": "Builder denkt nach",
     "title": "Im Gespräch entwerfen",
     "unavailable": "Der Konversations-Builder ist nicht verfügbar. Prüfe den LLM-Zugang.",
     "use_template": "Vorlage verwenden",
     "valid": "Entwurf ist gültig",
-    "you": "Du"
+    "you": "Du",
+    "missing_details": "Technische Details",
+    "catalog_unavailable": "Der MCP-Katalog antwortet gerade nicht. Du kannst die Adresse des Servers selbst eingeben.",
+    "missing_service": "{name} nicht verbunden"
   },
   "condition": {
     "add": "Bedingung hinzufügen",
@@ -466,7 +477,8 @@
     "version": "v{version}",
     "you_map": "du ordnest zu: {list}",
     "missing": "Zum Erstellen fehlt noch: {fields}",
-    "open_roles": "Zum Bereich Rollen"
+    "open_roles": "Zum Bereich Rollen",
+    "group_people": "Personen"
   },
   "testbank": {
     "emit": "Auslösen",
@@ -671,7 +683,6 @@
     "person_removed": "Personendaten entfernt"
   },
   "results": {
-    "report_title": "Berichtsmodus: nichts gesendet",
     "report_body": "Der Lauf hat echte Daten gelesen und nur festgehalten, wer eine Nachricht bekommen hätte.",
     "tabs": "Ergebnis des Laufs",
     "tab_positions": "Positionen",
@@ -693,5 +704,27 @@
     "invalid_cron_timezone": "Auslöser {trigger}: Die Zeitzone „{zone}“ gibt es nicht. Wähle einen IANA-Namen wie Europe/Berlin oder UTC.",
     "conflicting_cron_timezone": "Auslöser {trigger}: Der Zeitplan {cron} steht zweimal mit verschiedenen Zeitzonen im Workflow ({first} und {second}). Gib beiden dieselbe Zone.",
     "timezone_not_cron": "Auslöser {trigger} ({kind}): Eine Zeitzone gibt es nur bei Zeitplan-Auslösern."
+  },
+  "chain": {
+    "title": "Schritte des Laufs",
+    "head_report": "Berichtsmodus: nichts gesendet",
+    "head_live": "{count, plural, =0 {Live-Modus: keine Nachricht} one {Live-Modus: # Nachricht} other {Live-Modus: # Nachrichten}}",
+    "would_send": "{count, plural, =0 {keine Nachricht wäre gesendet worden} one {# Nachricht wäre gesendet worden} other {# Nachrichten wären gesendet worden}}",
+    "items": "{count, plural, =0 {keine Positionen} one {# Position} other {# Positionen}}",
+    "alert_number": "{value} {label}",
+    "alert_where": "in „{row}“",
+    "alert_more": "{count, plural, one {und # weitere Auffälligkeit} other {und # weitere Auffälligkeiten}}",
+    "no_alerts": "Keine Auffälligkeiten gemeldet.",
+    "tone_warn": "Warnung:",
+    "tone_down": "Fehler:",
+    "problem_step": "{step}: {cause}",
+    "problem_count": "{count}-mal",
+    "sr_failed": "(gescheitert)",
+    "zero_show": "+ {count} ohne Treffer",
+    "zero_hide": "Werte ohne Treffer ausblenden",
+    "duration_under": "< {value} s",
+    "duration_seconds": "{value} s",
+    "duration_minutes": "{minutes} min {seconds} s",
+    "duration_hours": "{hours} h {minutes} min"
   }
 }

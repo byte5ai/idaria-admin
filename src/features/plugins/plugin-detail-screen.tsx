@@ -443,7 +443,13 @@ export function PluginDetailScreen({
             {installed && action && <ActionStatusNotice status={action} />}
             {installed && <NextSteps plugin={plugin} attachedTo={attachedTo} />}
             {installed && isRunning(plugin) && (
-              <GrantToAgents pluginId={plugin.id} pluginName={plugin.name} />
+              <GrantToAgents
+                pluginId={plugin.id}
+                pluginName={plugin.name}
+                uploadTypes={
+                  plugin.permissions_summary.turn_uploads?.media_types ?? null
+                }
+              />
             )}
             {!installed && descriptionPane}
             {!installed && <DeclaredFields plugin={plugin} />}

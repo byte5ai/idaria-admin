@@ -4,9 +4,10 @@ import {
   AUTO_CLASSIFIER_ACTOR,
   type FieldClassificationAction,
   type FieldClassificationItem,
-  type FieldClassificationReason,
   type FieldClassificationStatus,
 } from "@/lib/core/api";
+
+import type { FieldItem, FieldReason } from "./api";
 
 export type Translate = ReturnType<typeof useTranslations>;
 export type Formatter = ReturnType<typeof useFormatter>;
@@ -87,7 +88,49 @@ const SIMPLE_REASONS = new Set([
   "changed_since_decision",
   "confirmed_conflict",
   "auto_revoked",
+  "operator_override",
 ]);
+
+/** Reasons that explain the classifier's rating; the declaration has its
+ *  own line and the revocation its own status. */
+const NOT_A_RATING = new Set(["plugin_declared", "auto_revoked"]);
+
+/**
+ * The admin may release the field only with an explicit override (ADR 0430):
+ * the kernel says so per item (`overridable`), or answered a confirm on it
+ * with 409 `overridable: true` (`offered`). An older kernel says neither.
+ */
+export function canOverride(item: FieldItem, offered = false): boolean {
+  return item.overridable === true || offered;
+}
+
+/** The reasons the override dialog names. */
+export function ratingReasons(item: FieldClassificationItem): FieldReason[] {
+  return item.reasons.filter((reason) => !NOT_A_RATING.has(reason.code));
+}
+
+/** The row's regular actions. A plain confirm is refused where only the
+ *  override releases; the override takes its place there. */
+export function rowActions(
+  item: FieldItem,
+  offered = false,
+): readonly FieldClassificationAction[] {
+  const actions = actionsFor(item.status);
+  return canOverride(item, offered)
+    ? actions.filter((action) => action !== "confirm")
+    : actions;
+}
+
+/** Statuses whose field the setting already covers (released). */
+const COVERED_STATUSES: ReadonlySet<FieldClassificationStatus> = new Set([
+  "confirmed",
+  "confirmed_conflict",
+  "auto_approved",
+]);
+
+export function isCovered(status: FieldClassificationStatus): boolean {
+  return COVERED_STATUSES.has(status);
+}
 
 function percent(
   value: number | undefined,
@@ -132,7 +175,7 @@ export function formatDay(
 }
 
 export function reasonText(
-  reason: FieldClassificationReason,
+  reason: FieldReason,
   t: Translate,
   format: Formatter,
 ): string {
@@ -149,6 +192,9 @@ export function reasonText(
       return t("reason.haiku_non_personal", {
         confidence: percent(reason.confidence, t, format),
       });
+    case "plugin_declared":
+    case "declaration_withdrawn":
+      return t(`reason.${reason.code}`, { plugin: reason.pluginId ?? "" });
     case "legacy_entry":
       return t("reason.legacy_entry", { entry: reason.entry ?? "" });
     case "identity_hit":
@@ -217,4 +263,15 @@ export function groupFields(
   const rank = (group: FieldGroup) =>
     `${group.toolName === DATASET_TOOL ? 1 : 0} ${group.key}`;
   return [...groups.values()].sort((a, b) => (rank(a) < rank(b) ? -1 : 1));
+}
+
+/** Skips of a bulk action, counted per reason code. */
+export function skipReasonCounts(
+  skipped: readonly { reason: string }[],
+): { code: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const skip of skipped) {
+    counts.set(skip.reason, (counts.get(skip.reason) ?? 0) + 1);
+  }
+  return [...counts.entries()].map(([code, count]) => ({ code, count }));
 }

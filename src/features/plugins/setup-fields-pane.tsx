@@ -20,6 +20,8 @@ import {
   TextInput,
   TextLink,
 } from "@/components/ui";
+import { McpServerSelect } from "@/features/mcp/catalog/mcp-server-select";
+import { isMcpServerField } from "@/features/mcp/catalog/plugin-setting";
 import {
   parseActivationResult,
   type PluginActivationResult,
@@ -333,6 +335,20 @@ export function SetupFieldsPane({
                 pendingDelete: false,
               })
             }
+          />
+        </Field>
+      );
+    }
+
+    if (isMcpServerField(field)) {
+      return (
+        <Field key={field.key} label={label} aside={aside} hint={hintNode}>
+          <McpServerSelect
+            field={field}
+            label={label}
+            value={state.dirty ? state.draft : (storedValue ?? "")}
+            disabled={state.pendingDelete || saving}
+            onChange={update}
           />
         </Field>
       );

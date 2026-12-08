@@ -7,7 +7,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AgentDot,
   Button,
-  Code,
   ErrorBlock,
   Field,
   Hint,
@@ -16,48 +15,58 @@ import {
   PageHeader,
   Pane,
   Row,
-  Select,
   Stack,
   Status,
   TextArea,
   TextInput,
   TextLink,
 } from "@/components/ui";
+import { CatalogWizard } from "@/features/mcp/catalog/catalog-wizard";
 import {
   type ConductorBuilderMessage,
-  conductorBuilderTurn,
   type ConductorGraphPatch,
   type ConductorMissingCapability,
   type ConductorPersonCandidate,
-  type ConductorPersonSuggestion,
-  type ConductorTemplate,
-  type ConductorTemplateProposal,
+  type ConductorTemplateSlotMapping,
   type ConductorValidationResult,
   fetchConductorTemplates,
   publishConductorWorkflow,
-  resolveConductorText,
 } from "@/lib/core/api";
 import { FLOWS_CHAT_DRAFT_KEY } from "@/lib/core/chat-cache-key";
 import { useResource } from "@/lib/use-resource";
 
 import { apiCode, codedErrors, type CodedMessage, safeJson } from "./api";
+import {
+  type BuilderPersonSuggestion,
+  type BuilderTemplateProposal,
+  builderTurn,
+  hasQuestion,
+  hasTargets,
+  type PersonQuestion,
+  questionChoices,
+  questionTargets,
+  sameName,
+  type SlotPick,
+  slotPickKey,
+  type TemplatePersonSuggestion,
+} from "./builder-people";
+import { PersonCard, PersonQuestionCard } from "./builder-person-cards";
 import { useCodedText } from "./coded-text";
 import { ConnectMcpModal } from "./connect-mcp-modal";
-import {
-  describeActionId,
-  EMPTY_GRAPH,
-  slugifyLive,
-  storeHandoff,
-  storeProposal,
-} from "./graph";
+import { EMPTY_GRAPH, slugifyLive, storeHandoff, storeProposal } from "./graph";
 import {
   resetStepPrincipal,
   setStepActionId,
   setStepPrincipal,
   stepChannel,
 } from "./graph-edits";
-import { mcpServerOfAction } from "./mcp-pick";
+import {
+  type CatalogChoice,
+  MissingCapabilities,
+  MissingSummary,
+} from "./missing-capabilities";
 import { type PublishedWorkflow, PublishState } from "./publish-state";
+import { TemplateProposalCard } from "./template-proposal-card";
 import { useCatalogs } from "./use-catalogs";
 import { useClickGuard } from "./use-click-guard";
 
@@ -67,9 +76,11 @@ type ChatItem = {
   patches?: ConductorGraphPatch[];
   validation?: ConductorValidationResult;
   applyErrors?: string[];
-  templateProposals?: ConductorTemplateProposal[];
+  templateProposals?: BuilderTemplateProposal[];
   missingCapabilities?: ConductorMissingCapability[];
-  personSuggestions?: ConductorPersonSuggestion[];
+  personSuggestions?: BuilderPersonSuggestion[];
+  templatePersonSuggestions?: TemplatePersonSuggestion[];
+  personQuestions?: PersonQuestion[];
   /** Local note after a click; no model turn behind it. */
   system?: boolean;
 };
@@ -86,6 +97,8 @@ type Draft = {
   name: string;
   connected: Record<string, string>;
   picked: Record<string, PickedPerson>;
+  /** People picked for template slots, by `templateId:slotKey`. */
+  slotPicks: Record<string, SlotPick>;
 };
 
 const STORE_KEY = FLOWS_CHAT_DRAFT_KEY;
@@ -97,6 +110,7 @@ const EMPTY_DRAFT: Draft = {
   name: "",
   connected: {},
   picked: {},
+  slotPicks: {},
 };
 
 function loadDraft(): Draft | null {
@@ -106,154 +120,6 @@ function loadDraft(): Draft | null {
   return parsed && Array.isArray(parsed.items)
     ? { ...EMPTY_DRAFT, ...parsed }
     : null;
-}
-
-function slotCoverage(
-  template: ConductorTemplate,
-  proposal: ConductorTemplateProposal,
-): { filled: number; total: number } {
-  let filled = 0;
-  let total = 0;
-  const kinds = ["agents", "actions", "roles", "events", "channels"] as const;
-  for (const kind of kinds) {
-    for (const slot of template.slots[kind] ?? []) {
-      total += 1;
-      if (proposal.prefill[kind]?.[slot.key]?.trim()) filled += 1;
-    }
-  }
-  for (const slot of template.slots.text ?? []) {
-    total += 1;
-    if (proposal.prefill.text?.[slot.key]?.trim()) filled += 1;
-  }
-  return { filled, total };
-}
-
-function MissingCard({
-  item,
-  connected,
-  frozen,
-  actions,
-  onPick,
-  onConnect,
-  onReset,
-}: {
-  item: ConductorMissingCapability;
-  connected?: string;
-  frozen: boolean;
-  actions: readonly string[];
-  onPick: (actionId: string) => void;
-  /** Opens the inline MCP connect; a server id jumps to that server's tools. */
-  onConnect: (serverId?: string) => void;
-  onReset: () => void;
-}) {
-  const t = useTranslations("workflows");
-  if (item.kind === "agent") {
-    return (
-      <Hint>
-        {t("chat.missing_agent")} <Code size={13}>{item.ref}</Code>
-      </Hint>
-    );
-  }
-  if (connected) {
-    return (
-      <Row gap={8}>
-        <Status tone="ok">{t("chat.connected", { step: item.stepId })}</Status>
-        <Code size={13} color="text">
-          {describeActionId(connected).label}
-        </Code>
-        {mcpServerOfAction(connected) && (
-          <TextLink
-            onClick={() => onConnect(mcpServerOfAction(connected) ?? undefined)}
-          >
-            {t("chat.mcp_change")}
-          </TextLink>
-        )}
-        <TextLink onClick={onReset}>{t("chat.reset")}</TextLink>
-      </Row>
-    );
-  }
-  return (
-    <Stack gap={6}>
-      <Hint>
-        {t("chat.missing_action")} <Code size={13}>{item.ref}</Code>
-      </Hint>
-      <Row gap={8}>
-        <Button size={32} disabled={frozen} onClick={() => onConnect()}>
-          {t("chat.connect_mcp")}
-        </Button>
-        {actions.length > 0 && (
-          <Select
-            searchable
-            disabled={frozen}
-            className="w-260"
-            aria-label={t("chat.pick_tool")}
-            placeholder={t("chat.pick_tool")}
-            onChange={(actionId: string) => onPick(actionId)}
-            options={actions.map((action) => ({
-              value: action,
-              label: describeActionId(action).label,
-              mono: true,
-            }))}
-          />
-        )}
-      </Row>
-    </Stack>
-  );
-}
-
-function PersonCard({
-  suggestion,
-  picked,
-  frozen,
-  onPick,
-  onReset,
-}: {
-  suggestion: ConductorPersonSuggestion;
-  picked?: PickedPerson;
-  frozen: boolean;
-  onPick: (candidate: ConductorPersonCandidate) => void;
-  onReset: () => void;
-}) {
-  const t = useTranslations("workflows");
-  const { query, stepId, candidates, partial } = suggestion;
-  if (picked) {
-    return (
-      <Row gap={8}>
-        <Status tone="ok">
-          {t("chat.person_applied", { name: picked.candidate.displayName })}
-        </Status>
-        <TextLink onClick={onReset}>{t("chat.reset")}</TextLink>
-      </Row>
-    );
-  }
-  return (
-    <Stack gap={6}>
-      <Hint>{t("chat.person_query", { query, step: stepId })}</Hint>
-      {candidates.length === 0 ? (
-        <Hint>{t("chat.person_none")}</Hint>
-      ) : (
-        <Row gap={6}>
-          {candidates.map((candidate) => (
-            <Button
-              key={`${candidate.channelType}:${candidate.principalRef}`}
-              size={32}
-              disabled={frozen}
-              onClick={() => onPick(candidate)}
-            >
-              {[
-                candidate.displayName,
-                candidate.hint ?? candidate.email,
-                candidate.channelType,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </Button>
-          ))}
-        </Row>
-      )}
-      {partial && <Hint>{t("chat.person_partial")}</Hint>}
-    </Stack>
-  );
 }
 
 export function ChatScreen() {
@@ -274,6 +140,17 @@ export function ChatScreen() {
     item: ConductorMissingCapability;
     serverId?: string;
   } | null>(null);
+  // ADR 0418 — catalog wizard and per-query card state (connected / skipped).
+  const [catalogWizard, setCatalogWizard] = useState<{
+    catalogId: string;
+    query: string;
+  } | null>(null);
+  const [catalogState, setCatalogState] = useState<
+    Record<string, CatalogChoice>
+  >({});
+  const [catalogServers, setCatalogServers] = useState<Record<string, string>>(
+    {},
+  );
   const [publishing, setPublishing] = useState(false);
   const [published, setPublished] = useState<PublishedWorkflow | null>(null);
   const [publishFailure, setPublishFailure] = useState<unknown>(undefined);
@@ -305,7 +182,7 @@ export function ChatScreen() {
     [],
   );
 
-  const { items, graph, slug, name, connected, picked } = draft;
+  const { items, graph, slug, name, connected, picked, slotPicks } = draft;
 
   const summary = useMemo(() => {
     const shape = (graph ?? {}) as {
@@ -344,7 +221,7 @@ export function ChatScreen() {
     update((current) => ({
       items: [...current.items, { role: "user", text: message }],
     }));
-    await conductorBuilderTurn({ graph, message, history })
+    await builderTurn({ graph, message, history, locale })
       .then((turn) => {
         setInput("");
         update((current) => ({
@@ -360,6 +237,8 @@ export function ChatScreen() {
               templateProposals: turn.templateProposals?.slice(0, 3),
               missingCapabilities: turn.missingCapabilities,
               personSuggestions: turn.personSuggestions,
+              templatePersonSuggestions: turn.templatePersonSuggestions,
+              personQuestions: turn.personQuestions,
             },
           ],
         }));
@@ -398,7 +277,7 @@ export function ChatScreen() {
     });
 
   const pickPerson = (
-    suggestion: ConductorPersonSuggestion,
+    suggestion: BuilderPersonSuggestion,
     candidate: ConductorPersonCandidate,
   ) =>
     update((current) => ({
@@ -414,7 +293,7 @@ export function ChatScreen() {
       },
     }));
 
-  const resetPerson = (suggestion: ConductorPersonSuggestion) =>
+  const resetPerson = (suggestion: BuilderPersonSuggestion) =>
     update((current) => {
       const { [suggestion.stepId]: entry, ...rest } = current.picked;
       return {
@@ -450,8 +329,81 @@ export function ChatScreen() {
     setPublishing(false);
   };
 
-  const applyProposal = (proposal: ConductorTemplateProposal) => {
-    storeProposal(proposal);
+  const pickSlot = (
+    templateId: string,
+    slotKey: string,
+    query: string,
+    candidate: ConductorPersonCandidate,
+  ) =>
+    update((current) => ({
+      slotPicks: {
+        ...current.slotPicks,
+        [slotPickKey(templateId, slotKey)]: { candidate, query },
+      },
+    }));
+
+  const resetSlot = (templateId: string, slotKey: string) =>
+    update((current) => {
+      const { [slotPickKey(templateId, slotKey)]: _removed, ...rest } =
+        current.slotPicks;
+      return { slotPicks: rest };
+    });
+
+  const targetsOf = (item: ChatItem, question: PersonQuestion) =>
+    questionTargets(
+      question.query,
+      item.personSuggestions ?? [],
+      item.templatePersonSuggestions ?? [],
+    );
+
+  /** The operator's answer applies to every step and slot with that name. */
+  const answerQuestion = (
+    item: ChatItem,
+    question: PersonQuestion,
+    candidate: ConductorPersonCandidate,
+  ) => {
+    const targets = targetsOf(item, question);
+    targets.steps.forEach((suggestion) => pickPerson(suggestion, candidate));
+    targets.slots.forEach((entry) =>
+      pickSlot(entry.templateId, entry.slotKey, entry.query, candidate),
+    );
+  };
+
+  const resetQuestion = (item: ChatItem, question: PersonQuestion) => {
+    const targets = targetsOf(item, question);
+    targets.steps.forEach((suggestion) => resetPerson(suggestion));
+    targets.slots.forEach((entry) =>
+      resetSlot(entry.templateId, entry.slotKey),
+    );
+  };
+
+  /** Names applied to every target of the question; empty while one is open. */
+  const appliedNames = (item: ChatItem, question: PersonQuestion) => {
+    const targets = targetsOf(item, question);
+    const names = [
+      ...targets.steps.map((entry) => picked[entry.stepId]?.candidate),
+      ...targets.slots.map((entry) => {
+        const pick = slotPicks[slotPickKey(entry.templateId, entry.slotKey)];
+        return pick &&
+          typeof pick.query === "string" &&
+          sameName(pick.query, entry.query)
+          ? pick.candidate
+          : undefined;
+      }),
+    ];
+    if (names.length === 0 || names.some((entry) => !entry)) return [];
+    return [...new Set(names.map((entry) => entry?.displayName ?? ""))];
+  };
+
+  const applyProposal = (
+    proposal: BuilderTemplateProposal,
+    prefill: ConductorTemplateSlotMapping,
+  ) => {
+    storeProposal({
+      templateId: proposal.templateId,
+      version: proposal.version,
+      prefill,
+    });
     router.push("/flows/workflows?tab=templates");
   };
 
@@ -513,25 +465,56 @@ export function ChatScreen() {
                   ))}
                 {item === lastAssistant && (
                   <>
-                    {(item.missingCapabilities ?? []).map((capability) => (
-                      <MissingCard
-                        key={`${capability.stepId}-${capability.ref}`}
-                        item={capability}
-                        connected={connected[capability.stepId]}
+                    {(item.personQuestions ?? []).map((question) => (
+                      <PersonQuestionCard
+                        key={question.query}
+                        question={question}
+                        offered={questionChoices(
+                          question,
+                          targetsOf(item, question),
+                        )}
+                        answerable={hasTargets(targetsOf(item, question))}
+                        appliedNames={appliedNames(item, question)}
                         frozen={busy}
-                        actions={catalogs.actions}
-                        onPick={(actionId) => pickTool(capability, actionId)}
-                        onConnect={(serverId) =>
-                          setConnectFor({ item: capability, serverId })
+                        onApply={(candidate) =>
+                          answerQuestion(item, question, candidate)
                         }
-                        onReset={() => resetTool(capability)}
+                        onReset={() => resetQuestion(item, question)}
                       />
                     ))}
+                    <MissingCapabilities
+                      items={item.missingCapabilities ?? []}
+                      connected={connected}
+                      frozen={busy}
+                      actions={catalogs.actions}
+                      onPick={pickTool}
+                      onConnect={(capability, serverId) =>
+                        setConnectFor({ item: capability, serverId })
+                      }
+                      onReset={resetTool}
+                      choices={catalogState}
+                      catalogServers={catalogServers}
+                      onCatalogStart={(entry, query) =>
+                        setCatalogWizard({ catalogId: entry.catalogId, query })
+                      }
+                      onCatalogSkip={(query) =>
+                        setCatalogState((current) => ({
+                          ...current,
+                          [query]: "skipped",
+                        }))
+                      }
+                    />
                     {(item.personSuggestions ?? []).map((suggestion) => (
                       <PersonCard
                         key={suggestion.stepId}
                         suggestion={suggestion}
-                        picked={picked[suggestion.stepId]}
+                        pickedName={
+                          picked[suggestion.stepId]?.candidate.displayName
+                        }
+                        questioned={hasQuestion(
+                          suggestion.query,
+                          item.personQuestions ?? [],
+                        )}
                         frozen={busy}
                         onPick={(candidate) =>
                           pickPerson(suggestion, candidate)
@@ -544,27 +527,35 @@ export function ChatScreen() {
                         (entry) => entry.id === proposal.templateId,
                       );
                       if (!template) return null;
-                      const coverage = slotCoverage(template, proposal);
                       return (
-                        <Stack key={proposal.templateId} gap={6}>
-                          <span className="text-14 font-medium text-ink">
-                            {resolveConductorText(template.name, locale)} ·{" "}
-                            {t("template.version", {
-                              version: proposal.version,
-                            })}
-                          </span>
-                          <Hint>{proposal.reason}</Hint>
-                          <Hint>{t("chat.coverage", coverage)}</Hint>
-                          <div>
-                            <Button
-                              size={32}
-                              disabled={busy}
-                              onClick={() => applyProposal(proposal)}
-                            >
-                              {t("chat.use_template")}
-                            </Button>
-                          </div>
-                        </Stack>
+                        <TemplateProposalCard
+                          key={proposal.templateId}
+                          proposal={proposal}
+                          template={template}
+                          locale={locale}
+                          suggestions={(
+                            item.templatePersonSuggestions ?? []
+                          ).filter(
+                            (entry) => entry.templateId === proposal.templateId,
+                          )}
+                          questions={item.personQuestions ?? []}
+                          picks={slotPicks}
+                          frozen={busy}
+                          onPick={(slotKey, candidate) =>
+                            pickSlot(
+                              proposal.templateId,
+                              slotKey,
+                              proposal.personNames?.[slotKey] ?? "",
+                              candidate,
+                            )
+                          }
+                          onReset={(slotKey) =>
+                            resetSlot(proposal.templateId, slotKey)
+                          }
+                          onApply={(prefill) =>
+                            applyProposal(proposal, prefill)
+                          }
+                        />
                       );
                     })}
                   </>
@@ -615,7 +606,9 @@ export function ChatScreen() {
             <Hint>
               {t("chat.summary", {
                 steps: summary.steps,
-                trigger: summary.trigger,
+                trigger: t.has(`trigger.${summary.trigger}`)
+                  ? t(`trigger.${summary.trigger}`)
+                  : summary.trigger,
               })}
             </Hint>
             {lastValidation &&
@@ -624,11 +617,7 @@ export function ChatScreen() {
               ) : (
                 <Status tone="warn">{t("chat.invalid_short")}</Status>
               ))}
-            {unresolved.length > 0 && (
-              <Status tone="warn">
-                {t("chat.missing_count", { count: unresolved.length })}
-              </Status>
-            )}
+            <MissingSummary items={unresolved} choices={catalogState} />
             <Field label={t("designer.name")}>
               <TextInput
                 value={name}
@@ -708,6 +697,24 @@ export function ChatScreen() {
           </Stack>
         </Pane>
       </div>
+      {catalogWizard && (
+        <CatalogWizard
+          catalogId={catalogWizard.catalogId}
+          onClose={() => setCatalogWizard(null)}
+          onDone={(server) => {
+            setCatalogState((current) => ({
+              ...current,
+              [catalogWizard.query]: "connected",
+            }));
+            setCatalogServers((current) => ({
+              ...current,
+              [catalogWizard.query]: server.id,
+            }));
+            // The new server's tools join the per-step choice.
+            catalogs.reload();
+          }}
+        />
+      )}
       {connectFor && (
         <ConnectMcpModal
           missingRef={connectFor.item.ref}

@@ -23,6 +23,7 @@ import { type ConductorRunResult, respondToAwait } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
 import { apiCode, type FlowAwait, listFlowAwaits } from "./api";
+import { useErrorCodeText } from "./run-chain";
 import { type RunGraphInfo, RunResults } from "./run-results";
 import { actorLabel, isActiveRun, RunStatus } from "./run-status";
 import { useClickGuard } from "./use-click-guard";
@@ -200,18 +201,11 @@ function Reason({
   message: string | null | undefined;
   empty: string;
 }) {
-  const t = useTranslations("workflows");
+  const text = useErrorCodeText();
   if (!code && !message) return <span>{empty}</span>;
-  const key = `run.error_codes.${code}`;
   return (
     <span className="flex flex-col gap-2">
-      <span>
-        {!code
-          ? t("run.reason_unknown")
-          : t.has(key)
-            ? t(key)
-            : code.replace(/_/g, " ")}
-      </span>
+      <span>{text(code ?? null)}</span>
       {message && (
         <span className="text-13 break-words text-meta" title={message}>
           {message}

@@ -56,6 +56,16 @@
     "pane": "Gelöscht",
     "reseeded": "Zurückgeschriebene Dateien"
   },
+  "layer": {
+    "datasets": "Datensätze",
+    "processes": "Prozesse",
+    "identity": "Identität im Wissensgraph",
+    "sessions": "Konten mit offener Anmeldung",
+    "generated_files": "Erzeugte Dateien",
+    "workflow_positions": "Positionen in Workflow-Läufen",
+    "workflow_messages": "Nachrichten in Workflow-Läufen",
+    "direct_sends": "Protokoll der Direktnachrichten"
+  },
   "warning": {
     "kg_not_modelled": "Der Wissensgraph kennt {axis, select, team {keine Teams} channel {keine Kanäle} other {diese Achse nicht}}, gelöscht werden nur Kontextbäume",
     "kg_history_unsupported": "Dieser KG-Provider kann den Verlauf nicht löschen",
@@ -63,7 +73,13 @@
     "user_axis_scratch_only": "Getroffen wurden nur Kontextbäume, keine Graph-Daten",
     "audit_unavailable": "Kein Postgres: Die Löschung wird nicht protokolliert",
     "audit_update_failed": "Der Audit-Eintrag {auditId} ließ sich nicht abschließen",
-    "reseed_failed": "Die Standards ließen sich nicht zurückschreiben"
+    "reseed_failed": "Die Standards ließen sich nicht zurückschreiben",
+    "user_selector_resolved": "Der Selektor wurde einer Person zugeordnet{via, select, channel_identity { (über eine Kanal-Identität)} account_id { (über ein Benutzerkonto)} other {}}. Gelöscht wird, was zu dieser Person gehört",
+    "user_unknown": "Zu dieser ID kennt idaria keine Person mehr. Gelöscht wird, was noch unter dieser ID liegt",
+    "user_layers_unsupported": "Diese Daten der Person kann diese Instanz nicht löschen: {layers}",
+    "generated_files_pending": "Erzeugte Dateien, die noch nicht gelöscht sind: {count}",
+    "sessions_not_revoked": "Offene Anmeldungen der Person bleiben bestehen, bis sie ablaufen",
+    "workflow_results_skipped": "Workflow-Ergebnisse, die sich während der Löschung laufend änderten und nicht bereinigt wurden: {count}. Löschung wiederholen"
   },
   "error": {
     "forbidden": "Nicht erlaubt (403).",

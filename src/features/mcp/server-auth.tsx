@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
   Button,
@@ -40,10 +40,13 @@ export function ServerAuth({
   server,
   auth,
   onConnected,
+  hideAcquisition = false,
 }: {
   server: McpServerNode;
   auth: Resource<McpAuthStatus>;
   onConnected: () => void;
+  /** Hides how the client was obtained (a detail for the MCP page, not a wizard). */
+  hideAcquisition?: boolean;
 }) {
   const t = useTranslations("mcp");
   const status = auth.data;
@@ -160,9 +163,11 @@ export function ServerAuth({
       ) : (
         <Status tone="warn">{t("auth.not_connected")}</Status>
       )}
-      {status.acquisitionMode && status.acquisitionMode !== "stored" && (
-        <Hint>{t(`auth.mode_${status.acquisitionMode}`)}</Hint>
-      )}
+      {!hideAcquisition &&
+        status.acquisitionMode &&
+        status.acquisitionMode !== "stored" && (
+          <Hint>{t(`auth.mode_${status.acquisitionMode}`)}</Hint>
+        )}
 
       {status.cimdSupported && status.acquisitionMode !== "cimd" && (
         <Hint>
@@ -270,11 +275,14 @@ export function ServerDelegation({
   delegation,
   identityResolved,
   onChanged,
+  explain,
 }: {
   server: McpServerNode;
   delegation: McpDelegation;
   identityResolved: boolean | undefined;
   onChanged: () => Promise<void>;
+  /** Replaces the default line under the switch (the wizard says it plainly). */
+  explain?: ReactNode;
 }) {
   const t = useTranslations("mcp");
   const [busy, setBusy] = useState(false);
@@ -325,9 +333,10 @@ export function ServerDelegation({
         )}
       />
       <Hint>
-        {delegation === "per_user"
-          ? t("delegation.per_user_text")
-          : t("delegation.service_text")}
+        {explain ??
+          (delegation === "per_user"
+            ? t("delegation.per_user_text")
+            : t("delegation.service_text"))}
       </Hint>
       {delegation === "per_user" && identityResolved === false && (
         <InlineNotice

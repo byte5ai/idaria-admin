@@ -156,6 +156,17 @@ export interface PluginPermissionsSummary {
    *  without an agent, from a job or route. A request, never a grant. Optional:
    *  absent on store payloads from an older core. */
   kernel_capabilities?: string[];
+  /** ADR-0416 — what the plugin resolves in the people directory through
+   *  `directoryPeople@1` (today only `email`). Absent on an older core. */
+  directory_resolve?: string[];
+  /** ADR-0420 — the channel types on which the plugin asks to write to
+   *  directory people as an agent, and why. A request; the operator grants
+   *  it with a policy on the consent surface. Absent on an older core. */
+  direct_messages?: { channels: string[]; reason: string } | null;
+  /** ADR-0415 — files people send an agent that the plugin may read. No
+   *  separate grant: assigning the plugin to an agent is the consent.
+   *  Absent until the kernel reports it. */
+  turn_uploads?: { media_types: string[]; max_bytes: number } | null;
 }
 
 /**

@@ -419,6 +419,96 @@
     "delegation_confirmation_required": {
       "what": "idaria needs a confirmation for the switch to service.",
       "next": "Confirm the switch in the dialog. If this comes back, reload the page."
+    },
+    "catalog_entry_not_found": {
+      "what": "This service is not in the catalog.",
+      "next": "Enter the server's address yourself."
+    },
+    "catalog_entry_not_verified": {
+      "what": "The server's metadata does not match the catalog entry, so idaria does not connect it.",
+      "next": "Check the address with the vendor or enter it yourself."
+    },
+    "no_catalog_source": {
+      "what": "No MCP catalog is set up on this instance.",
+      "next": "Enter the server's address yourself."
+    },
+    "catalog_unavailable": {
+      "what": "The MCP catalog is not answering right now.",
+      "next": "Try again shortly or enter the address yourself."
+    },
+    "invalid_catalog_id": {
+      "what": "The service id is invalid.",
+      "next": "Open the assistant again from the workflow."
+    },
+    "mcp_server_exists": {
+      "what": "An MCP server with this name already exists.",
+      "next": "Open the existing server under MCP servers."
+    },
+    "mcp_server_has_other_holders": {
+      "what": "The server is already granted to agents, workflows or other plugins. It can only be reserved for the plugin without those grants.",
+      "next": "Remove the grants under MCP servers and try again."
+    },
+    "mcp_server_not_from_catalog": {
+      "what": "This server did not come from the catalog.",
+      "next": "Test it under MCP servers."
+    },
+    "mcp_server_endpoint_mismatch": {
+      "what": "The server's address differs from the catalog entry.",
+      "next": "Connect the service again from the catalog."
+    },
+    "not_a_catalog_test_tool": {
+      "what": "The test may not call this tool.",
+      "next": "The test only uses the reading tools from the catalog."
+    },
+    "runtime": {
+      "mcp_grants_unavailable": {
+        "what": "Grants for MCP tools are not available right now.",
+        "next": "Try again shortly."
+      },
+      "mcp_not_declared": {
+        "what": "The plugin does not declare this service.",
+        "next": "Check that the installed plugin version is current."
+      },
+      "mcp_tool_not_declared": {
+        "what": "The plugin does not declare one of the tools.",
+        "next": "Check that the installed plugin version is current."
+      },
+      "mcp_tool_unknown": {
+        "what": "The server does not know one of the tools.",
+        "next": "Test the connection again so the tool list is read anew."
+      },
+      "mcp_server_not_found": {
+        "what": "The server no longer exists.",
+        "next": "Connect the service again."
+      },
+      "invalid_mcp_tools": {
+        "what": "The grant is invalid.",
+        "next": "Open the assistant again."
+      },
+      "mcp_dependency_required": {
+        "what": "The plugin needs this service.",
+        "next": "The grant cannot be removed completely while the plugin is installed."
+      },
+      "mcp_grant_server_wide": {
+        "what": "The plugin already has access to the whole server.",
+        "next": "A grant with a tool list would narrow it. Remove the whole-server grant under MCP servers first, then grant the tools."
+      },
+      "grants_revision_conflict": {
+        "what": "The plugin's grants changed in the meantime.",
+        "next": "They have been reloaded. Check them and grant again."
+      },
+      "grants_in_flight": {
+        "what": "Another change to the grants is being saved right now.",
+        "next": "Wait a moment and grant again."
+      },
+      "grants_unreadable": {
+        "what": "The current grants could not be read, so nothing was changed.",
+        "next": "Try again in a moment."
+      }
+    },
+    "name_taken": {
+      "what": "An MCP server with this name already exists.",
+      "next": "Open the existing server under MCP servers."
     }
   },
   "situation": {
@@ -454,5 +544,176 @@
       "headers_not_supported": "A stdio server takes its credentials as config fields, not headers.",
       "secrets_unavailable": "No vault is configured, so secret headers cannot be stored."
     }
+  },
+  "catalog": {
+    "wizard_title": "Connect {name}",
+    "step": {
+      "service": "Service",
+      "auth": "Sign in",
+      "test": "Test",
+      "grant": "Grant",
+      "next": "On to the workflow"
+    },
+    "verified": "checked in the catalog",
+    "not_from_vendor": "not from the vendor",
+    "verdict_mismatch": "metadata does not match",
+    "verdict_unavailable": "metadata not readable",
+    "verdict_verified": "checked",
+    "address": "Address (from the catalog)",
+    "origin": "Origin",
+    "sign_in": "Sign-in",
+    "auth_oauth": "via OAuth ({vendor} account)",
+    "auth_none": "none",
+    "tools": "Tools",
+    "tools_value": "{total} tools, {writing} of them writing",
+    "nothing_connected": "The server's metadata was read; nothing was connected.",
+    "check": {
+      "trusted_source": "Entry from the idaria catalog",
+      "metadata_readable": "Server metadata readable",
+      "resource_matches": "Server reports the same address",
+      "issuer_matches": "Sign-in at the expected provider",
+      "pkce_s256": "Sign-in with PKCE (S256)",
+      "client_obtainable": "idaria can register as a client",
+      "no_auth_advertised": "Server requires no sign-in"
+    },
+    "test_check": "Check",
+    "test_tool": "Tool",
+    "test_result": "Result",
+    "test_running": "running",
+    "test_list": "Tools read",
+    "test_list_ok": "{count} tools",
+    "test_read": "Callable, reading",
+    "test_read_ok": "answers",
+    "test_write": "Writing tools",
+    "test_write_tools": "{count, plural, one {# tool} other {# tools}}",
+    "test_write_skipped": "not checked, writing",
+    "test_again": "Test again",
+    "test_never_writes": "The test only calls reading tools and writes nothing.",
+    "test_status": {
+      "list_failed": "tool list not readable",
+      "call_failed": "call failed",
+      "auth_required": "sign-in needed",
+      "error": "error"
+    },
+    "grant_who": "Who",
+    "grant_access": "Access",
+    "grant_state": "State",
+    "grant_plugin": "Plugin {plugin}",
+    "grant_plugin_tools": "{count} tools ({read} reading, {write} writing)",
+    "grant_plugin_none": "The plugin declares no tools for this service",
+    "granted": "granted",
+    "proposed": "proposed",
+    "grant_agents": "Agents",
+    "grant_agents_none": "none, agents only use the plugin's tools",
+    "grant_agents_open": "grant per agent",
+    "grant_by_agent": "under MCP servers",
+    "grant_steps": "Workflow steps directly",
+    "grant_steps_open": "possible",
+    "none": "none",
+    "locked": "locked",
+    "locking": "will be locked",
+    "no_plugin": "There is no plugin for this service. Manage access under MCP servers.",
+    "plugin_missing": "Plugin {plugin} is not installed",
+    "plugin_missing_next": "Install the plugin, then open this assistant again. The connection stays.",
+    "plugin_open": "Open plugin",
+    "done_hint": "{name} is connected and granted to the plugin only. The server is set in the plugin's settings.",
+    "done_hint_open": "{name} is connected and granted to the plugin. The server stays open to agents; you decide who may use it under MCP servers.",
+    "done_hint_no_plugin": "{name} is connected. The server is open to agents; you decide who may use it under MCP servers.",
+    "reserved_no_plugin": "The server is reserved for plugins, but no plugin uses it",
+    "reserved_no_plugin_next": "So nobody can use it, neither agents nor workflows. Lift the reservation under MCP servers.",
+    "reserved_no_plugin_open": "Open under MCP servers",
+    "done_hint_reserved_no_plugin": "{name} is connected, but reserved for plugins and no plugin uses it. Nobody can use the server until you lift the reservation under MCP servers.",
+    "open_confirm_title": "Leave {name} open without a plugin?",
+    "open_confirm_text": "Without a plugin the server stays open to all agents and workflows, including these writing tools:",
+    "open_confirm_text_unknown": "Without a plugin the server stays open to all agents and workflows, including tools that change data. Which ones is not known yet.",
+    "open_confirm_ack": "I understand that agents and workflows can also change data with this server.",
+    "open_confirm": "Leave open and continue",
+    "back": "Back",
+    "continue": "Continue",
+    "continue_without_reservation": "Continue without lock",
+    "connect": "Connect {name}",
+    "grant_and_continue": "Grant and continue",
+    "to_workflow": "On to the workflow",
+    "finish": "Done",
+    "card_title": "{name} · official MCP server",
+    "card_title_registry": "{name} · MCP server",
+    "card_meta": "Sign-in {auth} · {tools} tools, {writing} of them writing",
+    "card_found": "Found through the word “{query}” in your message. Nothing was connected.",
+    "card_connect": "Connect {name}",
+    "card_other": "Enter another address",
+    "card_skip": "Continue without {name}",
+    "card_connected": "{name} is connected",
+    "checking": "checking",
+    "setting_pick": "Pick a server",
+    "setting_stale": "The saved server is no longer connected.",
+    "setting_none": "No matching server connected yet.",
+    "setting_connect": "Connect now",
+    "card_steps": "{count, plural, one {One step of the draft needs {name}.} other {# steps of the draft need {name}.}}",
+    "manual": "Enter the address yourself",
+    "auth_intro": "Sign in to {name} with the account idaria reads through, for example a dedicated service user. After that every workflow uses this one sign-in.",
+    "recommend_title": "Recommended: one sign-in for all",
+    "recommend_body": "Workflows run without a signed-in person. With a shared sign-in they read {name} through the one account you sign in with next.",
+    "recommend_action": "Set up one sign-in for all",
+    "delegation_service_explained": "One sign-in for all: every workflow and every call uses the account you sign in with here.",
+    "delegation_per_user_explained": "Per user: every person signs in themselves. Workflows without a signed-in person then cannot use {name}.",
+    "auth_pending": "Not signed in yet. If the sign-in was cancelled, start it again here.",
+    "meta_auth": "signed in",
+    "meta_auth_as": "signed in as {who}",
+    "meta_auth_shared": "one sign-in for all",
+    "meta_test": "{tools} tools found, {calls} test calls ok",
+    "meta_grant": "{count} tools for the plugin only",
+    "wizard_title_generic": "Connect a service",
+    "manual_notice_title": "This service is not in the catalog",
+    "manual_notice_body": "idaria connects it anyway, but cannot confirm that the address belongs to the vendor, and cannot keep it for one plugin only. Anyone who is granted the server, an agent included, can use all of its tools. So grant only what you need.",
+    "manual_address": "Server address",
+    "manual_address_from_plugin": "Suggested by the plugin {plugin}. Check that it is right.",
+    "manual_address_invalid": "Enter a full address starting with https://.",
+    "manual_next": "Next you sign in, test the connection and grant the server.",
+    "meta_manual": "by hand, not checked",
+    "done_hint_manual": "{name} is connected and granted to the plugin. Because the service is not in the catalog, it is not reserved for the plugin; the plugin's setting stays empty.",
+    "meta_grant_manual": "{count} tools for the plugin, not reserved",
+    "tool_reading": "reading",
+    "tool_writing": "writing",
+    "use_existing": "Continue with {name}",
+    "reused": "A server with this address already existed: {name}. idaria keeps using it and does not create a second one.",
+    "manual_existing": "The server {name} is already connected at this address. idaria uses it instead of creating a second one.",
+    "manual_lookup_failed": "The plugins could not be read, so nothing is prefilled.",
+    "manual_lookup_failed_next": "Enter name and address yourself.",
+    "verify_failed_next": "Try again. idaria does not connect the service without the catalog's check.",
+    "verify_mismatch_title": "The server's metadata does not match the catalog entry",
+    "verify_mismatch_body": "idaria therefore does not connect the service, not even through an address you enter yourself. Check the address with the vendor and try again later.",
+    "verify_unavailable_title": "The server's metadata cannot be read right now",
+    "verify_unavailable_body": "Without it idaria cannot confirm that the server belongs to the vendor. Try again in a moment.",
+    "verify_again": "Check again",
+    "setting_replace_title": "Replace another server in the setting?",
+    "setting_replace_text": "The plugin's setting {keys} currently names {current}. If you replace it, the plugin uses {name} from then on.",
+    "setting_replace_confirm": "Replace with {name}",
+    "setting_replace_keep": "Keep the current one",
+    "done_hint_kept": "{name} is connected and granted to the plugin. The plugin's setting still names the previous server.",
+    "write_failed": {
+      "plugin_only": "Reservation for plugins not saved",
+      "tools": "Tool grant not saved",
+      "setting": "Plugin setting not saved"
+    },
+    "write_saved": {
+      "plugin_only": "The server is now reserved for plugins",
+      "tools_running": "{count, plural, one {# tool granted to the plugin} other {# tools granted to the plugin}}, the plugin runs with it",
+      "tools_errored": "Grant saved, but the plugin did not start afterwards",
+      "tools_restart_pending": "Grant saved, it takes effect after the next restart",
+      "tools_inactive": "Grant saved, the plugin is not active",
+      "setting": "Setting {keys} set",
+      "setting_kept": "Setting {keys} kept, it names another server"
+    },
+    "write_stopped": "The remaining steps were not carried out.",
+    "reservation_failed_hint": "The server stays open to agents. Withdraw the grants listed above and try again.",
+    "holders_agents": "Agents: {names}",
+    "holders_workflows": "Workflows: {names}",
+    "holders_helpers": "{count, plural, one {One grant without an agent} other {# grants without an agent}}",
+    "holders_skills": "{count, plural, one {One skill uses the server} other {# skills use the server}}",
+    "holders_plugins": "Plugins with access to the whole server: {names}",
+    "sources_unavailable": "Not reachable: {sources}. A match from there may be missing.",
+    "link_server_missing": "This server does not exist",
+    "link_server_missing_next": "The link names the server {id}, which is not connected here. It may have been removed.",
+    "no_plugin_stays_open": "The catalog names no plugin for this service, so the server stays open to agents. You decide who may use it under MCP servers."
   }
 }

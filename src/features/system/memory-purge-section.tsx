@@ -23,12 +23,20 @@ import {
 import {
   ApiError,
   type MemoryPurgeAxis,
-  type MemoryPurgePreviewResult,
-  type MemoryPurgeResult,
   type MemoryPurgeWarning,
   previewMemoryPurge,
   purgeMemory,
 } from "@/lib/core/api";
+
+import {
+  isEmptyPreview,
+  type LayerCount,
+  previewLayers,
+  type PurgePreview,
+  type PurgeReport,
+  reportLayers,
+  unsupportedLayers,
+} from "./purge-counts";
 
 const AXES: readonly MemoryPurgeAxis[] = [
   "all",
@@ -49,6 +57,12 @@ const WARNING_CODES = new Set([
   "audit_unavailable",
   "audit_update_failed",
   "reseed_failed",
+  "user_selector_resolved",
+  "user_unknown",
+  "user_layers_unsupported",
+  "generated_files_pending",
+  "sessions_not_revoked",
+  "workflow_results_skipped",
 ]);
 
 const ERROR_CODES = new Set([
@@ -59,14 +73,49 @@ const ERROR_CODES = new Set([
   "audit_write_failed",
 ]);
 
+/** Params a warning sentence reads; layer names are translated here. */
+function useWarningParams(): (
+  warning: MemoryPurgeWarning,
+) => Record<string, string> {
+  const t = useTranslations("system_purge");
+  return (warning) => {
+    const params = warning.params ?? {};
+    if (warning.code !== "user_layers_unsupported") return params;
+    const { known, unknown } = unsupportedLayers(params.layers);
+    return {
+      ...params,
+      layers: [...known.map((layer) => t(`layer.${layer}`)), ...unknown].join(
+        ", ",
+      ),
+    };
+  };
+}
+
 function Warning({ warning }: { warning: MemoryPurgeWarning }) {
   const t = useTranslations("system_purge");
+  const paramsOf = useWarningParams();
   return (
     <Status tone="warn" className="whitespace-normal!">
       <Code color="text">{warning.code}</Code>
       {WARNING_CODES.has(warning.code) &&
-        ` · ${t(`warning.${warning.code}`, warning.params ?? {})}`}
+        ` · ${t(`warning.${warning.code}`, paramsOf(warning))}`}
     </Status>
+  );
+}
+
+/** Person-related layers beyond memory and history; nothing when absent. */
+export function LayerFacts({ layers }: { layers: LayerCount[] }) {
+  const t = useTranslations("system_purge");
+  const format = useFormatter();
+  if (layers.length === 0) return null;
+  return (
+    <FactGrid columns={4}>
+      {layers.map(({ layer, count }) => (
+        <Fact key={layer} label={t(`layer.${layer}`)}>
+          {format.number(count)}
+        </Fact>
+      ))}
+    </FactGrid>
   );
 }
 
@@ -97,12 +146,12 @@ export function MemoryPurgeSection() {
   const [selector, setSelector] = useState("");
   const [reseed, setReseed] = useState(false);
   const [typed, setTyped] = useState("");
-  const [preview, setPreview] = useState<MemoryPurgePreviewResult | null>(null);
+  const [preview, setPreview] = useState<PurgePreview | null>(null);
   const [previewing, setPreviewing] = useState(false);
   const [previewError, setPreviewError] = useState<unknown>(undefined);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<unknown>(undefined);
-  const [result, setResult] = useState<MemoryPurgeResult | null>(null);
+  const [result, setResult] = useState<PurgeReport | null>(null);
 
   const trimmed = selector.trim();
   const needsSelector = axis !== "all";
@@ -143,10 +192,7 @@ export function MemoryPurgeSection() {
     setPreviewing(false);
   };
 
-  const nothingToDelete =
-    preview !== null &&
-    preview.scratchCount + preview.kgCount + preview.conversationCount === 0 &&
-    preview.reseedEntries.length === 0;
+  const nothingToDelete = preview !== null && isEmptyPreview(preview);
   const matches = phrase.length > 0 && typed === phrase;
   const canDelete = preview !== null && !nothingToDelete && matches;
 
@@ -259,6 +305,7 @@ export function MemoryPurgeSection() {
                 {preview.reseedEntries.length}
               </Fact>
             </FactGrid>
+            <LayerFacts layers={previewLayers(preview)} />
             {preview.reseedEntries.length > 0 && (
               <Hint>
                 {t("preview.reseed_entries", {
@@ -332,6 +379,7 @@ export function MemoryPurgeSection() {
                 <Fact label={t("result.reseeded")}>{result.reseededFiles}</Fact>
               )}
             </FactGrid>
+            <LayerFacts layers={reportLayers(result)} />
             {result.warnings.map((warning) => (
               <Warning key={warning.code} warning={warning} />
             ))}
