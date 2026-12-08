@@ -201,7 +201,7 @@ function PassEditor({
               <TextInput
                 mono
                 aria-label={t("workflow_trigger.pass_path")}
-                placeholder="steps.read.output.batchId"
+                placeholder={t("workflow_trigger.pass_path_example")}
                 className="min-w-0 flex-[2]"
                 value={row.path}
                 onChange={(event) =>

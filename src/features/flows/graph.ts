@@ -344,14 +344,20 @@ function serializeTrigger(trigger: TriggerDraft): Record<string, unknown> {
   delete base["cron"];
   delete base["timezone"];
   for (const field of WORKFLOW_ONLY_FIELDS) delete base[field];
-  if (trigger.kind !== "event" && trigger.kind !== "webhook") {
+  // A workflow trigger's predicate reads the ending run; it never becomes an
+  // event filter when the kind changes.
+  const workflowBefore = trigger.raw?.["kind"] === "workflow";
+  if (
+    (trigger.kind !== "event" && trigger.kind !== "webhook") ||
+    workflowBefore
+  ) {
     delete base["filter"];
   }
   if (trigger.kind === "workflow") {
     Object.assign(
       base,
       serializeWorkflowTrigger(trigger.workflow, (value) =>
-        jsonField(value, "tr"),
+        jsonField(value, "filter"),
       ),
     );
   }

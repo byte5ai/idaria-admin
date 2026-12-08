@@ -96,7 +96,7 @@ import { useCatalogs } from "./use-catalogs";
 import { useClickGuard } from "./use-click-guard";
 import { useRunPoll } from "./use-run-poll";
 import { useWorkflowIncident } from "./use-workflow-incident";
-import { REFUSED_TRIGGER_KINDS } from "./workflow-trigger";
+import { hasPassProblems, REFUSED_TRIGGER_KINDS } from "./workflow-trigger";
 import { WorkflowTriggerFields } from "./workflow-trigger-fields";
 
 const TRIGGER_POSITION = { x: 20, y: 20 };
@@ -684,7 +684,12 @@ function Designer({ id, runId }: { id: string; runId?: string }) {
 
   const slugReserved = slug.startsWith("eph-");
   const busy = saving || live.runningSlug !== null;
-  const canPublish = slug.length > 0 && name.trim().length > 0 && !slugReserved;
+  const passBlocked =
+    trigger.kind === "workflow" &&
+    !trigger.foreignKind &&
+    hasPassProblems(trigger.workflow.pass);
+  const canPublish =
+    slug.length > 0 && name.trim().length > 0 && !slugReserved && !passBlocked;
   const headerMeta = [
     slug,
     version !== null ? t("designer.version", { version }) : null,

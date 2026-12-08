@@ -7,6 +7,7 @@ import { GraphFieldError, hydrateGraph, serializeGraph } from "./graph";
 import { followUpsOf } from "./workflow-chain-api";
 import {
   followsWorkflow,
+  hasPassProblems,
   passRowProblem,
   readWorkflowTriggerSource,
   runHref,
@@ -72,6 +73,31 @@ describe("workflow trigger draft", () => {
     ).toThrow(GraphFieldError);
   });
 
+  it("never turns the workflow filter into an event filter", () => {
+    const hydrated = hydrateGraph(graphWith(STORED))!;
+    const out = triggerOf(
+      serializeGraph([], [], {
+        ...hydrated.trigger,
+        kind: "event",
+        eventId: "x.y",
+      }),
+    );
+    expect(out).toEqual({ id: "tr", kind: "event", eventId: "x.y" });
+  });
+
+  it("keeps an event filter on an event trigger", () => {
+    const filter = { op: "exists", path: "payload.id" };
+    const hydrated = hydrateGraph(
+      graphWith({ id: "tr", kind: "event", eventId: "x.y", filter }),
+    )!;
+    expect(triggerOf(serializeGraph([], [], hydrated.trigger))).toEqual({
+      id: "tr",
+      kind: "event",
+      eventId: "x.y",
+      filter,
+    });
+  });
+
   it("keeps a refused kind readable but not editable", () => {
     const hydrated = hydrateGraph(graphWith({ id: "c", kind: "channel" }))!;
     expect(hydrated.trigger.foreignKind).toBe("channel");
@@ -91,11 +117,22 @@ describe("passRowProblem", () => {
     expect(passRowProblem(row("__proto__", "x"), [])).toBe("key");
     expect(passRowProblem(row("a", " "), [])).toBe("path_empty");
     expect(passRowProblem(row("a", "transcriptText"), [])).toBe("transcript");
+    expect(passRowProblem(row("a", "ctx.steps.x.id"), [])).toBe("prefix");
+    expect(passRowProblem(row("a", "stepResult.outcome"), [])).toBe("prefix");
     const first = row("a", "x", "1");
     const second = row("a", "y", "2");
     expect(passRowProblem(first, [first, second])).toBeNull();
     expect(passRowProblem(second, [first, second])).toBe("duplicate");
   });
+  it("blocks publishing a duplicate key that would be lost", () => {
+    expect(hasPassProblems([row("a", "x", "1"), row("a", "y", "2")])).toBe(
+      true,
+    );
+    expect(hasPassProblems([row("a", "x", "1"), row("b", "y", "2")])).toBe(
+      false,
+    );
+  });
+
   it("leaves an empty row alone", () => {
     expect(passRowProblem(row("", ""), [])).toBeNull();
   });

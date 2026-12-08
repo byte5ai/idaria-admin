@@ -798,16 +798,20 @@
       "key": "Ein Schlüssel besteht aus Buchstaben, Ziffern und _ und beginnt nicht mit einer Ziffer.",
       "path_empty": "Gib den Pfad im endenden Lauf an.",
       "transcript": "Das Transkript geht nie in einen anderen Workflow über.",
-      "duplicate": "Diesen Schlüssel gibt es schon."
-    }
+      "duplicate": "Diesen Schlüssel gibt es schon.",
+      "prefix": "Der Pfad beginnt schon im Kontext des endenden Laufs. Lass ctx. und stepResult. weg, etwa steps.read.output.batchId."
+    },
+    "pass_path_example": "steps.read.output.batchId"
   },
   "run_chain": {
     "source": "Gestartet, als dieser Lauf endete:",
     "source_completed": "Gestartet, als dieser Lauf abgeschlossen war:",
     "source_failed": "Gestartet, als dieser Lauf fehlschlug:",
-    "depth": "Stufe {depth} der Kette",
+    "depth": "Folge {depth} der Kette",
     "follow_ups": "Folge-Läufe",
-    "follow_ups_none": "Dieser Lauf hat keinen Workflow gestartet.",
-    "follow_ups_failed": "Die Folge-Läufe ließen sich nicht laden."
+    "follow_ups_none": "Unter den letzten 50 Läufen der Workflows, die nach diesem starten, hat ihn keiner als Quelle.",
+    "follow_ups_failed": "Die Folge-Läufe ließen sich nicht laden.",
+    "follow_ups_search": "Folge-Läufe suchen",
+    "follow_ups_no_followers": "Kein Workflow startet nach diesem."
   }
 }

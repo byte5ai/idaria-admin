@@ -115,7 +115,8 @@ export function serializeWorkflowTrigger(
   return fields;
 }
 
-export type PassProblem = "key" | "path_empty" | "transcript" | "duplicate";
+export type PassProblem =
+  "key" | "path_empty" | "prefix" | "transcript" | "duplicate";
 
 /** What the kernel will refuse about one `pass` row, before it is asked. */
 export function passRowProblem(
@@ -127,10 +128,17 @@ export function passRowProblem(
   if (!key && !path) return null;
   if (!PASS_KEY.test(key) || key === "__proto__") return "key";
   if (!path) return "path_empty";
+  // The kernel reads a pass path inside the ending run's context (`ctx.<path>`).
+  if (/^(ctx|stepResult)\./.test(path)) return "prefix";
   if (TRANSCRIPT_ROOTS.has(path.split(".")[0] ?? "")) return "transcript";
   const same = rows.filter((other) => other.key.trim() === key);
   if (same.length > 1 && same[0] !== row) return "duplicate";
   return null;
+}
+
+/** True while a row would be refused or silently lost on publish. */
+export function hasPassProblems(rows: readonly PassRow[]): boolean {
+  return rows.some((row) => passRowProblem(row, rows) !== null);
 }
 
 /** Workflows a trigger may follow: library workflows other than this one. */

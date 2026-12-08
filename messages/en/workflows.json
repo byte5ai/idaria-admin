@@ -798,16 +798,20 @@
       "key": "A key consists of letters, digits and _ and does not start with a digit.",
       "path_empty": "Enter the path in the ending run.",
       "transcript": "The transcript never crosses into another workflow.",
-      "duplicate": "This key already exists."
-    }
+      "duplicate": "This key already exists.",
+      "prefix": "The path already starts in the ending run's context. Leave out ctx. and stepResult., for example steps.read.output.batchId."
+    },
+    "pass_path_example": "steps.read.output.batchId"
   },
   "run_chain": {
     "source": "Started when this run ended:",
     "source_completed": "Started when this run completed:",
     "source_failed": "Started when this run failed:",
-    "depth": "Step {depth} of the chain",
+    "depth": "Follow-up {depth} of the chain",
     "follow_ups": "Follow-up runs",
-    "follow_ups_none": "This run started no workflow.",
-    "follow_ups_failed": "The follow-up runs could not be loaded."
+    "follow_ups_none": "None of the last 50 runs of the workflows that start after this one names it as its source.",
+    "follow_ups_failed": "The follow-up runs could not be loaded.",
+    "follow_ups_search": "Find follow-up runs",
+    "follow_ups_no_followers": "No workflow starts after this one."
   }
 }
