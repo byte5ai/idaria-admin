@@ -15,12 +15,15 @@ import {
 import {
   alreadyGranted,
   doneHintKey,
+  grantAction,
   grantPlugin,
   grantSucceeded,
   type GrantWrite,
   onlyReservationFailed,
   reservationState,
+  reservedWithoutPlugin,
   toolsWriteFailed,
+  writingTools,
 } from "./grant-step";
 import {
   fillPluginServerSetting,
@@ -152,11 +155,56 @@ describe("entry without a plugin", () => {
   });
 
   it("never claims a plugin-only grant at the end", () => {
-    expect(doneHintKey(noPlugin, [])).toBe("catalog.done_hint_no_plugin");
+    expect(doneHintKey(noPlugin, SERVER, [])).toBe(
+      "catalog.done_hint_no_plugin",
+    );
     expect(
-      doneHintKey({ ...noPlugin, source: "manual" } as CatalogEntry, []),
+      doneHintKey(
+        { ...noPlugin, source: "manual" } as CatalogEntry,
+        SERVER,
+        [],
+      ),
     ).toBe("catalog.done_hint_no_plugin");
     expect(reservationState(noPlugin, SERVER, [])).toBe("open");
+  });
+});
+
+describe("open server without a plugin", () => {
+  const noPlugin = {
+    ...ENTRY,
+    plugin: null,
+    tools: { read: ["list_people"], write: ["pay"] },
+  } as CatalogEntry;
+  const discovered = {
+    ...SERVER,
+    discoveredTools: [{ name: "list_people" }, { name: "refund" }],
+  } as CatalogServer;
+
+  it("asks before step 4 when the catalog wants it reserved", () => {
+    expect(grantAction(noPlugin, SERVER)).toBe("confirm_open");
+    const open = { ...noPlugin, recommendedAccess: "open" } as CatalogEntry;
+    expect(grantAction(open, SERVER)).toBe("finish");
+    expect(grantAction(ENTRY, SERVER)).toBe("run");
+  });
+
+  it("lists write tools and discovered tools not listed as reading", () => {
+    expect(writingTools(noPlugin, discovered)).toEqual(["pay", "refund"]);
+    expect(writingTools(noPlugin, SERVER)).toEqual(["pay"]);
+  });
+});
+
+describe("reserved server without a plugin", () => {
+  const noPlugin = { ...ENTRY, plugin: null } as CatalogEntry;
+  const reserved = { ...SERVER, pluginOnly: true } as CatalogServer;
+
+  it("shows locked, says nobody can use it, and asks nothing", () => {
+    expect(reservedWithoutPlugin(noPlugin, reserved)).toBe(true);
+    expect(reservationState(noPlugin, reserved, [])).toBe("locked");
+    expect(doneHintKey(noPlugin, reserved, [])).toBe(
+      "catalog.done_hint_reserved_no_plugin",
+    );
+    expect(grantAction(noPlugin, reserved)).toBe("finish");
+    expect(reservedWithoutPlugin(ENTRY, reserved)).toBe(false);
   });
 });
 
@@ -220,10 +268,12 @@ describe("refused reservation after granted tools", () => {
   });
 
   it("ends by saying the server stays open", () => {
-    expect(doneHintKey(ENTRY, [tools, refused, setting])).toBe(
+    expect(doneHintKey(ENTRY, SERVER, [tools, refused, setting])).toBe(
       "catalog.done_hint_open",
     );
-    expect(doneHintKey(ENTRY, [tools, setting])).toBe("catalog.done_hint");
+    expect(doneHintKey(ENTRY, SERVER, [tools, setting])).toBe(
+      "catalog.done_hint",
+    );
   });
 });
 

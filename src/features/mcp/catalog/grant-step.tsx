@@ -140,8 +140,58 @@ export function alreadyGranted(
   );
 }
 
+/**
+ * The catalog wants the server for plugins only, but names no plugin, so it
+ * stays open to every agent and workflow. Step 3 asks before going on.
+ */
+export function openWithoutPlugin(
+  entry: CatalogEntry,
+  server: CatalogServer,
+): boolean {
+  return (
+    !entry.plugin &&
+    entry.recommendedAccess === "plugin_only" &&
+    server.pluginOnly !== true
+  );
+}
+
+/** Reserved for plugins (by an earlier run) while no plugin uses it. */
+export function reservedWithoutPlugin(
+  entry: CatalogEntry,
+  server: CatalogServer,
+): boolean {
+  return !entry.plugin && server.pluginOnly === true;
+}
+
+/**
+ * The server's writing tools: the entry's `write` list plus every
+ * discovered tool the entry does not list as reading.
+ */
+export function writingTools(
+  entry: CatalogEntry,
+  server: CatalogServer,
+): string[] {
+  const read = new Set(entry.tools.read);
+  const discovered = (server.discoveredTools ?? [])
+    .map((tool) => tool.name)
+    .filter((name) => !read.has(name));
+  return [...new Set([...entry.tools.write, ...discovered])];
+}
+
+/** What the primary button of step 3 does. */
+export type GrantAction = "run" | "confirm_open" | "finish";
+
+export function grantAction(
+  entry: CatalogEntry,
+  server: CatalogServer,
+): GrantAction {
+  if (entry.plugin) return "run";
+  return openWithoutPlugin(entry, server) ? "confirm_open" : "finish";
+}
+
 export type DoneHintKey =
   | "catalog.done_hint"
+  | "catalog.done_hint_reserved_no_plugin"
   | "catalog.done_hint_kept"
   | "catalog.done_hint_manual"
   | "catalog.done_hint_no_plugin"
@@ -150,8 +200,12 @@ export type DoneHintKey =
 /** The closing sentence of step 4: says only what was actually written. */
 export function doneHintKey(
   entry: CatalogEntry,
+  server: CatalogServer,
   writes: readonly GrantWrite[],
 ): DoneHintKey {
+  if (reservedWithoutPlugin(entry, server)) {
+    return "catalog.done_hint_reserved_no_plugin";
+  }
   if (!entry.plugin) return "catalog.done_hint_no_plugin";
   if (entry.source === "manual") return "catalog.done_hint_manual";
   if (reservationFailed(writes)) return "catalog.done_hint_open";
@@ -376,9 +430,11 @@ export function GrantStep({
             <Tr muted={locked}>
               <Td strong>{t("catalog.grant_agents")}</Td>
               <Td>
-                {closed
-                  ? t("catalog.grant_agents_none")
-                  : t("catalog.grant_agents_open")}
+                {!closed
+                  ? t("catalog.grant_agents_open")
+                  : entry.plugin
+                    ? t("catalog.grant_agents_none")
+                    : t("catalog.none")}
               </Td>
               <Td>
                 <Hint>{stateLabel ?? t("catalog.grant_by_agent")}</Hint>
@@ -399,14 +455,32 @@ export function GrantStep({
           </tbody>
         </Table>
       </TableScroll>
-      {!entry.plugin && (
-        <Hint>
-          {t(
-            entry.recommendedAccess === "plugin_only"
-              ? "catalog.no_plugin_stays_open"
-              : "catalog.no_plugin",
-          )}
-        </Hint>
+      {reservedWithoutPlugin(entry, server) ? (
+        <InlineNotice
+          tone="warn"
+          title={t("catalog.reserved_no_plugin")}
+          actions={
+            <Button
+              size={32}
+              icon="arrow-right"
+              href={`/capabilities/mcp?server=${encodeURIComponent(server.id)}`}
+            >
+              {t("catalog.reserved_no_plugin_open")}
+            </Button>
+          }
+        >
+          {t("catalog.reserved_no_plugin_next")}
+        </InlineNotice>
+      ) : (
+        !entry.plugin && (
+          <Hint>
+            {t(
+              entry.recommendedAccess === "plugin_only"
+                ? "catalog.no_plugin_stays_open"
+                : "catalog.no_plugin",
+            )}
+          </Hint>
+        )
       )}
     </Stack>
   );

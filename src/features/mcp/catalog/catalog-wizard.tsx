@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import {
   Button,
+  Code,
   ConfirmDialog,
   Hint,
   Modal,
@@ -38,9 +39,11 @@ import {
   alreadyGranted,
   canGrant,
   doneHintKey,
+  grantAction,
   GrantStep,
   type GrantWrite,
   onlyReservationFailed,
+  writingTools,
 } from "./grant-step";
 import {
   isManualEndpoint,
@@ -126,6 +129,7 @@ export function CatalogWizard({
     : (known ?? null);
   const [chosen, setStep] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [error, setError] = useState<unknown>();
   const [auth, setAuth] = useState<{ ready: boolean; summary?: string }>({
     ready: false,
@@ -301,8 +305,15 @@ export function CatalogWizard({
                     }, 1)
             }
             onNext={() => go(step + 1)}
-            // Without a plugin there is nothing to write: no empty grant run.
-            onGrant={() => (entry.plugin ? void flow.run() : go(4))}
+            onGrant={() => {
+              if (!server) return;
+              // Without a plugin there is nothing to write: no empty grant
+              // run; a server the catalog wants reserved needs a yes first.
+              const action = grantAction(entry, server);
+              if (action === "run") void flow.run();
+              else if (action === "confirm_open") setConfirmOpen(true);
+              else go(4);
+            }}
             onSkipReservation={
               onlyReservationFailed(flow.writes) ? () => go(4) : undefined
             }
@@ -376,6 +387,17 @@ export function CatalogWizard({
         {Boolean(error) && <McpError error={error} />}
         {Boolean(flow.error) && <McpError error={flow.error} />}
       </Stack>
+      {confirmOpen && entry && server && (
+        <OpenServerDialog
+          name={entry.name}
+          tools={writingTools(entry, server)}
+          onConfirm={() => {
+            setConfirmOpen(false);
+            go(4);
+          }}
+          onCancel={() => setConfirmOpen(false)}
+        />
+      )}
       {flow.question && server && (
         <ReplaceSettingDialog
           question={flow.question}
@@ -386,6 +408,53 @@ export function CatalogWizard({
         />
       )}
     </Modal>
+  );
+}
+
+/**
+ * Level 2: without a plugin the server stays open to every agent and
+ * workflow, writing tools included. Step 4 only after an explicit yes.
+ */
+function OpenServerDialog({
+  name,
+  tools,
+  onConfirm,
+  onCancel,
+}: {
+  name: string;
+  tools: readonly string[];
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const t = useTranslations("mcp");
+  return (
+    <ConfirmDialog
+      open
+      level={2}
+      tone="warn"
+      title={t("catalog.open_confirm_title", { name })}
+      confirmLabel={t("catalog.open_confirm")}
+      confirmVariant="primary"
+      acknowledgeLabel={t("catalog.open_confirm_ack")}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+      onClose={onCancel}
+    >
+      <Stack gap={8}>
+        <Hint>
+          {t(
+            tools.length > 0
+              ? "catalog.open_confirm_text"
+              : "catalog.open_confirm_text_unknown",
+          )}
+        </Hint>
+        {tools.map((tool) => (
+          <Code key={tool} size={12} color="text">
+            {tool}
+          </Code>
+        ))}
+      </Stack>
+    </ConfirmDialog>
   );
 }
 
@@ -531,7 +600,9 @@ function GrantPane({
       />
       <GrantReceipt writes={writes} />
       {done && (
-        <Hint>{t(doneHintKey(entry, writes), { name: entry.name })}</Hint>
+        <Hint>
+          {t(doneHintKey(entry, server, writes), { name: entry.name })}
+        </Hint>
       )}
     </Stack>
   );
