@@ -51,14 +51,17 @@ export function useRunItems(
   slug: string,
   runId: string,
   enabled: boolean,
+  locale: string,
 ): RunItemsState {
-  const key = `${slug}:${runId}:${String(enabled)}`;
+  const key = `${slug}:${runId}:${String(enabled)}:${locale}`;
   const first = useResource(
     () =>
       enabled
-        ? getRunItems(slug, runId).then(readRunItemsPage)
+        ? getRunItems(slug, runId).then((body) =>
+            readRunItemsPage(body, locale),
+          )
         : Promise.resolve(EMPTY_PAGE),
-    [slug, runId, enabled],
+    [slug, runId, enabled, locale],
   );
   const [more, setMore] = useState<MorePages>(() => fresh(key));
   const [loadingMore, setLoadingMore] = useState(false);
@@ -72,7 +75,7 @@ export function useRunItems(
     setLoadingMore(true);
     // The cursor only advances on success, so a retry asks for the same page.
     void getRunItems(slug, runId, next)
-      .then(readRunItemsPage)
+      .then((body) => readRunItemsPage(body, locale))
       .then((page) => {
         setMore((earlier) => {
           const base = earlier.key === key ? earlier : fresh(key);

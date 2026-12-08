@@ -310,7 +310,7 @@ function Designer({ id }: { id: string }) {
       })),
     [locale, stepNodes],
   );
-  const canvasRun = useCanvasRun(publishedSlug, stepRefs, phases);
+  const canvasRun = useCanvasRun(publishedSlug, stepRefs, phases, locale);
   const serverName = useCallback(
     (serverId: string) => catalogs.serverNames[serverId],
     [catalogs.serverNames],

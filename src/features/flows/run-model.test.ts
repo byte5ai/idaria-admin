@@ -123,7 +123,7 @@ describe("step results", () => {
   };
 
   it("sorts steps by run order and drops items without id", () => {
-    const steps = readRunItems(body);
+    const steps = readRunItems(body, "de");
     expect(steps.map((step) => step.stepId)).toEqual(["read", "remind"]);
     expect(steps[0]?.items).toHaveLength(2);
     expect(steps[0]?.summary[0]).toEqual({
@@ -135,7 +135,7 @@ describe("step results", () => {
   });
 
   it("lets a later step's status win and keeps earlier fields", () => {
-    const merged = mergeItems(readRunItems(body));
+    const merged = mergeItems(readRunItems(body, "de"));
     expect(merged.map((item) => [item.id, item.status])).toEqual([
       ["exp_1", "reminded"],
       ["exp_2", "open"],
@@ -145,44 +145,114 @@ describe("step results", () => {
   });
 
   it("knows a report run and reads message outcomes", () => {
-    const steps = readRunItems(body);
+    const steps = readRunItems(body, "de");
     expect(isReportRun(steps)).toBe(true);
     expect(steps[1]?.messages[0]?.outcome).toBe("would_deliver");
   });
 
   it("takes the newest execution's head per step", () => {
-    const heads = stepResultHeads([
-      {
-        stepId: "a",
-        seq: 1,
-        result: {
-          summary: [{ key: "x", label: "x", value: 1 }],
-          itemCount: 1,
-          messageCount: 0,
+    const heads = stepResultHeads(
+      [
+        {
+          stepId: "a",
+          seq: 1,
+          result: {
+            summary: [{ key: "x", label: "x", value: 1 }],
+            itemCount: 1,
+            messageCount: 0,
+          },
         },
-      },
-      {
-        stepId: "a",
-        seq: 3,
-        result: {
-          summary: [{ key: "x", label: "x", value: 5 }],
-          itemCount: 5,
-          messageCount: 0,
+        {
+          stepId: "a",
+          seq: 3,
+          result: {
+            summary: [{ key: "x", label: "x", value: 5 }],
+            itemCount: 5,
+            messageCount: 0,
+          },
         },
-      },
-      { stepId: "b", seq: 2 },
-    ]);
+        { stepId: "b", seq: 2 },
+      ],
+      "de",
+    );
     expect(heads.get("a")?.summary[0]?.value).toBe(5);
     expect(heads.has("b")).toBe(false);
   });
 
+  it("shows locale-map labels in the reader's locale, falling back to en", () => {
+    const localizedBody = {
+      steps: [
+        {
+          stepId: "read",
+          seq: 1,
+          summary: [
+            {
+              key: "reminded",
+              label: { en: "would remind", de: "würde erinnern" },
+              value: 2,
+            },
+            { key: "open", label: { en: "without receipt" }, value: 1 },
+            { key: "broken", label: { de: "kaputt" }, value: 1 },
+          ],
+          items: [
+            {
+              id: "exp_1",
+              subject: "Taxi",
+              status: "open",
+              fields: [
+                {
+                  key: "amount",
+                  label: { en: "Amount", de: "Betrag" },
+                  value: "12,00 €",
+                },
+              ],
+              link: {
+                label: { en: "Open in Pleo", de: "In Pleo öffnen" },
+                url: "https://app.pleo.io/expenses/exp_1",
+              },
+            },
+          ],
+        },
+      ],
+    };
+    const [en] = readRunItems(localizedBody, "en");
+    const [de] = readRunItems(localizedBody, "de");
+    expect(en?.summary.map((entry) => entry.label)).toEqual([
+      "would remind",
+      "without receipt",
+    ]);
+    // A map without `en` never comes from the kernel; read tolerantly, it shows
+    // only where its locale is asked for.
+    expect(de?.summary.map((entry) => entry.label)).toEqual([
+      "würde erinnern",
+      "without receipt",
+      "kaputt",
+    ]);
+    expect(en?.items[0]?.fields[0]?.label).toBe("Amount");
+    expect(de?.items[0]?.fields[0]?.label).toBe("Betrag");
+    expect(en?.items[0]?.link?.label).toBe("Open in Pleo");
+    expect(de?.items[0]?.link?.label).toBe("In Pleo öffnen");
+    const head = readStepResultHead(
+      {
+        summary: localizedBody.steps[0]?.summary,
+        itemCount: 1,
+        messageCount: 0,
+      },
+      "de",
+    );
+    expect(head?.summary[0]?.label).toBe("würde erinnern");
+  });
+
   it("reports when personal data were removed", () => {
-    const head = readStepResultHead({
-      summary: [],
-      itemCount: 0,
-      messageCount: 0,
-      personalDataRemovedAt: "2027-03-08T07:00:00Z",
-    });
+    const head = readStepResultHead(
+      {
+        summary: [],
+        itemCount: 0,
+        messageCount: 0,
+        personalDataRemovedAt: "2027-03-08T07:00:00Z",
+      },
+      "de",
+    );
     expect(personalDataRemoved([head ?? {}])).toBe("2027-03-08T07:00:00Z");
     expect(personalDataRemoved([{}])).toBeUndefined();
   });
@@ -268,12 +338,12 @@ describe("after the personal data is gone (ADR 0417)", () => {
   };
 
   it("does not merge items of different steps whose ids are counters now", () => {
-    const merged = mergeItems(readRunItems(body));
+    const merged = mergeItems(readRunItems(body, "de"));
     expect(merged.map((item) => item.subject)).toEqual(["Taxi", "Hotel"]);
   });
 
   it("keeps messages without a recipient", () => {
-    const messages = allMessages(readRunItems(body));
+    const messages = allMessages(readRunItems(body, "de"));
     expect(messages).toHaveLength(1);
     expect(messages[0]).toMatchObject({ to: "", channel: "teams" });
   });
@@ -281,11 +351,13 @@ describe("after the personal data is gone (ADR 0417)", () => {
 
 describe("readRunItemsPage", () => {
   it("pages by cursor only", () => {
-    expect(readRunItemsPage({ steps: [], nextCursor: "c2" }).next).toEqual({
+    expect(
+      readRunItemsPage({ steps: [], nextCursor: "c2" }, "de").next,
+    ).toEqual({
       cursor: "c2",
     });
     expect(
-      readRunItemsPage({ steps: [], offset: 0, limit: 200 }).next,
+      readRunItemsPage({ steps: [], offset: 0, limit: 200 }, "de").next,
     ).toBeNull();
   });
 });

@@ -88,12 +88,15 @@ export function RunResults({
   );
   const info = graph.data ?? EMPTY_INFO;
 
-  const heads = useMemo(() => stepResultHeads(result.steps), [result.steps]);
+  const heads = useMemo(
+    () => stepResultHeads(result.steps, locale),
+    [result.steps, locale],
+  );
   const typed = heads.size > 0;
   const hasItems = [...heads.values()].some(
     (head) => head.itemCount > 0 || head.messageCount > 0,
   );
-  const items = useRunItems(slug, result.run.id, hasItems);
+  const items = useRunItems(slug, result.run.id, hasItems, locale);
   // Totals come from the step heads, never from the loaded page.
   const itemTotal = Math.max(
     0,

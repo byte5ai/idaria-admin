@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import {
   ErrorBlock,
@@ -30,6 +30,7 @@ export function CanvasRunBar({
   onToggleDetail: () => void;
 }) {
   const t = useTranslations("workflows");
+  const locale = useLocale();
   const when = useWhen();
   const { runs, choice, result, runsError, resultError } = canvasRun;
   if (runs.length === 0) {
@@ -69,7 +70,7 @@ export function CanvasRunBar({
             <RunStatus status={result.run.status} size={12} />
             <Hint>
               {when(result.run.startedAt)}
-              {isReportRun(stepResultHeads(result.steps).values())
+              {isReportRun(stepResultHeads(result.steps, locale).values())
                 ? ` · ${t("canvas.run_report")}`
                 : ""}
             </Hint>

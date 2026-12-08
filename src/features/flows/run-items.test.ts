@@ -61,7 +61,7 @@ describe("useRunItems", () => {
     vi.stubGlobal("fetch", fetch);
     let state: RunItemsState | undefined;
     const Probe = () => {
-      state = useRunItems("w", "r", true);
+      state = useRunItems("w", "r", true, "de");
       return null;
     };
     const host = document.createElement("div");
