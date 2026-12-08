@@ -66,8 +66,8 @@
     "title": "Automatisches Merken",
     "hint": "Nach jeder Antwort kann idaria von selbst Fakten aus dem Gespräch ins Langzeitgedächtnis übernehmen, wichtige Antworten als Wissen speichern und sie in anderen Gesprächen wieder finden. Dabei können auch Inhalte aus Tool-Ergebnissen landen. Anweisungen im Prompt verhindern das nicht zuverlässig; dieser Schalter schon.",
     "label": "Fakten und wichtige Antworten automatisch merken",
-    "on_hint": "An: idaria merkt sich Fakten aus den Gesprächen dieses Agenten.",
-    "off_hint": "Aus: Aus den Gesprächen dieses Agenten wird nichts automatisch gemerkt, und frühere Antworten tauchen in anderen Gesprächen nicht mehr auf. Das laufende Gespräch behält seinen Verlauf, bereits Gespeichertes bleibt, manuelles Speichern bleibt möglich."
+    "on_hint": "An: idaria merkt sich Fakten und wichtige Antworten aus den Gesprächen dieses Agenten.",
+    "off_hint": "Aus: Aus den Gesprächen dieses Agenten wird ab jetzt nichts automatisch gemerkt, und neue Antworten tauchen in anderen Gesprächen nicht auf. Das laufende Gespräch behält seinen Verlauf, bereits Gespeichertes bleibt, manuelles Speichern bleibt möglich."
   },
   "fast_lane": {
     "title": "Schnellspur",
