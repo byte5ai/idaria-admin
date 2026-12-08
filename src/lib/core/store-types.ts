@@ -528,7 +528,8 @@ export type InstallJobState =
 /** #825 — mirrors `MissingGrant` in admin-v1.ts (and `PluginGrantsView.missing`
  *  in api.ts, which is the same shape from the same server-side function). */
 export type InstallMissingGrant =
-  | { kind: "sql"; ledger: string }
+  /** #2574 (ADR 0425, D4) — data from an earlier installation exists. */
+  | { kind: "sql"; ledger: string; existing_data?: true }
   | { kind: "public_path"; path: string }
   | { kind: "kernel_capability"; capability: string };
 

@@ -40,6 +40,7 @@ import {
   updateRefusalReasons,
 } from "./install-confirm";
 import { UpdateReasonList } from "./install-confirm-body";
+import { UninstallDataSummary } from "./plugin-data/uninstall-data-summary";
 import type { PluginSituation } from "./plugin-situation";
 import {
   ActivationNotice,
@@ -405,6 +406,7 @@ export function PluginHeader({
       >
         <Stack>
           <span>{t("uninstall.body")}</span>
+          <UninstallDataSummary pluginId={plugin.id} />
           {shield && (
             <InlineNotice tone="down" title={t("uninstall.shield_title")}>
               {t("uninstall.shield_body")}

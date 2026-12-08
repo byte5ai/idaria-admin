@@ -1,0 +1,233 @@
+{
+  "page": {
+    "title": "Daten deinstallierter Plugins",
+    "description": "Was deinstallierte Plugins in der Datenbank und im Gedächtnis zurückgelassen haben. Prüfen, dann bei Bedarf endgültig löschen.",
+    "section": "Fähigkeiten",
+    "plugins": "Plugins",
+    "never": "Eine Deinstallation löscht nur die Geheimnisse eines Plugins. Tabellen, Einträge und Gedächtnis bleiben, damit eine erneute Installation dort weitermacht. Gelöscht wird erst hier, nach einer Vorschau und mit deiner Bestätigung."
+  },
+  "situation": {
+    "count": "{count, plural, =0 {Kein deinstalliertes Plugin hat Daten hinterlassen.} one {Ein deinstalliertes Plugin hat Daten hinterlassen.} other {# deinstallierte Plugins haben Daten hinterlassen.}}"
+  },
+  "list": {
+    "column_plugin": "Plugin",
+    "column_data": "Was noch da ist",
+    "column_package": "Paket",
+    "empty": "Kein deinstalliertes Plugin hat Daten hinterlassen.",
+    "load_failed": "Die Liste ließ sich nicht laden.",
+    "open": "Daten ansehen",
+    "package_missing": "nicht mehr im Katalog",
+    "package_present": "im Katalog"
+  },
+  "count": {
+    "archetype_roles": "{count, plural, one {# Datenbankrolle} other {# Datenbankrollen}}",
+    "archetype_schema": "Archetyp-Schema",
+    "kernel_rows": "≈ {rows, number} Einträge in {count, plural, one {# Tabelle} other {# Tabellen}} von idaria",
+    "kernel_tables": "Einträge in {count, plural, one {# Tabelle} other {# Tabellen}} von idaria",
+    "ledger": "Migrations-Ledger",
+    "memory_trees": "{count, plural, one {# Gedächtnisbereich} other {# Gedächtnisbereiche}}",
+    "rows": "≈ {count, plural, one {# Zeile} other {# Zeilen}}",
+    "tables": "{count, plural, one {# Tabelle} other {# Tabellen}}",
+    "unattributed": "{count, plural, one {# Tabelle ohne Nachweis} other {# Tabellen ohne Nachweis}}"
+  },
+  "unknown": {
+    "column_kind": "Art",
+    "column_name": "Name",
+    "description": "Diese Namen beginnen mit plg_, aber kein bekanntes Plugin passt dazu. Sie werden nicht gelöscht. Wer weiß, zu welchem Plugin sie gehören, öffnet dessen Daten über die Plugin-ID.",
+    "kind_relation": "Tabelle",
+    "kind_role": "Datenbankrolle",
+    "kind_schema": "Schema",
+    "title": "Ohne bekanntes Plugin"
+  },
+  "open_id": {
+    "action": "Daten ansehen",
+    "invalid": "Das ist keine gültige Plugin-ID.",
+    "label": "Plugin-ID",
+    "title": "Daten eines Plugins über die ID öffnen"
+  },
+  "summary": {
+    "archetype": "das Archetyp-Schema <code>{schema}</code>",
+    "kernel_tables": "Einträge in {count, plural, one {# Tabelle} other {# Tabellen}} von idaria",
+    "lead": "Nach der Deinstallation bleibt:",
+    "memory": "{count, plural, one {# Gedächtnisbereich} other {# Gedächtnisbereiche}}",
+    "neutral": "Daten, die das Plugin gespeichert hat, bleiben nach der Deinstallation erhalten.",
+    "nothing": "Das Plugin hat keine Daten gespeichert, die bleiben würden.",
+    "object_files": "Dateianhänge im Dateispeicher",
+    "pointer": "Löschen lässt sich das nach der Deinstallation unter Fähigkeiten › Plugins › „Daten deinstallierter Plugins“.",
+    "rows": "{count, plural, one {# Zeile} other {# Zeilen}}",
+    "rows_estimated": "etwa {count, plural, one {# Zeile} other {# Zeilen}}",
+    "tables": "{count, plural, one {# Tabelle} other {# Tabellen}} mit {rows}"
+  },
+  "detail": {
+    "installed_body": "Seine Daten lassen sich erst löschen, wenn es deinstalliert ist. Hier steht nur, was es gespeichert hat.",
+    "installed_title": "Dieses Plugin ist installiert",
+    "load_failed": "Die Daten des Plugins ließen sich nicht lesen.",
+    "nothing": "Von diesem Plugin ist nichts mehr da.",
+    "package_missing_body": "Ohne Paket kann idaria nicht belegen, welche Tabellen zum Plugin gehören. Tabellen mit seinem Präfix stehen unten ohne Nachweis und lassen sich einzeln auswählen. Tabellen ohne dieses Präfix findet idaria ohne Paket nicht.",
+    "package_missing_title": "Das Paket ist nicht mehr im Katalog",
+    "prefix": "Präfix",
+    "to_list": "Zur Übersicht",
+    "to_plugin": "Zum Plugin"
+  },
+  "kind": {
+    "materialized_view": "Materialisierte Sicht",
+    "partitioned_table": "Partitionierte Tabelle",
+    "sequence": "Sequenz",
+    "table": "Tabelle",
+    "view": "Sicht"
+  },
+  "rows": {
+    "estimated": "≈ {count, number}",
+    "exact": "{count, number}",
+    "none": "–",
+    "unknown": "unbekannt"
+  },
+  "relations": {
+    "column_evidence": "Nachweis",
+    "column_kind": "Art",
+    "column_name": "Name",
+    "column_rows": "Zeilen",
+    "description": "Das Paket des Plugins belegt, dass diese Tabellen zu ihm gehören. Sie werden gelöscht.",
+    "estimated_hint": "≈: geschätzt, weil Zählen zu lange gedauert hätte.",
+    "evidence_ledger": "Migrations-Ledger",
+    "evidence_migration": "Migration im Paket",
+    "title": "Tabellen des Plugins"
+  },
+  "unattributed": {
+    "also_prefix_of": "Passt auch zum Präfix von {plugins}",
+    "column_select": "Mit löschen",
+    "description": "Sie tragen das Präfix des Plugins, aber nichts im Paket belegt, dass sie zu ihm gehören. Sie bleiben, solange du sie nicht einzeln auswählst.",
+    "risk": "Wählst du eine Tabelle aus, die einem anderen Plugin gehört, ist sie danach weg. Nur auswählen, wenn du sicher bist.",
+    "select": "{name} mit löschen",
+    "title": "Tabellen ohne Nachweis"
+  },
+  "contested": {
+    "claimed_by": "Auch genannt von {plugins}",
+    "description": "Auch ein anderes Plugin nennt diese Tabellen als seine. Sie bleiben und lassen sich hier nicht löschen, nur von Hand in der Datenbank.",
+    "reason_claimed": "Auch genannt von {plugins}",
+    "reason_foreign_prefix": "Trägt das Präfix von {plugins}",
+    "reason_installed_prefix": "Passt zum Präfix des installierten Plugins {plugins}",
+    "reason_unreadable_migrations": "Könnte zu {plugins} gehören; dessen Migrationen ließen sich nicht lesen",
+    "stays": "bleibt",
+    "title": "Umstrittene Tabellen"
+  },
+  "archetype": {
+    "agents_body": "Nach dem Löschen fehlen ihnen ihre Prozessdaten. Die Agenten selbst bleiben bestehen.",
+    "agents_title": "Agenten dieses Archetyps bleiben deaktiviert",
+    "dropped": "Schema und Datenbankrollen werden gelöscht.",
+    "none": "keine",
+    "relations": "Tabellen darin",
+    "roles": "Datenbankrollen",
+    "schema": "Schema",
+    "shared": "Bleibt: Auch {plugins} würde dieses Schema und diese Rollen nutzen.",
+    "title": "Archetyp-Schema"
+  },
+  "kernel_tables": {
+    "description": "Diese Tabellen gehören idaria. Gelöscht werden nur die Einträge des Plugins, die Tabellen bleiben.",
+    "object_files": "mit Dateianhängen im Dateispeicher",
+    "object_files_hint": "Die Dateianhänge löscht idaria nach den Einträgen. Was dabei nicht klappt, steht im Ergebnis.",
+    "rows_only": "nur Einträge",
+    "title": "Einträge in Tabellen von idaria"
+  },
+  "memory": {
+    "description": "Diese Bereiche im Gedächtnis gehören dem Plugin. idaria löscht sie nach den Tabellen.",
+    "kind_agent_scope": "Bereich eines Agenten",
+    "kind_claimed_tree": "Eigener Bereich",
+    "kind_plugin_wide": "Bereich des Plugins",
+    "title": "Gedächtnis"
+  },
+  "warning": {
+    "archetype_name_shared": "Ein anderes Plugin nutzt dieselben Archetyp-Namen. Schema und Rollen bleiben deshalb.",
+    "kernel_relation_named": "Das Paket nennt eine Tabelle von idaria. Sie bleibt.",
+    "known_ids_incomplete": "idaria konnte nicht alle bekannten Plugins lesen. Die Zuordnung kann deshalb unvollständig sein, und Löschen ist gesperrt, bis alle Plugins lesbar sind.",
+    "ledger_unreadable": "Das Migrations-Ledger des Plugins ließ sich nicht lesen. Tabellen daraus fehlen womöglich oben.",
+    "memory_tree_invalid": "Ein Gedächtnisbereich, den das Plugin beansprucht, hat einen ungültigen Namen. Er bleibt.",
+    "memory_unavailable": "Das Gedächtnis ließ sich nicht lesen. Bereiche darin fehlen womöglich oben.",
+    "migration_not_sql": "Eine Migration im Paket ist kein SQL. Tabellen daraus fehlen womöglich oben.",
+    "migration_too_large": "Eine Migration im Paket ist zu groß zum Lesen. Tabellen daraus fehlen womöglich oben.",
+    "migration_unparsed": "Eine Migration im Paket ließ sich nicht auswerten. Tabellen daraus fehlen womöglich oben.",
+    "migrations_unreadable": "Die Migrationen im Paket ließen sich nicht lesen. Tabellen daraus fehlen womöglich oben.",
+    "title": "Hinweise zur Vorschau",
+    "unknown": "Die Vorschau meldet einen Hinweis, den diese Oberfläche nicht kennt."
+  },
+  "delete": {
+    "action": "Daten endgültig löschen",
+    "after": "Das lässt sich nicht rückgängig machen. Die Löschung steht mit deinem Namen im Audit-Log.",
+    "blocked_incomplete": "Löschen ist gesperrt, solange idaria nicht alle Plugins lesen kann.",
+    "expires": "Die Vorschau gilt bis {time}.",
+    "no_token": "Für diese Auswahl gibt es gerade keine Vorschau. Lade sie neu.",
+    "nothing": "In dieser Auswahl ist nichts, das gelöscht würde.",
+    "refreshing": "Die Vorschau wird für die neue Auswahl aktualisiert.",
+    "reload": "Vorschau neu laden",
+    "title": "Endgültig löschen",
+    "type": "Zum Bestätigen die Plugin-ID eintippen: <code>{id}</code>"
+  },
+  "result": {
+    "archetype": "Archetyp-Schema und Datenbankrollen gelöscht",
+    "dropped": "{count, plural, one {# Tabelle gelöscht} other {# Tabellen gelöscht}}",
+    "emptied": "Einträge in {count, plural, one {# Tabelle} other {# Tabellen}} von idaria gelöscht",
+    "followup_audit_failed": "Der zweite Eintrag im Audit-Log (Gedächtnis und Dateianhänge) ließ sich nicht schreiben.",
+    "memory": "{count, plural, one {# Gedächtnisbereich gelöscht} other {# Gedächtnisbereiche gelöscht}}",
+    "memory_failed": "Noch im Gedächtnis:",
+    "memory_unavailable": "Das Gedächtnis war nicht erreichbar. Die Gedächtnisbereiche des Plugins sind noch da.",
+    "objects": "{count, plural, one {# Dateianhang gelöscht} other {# Dateianhänge gelöscht}}",
+    "objects_failed": "{count, plural, one {# Dateianhang ließ sich nicht löschen} other {# Dateianhänge ließen sich nicht löschen}}",
+    "objects_not_deleted": "{count, plural, one {# Dateianhang bleibt, weil der Dateispeicher nichts löschen kann} other {# Dateianhänge bleiben, weil der Dateispeicher nichts löschen kann}}",
+    "objects_skipped": "{count, plural, one {# Dateianhang bleibt, weil er noch verwendet wird} other {# Dateianhänge bleiben, weil sie noch verwendet werden}}",
+    "partial_body": "Die Tabellen sind gelöscht. Einiges im Gedächtnis oder im Dateispeicher ist noch da. Das steht auch im Audit-Log.",
+    "partial_title": "Nicht alles ließ sich löschen",
+    "title": "Gelöscht"
+  },
+  "error": {
+    "audit_failed": "Der Eintrag im Audit-Log ließ sich nicht schreiben. Deshalb wurde nichts gelöscht.",
+    "audit_unavailable": "Ohne Datenbank für das Audit-Log löscht idaria nichts.",
+    "busy": "Gerade wird dieses Plugin installiert oder eingerichtet. Es wurde nichts gelöscht.",
+    "confirm_mismatch": "Die eingetippte ID ist nicht die Plugin-ID. Es wurde nichts gelöscht.",
+    "database_rights_missing": "idaria fehlen in der Datenbank die Rechte zum Löschen. Es wurde nichts gelöscht.",
+    "dependent_objects": "Etwas außerhalb des Plugins hängt an diesen Tabellen. Es wurde nichts gelöscht.",
+    "generic": "Das hat nicht geklappt.",
+    "include_invalid": "Eine ausgewählte Tabelle lässt sich nicht mit löschen. Es wurde nichts gelöscht.",
+    "installed": "Das Plugin ist installiert. Es wurde nichts gelöscht.",
+    "invalid_body": "Die Anfrage war unvollständig. Es wurde nichts gelöscht.",
+    "invalid_id": "Das ist keine gültige Plugin-ID.",
+    "inventory_changed": "Seit der Vorschau hat sich an den Daten etwas geändert. Es wurde nichts gelöscht.",
+    "known_ids_incomplete": "idaria konnte nicht alle bekannten Plugins lesen und weiß deshalb nicht sicher, was zu welchem Plugin gehört. Es wurde nichts gelöscht.",
+    "other_plugin_installed": "Eine ausgewählte Tabelle passt zum Präfix eines installierten Plugins. Es wurde nichts gelöscht.",
+    "outcome_unknown": "Ob gelöscht wurde, ist unklar: Die Antwort kam nicht vollständig zurück. Teile der Daten können schon weg sein.",
+    "preview_invalid": "Die Vorschau ist abgelaufen oder gehört zu einer anderen Auswahl. Es wurde nichts gelöscht.",
+    "purge_failed": "Das Löschen ist fehlgeschlagen. Es wurde nichts gelöscht.",
+    "read_failed": "Die Daten ließen sich nicht lesen.",
+    "sql_granted": "Das Plugin hat noch Zugriff auf die Datenbank. Es wurde nichts gelöscht.",
+    "timeout": "Das Löschen hat zu lange gedauert und wurde abgebrochen. Es wurde nichts gelöscht.",
+    "unavailable": "Ohne Datenbank gibt es keine Daten von Plugins zu prüfen."
+  },
+  "todo": {
+    "audit_failed": "Versuch es noch einmal. Bleibt es dabei, prüf die Datenbank.",
+    "audit_unavailable": "Diese Löschung braucht eine Postgres-Datenbank, damit sie im Audit-Log steht.",
+    "busy": "Versuch es in ein paar Minuten noch einmal.",
+    "confirm_mismatch": "Tipp die Plugin-ID genau so ein, wie sie oben steht.",
+    "database_rights_missing": "Die Datenbankrolle von idaria braucht das Recht, Rollen zu verwalten (CREATEROLE). Sonst lassen sich die Daten nur von Hand entfernen.",
+    "dependent_objects": "Lass jemanden mit Zugang zur Datenbank prüfen, was an den Tabellen hängt.",
+    "generic": "Versuch es noch einmal. Bleibt es dabei, melde das Problem.",
+    "include_invalid": "Lade die Vorschau neu und wähl die Tabellen noch einmal aus.",
+    "installed": "Deinstallier das Plugin zuerst, wenn seine Daten weg sollen.",
+    "invalid_body": "Lade die Seite neu und versuch es noch einmal.",
+    "invalid_id": "Prüf die Schreibweise der Plugin-ID.",
+    "inventory_changed": "Lade die Vorschau neu und prüf sie, bevor du löschst.",
+    "known_ids_incomplete": "Lade die Vorschau neu und versuch es noch einmal. Bleibt es dabei, prüf die Plugin-Registries.",
+    "other_plugin_installed": "Lade die Vorschau neu und lass diese Tabelle aus.",
+    "outcome_unknown": "Lade die Vorschau neu und sieh nach, was noch da ist. Das Audit-Log zeigt, was gelöscht wurde.",
+    "preview_invalid": "Lade die Vorschau neu.",
+    "purge_failed": "Versuch es noch einmal. Bleibt es dabei, melde das Problem.",
+    "read_failed": "Versuch es noch einmal.",
+    "sql_granted": "Lade die Seite neu. Bleibt es dabei, installier das Plugin, nimm ihm unter „Grants“ den Datenbankzugriff und deinstallier es wieder.",
+    "timeout": "Versuch es später noch einmal, wenn die Datenbank weniger zu tun hat.",
+    "unavailable": "Diese Ansicht braucht eine Postgres-Datenbank."
+  },
+  "outside_prefix": {
+    "column_select": "Mit löschen",
+    "description": "Die Migrationen des Plugins haben diese Tabellen angelegt, aber sie tragen nicht sein Präfix. Andere Teile von idaria könnten sie mitbenutzen. Sie bleiben, solange du sie nicht einzeln auswählst.",
+    "select": "{name} mit löschen",
+    "title": "Tabellen außerhalb des Plugin-Präfixes"
+  }
+}

@@ -137,6 +137,7 @@
     "kind_label": "Art",
     "load_failed": "Katalog nicht geladen",
     "load_failed_todo": "Prüfe, ob die Middleware erreichbar ist und /api/v1/store/plugins antwortet.",
+    "plugin_data": "Daten deinstallierter Plugins",
     "registries": "Registries",
     "registries_manage": "Registries verwalten",
     "registry_error_badIndex": "Der Index der Registry ist ungültig.",
@@ -238,6 +239,8 @@
     "unavailable": "Ob ein anderes Plugin dieselben Entity-Systeme schon schreibt, ließ sich nicht prüfen."
   },
   "grant": {
+    "adopt": "Vorhandene Daten übernehmen",
+    "adopt_hint": "Das Plugin arbeitet dann mit seinen alten Daten weiter. Ohne Häkchen bekommt es keinen Datenbankzugriff; die alten Daten lassen sich nach einer Deinstallation unter „Daten deinstallierter Plugins“ löschen.",
     "apply": "Anwenden",
     "apply_hint": "Schreibt die vollständige Zustimmungsmenge. Drift wird dabei entfernt.",
     "column_declared": "Deklariert",
@@ -246,6 +249,11 @@
     "conflict_body": "Jemand hat die Berechtigungen dieses Plugins gespeichert, seit du sie geöffnet hast. Deine Änderung wurde deshalb nicht gespeichert. Oben steht jetzt der aktuelle Stand; nimm deine Änderung darauf erneut vor.",
     "conflict_title": "An anderer Stelle geändert",
     "drift_cleared_by_apply": "wirkt nicht mehr",
+    "existing_body": "Das Plugin war hier schon einmal installiert. In der Datenbank liegt noch:",
+    "existing_hint": "Von einer früheren Installation liegen noch Daten in der Datenbank. Beim Gewähren fragt idaria, ob das Plugin sie übernimmt.",
+    "existing_title": "Daten einer früheren Installation",
+    "existing_unreadable": "idaria konnte nicht prüfen, ob von einer früheren Installation noch Daten da sind. Es wurde nichts gewährt.",
+    "existing_unreadable_todo": "Versuch es gleich noch einmal.",
     "grant_and_activate": "Gewähren und aktivieren",
     "granted": "gewährt",
     "kernel_capabilities_intro": "Diese eingebauten Fähigkeiten von idaria will das Plugin ohne Agent nutzen, aus seinen Jobs oder Routen. Die Anforderung allein gewährt nichts; jede wirkt erst, wenn du sie einzeln gewährst.",

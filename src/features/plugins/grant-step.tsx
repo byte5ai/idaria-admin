@@ -6,7 +6,6 @@ import { useState } from "react";
 import {
   Button,
   Checkbox,
-  ErrorBlock,
   Hint,
   Row,
   Stack,
@@ -22,6 +21,15 @@ import {
 import { installGrantsPayload, toggled } from "./grants-selection";
 import { kernelCapabilityGrants } from "./kernel-capability-grants";
 import { useKernelCapabilityText } from "./kernel-capability-text";
+import {
+  existingDataOf,
+  type ExistingDataSummary,
+  withAdoption,
+} from "./plugin-data/existing-data";
+import {
+  ExistingDataNotice,
+  GrantSaveError,
+} from "./plugin-data/existing-data-notice";
 import { useActivationLabel } from "./plugin-text";
 import { pluginHref } from "./plugins-api";
 
@@ -79,9 +87,12 @@ export function OptionalRequires({ view }: { view: PluginGrantsView }) {
  */
 export function GrantStep({
   grants,
+  existingData = false,
   onFinish,
 }: {
   grants: PluginGrantsView;
+  /** The install job noted data from an earlier installation (ADR 0425). */
+  existingData?: boolean;
   onFinish: () => void;
 }) {
   const t = useTranslations("plugins");
@@ -93,6 +104,9 @@ export function GrantStep({
   const [chosen, setChosen] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(undefined);
+  /** The kernel's summary after a 409 `runtime.sql_existing_data`. */
+  const [existing, setExisting] = useState<ExistingDataSummary | null>(null);
+  const [adopt, setAdopt] = useState(false);
   const [done, setDone] = useState<{
     view: PluginGrantsView;
     skipped: boolean;
@@ -103,13 +117,20 @@ export function GrantStep({
     setError(undefined);
     await setPluginGrants(
       grants.id,
-      installGrantsPayload(grants, { sql, paths, capabilities: chosen }),
+      withAdoption(
+        installGrantsPayload(grants, { sql, paths, capabilities: chosen }),
+        existing !== null && adopt,
+      ),
     )
       .then((view) => {
         setDone({ view, skipped: false });
         return view;
       })
-      .catch((cause: unknown) => setError(cause));
+      .catch((cause: unknown) => {
+        const summary = existingDataOf(cause);
+        if (summary) setExisting(summary);
+        else setError(cause);
+      });
     setBusy(false);
   };
 
@@ -160,6 +181,17 @@ export function GrantStep({
             ledger: declared.sql.ledger,
           })}`}
         />
+      )}
+      {declared.sql && sql && existing && (
+        <ExistingDataNotice
+          summary={existing}
+          adopt={adopt}
+          disabled={busy}
+          onAdopt={setAdopt}
+        />
+      )}
+      {declared.sql && sql && existingData && !existing && (
+        <Hint>{t("grant.existing_hint")}</Hint>
       )}
       {declared.public_paths.length > 0 && (
         <Stack gap={8}>
@@ -217,9 +249,7 @@ export function GrantStep({
         </Stack>
       )}
       <OptionalRequires view={grants} />
-      {error !== undefined && (
-        <ErrorBlock error={error} what={t("grant.save_failed")} />
-      )}
+      {error !== undefined && <GrantSaveError error={error} />}
       <Row gap={8}>
         <Button
           variant="primary"
