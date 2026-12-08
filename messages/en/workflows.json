@@ -204,7 +204,10 @@
     "schedule_zone_label": "Time zone",
     "schedule_zone_hint": "The schedule runs in this zone, daylight saving time included. In zones with daylight saving time avoid 02:00 to 02:59: that hour is skipped once a year and runs twice once.",
     "schedule_zone_keep": "Keep the stored zone",
-    "schedule_zone_keep_hint": "The stored zone of this schedule could not be read. Without a choice it stays as it is; a new schedule runs in UTC."
+    "schedule_zone_keep_hint": "The stored zone of this schedule could not be read. Without a choice it stays as it is; a new schedule runs in UTC.",
+    "trigger_refused_title": "This trigger starts no run",
+    "trigger_refused_channel": "The kind “channel” never started a run, and a new version no longer accepts it. Choose Event below with the channel's event, for example teams.message.posted.",
+    "trigger_refused_agent": "The kind “agent” never started a run, and a new version no longer accepts it. Agents start curated patterns only. Choose Manual, Event, Schedule or Workflow below."
   },
   "duration": {
     "days": "days",
@@ -296,7 +299,10 @@
       "action_tool_error": "Service reported an error",
       "action_plugin_error": "Plugin action failed",
       "action_result_invalid": "Plugin action returned an invalid result",
-      "start_failed": "Scheduled start failed"
+      "start_failed": "Scheduled start failed",
+      "trigger_cycle": "Not started: the workflow is already in the chain",
+      "trigger_chain_too_deep": "Not started: the chain has reached its maximum depth",
+      "trigger_rate_limited": "Not started: too many starts in the last hour"
     },
     "error_disabled": "The workflow is disabled and does not start.",
     "error_not_found": "This workflow no longer exists.",
@@ -502,7 +508,8 @@
     "manual_title": "Manual",
     "webhook": "Webhook",
     "webhook_title": "Webhook",
-    "workflow": "Workflow"
+    "workflow": "Workflow",
+    "workflow_title": "Workflow"
   },
   "when": {
     "date": "{day} {time}",
@@ -603,7 +610,22 @@
     "raw_category": "Cause as reported by the kernel:",
     "acknowledged_at": "Acknowledged {when}. The incident ends with the next run without errors.",
     "ack_failed_404": "This incident no longer exists. A successful run probably closed it.",
-    "ack_failed_409": "The incident changed in the meantime. Reload the page and acknowledge it again."
+    "ack_failed_409": "The incident changed in the meantime. Reload the page and acknowledge it again.",
+    "held_back": "{count, plural, one {# start held back.} other {# starts held back.}}",
+    "code": {
+      "trigger_cycle": {
+        "title": "Start held back: cycle",
+        "todo": "A run would have started this workflow although it is already earlier in the chain. Check the workflow triggers of the workflows involved."
+      },
+      "trigger_chain_too_deep": {
+        "title": "Start held back: chain too long",
+        "todo": "At most 3 follow-up workflows start after the first run. Shorten the chain or start this workflow another way."
+      },
+      "trigger_rate_limited": {
+        "title": "Start held back: too many starts",
+        "todo": "The workflow before it started this one 60 times in the last hour. Check why it ends so often, or narrow the trigger with a condition."
+      }
+    }
   },
   "positions": {
     "status": {
@@ -703,7 +725,30 @@
   "validation_code": {
     "invalid_cron_timezone": "Trigger {trigger}: the time zone “{zone}” does not exist. Pick an IANA name such as Europe/Berlin or UTC.",
     "conflicting_cron_timezone": "Trigger {trigger}: the schedule {cron} appears twice in the workflow with different time zones ({first} and {second}). Give both the same zone.",
-    "timezone_not_cron": "Trigger {trigger} ({kind}): only schedule triggers take a time zone."
+    "timezone_not_cron": "Trigger {trigger} ({kind}): only schedule triggers take a time zone.",
+    "unsupported_trigger_kind_channel": "Trigger {trigger}: the kind “{kind}” starts no run and is not accepted in a new version. Use an Event trigger on the channel's event, for example teams.message.posted.",
+    "unsupported_trigger_kind_agent": "Trigger {trigger}: the kind “{kind}” starts no run and is not accepted in a new version. Use Manual, Event, Schedule or Workflow.",
+    "unknown_workflow_ref": "Trigger {trigger}: the workflow {slug} does not exist.",
+    "workflow_trigger_cycle": "The workflow triggers would form a cycle: {chain}. Remove one of them.",
+    "workflow_trigger_chain_long": "The chain {chain} has {count} follow-up workflows. After a first run only {max} start, the rest only when started on their own.",
+    "human_response_schema_invalid": "Step {step}: the response schema is not a valid JSON Schema ({problem}).",
+    "invalid_workflow_trigger": {
+      "sources_missing": "Trigger {trigger}: choose at least one workflow this one starts after.",
+      "sources_too_many": "Trigger {trigger}: {count} workflows chosen, {max} are allowed.",
+      "source_empty": "Trigger {trigger}: a chosen workflow is empty or has spaces at its edges.",
+      "source_pattern": "Trigger {trigger}: {slug} is a pattern. Name workflows by their exact ID.",
+      "source_twice": "Trigger {trigger}: {slug} is listed twice.",
+      "source_ephemeral": "Trigger {trigger}: {slug} was generated by an agent. Such workflows start no other workflow.",
+      "source_self": "Trigger {trigger}: a workflow cannot start after its own runs ({slug}).",
+      "outcomes": "Trigger {trigger}: choose completed, failed or both. A cancelled run starts nothing.",
+      "pass_too_many": "Trigger {trigger}: {count} fields passed on, {max} are allowed.",
+      "pass_empty": "Trigger {trigger}: a passed field has no key or no path.",
+      "pass_key": "Trigger {trigger}: the key “{key}” is not allowed. Use letters, digits and _, not starting with a digit.",
+      "pass_transcript": "Trigger {trigger}: {path} ({key}) is the transcript. It never crosses into another workflow.",
+      "pass_agent_output": "Trigger {trigger}: {path} ({key}) is the answer of an agent step in {slug}. It stays in its run. Pass IDs, status or results of action and approval steps instead.",
+      "field_not_on_workflow": "Trigger {trigger}: a workflow trigger has no field {field}.",
+      "field_only_workflow": "Trigger {trigger} ({kind}): only a workflow trigger has the field {field}."
+    }
   },
   "chain": {
     "title": "Steps of the run",
@@ -726,5 +771,43 @@
     "duration_seconds": "{value} s",
     "duration_minutes": "{minutes} min {seconds} s",
     "duration_hours": "{hours} h {minutes} min"
+  },
+  "workflow_trigger": {
+    "sources": "Starts after",
+    "sources_hint": "Up to {max} workflows. This workflow starts when a run of one of them ends.",
+    "sources_full": "{max} workflows chosen, the trigger takes no more.",
+    "sources_pick": "Choose a workflow",
+    "sources_loading": "Loading workflows",
+    "source_unknown": "not in the library",
+    "source_remove": "Remove {slug}",
+    "outcomes": "When the run",
+    "outcome": {
+      "completed": "has completed",
+      "failed": "has failed"
+    },
+    "outcomes_hint": "A cancelled run starts nothing.",
+    "filter": "Only if",
+    "filter_hint": "Without a condition every matching run starts it. stepResult is the ending run (outcome, errorCode), ctx its context. The condition only reads, it passes nothing on.",
+    "pass": "Pass on",
+    "pass_key": "Key",
+    "pass_path": "Path in the ending run",
+    "pass_hint": "Up to {max} fields. The follow-up workflow reads them under their key in ctx.input. Only short values cross: text up to 1,000 characters, a number, yes/no. Answers of agent steps and the transcript stay in their run. Do not pass personal data.",
+    "pass_add": "Add field",
+    "pass_full": "{max} fields, the trigger takes no more.",
+    "pass_problem": {
+      "key": "A key consists of letters, digits and _ and does not start with a digit.",
+      "path_empty": "Enter the path in the ending run.",
+      "transcript": "The transcript never crosses into another workflow.",
+      "duplicate": "This key already exists."
+    }
+  },
+  "run_chain": {
+    "source": "Started when this run ended:",
+    "source_completed": "Started when this run completed:",
+    "source_failed": "Started when this run failed:",
+    "depth": "Step {depth} of the chain",
+    "follow_ups": "Follow-up runs",
+    "follow_ups_none": "This run started no workflow.",
+    "follow_ups_failed": "The follow-up runs could not be loaded."
   }
 }

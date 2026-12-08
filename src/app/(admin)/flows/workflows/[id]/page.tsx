@@ -6,10 +6,10 @@ export default async function WorkflowPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ view?: string }>;
+  searchParams: Promise<{ view?: string; run?: string }>;
 }) {
   const { id } = await params;
-  const { view } = await searchParams;
+  const { view, run } = await searchParams;
   if (id === "new" && view === "chat") return <ChatScreen />;
-  return <DesignerScreen id={id} />;
+  return <DesignerScreen id={id} runId={run} />;
 }

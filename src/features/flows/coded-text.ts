@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import type { CodedMessage } from "./api";
+import { workflowTriggerText } from "./workflow-trigger-text";
 
 type Translate = (key: string, values?: Record<string, string>) => string;
 
@@ -52,5 +53,6 @@ export function zoneErrorText(item: CodedMessage, t: Translate): string | null {
 /** Validation text: our words where we have them, else the kernel's. */
 export function useCodedText(): (item: CodedMessage) => string {
   const t = useTranslations("workflows");
-  return (item) => zoneErrorText(item, t) ?? item.message;
+  return (item) =>
+    zoneErrorText(item, t) ?? workflowTriggerText(item, t) ?? item.message;
 }

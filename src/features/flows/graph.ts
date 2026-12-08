@@ -1,9 +1,16 @@
 import type { ConductorTemplateSlotMapping } from "@/lib/core/api";
 
 import { safeJson } from "./api";
+import {
+  EMPTY_WORKFLOW_TRIGGER,
+  hydrateWorkflowTrigger,
+  serializeWorkflowTrigger,
+  WORKFLOW_ONLY_FIELDS,
+  type WorkflowTriggerDraft,
+} from "./workflow-trigger";
 
 export type StepKind = "agent" | "action" | "human" | "timer";
-export type TriggerKind = "manual" | "event" | "cron" | "webhook";
+export type TriggerKind = "manual" | "event" | "cron" | "webhook" | "workflow";
 
 export type HumanDraft = {
   principalKind: "user" | "role";
@@ -58,6 +65,8 @@ export type TriggerDraft = {
    * the kernel keeps the zone stored with the expression (UTC for a new one).
    */
   timezone: string | null;
+  /** ADR 0435 — the fields of a `workflow` trigger. */
+  workflow: WorkflowTriggerDraft;
   /** A trigger the designer does not edit (webhook, filter …) stays as it is. */
   raw: Record<string, unknown> | null;
   foreignKind: string | null;
@@ -86,6 +95,7 @@ export const EMPTY_TRIGGER: TriggerDraft = {
   eventId: "",
   cron: "",
   timezone: null,
+  workflow: EMPTY_WORKFLOW_TRIGGER,
   raw: null,
   foreignKind: null,
 };
@@ -199,7 +209,8 @@ function hydrateTrigger(triggers: unknown): TriggerDraft {
     kind === "manual" ||
     kind === "event" ||
     kind === "cron" ||
-    kind === "webhook";
+    kind === "webhook" ||
+    kind === "workflow";
   return {
     kind: known ? kind : "manual",
     eventId: text(first["eventId"]),
@@ -208,6 +219,7 @@ function hydrateTrigger(triggers: unknown): TriggerDraft {
       typeof first["timezone"] === "string" && first["timezone"].trim()
         ? first["timezone"].trim()
         : null,
+    workflow: hydrateWorkflowTrigger(first),
     raw: first,
     foreignKind: known ? null : text(kind),
   };
@@ -331,8 +343,17 @@ function serializeTrigger(trigger: TriggerDraft): Record<string, unknown> {
   delete base["eventId"];
   delete base["cron"];
   delete base["timezone"];
+  for (const field of WORKFLOW_ONLY_FIELDS) delete base[field];
   if (trigger.kind !== "event" && trigger.kind !== "webhook") {
     delete base["filter"];
+  }
+  if (trigger.kind === "workflow") {
+    Object.assign(
+      base,
+      serializeWorkflowTrigger(trigger.workflow, (value) =>
+        jsonField(value, "tr"),
+      ),
+    );
   }
   if (
     (trigger.kind === "event" || trigger.kind === "webhook") &&
