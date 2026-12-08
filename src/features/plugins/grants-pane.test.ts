@@ -239,3 +239,87 @@ describe("GrantsPane after the access section saved", () => {
     expect(puts).toEqual([{ public_paths: ["/b"], expected_revision: "r2" }]);
   });
 });
+
+describe("GrantsPane reads that answer late or fail", () => {
+  function element(refresh: number) {
+    return createElement(
+      NextIntlClientProvider,
+      INTL,
+      createElement(GrantsPane, { pluginId: "p", refresh, onChanged: vi.fn() }),
+    );
+  }
+
+  async function mount() {
+    container = document.createElement("div");
+    document.body.append(container);
+    root = createRoot(container);
+    await act(async () => root.render(element(0)));
+    await settle();
+  }
+
+  function pathSwitch(path: string): HTMLButtonElement {
+    const found = container.querySelector<HTMLButtonElement>(
+      `[role="switch"][aria-label="${path}"]`,
+    );
+    if (!found) throw new Error(`no switch ${path}`);
+    return found;
+  }
+
+  it("drops a refresh that answers after its own save", async () => {
+    const stored = { paths: ["/a", "/b"], revision: "r1" };
+    installKernel(stored);
+    await mount();
+
+    // The refresh asks while the old state is stored and answers late.
+    const kernel = globalThis.fetch;
+    let answer: (value: Response) => void = () => undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string, init?: RequestInit) =>
+        (init?.method ?? "GET") === "GET"
+          ? new Promise<Response>((resolve) => {
+              answer = resolve;
+            })
+          : kernel(input, init),
+      ),
+    );
+    await act(async () => root.render(element(1)));
+    const late = new Response(JSON.stringify(grantsView(stored)), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+
+    await act(async () => pathSwitch("/a").click());
+    await act(async () => applyButton().click());
+    await settle();
+    expect(stored.paths).toEqual(["/b"]);
+
+    await act(async () => answer(late));
+    await settle();
+    expect(pathSwitch("/a").getAttribute("aria-checked")).toBe("false");
+    expect(container.textContent).not.toContain(de.grant.conflict_title);
+  });
+
+  it("says so when the refresh fails, and loads again on request", async () => {
+    const stored = { paths: ["/a"], revision: "r1" };
+    installKernel(stored);
+    await mount();
+
+    const kernel = globalThis.fetch;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{}", { status: 502 })),
+    );
+    await act(async () => root.render(element(1)));
+    await settle();
+    expect(container.textContent).toContain(de.grant.refresh_failed_title);
+
+    vi.stubGlobal("fetch", kernel);
+    const reload = [...container.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === de.grant.reload,
+    );
+    await act(async () => reload?.click());
+    await settle();
+    expect(container.textContent).not.toContain(de.grant.refresh_failed_title);
+  });
+});

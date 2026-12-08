@@ -144,24 +144,43 @@ export function GrantsPane({
     null,
   );
 
+  /** ADR 0424 — the access section saved and the re-read failed. */
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  // The view as last applied, for the refresh decision; set with the state,
+  // not after the next render.
+  const viewRef = useRef<PluginGrantsView | null>(null);
+  const dirtyRef = useRef(false);
+  // Every read and every applied write takes a number; a read whose number
+  // is no longer the latest when it answers is dropped, so an older read
+  // never replaces a newer state.
+  const seqRef = useRef(0);
+
+  const showView = useCallback((next: PluginGrantsView) => {
+    viewRef.current = next;
+    dirtyRef.current = false;
+    setView(next);
+    setSelection(grantsSelectionOf(next));
+    setRefreshFailed(false);
+  }, []);
+
   /** `true` when the stored state was read. */
-  const load = useCallback(
-    async (): Promise<boolean> =>
-      getPluginGrants(pluginId)
-        .then((next) => {
-          setView(next);
-          setSelection(grantsSelectionOf(next));
-          setError(undefined);
-          setLoading(false);
-          return true;
-        })
-        .catch((cause: unknown) => {
-          setError(cause);
-          setLoading(false);
-          return false;
-        }),
-    [pluginId],
-  );
+  const load = useCallback(async (): Promise<boolean> => {
+    const seq = ++seqRef.current;
+    return getPluginGrants(pluginId)
+      .then((next) => {
+        if (seq !== seqRef.current) return false;
+        showView(next);
+        setError(undefined);
+        setLoading(false);
+        return true;
+      })
+      .catch((cause: unknown) => {
+        if (seq !== seqRef.current) return false;
+        setError(cause);
+        setLoading(false);
+        return false;
+      });
+  }, [pluginId, showView]);
 
   useEffect(() => {
     void load();
@@ -169,42 +188,43 @@ export function GrantsPane({
 
   // ADR 0424 — the access section shares this view's revision. After it
   // saved, the view is read again; local edits stay only when nothing this
-  // pane writes changed meanwhile (consent-refresh.ts). Should the read fail,
-  // the next save meets the stale revision and reloads with a notice.
-  const viewRef = useRef(view);
-  const dirtyRef = useRef(false);
+  // pane writes changed meanwhile (consent-refresh.ts). A failed read says
+  // so; a save on the old revision would be refused anyway.
   const dirty =
     view !== null &&
     JSON.stringify(selection) !== JSON.stringify(grantsSelectionOf(view));
   useEffect(() => {
-    viewRef.current = view;
     dirtyRef.current = dirty;
-  }, [view, dirty]);
+  }, [dirty]);
   useEffect(() => {
     if (refresh === 0) return;
-    let live = true;
+    const seq = ++seqRef.current;
     void getPluginGrants(pluginId)
       .then((next) => {
-        if (!live) return next;
+        if (seq !== seqRef.current) return next;
         const decision = refreshDecision(
           viewRef.current,
           next,
           dirtyRef.current,
           grantsHalf,
         );
-        setView(next);
-        if (decision !== "keep") setSelection(grantsSelectionOf(next));
+        if (decision === "keep") {
+          viewRef.current = next;
+          setView(next);
+          setRefreshFailed(false);
+          return next;
+        }
+        showView(next);
         if (decision === "conflict") {
           setSaved(false);
           setConflict(true);
         }
         return next;
       })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [pluginId, refresh]);
+      .catch(() => {
+        if (seq === seqRef.current) setRefreshFailed(true);
+      });
+  }, [pluginId, refresh, showView]);
 
   /** Asks first when the save lets the plugin reach more of the directory. */
   const requestSave = () => {
@@ -236,8 +256,9 @@ export function GrantsPane({
       ),
     )
       .then((next) => {
-        setView(next);
-        setSelection(grantsSelectionOf(next));
+        // Newer than any read still on its way.
+        seqRef.current += 1;
+        showView(next);
         setSaved(true);
         setExisting(null);
         setAdopt(false);
@@ -503,6 +524,19 @@ export function GrantsPane({
             }
           >
             {t("grant.unreadable_body")}
+          </InlineNotice>
+        )}
+        {refreshFailed && (
+          <InlineNotice
+            tone="warn"
+            title={t("grant.refresh_failed_title")}
+            actions={
+              <Button size={32} onClick={() => void load()}>
+                {t("grant.reload")}
+              </Button>
+            }
+          >
+            {t("grant.refresh_failed_body")}
           </InlineNotice>
         )}
         {conflict && (

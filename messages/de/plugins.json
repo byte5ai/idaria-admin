@@ -316,6 +316,8 @@
     "public_path_body": "Wird nach deiner Zustimmung ohne Sitzung ausgeliefert. Bis dahin ist der Pfad gar nicht erreichbar, auch nicht mit Anmeldung.",
     "public_path_row": "Öffentlicher Pfad",
     "public_paths_intro": "Diese Pfade antworten ohne idaria-Anmeldung, weil der Aufrufer keine vorweisen kann. Authentifiziert wird trotzdem, vom Plugin selbst.",
+    "refresh_failed_body": "Nach dem Speichern im Abschnitt Zugriff konnte der aktuelle Stand nicht geladen werden. Lade ihn, bevor du hier etwas änderst; ein Speichern auf dem alten Stand wird abgelehnt.",
+    "refresh_failed_title": "Stand nicht aktualisiert",
     "reload": "Aktuellen Stand laden",
     "restart_pending": "Gespeichert. Wirksam wird die Änderung beim nächsten Neustart der Instanz. Bis dahin arbeitet das laufende Plugin noch mit dem vorherigen Stand.",
     "save_failed": "Grants nicht gespeichert.",
