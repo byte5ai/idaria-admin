@@ -40,8 +40,9 @@ import { useClickGuard } from "./use-click-guard";
 import { useRunPoll } from "./use-run-poll";
 import { useDay } from "./when";
 import { WorkflowTable } from "./workflow-table";
+import { type WorkflowsTab, workflowsTabOf } from "./workflows-tab";
 
-type Tab = "workflows" | "templates" | "roles" | "testbank";
+type Tab = WorkflowsTab;
 
 type Selected = {
   template: ConductorTemplate;
@@ -76,9 +77,7 @@ export function WorkflowsScreen() {
   const viewerMe = useResource(() => getAuthMe(), []);
   const catalogs = useCatalogs();
 
-  const [tab, setTab] = useState<Tab>(
-    params.get("tab") === "templates" ? "templates" : "workflows",
-  );
+  const [tab, setTab] = useState<Tab>(workflowsTabOf(params.get("tab")));
   const [selected, setSelected] = useState<Selected | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [history, setHistory] = useState<ConductorWorkflow | null>(null);

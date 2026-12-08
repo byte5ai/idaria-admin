@@ -83,10 +83,13 @@ const MAX_HITS = 8;
  */
 export function DirectoryPersonSearch({
   exclude,
+  hide,
   disabled,
   onPick,
 }: {
   exclude: readonly string[];
+  /** Hides people the caller already holds by another key than the id. */
+  hide?: (person: DirectoryPerson) => boolean;
   disabled?: boolean;
   onPick: (person: DirectoryPerson) => void;
 }) {
@@ -123,7 +126,9 @@ export function DirectoryPersonSearch({
     };
   }, [query]);
 
-  const shown = hits.filter((person) => !exclude.includes(person.id));
+  const shown = hits.filter(
+    (person) => !exclude.includes(person.id) && !(hide?.(person) ?? false),
+  );
   // A query under two characters searches nothing; an older answer stays
   // hidden until the next search.
   const open = query.trim().length >= 2 && state !== "idle";
