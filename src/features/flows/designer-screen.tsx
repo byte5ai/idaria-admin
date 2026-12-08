@@ -219,7 +219,7 @@ function Designer({ id }: { id: string }) {
           id: edge.id,
           source: edge.source,
           target: edge.target,
-          data: { guard: edge.guard },
+          data: { guard: edge.guard, extra: edge.extra },
         })),
       );
       setTrigger(graph.trigger);
@@ -368,6 +368,7 @@ function Designer({ id }: { id: string }) {
         source: edge.source,
         target: edge.target,
         guard: (edge.data as EdgeData | undefined)?.guard ?? "",
+        extra: (edge.data as EdgeData | undefined)?.extra,
       })),
     [edges],
   );
@@ -384,6 +385,7 @@ function Designer({ id }: { id: string }) {
         selected: selection.edge === edge.id,
         data: {
           guard: data?.guard ?? "",
+          extra: data?.extra,
           fallback: !isFallback
             ? undefined
             : source?.data.human.deadline
@@ -868,7 +870,13 @@ function Designer({ id }: { id: string }) {
               setEdges((current) =>
                 current.map((edge) =>
                   edge.id === edgeId
-                    ? { ...edge, data: { guard: value } }
+                    ? {
+                        ...edge,
+                        data: {
+                          ...(edge.data as EdgeData | undefined),
+                          guard: value,
+                        },
+                      }
                     : edge,
                 ),
               )

@@ -88,7 +88,7 @@ export function TemplatePreview({
       id: edge.id,
       source: edge.source,
       target: edge.target,
-      data: { guard: edge.guard },
+      data: { guard: edge.guard, extra: edge.extra },
     }));
     const bands = phaseBandNodes({
       steps: nodes.map((node) => ({

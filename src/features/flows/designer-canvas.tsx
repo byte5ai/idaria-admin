@@ -28,6 +28,7 @@ import {
   type NodeRunState,
   type PhaseState,
   readStepDisplay,
+  readTransitionLabel,
   type SummaryEntry,
   type SummaryTone,
 } from "./run-model";
@@ -138,6 +139,7 @@ function NodeCard({
   title,
   description,
   detail,
+  hideDetail,
   selected,
   run,
 }: {
@@ -147,13 +149,18 @@ function NodeCard({
   title: string;
   description?: string;
   detail: string;
+  hideDetail?: boolean;
   selected?: boolean;
   run?: { state: NodeRunState; summary: readonly SummaryEntry[] };
 }) {
   const state = run?.state;
   return (
     <div
-      title={description}
+      title={
+        hideDetail
+          ? [description, detail].filter(Boolean).join("\n")
+          : description
+      }
       className={cn(
         "flex w-220 cursor-pointer flex-col gap-4 rounded-control px-12 py-10 text-left shadow-lit",
         selected || state === "current" || state === "waiting"
@@ -173,9 +180,11 @@ function NodeCard({
       <span className="overflow-hidden text-14 font-medium text-ellipsis whitespace-nowrap text-ink">
         {title}
       </span>
-      <span className="overflow-hidden font-mono text-11 text-ellipsis whitespace-nowrap text-meta">
-        {detail}
-      </span>
+      {!hideDetail && (
+        <span className="overflow-hidden font-mono text-11 text-ellipsis whitespace-nowrap text-meta">
+          {detail}
+        </span>
+      )}
       {run && <RunLine state={run.state} summary={run.summary} />}
     </div>
   );
@@ -217,6 +226,13 @@ function StepNodeView({ data, selected }: NodeProps<StepNode>) {
           ? t("designer.human_title", { role })
           : data.human.message.trim() || data.stepId
         : ref || data.stepId);
+  const technical = [
+    data.stepId,
+    ref || "–",
+    action?.isMcp && !server ? t("designer.mcp") : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const overlay = view.overlay;
   const run = overlay
     ? {
@@ -237,13 +253,9 @@ function StepNodeView({ data, selected }: NodeProps<StepNode>) {
         entry={data.isEntry ? t("designer.entry") : undefined}
         title={title}
         description={display.description}
-        detail={[
-          data.stepId,
-          ref || "–",
-          action?.isMcp && !server ? t("designer.mcp") : null,
-        ]
-          .filter(Boolean)
-          .join(" · ")}
+        detail={technical}
+        // ADR 0417 — a titled step keeps its ids out of the card (tooltip only).
+        hideDetail={display.label !== undefined}
         selected={selected}
         run={run}
       />
@@ -287,7 +299,12 @@ function TriggerNodeView() {
   );
 }
 
-export type EdgeData = { guard: string; fallback?: string };
+export type EdgeData = {
+  guard: string;
+  fallback?: string;
+  /** Transition fields the designer keeps but does not edit (ADR 0417 `label`). */
+  extra?: Record<string, unknown>;
+};
 
 function LabeledEdge({
   id,
@@ -302,6 +319,7 @@ function LabeledEdge({
   data,
 }: EdgeProps) {
   const t = useTranslations("workflows");
+  const locale = useLocale();
   const [path] = getSmoothStepPath({
     sourceX,
     sourceY,
@@ -313,9 +331,12 @@ function LabeledEdge({
   });
   const edge = data as EdgeData | undefined;
   const guard = edge?.guard ?? "";
-  const label =
-    edge?.fallback ??
-    (guard.trim() ? (conditionLabel(guard) ?? t("designer.guard_set")) : null);
+  const named = readTransitionLabel(edge?.extra, locale);
+  const condition = guard.trim()
+    ? (conditionLabel(guard) ?? t("designer.guard_set"))
+    : null;
+  // ADR 0417 — a named edge says what it means; the expression stays in the tooltip.
+  const label = edge?.fallback ?? named ?? condition;
   return (
     <>
       <BaseEdge
@@ -333,7 +354,11 @@ function LabeledEdge({
             style={{
               transform: `translate(${targetX + 10}px, ${targetY - (edge?.fallback ? 60 : 28)}px)`,
             }}
-            className="absolute rounded-small bg-ground px-4 py-1 font-mono text-11 text-text"
+            title={named && condition ? condition : undefined}
+            className={cn(
+              "pointer-events-auto absolute rounded-small bg-ground px-4 py-1 text-11 text-text",
+              !named && !edge?.fallback && "font-mono",
+            )}
           >
             {label}
           </span>

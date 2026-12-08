@@ -178,6 +178,14 @@ export function readPhases(graph: unknown, locale: string): GraphPhase[] {
   });
 }
 
+/** ADR 0417 — what an edge means ("montags"), shown instead of its guard. */
+export function readTransitionLabel(
+  transition: Obj | undefined,
+  locale: string,
+): string | undefined {
+  return transition ? localized(transition["label"], locale) : undefined;
+}
+
 export function readStepDisplay(step: Obj, locale: string): StepDisplay {
   const label = localized(step["label"], locale);
   const description = localized(step["description"], locale);

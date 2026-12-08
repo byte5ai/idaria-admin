@@ -39,6 +39,8 @@ export type EdgeDraft = {
   target: string;
   /** JSON text. */
   guard: string;
+  /** Transition fields the designer does not edit (ADR 0417 `label` …), kept on save. */
+  extra?: Record<string, unknown>;
 };
 
 export type PositionedStep = {
@@ -231,15 +233,15 @@ export function hydrateGraph(graph: unknown): HydratedGraph | null {
   const steps = (shape.steps as Record<string, unknown>[]).map((step, index) =>
     hydrateStep(step, index, shape.entryStepId),
   );
-  const edges = transitions.map((transition) => ({
-    id: String(transition["id"]),
-    source: String(transition["source"]),
-    target: String(transition["target"]),
-    guard:
-      transition["guard"] === undefined
-        ? ""
-        : JSON.stringify(transition["guard"]),
-  }));
+  const edges = transitions.map(
+    ({ id, source, target, guard, ...rest }): EdgeDraft => ({
+      id: String(id),
+      source: String(source),
+      target: String(target),
+      guard: guard === undefined ? "" : JSON.stringify(guard),
+      ...(Object.keys(rest).length > 0 ? { extra: rest } : {}),
+    }),
+  );
   return {
     steps,
     edges,
@@ -343,6 +345,7 @@ export function serializeGraph(
   const byNode = new Map(steps.map((step) => [step.id, step.data.stepId]));
   const transitions = edges.map((edge) => {
     const transition: Record<string, unknown> = {
+      ...edge.extra,
       id: edge.id,
       source: byNode.get(edge.source) ?? edge.source,
       target: byNode.get(edge.target) ?? edge.target,
