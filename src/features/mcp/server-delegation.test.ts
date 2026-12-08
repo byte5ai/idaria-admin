@@ -1,7 +1,8 @@
 /**
  * #61 — switching a server to `service` delegation asks first (ADR-0208):
  * only the confirmed dialog sends `confirm: true`; cancelling sends nothing;
- * back to per user needs no question.
+ * back to per user needs no question. A refusal stays in the dialog; a failed
+ * reload after a stored switch is not shown as a failed switch.
  */
 import { NextIntlClientProvider } from "next-intl";
 import { act, type ComponentProps, createElement } from "react";
@@ -20,28 +21,30 @@ const SERVER = {
   transport: "http",
 } as unknown as McpServerNode;
 
-/** The kernel side of PUT /delegation: `service` without confirm is a 409. */
-function installKernel() {
+type Reply = { status: number; body: unknown } | "network";
+
+const json = (payload: unknown, status = 200) =>
+  new Response(JSON.stringify(payload), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+
+/**
+ * The kernel side of PUT /delegation: `service` without confirm is a 409.
+ * `reply` overrides the answer to a confirmed or per-user PUT.
+ */
+function installKernel(reply?: Reply) {
   const puts: Record<string, unknown>[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (_input: string, init?: RequestInit) => {
       const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
       puts.push(body);
-      const json = (payload: unknown, status = 200) =>
-        new Response(JSON.stringify(payload), {
-          status,
-          headers: { "content-type": "application/json" },
-        });
       if (body["delegation"] === "service" && body["confirm"] !== true) {
-        return json(
-          {
-            error: "delegation_confirmation_required",
-            affects: ["chats", "routines", "workflows"],
-          },
-          409,
-        );
+        return json({ error: "delegation_confirmation_required" }, 409);
       }
+      if (reply === "network") throw new TypeError("Failed to fetch");
+      if (reply) return json(reply.body, reply.status);
       return json({ id: SERVER.id, delegation: body["delegation"] });
     }),
   );
@@ -68,7 +71,10 @@ async function settle() {
   }
 }
 
-async function render(delegation: McpDelegation, onChanged: () => void) {
+async function render(
+  delegation: McpDelegation,
+  onChanged: () => Promise<void>,
+) {
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
@@ -81,7 +87,7 @@ async function render(delegation: McpDelegation, onChanged: () => void) {
           server: SERVER,
           delegation,
           identityResolved: true,
-          onChanged: async () => onChanged(),
+          onChanged,
         }),
       ),
     );
@@ -89,7 +95,7 @@ async function render(delegation: McpDelegation, onChanged: () => void) {
   await settle();
 }
 
-/** Buttons live in the container and in the portal of the modal. */
+/** Buttons live in the container and in the open dialog. */
 function button(label: string): HTMLButtonElement {
   const found = [...document.body.querySelectorAll("button")].find(
     (b) => b.textContent?.trim() === label,
@@ -98,8 +104,17 @@ function button(label: string): HTMLButtonElement {
   return found;
 }
 
-function dialogOpen(): boolean {
-  return document.body.textContent?.includes(de.confirm.service_text) ?? false;
+function dialog(): HTMLDialogElement | null {
+  return document.body.querySelector("dialog[open]");
+}
+
+function pressed(label: string): boolean {
+  return button(label).getAttribute("aria-pressed") === "true";
+}
+
+async function click(label: string) {
+  await act(async () => button(label).click());
+  await settle();
 }
 
 // jsdom has no modal dialogs; open and close are enough here.
@@ -148,46 +163,88 @@ afterEach(() => {
 describe("ServerDelegation", () => {
   it("asks before switching to service and then sends confirm", async () => {
     const puts = installKernel();
-    const onChanged = vi.fn();
+    const onChanged = vi.fn(async () => undefined);
     await render("per_user", onChanged);
 
-    await act(async () => button(de.delegation.service).click());
-    await settle();
-    expect(dialogOpen()).toBe(true);
+    await click(de.delegation.service);
+    expect(dialog()?.textContent).toContain(de.confirm.service_text);
     expect(puts).toEqual([]);
 
-    await act(async () => button(de.button.switch_to_service).click());
-    await settle();
+    await click(de.button.switch_to_service);
     expect(puts).toEqual([{ delegation: "service", confirm: true }]);
     expect(onChanged).toHaveBeenCalledTimes(1);
-    expect(dialogOpen()).toBe(false);
+    expect(dialog()).toBeNull();
   });
 
   it("sends nothing when the question is cancelled", async () => {
     const puts = installKernel();
-    const onChanged = vi.fn();
+    const onChanged = vi.fn(async () => undefined);
     await render("per_user", onChanged);
 
-    await act(async () => button(de.delegation.service).click());
-    await settle();
-    await act(async () => button(globalDe.button.cancel).click());
-    await settle();
+    await click(de.delegation.service);
+    await click(globalDe.button.cancel);
 
-    expect(dialogOpen()).toBe(false);
+    expect(dialog()).toBeNull();
     expect(puts).toEqual([]);
     expect(onChanged).not.toHaveBeenCalled();
   });
 
   it("switches back to per user without a question", async () => {
     const puts = installKernel();
-    const onChanged = vi.fn();
+    const onChanged = vi.fn(async () => undefined);
     await render("service", onChanged);
 
-    await act(async () => button(de.delegation.per_user).click());
-    await settle();
+    await click(de.delegation.per_user);
 
-    expect(dialogOpen()).toBe(false);
+    expect(dialog()).toBeNull();
     expect(puts).toEqual([{ delegation: "per_user" }]);
     expect(onChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it.each<[string, Reply, string | null]>([
+    [
+      "409",
+      { status: 409, body: { error: "delegation_confirmation_required" } },
+      de.error_code.delegation_confirmation_required.what,
+    ],
+    [
+      "403",
+      { status: 403, body: { error: "mcp_server_disabled" } },
+      de.error_code.mcp_server_disabled.what,
+    ],
+    ["500", { status: 500, body: { error: "boom" } }, null],
+    ["a network error", "network", null],
+  ])(
+    "keeps the dialog open with the refusal on %s",
+    async (_name, reply, text) => {
+      installKernel(reply);
+      const onChanged = vi.fn(async () => undefined);
+      await render("per_user", onChanged);
+
+      await click(de.delegation.service);
+      await click(de.button.switch_to_service);
+
+      const open = dialog();
+      expect(open).not.toBeNull();
+      expect(open?.querySelector('[role="alert"]')).not.toBeNull();
+      if (text) expect(open?.textContent).toContain(text);
+      expect(onChanged).not.toHaveBeenCalled();
+      expect(pressed(de.delegation.per_user)).toBe(true);
+    },
+  );
+
+  it("closes the dialog when the switch is stored but the reload fails", async () => {
+    installKernel();
+    const onChanged = vi.fn(async () => {
+      throw new Error("reload failed");
+    });
+    await render("per_user", onChanged);
+
+    await click(de.delegation.service);
+    await click(de.button.switch_to_service);
+
+    expect(dialog()).toBeNull();
+    expect(onChanged).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain(de.delegation.reload_failed);
   });
 });

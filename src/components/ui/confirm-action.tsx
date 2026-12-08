@@ -34,6 +34,8 @@ type ConfirmContent = {
   /** Level 3: label of the text field. */
   typeLabel?: ReactNode;
   width?: ModalWidth;
+  /** Shows a refusal in the feature's own words; `ErrorBlock` by default. */
+  renderError?: (error: unknown) => ReactNode;
 };
 
 export type ConfirmPanelProps = ConfirmContent & {
@@ -65,6 +67,10 @@ function useConfirmGate(
   return { acknowledged, setAcknowledged, typed, setTyped, ready };
 }
 
+function defaultError(error: unknown): ReactNode {
+  return <ErrorBlock error={error} />;
+}
+
 function ConfirmFields({
   level,
   body,
@@ -73,10 +79,12 @@ function ConfirmFields({
   typeLabel,
   focused,
   gate,
+  renderError = defaultError,
 }: {
   level: 1 | 2 | 3;
   body: ReactNode;
   error: unknown;
+  renderError?: (error: unknown) => ReactNode;
   acknowledgeLabel: ReactNode;
   typeLabel: ReactNode;
   focused: boolean | undefined;
@@ -104,7 +112,7 @@ function ConfirmFields({
           />
         </Field>
       )}
-      {Boolean(error) && <ErrorBlock error={error} />}
+      {Boolean(error) && renderError(error)}
     </>
   );
   return level === 1 && !error ? fields : <Stack>{fields}</Stack>;
@@ -122,6 +130,7 @@ function useConfirm({
   typeValue,
   typeLabel,
   width,
+  renderError,
   busy,
   error,
   onConfirm,
@@ -163,6 +172,7 @@ function useConfirm({
         typeLabel={typeLabel}
         focused={focused}
         gate={gate}
+        renderError={renderError}
       />
     ),
   };
@@ -294,7 +304,9 @@ export function ConfirmAction({
           onExpire={() => setToast(false)}
         />
       )}
-      {level === 0 && Boolean(error) && <ErrorBlock error={error} />}
+      {level === 0 &&
+        Boolean(error) &&
+        (content.renderError ?? defaultError)(error)}
     </>
   );
 }

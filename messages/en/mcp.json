@@ -183,7 +183,8 @@
     "per_user_text": "Everyone acts as themselves. Without an assigned identity the call fails closed.",
     "service_text": "Everyone shares one identity, the operator's.",
     "no_identity_title": "This session has no {server} identity.",
-    "no_identity_text": "Test calls from the admin fail until you connect."
+    "no_identity_text": "Test calls from the admin fail until you connect.",
+    "reload_failed": "Switched, but the view could not be reloaded."
   },
   "config": {
     "title": "Configuration",
@@ -414,6 +415,10 @@
     "config_env_unavailable": {
       "what": "The server configuration could not be read, so the server was not started.",
       "next": "Check that the vault and the database are reachable, then try again."
+    },
+    "delegation_confirmation_required": {
+      "what": "idaria needs a confirmation for the switch to service.",
+      "next": "Confirm the switch in the dialog. If this comes back, reload the page."
     }
   },
   "situation": {

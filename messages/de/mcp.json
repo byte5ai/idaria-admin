@@ -183,7 +183,8 @@
     "per_user_text": "Jeder handelt als er selbst. Ohne zugeordnete Identität schlägt der Aufruf geschlossen fehl.",
     "service_text": "Alle teilen eine gemeinsame Identität, die des Operators.",
     "no_identity_title": "Diese Sitzung hat keine {server}-Identität.",
-    "no_identity_text": "Testaufrufe aus dem Admin scheitern, bis du dich verbindest."
+    "no_identity_text": "Testaufrufe aus dem Admin scheitern, bis du dich verbindest.",
+    "reload_failed": "Umgestellt, aber die Anzeige ließ sich nicht neu laden."
   },
   "config": {
     "title": "Konfiguration",
@@ -414,6 +415,10 @@
     "config_env_unavailable": {
       "what": "Die Konfiguration des Servers ließ sich nicht lesen, deshalb wurde er nicht gestartet.",
       "next": "Prüfe, ob Tresor und Datenbank erreichbar sind, und versuche es noch einmal."
+    },
+    "delegation_confirmation_required": {
+      "what": "idaria verlangt für den Wechsel auf Dienst eine Bestätigung.",
+      "next": "Bestätige den Wechsel im Dialog. Kommt die Meldung wieder, lade die Seite neu."
     }
   },
   "situation": {

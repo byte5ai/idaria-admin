@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   Button,
-  ConfirmAction,
   CopyValue,
   DegradedSection,
+  ErrorBlock,
   Field,
   Hint,
   InlineNotice,
@@ -32,6 +32,7 @@ import type { Resource } from "@/lib/use-resource";
 
 import { McpError } from "./mcp-error";
 import { safeHttpUrl } from "./mcp-lib";
+import { ServiceDelegationConfirm } from "./service-delegation-confirm";
 
 const LABEL = "text-13 font-medium text-meta";
 
@@ -278,41 +279,41 @@ export function ServerDelegation({
   const t = useTranslations("mcp");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
+  const [reloadError, setReloadError] = useState<unknown>();
 
-  // Back to per user needs no question; the kernel takes it as is.
+  // The switch is stored once the PUT answered; a failed reload afterwards is
+  // a stale view, not a failed switch.
+  const reload = async () => {
+    await onChanged().catch((cause: unknown) => setReloadError(cause));
+  };
+
   const toPerUser = async () => {
-    if (busy || delegation === "per_user") return;
     setBusy(true);
-    setError(undefined);
     await setMcpServerDelegation(server.id, "per_user")
-      .then(onChanged)
+      .then(reload)
       .catch((cause: unknown) => setError(cause));
     setBusy(false);
   };
 
-  // ADR-0208 — `service` hits every caller of the server, so the kernel wants
-  // `confirm: true`; it is sent only from the dialog, which shows a refusal.
   const toService = () =>
-    setMcpServerDelegation(server.id, "service", { confirm: true }).then(
-      onChanged,
-    );
+    setMcpServerDelegation(server.id, "service", { confirm: true }).then(() => {
+      void reload();
+    });
 
   return (
     <Stack gap={10} className="min-w-0">
       <span className={LABEL}>{t("delegation.title")}</span>
-      <ConfirmAction
-        level={1}
-        tone="warn"
-        title={t("confirm.service_title", { name: server.name })}
-        confirmLabel={t("button.switch_to_service")}
+      <ServiceDelegationConfirm
+        serverName={server.name}
         onConfirm={toService}
-        trigger={({ start }) => (
+        trigger={({ start, busy: confirming }) => (
           <Segmented<McpDelegation>
             aria-label={t("delegation.title")}
             value={delegation}
             onChange={(next) => {
-              if (busy || next === delegation) return;
+              if (busy || confirming || next === delegation) return;
               setError(undefined);
+              setReloadError(undefined);
               if (next === "service") start();
               else void toPerUser();
             }}
@@ -322,9 +323,7 @@ export function ServerDelegation({
             ]}
           />
         )}
-      >
-        <Hint>{t("confirm.service_text")}</Hint>
-      </ConfirmAction>
+      />
       <Hint>
         {delegation === "per_user"
           ? t("delegation.per_user_text")
@@ -339,6 +338,16 @@ export function ServerDelegation({
         </InlineNotice>
       )}
       {Boolean(error) && <McpError error={error} />}
+      {Boolean(reloadError) && (
+        <ErrorBlock
+          error={reloadError}
+          what={t("delegation.reload_failed")}
+          onRetry={() => {
+            setReloadError(undefined);
+            void reload();
+          }}
+        />
+      )}
     </Stack>
   );
 }
