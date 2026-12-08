@@ -1,11 +1,7 @@
 import type { HealthSnapshot } from "@/app/bot-health/route";
 import { ApiError } from "@/lib/core/api";
 
-function toLogin(status: number): void {
-  if (status !== 401) return;
-  const path = window.location.pathname + window.location.search;
-  window.location.href = `/login?return=${encodeURIComponent(path)}`;
-}
+import { toLogin } from "../shared/to-login";
 
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`/bot-api${path}`, {
