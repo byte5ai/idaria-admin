@@ -120,7 +120,7 @@
     "yes": "yes",
     "no": "no",
     "nobody_title": "Afterwards nobody may use this agent",
-    "nobody_body": "The template opens it only to the people and roles named for it, and none is named yet. Add them under „Availability“.",
+    "nobody_body": "The template opens it only to the people and groups named for it, and none is named yet. Add them under „Availability“.",
     "name": {
       "basic": "Basic",
       "department": "Department",
@@ -128,8 +128,8 @@
     },
     "about": {
       "basic": "Everyone may use it, in every channel. It may ask colleagues and be asked by them.",
-      "department": "Only the people and roles named for it may use it, in the channels set for it. It may ask colleagues and be asked by them.",
-      "confidential": "Only the people and roles named for it may use it, in the channels set for it. It may ask colleagues but no colleague may ask it, so it passes nothing on to them."
+      "department": "Only the people and groups named for it may use it, in the channels set for it. It may ask colleagues and be asked by them.",
+      "confidential": "Only the people and groups named for it may use it, in the channels set for it. It may ask colleagues but no colleague may ask it, so it passes nothing on to them."
     },
     "change": {
       "everyone": "Everyone may use it: {from} → {to}",
@@ -207,7 +207,7 @@
       "everyone_all_channels_title": "Everyone may use {lead}, in all channels",
       "everyone_all_channels": "With this assignment every person in every channel also reaches {members} through {lead}. Check whether that is intended, or narrow {lead}'s availability first.",
       "everyone_title": "Everyone may use {lead}",
-      "everyone": "With this assignment every person also reaches {members} through {lead}. Check whether that is intended, or name the people and roles that may use {lead} first.",
+      "everyone": "With this assignment every person also reaches {members} through {lead}. Check whether that is intended, or name the people and groups that may use {lead} first.",
       "all_channels_title": "{lead} is available in all channels",
       "all_channels": "With this assignment {members} is reached through {lead} in every channel, including ones added later. Check whether that is intended."
     },
@@ -247,7 +247,7 @@
     "edit": "Edit availability",
     "total_title": "Who reaches {name} in total",
     "total": "In total",
-    "total_named": "{count, plural, =0 {nobody} one {# person or role} other {# people or roles}}",
+    "total_named": "{count, plural, =0 {nobody} one {# person or group} other {# people or groups}}",
     "way_direct": "directly",
     "way_lead": "through {lead}",
     "rooms_not_counted": "Access shared in rooms holds only in that room and is not counted here."

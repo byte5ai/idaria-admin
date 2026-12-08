@@ -120,7 +120,7 @@
     "yes": "ja",
     "no": "nein",
     "nobody_title": "Danach darf niemand diesen Agenten nutzen",
-    "nobody_body": "Die Vorlage gibt ihn nur den genannten Personen und Rollen, und es ist noch keine genannt. Trag sie unter „Verfügbarkeit“ ein.",
+    "nobody_body": "Die Vorlage gibt ihn nur den genannten Personen und Gruppen, und es ist noch keine genannt. Trag sie unter „Verfügbarkeit“ ein.",
     "name": {
       "basic": "Basis",
       "department": "Fachbereich",
@@ -128,8 +128,8 @@
     },
     "about": {
       "basic": "Alle dürfen ihn nutzen, in jedem Kanal. Er darf Kollegen fragen und von ihnen gefragt werden.",
-      "department": "Nur die genannten Personen und Rollen dürfen ihn nutzen, in den für ihn eingestellten Kanälen. Er darf Kollegen fragen und von ihnen gefragt werden.",
-      "confidential": "Nur die genannten Personen und Rollen dürfen ihn nutzen, in den für ihn eingestellten Kanälen. Er darf Kollegen fragen, wird aber selbst von keinem Kollegen gefragt und gibt so nichts an sie weiter."
+      "department": "Nur die genannten Personen und Gruppen dürfen ihn nutzen, in den für ihn eingestellten Kanälen. Er darf Kollegen fragen und von ihnen gefragt werden.",
+      "confidential": "Nur die genannten Personen und Gruppen dürfen ihn nutzen, in den für ihn eingestellten Kanälen. Er darf Kollegen fragen, wird aber selbst von keinem Kollegen gefragt und gibt so nichts an sie weiter."
     },
     "change": {
       "everyone": "Alle dürfen ihn nutzen: {from} → {to}",
@@ -207,7 +207,7 @@
       "everyone_all_channels_title": "Alle dürfen {lead} nutzen, in allen Kanälen",
       "everyone_all_channels": "Mit der Zuordnung erreicht jede Person in jedem Kanal über {lead} auch {members}. Prüf, ob das gewollt ist, oder grenz zuerst die Verfügbarkeit von {lead} ein.",
       "everyone_title": "Alle dürfen {lead} nutzen",
-      "everyone": "Mit der Zuordnung erreicht jede Person über {lead} auch {members}. Prüf, ob das gewollt ist, oder nenn zuerst die Personen und Rollen, die {lead} nutzen dürfen.",
+      "everyone": "Mit der Zuordnung erreicht jede Person über {lead} auch {members}. Prüf, ob das gewollt ist, oder nenn zuerst die Personen und Gruppen, die {lead} nutzen dürfen.",
       "all_channels_title": "{lead} ist in allen Kanälen verfügbar",
       "all_channels": "Mit der Zuordnung ist {members} über {lead} in jedem Kanal erreichbar, auch in solchen, die später dazukommen. Prüf, ob das gewollt ist."
     },
@@ -247,7 +247,7 @@
     "edit": "Verfügbarkeit bearbeiten",
     "total_title": "Wer {name} insgesamt erreicht",
     "total": "Insgesamt",
-    "total_named": "{count, plural, =0 {niemand} one {# Person oder Rolle} other {# Personen oder Rollen}}",
+    "total_named": "{count, plural, =0 {niemand} one {# Person oder Gruppe} other {# Personen oder Gruppen}}",
     "way_direct": "direkt",
     "way_lead": "über {lead}",
     "rooms_not_counted": "Freigaben in Räumen gelten nur im jeweiligen Raum und sind hier nicht mitgezählt."

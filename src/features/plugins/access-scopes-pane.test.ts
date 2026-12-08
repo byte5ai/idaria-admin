@@ -502,3 +502,44 @@ describe("AccessScopesPane adding people", () => {
     });
   });
 });
+
+describe("AccessScopesPane reads that answer late", () => {
+  it("drops a refresh that answers after its own save", async () => {
+    const stored: Stored = {
+      bindings: { "hr.absences": ["role:hr", "user:a@x.de"] },
+      revision: "r1",
+    };
+    installKernel(stored);
+    await render({ onSaved: vi.fn() });
+
+    const kernel = globalThis.fetch;
+    let answer: (value: Response) => void = () => undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string, init?: RequestInit) =>
+        (init?.method ?? "GET") === "GET" && String(input).includes("/grants")
+          ? new Promise<Response>((resolve) => {
+              answer = resolve;
+            })
+          : kernel(input, init),
+      ),
+    );
+    await act(async () =>
+      root.render(element({ onSaved: vi.fn(), refresh: 1 })),
+    );
+    const late = new Response(JSON.stringify(grantsView(stored)), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+
+    await act(async () => button("role:hr entfernen").click());
+    await act(async () => button(de.access_scope.save).click());
+    await settle();
+    expect(stored.bindings["hr.absences"]).toEqual(["user:a@x.de"]);
+
+    await act(async () => answer(late));
+    await settle();
+    expect(hasButton("role:hr entfernen")).toBe(false);
+    expect(container.textContent).not.toContain(de.grant.conflict_title);
+  });
+});

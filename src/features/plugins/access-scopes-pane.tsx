@@ -139,21 +139,36 @@ export function AccessScopesPane({
   const [error, setError] = useState<unknown>(undefined);
   const [conflict, setConflict] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  // The view as last applied, set with the state rather than after the
+  // next render, so a refresh right after a save decides on the right one.
   const loadedRef = useRef<Loaded | null>(null);
   const dirtyRef = useRef(false);
+  // Every read and every applied write takes a number; a read that is no
+  // longer the latest when it answers is dropped.
+  const seqRef = useRef(0);
 
   const consent = loaded?.consent ?? null;
   const dirty = consent !== null && bindingsChanged(consent, draft);
   useEffect(() => {
-    loadedRef.current = loaded;
     dirtyRef.current = dirty;
-  }, [loaded, dirty]);
+  }, [dirty]);
+
+  const show = useCallback((next: Loaded | null, resetDraft: boolean) => {
+    loadedRef.current = next;
+    setLoaded(next);
+    if (next && resetDraft) {
+      dirtyRef.current = false;
+      setDraft(draftOf(next.consent));
+    }
+  }, []);
 
   /** `refreshed`: the grants pane saved; edits stay where that is safe. */
   const load = useCallback(
-    async (refreshed = false): Promise<boolean> =>
-      getPluginGrants(pluginId)
+    async (refreshed = false): Promise<boolean> => {
+      const seq = ++seqRef.current;
+      return getPluginGrants(pluginId)
         .then((view) => {
+          if (seq !== seqRef.current) return false;
           const next = loadedOf(view);
           const decision = refreshed
             ? refreshDecision(
@@ -163,8 +178,7 @@ export function AccessScopesPane({
                 accessHalf,
               )
             : "reset";
-          setLoaded(next);
-          if (next && decision !== "keep") setDraft(draftOf(next.consent));
+          show(next, decision !== "keep");
           if (decision === "conflict") {
             setSaved(false);
             setConflict(true);
@@ -174,11 +188,13 @@ export function AccessScopesPane({
           return true;
         })
         .catch((cause: unknown) => {
+          if (seq !== seqRef.current) return false;
           setLoadError(cause);
           setLoading(false);
           return false;
-        }),
-    [pluginId],
+        });
+    },
+    [pluginId, show],
   );
 
   useEffect(() => {
@@ -225,9 +241,9 @@ export function AccessScopesPane({
     setConflict(false);
     await setPluginGrants(pluginId, accessScopesRequest(view, scopes, draft))
       .then((next) => {
-        const fresh = loadedOf(next);
-        setLoaded(fresh);
-        if (fresh) setDraft(draftOf(fresh.consent));
+        // Newer than any read still on its way.
+        seqRef.current += 1;
+        show(loadedOf(next), true);
         setSaved(true);
         setOpen(null);
         onSaved();
