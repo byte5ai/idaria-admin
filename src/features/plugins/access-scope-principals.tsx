@@ -109,9 +109,11 @@ export function PrincipalList({
 
 /** Person by e-mail where no directory is connected. */
 function TypedPerson({
+  label,
   disabled,
   onAdd,
 }: {
+  label: string;
   disabled?: boolean;
   onAdd: (principal: string) => void;
 }) {
@@ -127,7 +129,7 @@ function TypedPerson({
   };
   return (
     <Field
-      label={t("access_scope.person_label")}
+      label={label}
       hint={t("access_scope.person_typed_hint")}
       error={invalid ? t("access_scope.person_invalid") : undefined}
     >
@@ -158,9 +160,11 @@ function TypedPerson({
 
 /** Person from the directory: picked by name, bound by e-mail. */
 function DirectoryPerson({
+  bound,
   disabled,
   onAdd,
 }: {
+  bound: readonly string[];
   disabled?: boolean;
   onAdd: (principal: string) => void;
 }) {
@@ -174,6 +178,10 @@ function DirectoryPerson({
       <div className="w-320">
         <DirectoryPersonSearch
           exclude={[]}
+          hide={(person) => {
+            const principal = personPrincipal(person);
+            return principal !== null && bound.includes(principal);
+          }}
           disabled={disabled}
           onPick={(person) => {
             const principal = personPrincipal(person);
@@ -217,7 +225,13 @@ function GroupPicker({
   return (
     <Field
       label={label}
-      hint={groups.length === 0 ? t("access_scope.groups_none") : undefined}
+      hint={
+        groups.length === 0
+          ? t("access_scope.groups_none")
+          : options.length === 0
+            ? t("access_scope.groups_all_bound")
+            : undefined
+      }
     >
       <Row align="center">
         {options.length > 0 && (
@@ -250,14 +264,39 @@ export function AddPrincipal({
   disabled?: boolean;
   onAdd: (principal: string) => void;
 }) {
+  const t = useTranslations("plugins");
   const directory = useHasCapability("entraDirectory");
+  // A channel user without an e-mail (`user:<kind>:<id>`) is not in the
+  // directory; it can always be typed.
+  const [typing, setTyping] = useState(false);
   return (
     <div className="px-14 py-12">
       <Stack gap={12}>
         {directory ? (
-          <DirectoryPerson disabled={disabled} onAdd={onAdd} />
+          <Stack gap={6}>
+            <DirectoryPerson bound={bound} disabled={disabled} onAdd={onAdd} />
+            {typing ? (
+              <TypedPerson
+                label={t("access_scope.reference_label")}
+                disabled={disabled}
+                onAdd={onAdd}
+              />
+            ) : (
+              <TextLink
+                aria-expanded={false}
+                disabled={disabled}
+                onClick={() => setTyping(true)}
+              >
+                {t("access_scope.reference_open")}
+              </TextLink>
+            )}
+          </Stack>
         ) : (
-          <TypedPerson disabled={disabled} onAdd={onAdd} />
+          <TypedPerson
+            label={t("access_scope.person_label")}
+            disabled={disabled}
+            onAdd={onAdd}
+          />
         )}
         <GroupPicker
           groups={groups}

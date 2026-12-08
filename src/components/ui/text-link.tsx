@@ -17,6 +17,9 @@ export type TextLinkProps = {
   external?: boolean;
   disabled?: boolean;
   className?: string;
+  /** For a link that opens and closes something (rendered as a button). */
+  "aria-expanded"?: boolean;
+  "aria-controls"?: string;
   children: ReactNode;
 };
 
@@ -27,6 +30,8 @@ export function TextLink({
   external,
   disabled,
   className,
+  "aria-expanded": ariaExpanded,
+  "aria-controls": ariaControls,
   children,
 }: TextLinkProps) {
   const content = (
@@ -62,6 +67,8 @@ export function TextLink({
       type="button"
       onClick={onClick}
       disabled={disabled}
+      aria-expanded={ariaExpanded}
+      aria-controls={ariaControls}
       className={cn(
         BASE,
         "cursor-pointer not-disabled:hover:opacity-80 disabled:cursor-default disabled:opacity-[.5]",

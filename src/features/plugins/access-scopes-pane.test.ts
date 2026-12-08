@@ -16,6 +16,12 @@ type Stored = {
   revision: string;
   unreadable?: boolean;
   declared?: boolean;
+  /** A kernel before ADR 0424: no access-scope fields at all. */
+  older?: boolean;
+  orphaned?: { scope: string; principals: string[] }[];
+  /** The other half of the consent surface (the grants pane's). */
+  publicPaths?: string[];
+  failGet?: boolean;
 };
 
 const DECLARED = [
@@ -27,20 +33,34 @@ const DECLARED = [
   { id: "hr.payroll", label: { en: "Payroll" }, reason: { en: "Pay slips." } },
 ];
 
+const PEOPLE = [
+  { id: "d1", displayName: "Mara Köhler", mail: "Mara@x.de", upn: null },
+  { id: "d2", displayName: "Mark Bauer", mail: "mark@x.de", upn: null },
+];
+
 function grantsView(stored: Stored) {
   const declared = stored.declared === false ? [] : DECLARED;
-  return {
+  const base = {
     id: "p",
-    declared: {
-      sql: null,
-      public_paths: [],
-      optional_requires: [],
-      access_scopes: declared,
-    },
+    declared: { sql: null, public_paths: ["/a"], optional_requires: [] },
     granted: {
       sql: false,
       sql_ledger: null,
-      public_paths: [],
+      public_paths: stored.publicPaths ?? [],
+    },
+    state: "active",
+    missing: [],
+    orphaned_public_paths: [],
+    last_activation_error: null,
+    last_activation_error_at: null,
+    revision: stored.revision,
+  };
+  if (stored.older) return base;
+  return {
+    ...base,
+    declared: { ...base.declared, access_scopes: declared },
+    granted: {
+      ...base.granted,
       access_scopes: stored.unreadable
         ? []
         : declared.map((scope) => ({
@@ -48,14 +68,8 @@ function grantsView(stored: Stored) {
             principals: stored.bindings[scope.id] ?? [],
           })),
     },
-    state: "active",
-    missing: [],
-    orphaned_public_paths: [],
-    orphaned_access_scopes: [],
+    orphaned_access_scopes: stored.unreadable ? [] : (stored.orphaned ?? []),
     ...(stored.unreadable ? { access_scopes_unreadable: true } : {}),
-    last_activation_error: null,
-    last_activation_error_at: null,
-    revision: stored.revision,
   };
 }
 
@@ -69,7 +83,8 @@ function installKernel(stored: Stored) {
           status,
           headers: { "content-type": "application/json" },
         });
-      if (String(input).includes("/roles")) {
+      const url = String(input);
+      if (url.includes("/roles")) {
         return json({
           roles: [
             {
@@ -82,7 +97,15 @@ function installKernel(stored: Stored) {
           ],
         });
       }
-      if ((init?.method ?? "GET") === "GET") return json(grantsView(stored));
+      if (url.includes("/admin/directory")) {
+        return json({ people: PEOPLE, total: PEOPLE.length });
+      }
+      if ((init?.method ?? "GET") === "GET") {
+        if (stored.failGet) {
+          return json({ code: "internal", message: "down" }, 500);
+        }
+        return json(grantsView(stored));
+      }
       const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
       puts.push(body);
       if (body["expected_revision"] !== stored.revision) {
@@ -92,6 +115,7 @@ function installKernel(stored: Stored) {
         );
       }
       stored.bindings = body["access_scopes"] as Record<string, string[]>;
+      stored.orphaned = [];
       stored.revision = `${stored.revision}+`;
       return json(grantsView(stored));
     }),
@@ -117,24 +141,32 @@ async function settle() {
   }
 }
 
-async function render(onSaved: () => void, expected = true) {
+type Props = { onSaved: () => void; expected?: boolean; refresh?: number };
+
+function element({ onSaved, expected = true, refresh = 0 }: Props) {
+  return createElement(
+    NextIntlClientProvider,
+    INTL,
+    createElement(AccessScopesPane, {
+      pluginId: "p",
+      expected,
+      refresh,
+      onSaved,
+    }),
+  );
+}
+
+async function render(props: Props) {
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
-  await act(async () => {
-    root.render(
-      createElement(
-        NextIntlClientProvider,
-        INTL,
-        createElement(AccessScopesPane, {
-          pluginId: "p",
-          expected,
-          refresh: 0,
-          onSaved,
-        }),
-      ),
-    );
-  });
+  await act(async () => root.render(element(props)));
+  await settle();
+}
+
+/** The grants pane saved: the detail screen bumps `refresh`. */
+async function rerender(props: Props) {
+  await act(async () => root.render(element(props)));
   await settle();
 }
 
@@ -145,6 +177,25 @@ function button(name: string): HTMLButtonElement {
   );
   if (!found) throw new Error(`no button ${name}`);
   return found;
+}
+
+function hasButton(name: string): boolean {
+  return [...container.querySelectorAll("button")].some(
+    (b) =>
+      b.textContent?.trim() === name || b.getAttribute("aria-label") === name,
+  );
+}
+
+/** Types into a React-controlled input. */
+async function type(input: HTMLInputElement, value: string) {
+  const setter = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    "value",
+  )?.set;
+  await act(async () => {
+    setter?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
 }
 
 beforeEach(() => {
@@ -173,7 +224,7 @@ describe("AccessScopesPane", () => {
       bindings: { "hr.absences": ["role:hr", "user:a@x.de"] },
       revision: "r1",
     });
-    await render(vi.fn());
+    await render({ onSaved: vi.fn() });
     const text = container.textContent ?? "";
     expect(text).toContain(de.access_scope.title);
     expect(text).toContain("Abwesenheiten");
@@ -194,7 +245,7 @@ describe("AccessScopesPane", () => {
     };
     const puts = installKernel(stored);
     const onSaved = vi.fn();
-    await render(onSaved);
+    await render({ onSaved });
 
     await act(async () => button("role:hr entfernen").click());
     expect(container.textContent).toContain(de.access_scope.unsaved);
@@ -218,7 +269,7 @@ describe("AccessScopesPane", () => {
     };
     const puts = installKernel(stored);
     const onSaved = vi.fn();
-    await render(onSaved);
+    await render({ onSaved });
 
     // Changed in another tab after this view loaded.
     stored.bindings = { "hr.absences": ["role:hr"] };
@@ -236,18 +287,194 @@ describe("AccessScopesPane", () => {
     expect(onSaved).toHaveBeenCalledTimes(1);
   });
 
+  it("says so when the reload after a refused save fails", async () => {
+    const stored: Stored = {
+      bindings: { "hr.absences": ["role:hr"] },
+      revision: "r1",
+    };
+    installKernel(stored);
+    await render({ onSaved: vi.fn() });
+
+    stored.revision = "r2";
+    stored.failGet = true;
+    await act(async () => button("role:hr entfernen").click());
+    await act(async () => button(de.access_scope.save).click());
+    await settle();
+
+    expect(container.textContent).toContain(de.access_scope.reload_failed);
+  });
+
   it("changes nothing on bindings it could not read", async () => {
     installKernel({ bindings: {}, revision: "r1", unreadable: true });
-    await render(vi.fn());
+    await render({ onSaved: vi.fn() });
     expect(container.textContent).toContain(de.access_scope.unreadable_title);
     expect(container.textContent).not.toContain(de.access_scope.admins_only);
-    expect(container.textContent).not.toContain(de.access_scope.add);
+    expect(hasButton(de.access_scope.add)).toBe(false);
     expect(button(de.access_scope.save).disabled).toBe(true);
+  });
+
+  it("shows orphaned bindings and drops them with the next save", async () => {
+    const puts = installKernel({
+      bindings: {},
+      revision: "r1",
+      orphaned: [{ scope: "hr.old", principals: ["role:hr"] }],
+    });
+    await render({ onSaved: vi.fn() });
+    expect(container.textContent).toContain("hr.old");
+    expect(container.textContent).toContain(
+      de.access_scope.orphan_removed_by_save,
+    );
+
+    await act(async () => button(de.access_scope.save).click());
+    await settle();
+    expect(puts).toEqual([
+      {
+        access_scopes: { "hr.absences": [], "hr.payroll": [] },
+        expected_revision: "r1",
+      },
+    ]);
+    expect(container.textContent).not.toContain("hr.old");
   });
 
   it("shows nothing for a plugin without scopes", async () => {
     installKernel({ bindings: {}, revision: "r1", declared: false });
-    await render(vi.fn(), false);
+    await render({ onSaved: vi.fn(), expected: false });
     expect(container.textContent).toBe("");
+  });
+
+  it("shows nothing on a kernel without access scopes", async () => {
+    installKernel({ bindings: {}, revision: "r1", older: true });
+    await render({ onSaved: vi.fn() });
+    expect(container.textContent).toBe("");
+  });
+
+  it("says so when the plugin declares scopes and the view cannot be read", async () => {
+    installKernel({ bindings: {}, revision: "r1", failGet: true });
+    await render({ onSaved: vi.fn() });
+    expect(container.textContent).toContain(de.access_scope.load_failed);
+  });
+});
+
+describe("AccessScopesPane after the grants pane saved", () => {
+  it("keeps its edits when only the other half changed", async () => {
+    const stored: Stored = {
+      bindings: { "hr.absences": ["role:hr", "user:a@x.de"] },
+      revision: "r1",
+    };
+    const puts = installKernel(stored);
+    await render({ onSaved: vi.fn() });
+    await act(async () => button("role:hr entfernen").click());
+
+    // The grants pane granted a public path: the revision moved.
+    stored.publicPaths = ["/a"];
+    stored.revision = "r2";
+    await rerender({ onSaved: vi.fn(), refresh: 1 });
+
+    expect(container.textContent).not.toContain(de.grant.conflict_title);
+    expect(container.textContent).toContain(de.access_scope.unsaved);
+    await act(async () => button(de.access_scope.save).click());
+    await settle();
+    expect(puts).toEqual([
+      {
+        access_scopes: { "hr.absences": ["user:a@x.de"], "hr.payroll": [] },
+        expected_revision: "r2",
+      },
+    ]);
+  });
+
+  it("drops its edits with a notice when its own half changed too", async () => {
+    const stored: Stored = {
+      bindings: { "hr.absences": ["role:hr", "user:a@x.de"] },
+      revision: "r1",
+    };
+    const puts = installKernel(stored);
+    await render({ onSaved: vi.fn() });
+    await act(async () => button("role:hr entfernen").click());
+
+    // Another tab bound someone; then the grants pane here saved.
+    stored.bindings = { "hr.absences": ["role:hr", "user:a@x.de", "user:c@x.de"] };
+    stored.publicPaths = ["/a"];
+    stored.revision = "r2";
+    await rerender({ onSaved: vi.fn(), refresh: 1 });
+
+    expect(container.textContent).toContain(de.grant.conflict_title);
+    expect(container.textContent).toContain("c@x.de");
+    expect(hasButton("role:hr entfernen")).toBe(true);
+    expect(button(de.access_scope.save).disabled).toBe(true);
+    expect(puts).toEqual([]);
+  });
+
+  it("shows the new state when it had no edits", async () => {
+    const stored: Stored = {
+      bindings: { "hr.absences": ["role:hr"] },
+      revision: "r1",
+    };
+    installKernel(stored);
+    await render({ onSaved: vi.fn() });
+
+    stored.bindings = { "hr.absences": ["role:hr", "user:c@x.de"] };
+    stored.revision = "r2";
+    await rerender({ onSaved: vi.fn(), refresh: 1 });
+
+    expect(container.textContent).toContain("c@x.de");
+    expect(container.textContent).not.toContain(de.grant.conflict_title);
+  });
+});
+
+describe("AccessScopesPane adding people", () => {
+  it("adds a directory person by e-mail and hides who is bound", async () => {
+    const puts = installKernel({
+      bindings: { "hr.absences": ["user:mark@x.de"] },
+      revision: "r1",
+    });
+    await render({ onSaved: vi.fn() });
+    await act(async () => button(de.access_scope.add).click());
+    await settle();
+
+    const search = container.querySelector<HTMLInputElement>(
+      '[role="combobox"]',
+    );
+    if (!search) throw new Error("no person search");
+    await type(search, "Ma");
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 300));
+    });
+    await settle();
+
+    const options = [...container.querySelectorAll('[role="option"]')];
+    expect(options.map((o) => o.textContent)).toEqual(["Mara KöhlerMara@x.de"]);
+    await act(async () => (options[0] as HTMLElement).click());
+    await act(async () => button(de.access_scope.save).click());
+    await settle();
+
+    expect(puts[0]?.["access_scopes"]).toEqual({
+      "hr.absences": ["user:mara@x.de", "user:mark@x.de"],
+      "hr.payroll": [],
+    });
+  });
+
+  it("takes a typed reference for a person outside the directory", async () => {
+    const puts = installKernel({ bindings: {}, revision: "r1" });
+    await render({ onSaved: vi.fn() });
+    await act(async () => button(de.access_scope.add).click());
+    await act(async () => button(de.access_scope.reference_open).click());
+
+    const field = [...container.querySelectorAll("input")].find(
+      (input) => input.placeholder === de.access_scope.person_placeholder,
+    );
+    if (!field) throw new Error("no reference field");
+    await type(field, "user:telegram:42");
+    await act(async () => {
+      field.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+      );
+    });
+    await act(async () => button(de.access_scope.save).click());
+    await settle();
+
+    expect(puts[0]?.["access_scopes"]).toEqual({
+      "hr.absences": ["user:telegram:42"],
+      "hr.payroll": [],
+    });
   });
 });

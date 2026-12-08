@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   Button,
@@ -29,6 +29,7 @@ import {
 } from "@/lib/core/api";
 import { serverErrorMessage } from "@/lib/core/api-error-message";
 
+import { grantsHalf, refreshDecision } from "./consent-refresh";
 import { ReachConfirmDialog } from "./direct-messages-confirm";
 import {
   directMessagesOf,
@@ -154,15 +155,37 @@ export function GrantsPane({
     void load();
   }, [load]);
 
-  // ADR 0424 — the bindings share this view's revision. After they were
-  // saved the view is read again and the selection stays. Should the read
-  // fail, the next save meets the stale revision and reloads with a notice.
+  // ADR 0424 — the access section shares this view's revision. After it
+  // saved, the view is read again; local edits stay only when nothing this
+  // pane writes changed meanwhile (consent-refresh.ts). Should the read fail,
+  // the next save meets the stale revision and reloads with a notice.
+  const viewRef = useRef(view);
+  const dirtyRef = useRef(false);
+  const dirty =
+    view !== null &&
+    JSON.stringify(selection) !== JSON.stringify(grantsSelectionOf(view));
+  useEffect(() => {
+    viewRef.current = view;
+    dirtyRef.current = dirty;
+  }, [view, dirty]);
   useEffect(() => {
     if (refresh === 0) return;
     let live = true;
     void getPluginGrants(pluginId)
       .then((next) => {
-        if (live) setView(next);
+        if (!live) return next;
+        const decision = refreshDecision(
+          viewRef.current,
+          next,
+          dirtyRef.current,
+          grantsHalf,
+        );
+        setView(next);
+        if (decision !== "keep") setSelection(grantsSelectionOf(next));
+        if (decision === "conflict") {
+          setSaved(false);
+          setConflict(true);
+        }
         return next;
       })
       .catch(() => undefined);

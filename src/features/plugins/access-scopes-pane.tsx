@@ -1,11 +1,10 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   Button,
-  Code,
   ErrorBlock,
   Hint,
   InlineNotice,
@@ -14,12 +13,7 @@ import {
   Skeleton,
   Stack,
   Status,
-  Table,
-  TableScroll,
-  Td,
   TextLink,
-  Th,
-  Tr,
 } from "@/components/ui";
 import {
   ApiError,
@@ -31,25 +25,20 @@ import {
 import { serverErrorMessage } from "@/lib/core/api-error-message";
 import { useResource } from "@/lib/use-resource";
 
+import { type GroupList, GROUPS_HREF } from "./access-scope-principals";
+import { OrphanTable, ScopeTable } from "./access-scope-tables";
 import {
-  AddPrincipal,
-  type GroupList,
-  GROUPS_HREF,
-  PrincipalList,
-} from "./access-scope-principals";
-import {
-  accessSaveGate,
+  type AccessSaveGate,
   type AccessScopeConsent,
+  accessSaveGate,
   accessScopesOf,
   accessScopesRequest,
   type BindingDraft,
   bindingsChanged,
   draftOf,
-  localizedText,
   showsAccessScopes,
-  withoutPrincipal,
-  withPrincipal,
 } from "./access-scopes";
+import { accessHalf, refreshDecision } from "./consent-refresh";
 import { isGrantsRevisionConflict } from "./grants-selection";
 
 /** Kernel refusals whose message names the exact problem (ADR 0424). */
@@ -74,14 +63,63 @@ function loadedOf(view: PluginGrantsView): Loaded | null {
   return consent ? { view, consent } : null;
 }
 
+function SaveRow({
+  gate,
+  dirty,
+  saving,
+  saved,
+  onSave,
+  onDiscard,
+}: {
+  gate: AccessSaveGate;
+  dirty: boolean;
+  saving: boolean;
+  saved: boolean;
+  onSave: () => void;
+  onDiscard: () => void;
+}) {
+  const t = useTranslations("plugins");
+  return (
+    <Row gap={12}>
+      <Button
+        variant="primary"
+        size={32}
+        loading={saving}
+        disabled={gate.kind === "blocked"}
+        onClick={onSave}
+      >
+        {t("access_scope.save")}
+      </Button>
+      {dirty && (
+        <Button
+          variant="ghost"
+          size={32}
+          disabled={saving}
+          onClick={onDiscard}
+        >
+          {t("access_scope.discard")}
+        </Button>
+      )}
+      {dirty ? (
+        <Status tone="warn">{t("access_scope.unsaved")}</Status>
+      ) : (
+        <Hint>{saved ? t("grant.saved") : t("access_scope.save_hint")}</Hint>
+      )}
+      <TextLink href={GROUPS_HREF} icon="arrow-right">
+        {t("access_scope.groups_manage")}
+      </TextLink>
+    </Row>
+  );
+}
+
 /**
  * ADR 0424 — who may see what the plugin protects. One row per declared
  * scope with the people and groups bound to it; the save writes the complete
  * set with the revision of the view it was made on. Shown only when the
  * plugin declares scopes or orphaned bindings remain.
  *
- * `refresh` changes when the other half of the consent surface saved: the
- * shared revision moved, so the view is read again (the draft stays).
+ * `refresh` changes when the grants pane saved: the shared revision moved, so
+ * the view is read again (see consent-refresh.ts for what happens to edits).
  */
 export function AccessScopesPane({
   pluginId,
@@ -96,7 +134,6 @@ export function AccessScopesPane({
   onSaved: () => void;
 }) {
   const t = useTranslations("plugins");
-  const locale = useLocale();
   const roles = useResource(() => listConductorRoles(), []);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [draft, setDraft] = useState<BindingDraft>(new Map());
@@ -107,17 +144,35 @@ export function AccessScopesPane({
   const [error, setError] = useState<unknown>(undefined);
   const [conflict, setConflict] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const loadedRef = useRef<Loaded | null>(null);
   const dirtyRef = useRef(false);
 
-  /** `keepDraft`: only the view is new, the operator's edits stay. */
+  const consent = loaded?.consent ?? null;
+  const dirty = consent !== null && bindingsChanged(consent, draft);
+  useEffect(() => {
+    loadedRef.current = loaded;
+    dirtyRef.current = dirty;
+  }, [loaded, dirty]);
+
+  /** `refreshed`: the grants pane saved; edits stay where that is safe. */
   const load = useCallback(
-    async (keepDraft = false): Promise<boolean> =>
+    async (refreshed = false): Promise<boolean> =>
       getPluginGrants(pluginId)
         .then((view) => {
           const next = loadedOf(view);
+          const decision = refreshed
+            ? refreshDecision(
+                loadedRef.current?.view ?? null,
+                view,
+                dirtyRef.current,
+                accessHalf,
+              )
+            : "reset";
           setLoaded(next);
-          if (next && !(keepDraft && dirtyRef.current)) {
-            setDraft(draftOf(next.consent));
+          if (next && decision !== "keep") setDraft(draftOf(next.consent));
+          if (decision === "conflict") {
+            setSaved(false);
+            setConflict(true);
           }
           setLoadError(undefined);
           setLoading(false);
@@ -141,12 +196,6 @@ export function AccessScopesPane({
       ? "failed"
       : null;
 
-  const consent = loaded?.consent ?? null;
-  const dirty = consent !== null && bindingsChanged(consent, draft);
-  useEffect(() => {
-    dirtyRef.current = dirty;
-  }, [dirty]);
-
   if (!loaded && loading) {
     return expected ? <Skeleton height={120} /> : null;
   }
@@ -167,7 +216,6 @@ export function AccessScopesPane({
   const { view } = loaded;
   const scopes = loaded.consent;
   const gate = accessSaveGate(view, scopes, draft);
-  const editable = !saving && !scopes.unreadable;
 
   const change = (next: BindingDraft) => {
     setSaved(false);
@@ -193,7 +241,7 @@ export function AccessScopesPane({
       .catch(async (cause: unknown) => {
         if (!isGrantsRevisionConflict(cause)) return setError(cause);
         // Changed elsewhere: show what is stored; the operator makes the
-        // change again on it.
+        // change again on it. A failed reload shows its own error.
         if (await load()) {
           setConflict(true);
           onSaved();
@@ -225,167 +273,52 @@ export function AccessScopesPane({
             </InlineNotice>
           )}
           {scopes.declared.length > 0 && (
-            <TableScroll>
-              <Table>
-                <thead>
-                  <tr>
-                    <Th>{t("access_scope.column_scope")}</Th>
-                    <Th>{t("access_scope.column_bound")}</Th>
-                    <Th aria-label={t("access_scope.column_action")} />
-                  </tr>
-                </thead>
-                <tbody>
-                  {scopes.declared.map((scope) => {
-                    const bound = draft.get(scope.id) ?? [];
-                    const isOpen = open === scope.id;
-                    return (
-                      <Tr
-                        key={scope.id}
-                        selected={isOpen}
-                        detail={
-                          isOpen && editable ? (
-                            <AddPrincipal
-                              groups={groups}
-                              bound={bound}
-                              disabled={saving}
-                              onAdd={(principal) =>
-                                change(
-                                  withPrincipal(draft, scope.id, principal),
-                                )
-                              }
-                            />
-                          ) : undefined
-                        }
-                      >
-                        <Td strong className="align-top">
-                          {localizedText(scope.label, locale) || scope.id}{" "}
-                          <Code size={12}>{scope.id}</Code>
-                          <span className="block max-w-[72ch] text-12 font-normal text-meta">
-                            {localizedText(scope.reason, locale)}
-                          </span>
-                        </Td>
-                        <Td className="align-top">
-                          {scopes.unreadable ? (
-                            <Hint>{t("access_scope.bound_unknown")}</Hint>
-                          ) : bound.length === 0 ? (
-                            <Hint>{t("access_scope.admins_only")}</Hint>
-                          ) : (
-                            <PrincipalList
-                              principals={bound}
-                              groups={groups}
-                              disabled={saving}
-                              onRemove={(principal) =>
-                                change(
-                                  withoutPrincipal(draft, scope.id, principal),
-                                )
-                              }
-                            />
-                          )}
-                        </Td>
-                        <Td align="right" className="align-top">
-                          {editable && (
-                            <TextLink
-                              icon={isOpen ? undefined : "plus"}
-                              onClick={() => setOpen(isOpen ? null : scope.id)}
-                            >
-                              {isOpen
-                                ? t("access_scope.close")
-                                : t("access_scope.add")}
-                            </TextLink>
-                          )}
-                        </Td>
-                      </Tr>
-                    );
-                  })}
-                </tbody>
-              </Table>
-            </TableScroll>
+            <ScopeTable
+              consent={scopes}
+              draft={draft}
+              groups={groups}
+              open={open}
+              saving={saving}
+              onOpen={setOpen}
+              onChange={change}
+            />
           )}
           {scopes.orphaned.length > 0 && (
-            <TableScroll>
-              <Table>
-                <thead>
-                  <tr>
-                    <Th>{t("access_scope.column_orphaned")}</Th>
-                    <Th>{t("access_scope.column_bound")}</Th>
-                    <Th>{t("access_scope.column_effect")}</Th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {scopes.orphaned.map((entry) => (
-                    <tr key={entry.scope}>
-                      <Td strong className="align-top">
-                        <Code size={12}>{entry.scope}</Code>
-                        <span className="block">
-                          <Status tone="warn" size={12}>
-                            {t("grant.no_longer_requested")}
-                          </Status>
-                        </span>
-                      </Td>
-                      <Td className="align-top">
-                        <PrincipalList
-                          principals={entry.principals}
-                          groups={groups}
-                        />
-                      </Td>
-                      <Td className="align-top">
-                        {t("access_scope.orphan_removed_by_save")}
-                      </Td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            </TableScroll>
+            <OrphanTable orphaned={scopes.orphaned} groups={groups} />
           )}
           <Hint>{t("access_scope.admins_hint")}</Hint>
-          <Row gap={12}>
-            <Button
-              variant="primary"
-              size={32}
-              loading={saving}
-              disabled={gate.kind === "blocked"}
-              onClick={() => void save()}
-            >
-              {t("access_scope.save")}
-            </Button>
-            {dirty && (
-              <Button
-                variant="ghost"
-                size={32}
-                disabled={saving}
-                onClick={() => change(draftOf(scopes))}
-              >
-                {t("access_scope.discard")}
-              </Button>
-            )}
-            {dirty ? (
-              <Status tone="warn">{t("access_scope.unsaved")}</Status>
-            ) : (
-              <Hint>
-                {saved ? t("grant.saved") : t("access_scope.save_hint")}
-              </Hint>
-            )}
-            <TextLink href={GROUPS_HREF} icon="arrow-right">
-              {t("access_scope.groups_manage")}
-            </TextLink>
-          </Row>
+          <SaveRow
+            gate={gate}
+            dirty={dirty}
+            saving={saving}
+            saved={saved}
+            onSave={() => void save()}
+            onDiscard={() => change(draftOf(scopes))}
+          />
           {gate.kind === "blocked" && gate.reason === "revision_unreadable" && (
             <InlineNotice
               tone="warn"
-              title={t("grant.unreadable_title")}
+              title={t("access_scope.revision_unreadable_title")}
               actions={
                 <Button size={32} onClick={() => void load()}>
                   {t("grant.reload")}
                 </Button>
               }
             >
-              {t("grant.unreadable_body")}
+              {t("access_scope.revision_unreadable_body")}
             </InlineNotice>
           )}
           {conflict && (
             <InlineNotice tone="warn" title={t("grant.conflict_title")}>
               {t("access_scope.conflict_body")}
             </InlineNotice>
+          )}
+          {loadError !== undefined && (
+            <ErrorBlock
+              error={loadError}
+              what={t("access_scope.reload_failed")}
+              onRetry={() => void load()}
+            />
           )}
           {error !== undefined && (
             <Stack gap={6}>

@@ -155,3 +155,87 @@ describe("GrantsPane on a stale view", () => {
     expect(container.textContent).not.toContain(de.grant.conflict_title);
   });
 });
+
+/**
+ * ADR 0424 — the access section saved and the shared revision moved. The
+ * pane reads the view again; a revoked path must not come back with the new,
+ * valid revision.
+ */
+describe("GrantsPane after the access section saved", () => {
+  function element(refresh: number) {
+    return createElement(
+      NextIntlClientProvider,
+      INTL,
+      createElement(GrantsPane, { pluginId: "p", refresh, onChanged: vi.fn() }),
+    );
+  }
+
+  async function mount() {
+    container = document.createElement("div");
+    document.body.append(container);
+    root = createRoot(container);
+    await act(async () => root.render(element(0)));
+    await settle();
+  }
+
+  async function refreshed() {
+    await act(async () => root.render(element(1)));
+    await settle();
+  }
+
+  function pathSwitch(path: string): HTMLButtonElement {
+    const found = container.querySelector<HTMLButtonElement>(
+      `[role="switch"][aria-label="${path}"]`,
+    );
+    if (!found) throw new Error(`no switch ${path}`);
+    return found;
+  }
+
+  it("shows the new state when it had no edits", async () => {
+    const stored = { paths: ["/a", "/b"], revision: "r1" };
+    const puts = installKernel(stored);
+    await mount();
+
+    stored.paths = ["/a"];
+    stored.revision = "r2";
+    await refreshed();
+
+    await act(async () => applyButton().click());
+    await settle();
+    expect(puts).toEqual([{ public_paths: ["/a"], expected_revision: "r2" }]);
+  });
+
+  it("drops its edits with a notice when its own half changed too", async () => {
+    const stored = { paths: ["/a", "/b"], revision: "r1" };
+    const puts = installKernel(stored);
+    await mount();
+    await act(async () => pathSwitch("/a").click());
+
+    // /b revoked in another tab; then the access section here saved.
+    stored.paths = ["/a"];
+    stored.revision = "r2";
+    await refreshed();
+
+    expect(container.textContent).toContain(de.grant.conflict_title);
+    expect(pathSwitch("/a").getAttribute("aria-checked")).toBe("true");
+    expect(pathSwitch("/b").getAttribute("aria-checked")).toBe("false");
+    await act(async () => applyButton().click());
+    await settle();
+    expect(puts).toEqual([{ public_paths: ["/a"], expected_revision: "r2" }]);
+  });
+
+  it("keeps its edits when only the access scopes changed", async () => {
+    const stored = { paths: ["/a", "/b"], revision: "r1" };
+    const puts = installKernel(stored);
+    await mount();
+    await act(async () => pathSwitch("/a").click());
+
+    stored.revision = "r2";
+    await refreshed();
+
+    expect(container.textContent).not.toContain(de.grant.conflict_title);
+    await act(async () => applyButton().click());
+    await settle();
+    expect(puts).toEqual([{ public_paths: ["/b"], expected_revision: "r2" }]);
+  });
+});
