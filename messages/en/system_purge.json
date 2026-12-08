@@ -74,7 +74,7 @@
     "audit_unavailable": "No Postgres: the deletion is not recorded",
     "audit_update_failed": "The audit entry {auditId} could not be completed",
     "reseed_failed": "The defaults could not be written back",
-    "user_selector_resolved": "The selector was matched to a person {via, select, channel_identity {through a channel identity} account_id {through a user account} other {}}. Everything that belongs to this person is deleted",
+    "user_selector_resolved": "The selector was matched to a person{via, select, channel_identity { (through a channel identity)} account_id { (through a user account)} other {}}. Everything that belongs to this person is deleted",
     "user_unknown": "idaria no longer knows a person for this ID. What is still stored under this ID is deleted",
     "user_layers_unsupported": "This instance cannot delete this data of the person: {layers}",
     "generated_files_pending": "Generated files not deleted yet: {count}",

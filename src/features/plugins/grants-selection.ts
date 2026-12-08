@@ -1,5 +1,16 @@
 import { ApiError, type PluginGrantsView } from "@/lib/core/api";
 
+import {
+  directMessagesOf,
+  draftOf,
+  payloadOf,
+  policyChanged,
+  type PolicyDraft,
+  type PolicyPayload,
+  policyProblems,
+  type ReachConfirmation,
+  reachConfirmation,
+} from "./direct-messages-policy";
 import { kernelCapabilityGrants } from "./kernel-capability-grants";
 import {
   showsTlsTrust,
@@ -18,6 +29,8 @@ export type GrantsSelection = {
   capabilities: string[];
   /** A capability switch was changed since the view was loaded. */
   capabilitiesTouched: boolean;
+  /** ADR-0420: the direct-message policy; `null` when the kernel shows none. */
+  directMessages: PolicyDraft | null;
 };
 
 export type GrantsPayload = {
@@ -25,15 +38,19 @@ export type GrantsPayload = {
   public_paths?: string[];
   tls_trust?: TlsTrustEntry[];
   kernel_capabilities?: string[];
+  /** ADR-0420: the complete policy, `null` revokes. */
+  direct_messages?: PolicyPayload;
 };
 
 export function grantsSelectionOf(view: PluginGrantsView): GrantsSelection {
+  const dm = directMessagesOf(view);
   return {
     ...(view.declared.sql ? { sql: view.granted.sql } : {}),
     paths: [...view.granted.public_paths],
     tls: tlsTrustSelectionOf(view),
     capabilities: [...kernelCapabilityGrants(view).granted],
     capabilitiesTouched: false,
+    directMessages: dm ? draftOf(dm) : null,
   };
 }
 
@@ -58,6 +75,13 @@ export function grantsPayload(
   const capabilities = kernelCapabilityGrants(view);
   const sendCapabilities =
     selection.capabilitiesTouched || capabilities.orphaned.length > 0;
+  // ADR-0420 — only a change goes, so a pane loaded before a revoke in
+  // another tab cannot grant it again (the revision check backs this up).
+  const dm = directMessagesOf(view);
+  const sendDirectMessages =
+    dm !== null &&
+    selection.directMessages !== null &&
+    policyChanged(dm, selection.directMessages);
   const base: GrantsPayload = {
     ...(selection.sql === undefined ? {} : { sql: selection.sql }),
     ...(hasPaths
@@ -73,6 +97,9 @@ export function grantsPayload(
             capabilities.declared.includes(id),
           ),
         }
+      : {}),
+    ...(sendDirectMessages && selection.directMessages
+      ? { direct_messages: payloadOf(selection.directMessages) }
       : {}),
   };
   const sendTls =
@@ -160,4 +187,45 @@ export function isGrantsRevisionConflict(error: unknown): boolean {
     error.status === 409 &&
     error.code === "runtime.grants_revision_conflict"
   );
+}
+
+/**
+ * What „Übernehmen“ does with this selection:
+ * - `blocked`: the button is off (stale view, an invalid policy, no change);
+ * - `confirm`: the save lets the plugin reach more of the directory, so the
+ *   operator confirms the effect first (ADR-0420);
+ * - `save`: it saves at once.
+ */
+export type SaveGate =
+  | {
+      kind: "blocked";
+      reason: "revision_unreadable" | "policy_invalid" | "unchanged";
+    }
+  | { kind: "confirm"; reach: ReachConfirmation }
+  | { kind: "save" };
+
+export function saveGate(
+  view: PluginGrantsView,
+  selection: GrantsSelection,
+): SaveGate {
+  if (!isRevisionReadable(view)) {
+    return { kind: "blocked", reason: "revision_unreadable" };
+  }
+  const dm = directMessagesOf(view);
+  const draft = selection.directMessages;
+  if (
+    dm &&
+    draft &&
+    policyProblems(draft, dm.declared?.channels ?? []).length > 0
+  ) {
+    return { kind: "blocked", reason: "policy_invalid" };
+  }
+  if (isEmptyGrantsPayload(grantsPayload(view, selection))) {
+    return { kind: "blocked", reason: "unchanged" };
+  }
+  const reach =
+    dm && draft && policyChanged(dm, draft)
+      ? reachConfirmation(dm, draft)
+      : null;
+  return reach ? { kind: "confirm", reach } : { kind: "save" };
 }

@@ -28,6 +28,7 @@ import { useResource } from "@/lib/use-resource";
 
 import { useBroadReachConfirm } from "../agents/shared/broad-reach";
 import { grantOrder } from "./grant-order";
+import { uploadTypesText } from "./turn-uploads";
 
 type Outcome = {
   granted: OperatorAgentDto[];
@@ -49,9 +50,13 @@ type Outcome = {
 export function GrantToAgents({
   pluginId,
   pluginName,
+  uploadTypes = null,
 }: {
   pluginId: string;
   pluginName: string;
+  /** ADR-0415: file types the plugin reads from what people send an agent;
+   *  assigning it is the consent, so the step says it. */
+  uploadTypes?: readonly string[] | null;
 }) {
   const t = useTranslations("plugins");
   const format = useFormatter();
@@ -159,6 +164,17 @@ export function GrantToAgents({
       gap={12}
     >
       <Stack>
+        {uploadTypes && (
+          <InlineNotice
+            tone="info"
+            icon="upload"
+            title={t("grant_agents.reads_uploads")}
+          >
+            {t("grant_agents.reads_uploads_body", {
+              types: uploadTypesText(uploadTypes),
+            })}
+          </InlineNotice>
+        )}
         {agents.length === 0 ? (
           <Hint>{t("grant_agents.no_agents")}</Hint>
         ) : (

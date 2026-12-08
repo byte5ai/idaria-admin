@@ -95,12 +95,11 @@ export function isEmptyPreview(preview: PurgePreview): boolean {
   );
 }
 
-/** Kernel layer names in `user_layers_unsupported` that the UI can name. */
-const UNSUPPORTED_LAYER: Record<string, PersonLayer> = {
-  processes: "processes",
-  identity: "identity",
-  direct_sends: "direct_sends",
-};
+/** Kernel layer names in `user_layers_unsupported` that the UI can name:
+ *  every person layer, by the kernel's name for it. */
+const UNSUPPORTED_LAYER: Record<string, PersonLayer> = Object.fromEntries(
+  PERSON_LAYERS.map((layer) => [layer, layer]),
+);
 
 /**
  * The `layers` parameter of `user_layers_unsupported` (`"processes,
@@ -117,8 +116,8 @@ export function unsupportedLayers(param: string | undefined): {
     .filter(Boolean);
   return {
     known: names.flatMap((name) =>
-      UNSUPPORTED_LAYER[name] ? [UNSUPPORTED_LAYER[name]] : [],
+      Object.hasOwn(UNSUPPORTED_LAYER, name) ? [UNSUPPORTED_LAYER[name]!] : [],
     ),
-    unknown: names.filter((name) => !UNSUPPORTED_LAYER[name]),
+    unknown: names.filter((name) => !Object.hasOwn(UNSUPPORTED_LAYER, name)),
   };
 }

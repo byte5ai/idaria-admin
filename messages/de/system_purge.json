@@ -74,7 +74,7 @@
     "audit_unavailable": "Kein Postgres: Die Löschung wird nicht protokolliert",
     "audit_update_failed": "Der Audit-Eintrag {auditId} ließ sich nicht abschließen",
     "reseed_failed": "Die Standards ließen sich nicht zurückschreiben",
-    "user_selector_resolved": "Der Selektor wurde {via, select, channel_identity {über eine Kanal-Identität} account_id {über ein Benutzerkonto} other {}} einer Person zugeordnet. Gelöscht wird, was zu dieser Person gehört",
+    "user_selector_resolved": "Der Selektor wurde einer Person zugeordnet{via, select, channel_identity { (über eine Kanal-Identität)} account_id { (über ein Benutzerkonto)} other {}}. Gelöscht wird, was zu dieser Person gehört",
     "user_unknown": "Zu dieser ID kennt idaria keine Person mehr. Gelöscht wird, was noch unter dieser ID liegt",
     "user_layers_unsupported": "Diese Daten der Person kann diese Instanz nicht löschen: {layers}",
     "generated_files_pending": "Erzeugte Dateien, die noch nicht gelöscht sind: {count}",

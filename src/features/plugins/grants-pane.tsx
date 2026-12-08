@@ -29,6 +29,15 @@ import {
 } from "@/lib/core/api";
 import { serverErrorMessage } from "@/lib/core/api-error-message";
 
+import { ReachConfirmDialog } from "./direct-messages-confirm";
+import {
+  directMessagesOf,
+  type PolicyDraft,
+  type ReachConfirmation,
+  showsDirectMessages,
+} from "./direct-messages-policy";
+import { DirectMessagesSection } from "./direct-messages-section";
+import { DirectSendsList } from "./direct-sends-list";
 import { GrantState, OptionalRequires } from "./grant-step";
 import {
   grantsPayload,
@@ -37,6 +46,7 @@ import {
   isEmptyGrantsPayload,
   isGrantsRevisionConflict,
   isRevisionReadable,
+  saveGate,
   toggled,
   withExpectedRevision,
 } from "./grants-selection";
@@ -50,14 +60,21 @@ import {
 } from "./tls-trust";
 import { TlsTrustSection } from "./tls-trust-section";
 
-/** Kernel refusals whose message names the exact problem (ADR-0395). */
-const TLS_TRUST_CODES = new Set([
+/** Kernel refusals whose message names the exact problem (ADR-0395,
+ *  ADR-0420). */
+const DETAILED_CODES = new Set([
   "runtime.invalid_tls_trust",
   "runtime.tls_trust_host_not_allowed",
+  "runtime.invalid_direct_messages",
+  "runtime.direct_messages_unknown_agent",
+  "runtime.direct_messages_unknown_person",
+  "runtime.direct_messages_channel_not_declared",
+  "runtime.direct_messages_not_declared",
+  "runtime.direct_messages_unavailable",
 ]);
 
-function tlsTrustDetail(error: unknown): string | null {
-  if (!(error instanceof ApiError) || !TLS_TRUST_CODES.has(error.code ?? "")) {
+function refusalDetail(error: unknown): string | null {
+  if (!(error instanceof ApiError) || !DETAILED_CODES.has(error.code ?? "")) {
     return null;
   }
   return serverErrorMessage(error);
@@ -98,6 +115,7 @@ export function GrantsPane({
     tls: [],
     capabilities: [],
     capabilitiesTouched: false,
+    directMessages: null,
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -105,6 +123,10 @@ export function GrantsPane({
   const [error, setError] = useState<unknown>(undefined);
   /** idaria-admin#51 — the save was refused because the view was stale. */
   const [conflict, setConflict] = useState(false);
+  /** ADR-0420 — the save lets the plugin reach more of the directory. */
+  const [confirmReach, setConfirmReach] = useState<ReachConfirmation | null>(
+    null,
+  );
 
   /** `true` when the stored state was read. */
   const load = useCallback(
@@ -129,7 +151,21 @@ export function GrantsPane({
     void load();
   }, [load]);
 
+  /** Asks first when the save lets the plugin reach more of the directory. */
+  const requestSave = () => {
+    if (!view) return;
+    const gate = saveGate(view, selection);
+    if (gate.kind === "confirm") return setConfirmReach(gate.reach);
+    if (gate.kind === "save") void save();
+  };
+
+  const setDirectMessages = (directMessages: PolicyDraft) => {
+    setSaved(false);
+    setSelection((current) => ({ ...current, directMessages }));
+  };
+
   const save = async () => {
+    setConfirmReach(null);
     if (!view || !isRevisionReadable(view)) return;
     const payload = grantsPayload(view, selection);
     if (isEmptyGrantsPayload(payload)) return;
@@ -214,7 +250,10 @@ export function GrantsPane({
       capabilities.orphaned.length > 0 ||
       drift;
     const hasTls = showsTlsTrust(view);
-    if (!hasTable && !hasTls) {
+    const dm = directMessagesOf(view);
+    const hasDirectMessages = showsDirectMessages(view);
+    const gate = saveGate(view, selection);
+    if (!hasTable && !hasTls && !hasDirectMessages) {
       return (
         <Stack>
           <Prose>{t("grant.nothing_declared")}</Prose>
@@ -359,17 +398,22 @@ export function GrantsPane({
             onChange={setTls}
           />
         )}
+        {hasDirectMessages && dm && selection.directMessages && (
+          <DirectMessagesSection
+            dm={dm}
+            draft={selection.directMessages}
+            disabled={saving}
+            onChange={setDirectMessages}
+          />
+        )}
         <OptionalRequires view={view} />
         <Row gap={12}>
           <Button
             variant="primary"
             size={32}
             loading={saving}
-            disabled={
-              !isRevisionReadable(view) ||
-              isEmptyGrantsPayload(grantsPayload(view, selection))
-            }
-            onClick={() => void save()}
+            disabled={gate.kind === "blocked"}
+            onClick={requestSave}
           >
             {t("grant.apply")}
           </Button>
@@ -393,18 +437,26 @@ export function GrantsPane({
             {t("grant.conflict_body")}
           </InlineNotice>
         )}
+        <ReachConfirmDialog
+          reach={confirmReach}
+          draft={selection.directMessages}
+          busy={saving}
+          onConfirm={() => void save()}
+          onCancel={() => setConfirmReach(null)}
+        />
         {error !== undefined && (
           <Stack gap={6}>
             <ErrorBlock error={error} what={t("grant.save_failed")} />
-            {tlsTrustDetail(error) && (
+            {refusalDetail(error) && (
               <Hint>
                 {t("grant.server_message", {
-                  message: tlsTrustDetail(error) ?? "",
+                  message: refusalDetail(error) ?? "",
                 })}
               </Hint>
             )}
           </Stack>
         )}
+        {hasDirectMessages && <DirectSendsList pluginId={pluginId} />}
       </Stack>
     );
   };

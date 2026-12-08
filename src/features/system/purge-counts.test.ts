@@ -102,3 +102,15 @@ describe("unsupportedLayers", () => {
     expect(unsupportedLayers(undefined)).toEqual({ known: [], unknown: [] });
   });
 });
+
+describe("unsupportedLayers, every person layer", () => {
+  it("names every layer the UI knows, not only three", () => {
+    expect(
+      unsupportedLayers("datasets, sessions, workflow_positions").known,
+    ).toEqual(["datasets", "sessions", "workflow_positions"]);
+  });
+
+  it("does not mistake an object key for a layer", () => {
+    expect(unsupportedLayers("constructor").unknown).toEqual(["constructor"]);
+  });
+});
