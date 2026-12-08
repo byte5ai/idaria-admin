@@ -43,6 +43,11 @@ import { WorkflowTable } from "./workflow-table";
 
 type Tab = "workflows" | "templates" | "roles" | "testbank";
 
+/** `?tab=` opens templates or the groups (roles, ADR 0424 links here). */
+function tabOf(raw: string | null): Tab {
+  return raw === "templates" || raw === "roles" ? raw : "workflows";
+}
+
 type Selected = {
   template: ConductorTemplate;
   version?: number;
@@ -76,9 +81,7 @@ export function WorkflowsScreen() {
   const viewerMe = useResource(() => getAuthMe(), []);
   const catalogs = useCatalogs();
 
-  const [tab, setTab] = useState<Tab>(
-    params.get("tab") === "templates" ? "templates" : "workflows",
-  );
+  const [tab, setTab] = useState<Tab>(tabOf(params.get("tab")));
   const [selected, setSelected] = useState<Selected | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [history, setHistory] = useState<ConductorWorkflow | null>(null);

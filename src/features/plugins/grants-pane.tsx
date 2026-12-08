@@ -103,9 +103,12 @@ function CapabilityLabel({ view, id }: { view: PluginGrantsView; id: string }) {
 /** Declared versus granted. Starts from what is actually granted. */
 export function GrantsPane({
   pluginId,
+  refresh = 0,
   onChanged,
 }: {
   pluginId: string;
+  /** Changes when the access-scope bindings were saved (ADR 0424). */
+  refresh?: number;
   onChanged: () => void;
 }) {
   const t = useTranslations("plugins");
@@ -150,6 +153,23 @@ export function GrantsPane({
   useEffect(() => {
     void load();
   }, [load]);
+
+  // ADR 0424 — the bindings share this view's revision. After they were
+  // saved the view is read again and the selection stays. Should the read
+  // fail, the next save meets the stale revision and reloads with a notice.
+  useEffect(() => {
+    if (refresh === 0) return;
+    let live = true;
+    void getPluginGrants(pluginId)
+      .then((next) => {
+        if (live) setView(next);
+        return next;
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [pluginId, refresh]);
 
   /** Asks first when the save lets the plugin reach more of the directory. */
   const requestSave = () => {

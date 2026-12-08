@@ -36,6 +36,8 @@ import type {
 } from "@/lib/core/store-types";
 import { useResource } from "@/lib/use-resource";
 
+import { declaresAccessScopes } from "./access-scopes";
+import { AccessScopesPane } from "./access-scopes-pane";
 import { AuditModePane } from "./audit-mode-pane";
 import {
   EntitySystemOverlapNotice,
@@ -352,6 +354,10 @@ export function PluginDetailScreen({
   );
   const action = useActionStatus(pluginId, plugin?.action_status);
   const [adminOpen, setAdminOpen] = useState(false);
+  // Both halves of the consent surface share one revision (ADR 0424): a save
+  // in one makes the other read its view again.
+  const [grantSaves, setGrantSaves] = useState(0);
+  const [accessSaves, setAccessSaves] = useState(0);
 
   if (resource.error instanceof ApiError && resource.error.status === 404) {
     notFound();
@@ -462,7 +468,22 @@ export function PluginDetailScreen({
             )}
             {installed && <PrivacyModePane pluginId={plugin.id} />}
             {installed && (
-              <GrantsPane pluginId={plugin.id} onChanged={reload} />
+              <GrantsPane
+                pluginId={plugin.id}
+                refresh={accessSaves}
+                onChanged={() => {
+                  reload();
+                  setGrantSaves((count) => count + 1);
+                }}
+              />
+            )}
+            {installed && (
+              <AccessScopesPane
+                pluginId={plugin.id}
+                expected={declaresAccessScopes(plugin.permissions_summary)}
+                refresh={grantSaves}
+                onSaved={() => setAccessSaves((count) => count + 1)}
+              />
             )}
             {installed && plugin.permissions_summary.network_web_scanner && (
               <AuditModePane pluginId={plugin.id} />
