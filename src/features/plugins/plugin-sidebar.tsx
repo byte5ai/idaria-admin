@@ -31,7 +31,9 @@ import type {
 } from "@/lib/core/store-types";
 import { useResource } from "@/lib/use-resource";
 
+import { channelName } from "./channel-names";
 import { ackPluginVerdict } from "./plugins-api";
+import { uploadTypesText } from "./turn-uploads";
 
 function PermissionRow({
   icon,
@@ -71,12 +73,16 @@ export function ManifestSection({
   overlaps?: ReactNode;
 }) {
   const t = useTranslations("plugins");
+  const format = useFormatter();
   const memory = access(t, perms.memory_reads, perms.memory_writes);
   const graph = access(t, perms.graph_reads, perms.graph_writes);
   const paths = perms.public_paths ?? [];
   const memoryTrees = perms.memory_trees ?? [];
   const entitySystems = perms.graph_entity_systems ?? [];
   const kernelCapabilities = perms.kernel_capabilities ?? [];
+  const resolvesDirectory = (perms.directory_resolve ?? []).includes("email");
+  const directMessages = perms.direct_messages ?? null;
+  const turnUploads = perms.turn_uploads ?? null;
   const budget = perms.network_rate_limit_per_minute;
   const empty =
     !memory &&
@@ -90,7 +96,10 @@ export function ManifestSection({
     memoryTrees.length === 0 &&
     entitySystems.length === 0 &&
     paths.length === 0 &&
-    kernelCapabilities.length === 0;
+    kernelCapabilities.length === 0 &&
+    !resolvesDirectory &&
+    !directMessages &&
+    !turnUploads;
   return (
     <SideSection title={t("permission.title")}>
       {empty ? (
@@ -149,6 +158,40 @@ export function ManifestSection({
             </PermissionRow>
           )}
           {perms.sql && <Hint>{t("permission.sql_not_granted")}</Hint>}
+          {resolvesDirectory && (
+            <PermissionRow icon="users">
+              {t("permission.directory")}
+            </PermissionRow>
+          )}
+          {turnUploads && (
+            <PermissionRow icon="upload">
+              {t("permission.turn_uploads", {
+                types: uploadTypesText(turnUploads.media_types),
+                size: format.number(turnUploads.max_bytes / 1_048_576, {
+                  maximumFractionDigits: 1,
+                }),
+              })}
+            </PermissionRow>
+          )}
+          {directMessages && (
+            <InlineNotice tone="warn" title={t("permission.direct_messages")}>
+              <Stack gap={6}>
+                <span>
+                  {t("permission.direct_messages_body", {
+                    channels: directMessages.channels
+                      .map(channelName)
+                      .join(", "),
+                  })}
+                </span>
+                <span>
+                  {t("permission.direct_messages_reason", {
+                    reason: directMessages.reason,
+                  })}
+                </span>
+                <span>{t("permission.direct_messages_not_granted")}</span>
+              </Stack>
+            </InlineNotice>
+          )}
           {paths.length > 0 && (
             <InlineNotice tone="warn" title={t("permission.public_paths")}>
               <Stack gap={6}>

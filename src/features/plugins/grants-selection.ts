@@ -1,5 +1,13 @@
 import { ApiError, type PluginGrantsView } from "@/lib/core/api";
 
+import {
+  directMessagesOf,
+  draftOf,
+  payloadOf,
+  policyChanged,
+  type PolicyDraft,
+  type PolicyPayload,
+} from "./direct-messages-policy";
 import { kernelCapabilityGrants } from "./kernel-capability-grants";
 import {
   showsTlsTrust,
@@ -18,6 +26,8 @@ export type GrantsSelection = {
   capabilities: string[];
   /** A capability switch was changed since the view was loaded. */
   capabilitiesTouched: boolean;
+  /** ADR-0420: the direct-message policy; `null` when the kernel shows none. */
+  directMessages: PolicyDraft | null;
 };
 
 export type GrantsPayload = {
@@ -25,15 +35,27 @@ export type GrantsPayload = {
   public_paths?: string[];
   tls_trust?: TlsTrustEntry[];
   kernel_capabilities?: string[];
+  /** ADR-0420: the complete policy, `null` revokes. */
+  direct_messages?: PolicyPayload;
 };
 
-export function grantsSelectionOf(view: PluginGrantsView): GrantsSelection {
+/** The zone a new delivery window starts in: the browser's. */
+function browserTimeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+}
+
+export function grantsSelectionOf(
+  view: PluginGrantsView,
+  timezone: string = browserTimeZone(),
+): GrantsSelection {
+  const dm = directMessagesOf(view);
   return {
     ...(view.declared.sql ? { sql: view.granted.sql } : {}),
     paths: [...view.granted.public_paths],
     tls: tlsTrustSelectionOf(view),
     capabilities: [...kernelCapabilityGrants(view).granted],
     capabilitiesTouched: false,
+    directMessages: dm ? draftOf(dm, timezone) : null,
   };
 }
 
@@ -58,6 +80,13 @@ export function grantsPayload(
   const capabilities = kernelCapabilityGrants(view);
   const sendCapabilities =
     selection.capabilitiesTouched || capabilities.orphaned.length > 0;
+  // ADR-0420 — only a change goes, so a pane loaded before a revoke in
+  // another tab cannot grant it again (the revision check backs this up).
+  const dm = directMessagesOf(view);
+  const sendDirectMessages =
+    dm !== null &&
+    selection.directMessages !== null &&
+    policyChanged(dm, selection.directMessages);
   const base: GrantsPayload = {
     ...(selection.sql === undefined ? {} : { sql: selection.sql }),
     ...(hasPaths
@@ -73,6 +102,9 @@ export function grantsPayload(
             capabilities.declared.includes(id),
           ),
         }
+      : {}),
+    ...(sendDirectMessages && selection.directMessages
+      ? { direct_messages: payloadOf(selection.directMessages) }
       : {}),
   };
   const sendTls =

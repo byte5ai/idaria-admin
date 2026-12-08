@@ -12,7 +12,13 @@ import {
   type PluginArchetype,
 } from "@/lib/core/archetypes";
 
-import type { InstallRefusal, UpdateReason } from "./install-confirm";
+import { channelName } from "./channel-names";
+import {
+  type InstallRefusal,
+  NO_UPDATE_EXTRAS,
+  type UpdateReason,
+  type UpdateRefusalExtras,
+} from "./install-confirm";
 
 function DescriptorList({
   heading,
@@ -173,13 +179,30 @@ function KernelCapabilitiesReason({
   );
 }
 
+/** ADR-0420: the update newly asks to write to people directly. */
+function DirectMessagesReason({ channels }: { channels: readonly string[] }) {
+  const t = useTranslations("plugins");
+  return (
+    <Stack gap={4}>
+      <span>
+        {channels.length > 0
+          ? t("update_confirm.reason_adds_direct_messages_on", {
+              channels: channels.map(channelName).join(", "),
+            })
+          : t("update_confirm.reason_adds_direct_messages")}
+      </span>
+      <Hint>{t("update_confirm.direct_messages_not_granted")}</Hint>
+    </Stack>
+  );
+}
+
 /** The reasons an update needs a confirmation. */
 export function UpdateReasonList({
   reasons,
-  kernelCapabilities = [],
+  extras = NO_UPDATE_EXTRAS,
 }: {
   reasons: readonly UpdateReason[];
-  kernelCapabilities?: readonly string[];
+  extras?: UpdateRefusalExtras;
 }) {
   const t = useTranslations("plugins");
   return (
@@ -190,7 +213,11 @@ export function UpdateReasonList({
           {reasons.map((reason) => (
             <li key={reason}>
               {reason === "adds_kernel_capabilities" ? (
-                <KernelCapabilitiesReason capabilities={kernelCapabilities} />
+                <KernelCapabilitiesReason
+                  capabilities={extras.kernelCapabilities}
+                />
+              ) : reason === "adds_direct_messages" ? (
+                <DirectMessagesReason channels={extras.directMessageChannels} />
               ) : (
                 t(`update_confirm.reason_${reason}`)
               )}

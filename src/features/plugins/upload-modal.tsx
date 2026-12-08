@@ -26,7 +26,8 @@ import type {
 
 import {
   type UpdateReason,
-  updateRefusalKernelCapabilities,
+  type UpdateRefusalExtras,
+  updateRefusalExtras,
   updateRefusalReasons,
 } from "./install-confirm";
 import { UpdateReasonList } from "./install-confirm-body";
@@ -54,7 +55,7 @@ type State =
       confirm?: {
         file: File;
         reasons: UpdateReason[];
-        kernelCapabilities: string[];
+        extras: UpdateRefusalExtras;
       };
     };
 
@@ -150,7 +151,7 @@ export function UploadModal({
                 confirm: {
                   file,
                   reasons,
-                  kernelCapabilities: updateRefusalKernelCapabilities(cause),
+                  extras: updateRefusalExtras(cause),
                 },
               }
             : {}),
@@ -262,7 +263,7 @@ export function UploadModal({
               <>
                 <UpdateReasonList
                   reasons={state.confirm.reasons}
-                  kernelCapabilities={state.confirm.kernelCapabilities}
+                  extras={state.confirm.extras}
                 />
                 <Row>
                   <Button

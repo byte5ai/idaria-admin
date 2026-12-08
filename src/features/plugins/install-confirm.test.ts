@@ -7,6 +7,7 @@ import en from "../../../messages/en/plugins.json";
 import {
   installRefusal,
   UPDATE_REASONS,
+  updateRefusalExtras,
   updateRefusalKernelCapabilities,
   updateRefusalReasons,
 } from "./install-confirm";
@@ -157,5 +158,45 @@ describe("updateRefusalKernelCapabilities", () => {
         }),
       ),
     ).toEqual([]);
+  });
+});
+
+describe("updateRefusalExtras", () => {
+  it("reads what ADR-0416 and ADR-0420 add to the refusal", () => {
+    expect(
+      updateRefusalExtras(
+        refusal(409, {
+          code: "package.archetype_confirmation_required",
+          details: {
+            reasons: ["adds_directory", "adds_direct_messages"],
+            directory_resolve: ["email"],
+            direct_message_channels: ["teams", 7],
+          },
+        }),
+      ),
+    ).toEqual({
+      kernelCapabilities: [],
+      directoryResolve: ["email"],
+      directMessageChannels: ["teams"],
+    });
+  });
+
+  it("knows both new reasons", () => {
+    expect(
+      updateRefusalReasons(
+        refusal(409, {
+          code: "package.archetype_confirmation_required",
+          details: { reasons: ["adds_directory", "adds_direct_messages"] },
+        }),
+      ),
+    ).toEqual(["adds_directory", "adds_direct_messages"]);
+  });
+
+  it("is empty for another error", () => {
+    expect(updateRefusalExtras(new Error("x"))).toEqual({
+      kernelCapabilities: [],
+      directoryResolve: [],
+      directMessageChannels: [],
+    });
   });
 });
