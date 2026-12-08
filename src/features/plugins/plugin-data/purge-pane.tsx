@@ -54,7 +54,7 @@ export function PurgePane({
 
   const { inventory, previewToken, previewExpiresAt } = preview;
   const deletable = hasDeletable(inventory);
-  const blocked = inventory.known_ids_incomplete === true;
+  const blocked = inventory.known_ids_incomplete;
   const ready =
     fresh &&
     deletable &&
@@ -137,7 +137,7 @@ export function PurgePane({
             </Hint>
           )}
           {error !== undefined && (
-            <PluginDataError error={error} during="delete" onReload={reload} />
+            <PluginDataError error={error} onReload={reload} />
           )}
         </Stack>
       )}

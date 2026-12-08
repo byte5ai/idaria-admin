@@ -22,8 +22,11 @@
   "count": {
     "archetype_roles": "{count, plural, one {# Datenbankrolle} other {# Datenbankrollen}}",
     "archetype_schema": "Archetyp-Schema",
+    "kernel_rows": "≈ {rows, number} Einträge in {count, plural, one {# Tabelle} other {# Tabellen}} von idaria",
     "kernel_tables": "Einträge in {count, plural, one {# Tabelle} other {# Tabellen}} von idaria",
+    "ledger": "Migrations-Ledger",
     "memory_trees": "{count, plural, one {# Gedächtnisbereich} other {# Gedächtnisbereiche}}",
+    "rows": "≈ {count, plural, one {# Zeile} other {# Zeilen}}",
     "tables": "{count, plural, one {# Tabelle} other {# Tabellen}}",
     "unattributed": "{count, plural, one {# Tabelle ohne Nachweis} other {# Tabellen ohne Nachweis}}"
   },
@@ -169,7 +172,6 @@
     "memory_unavailable": "Das Gedächtnis war nicht erreichbar. Die Gedächtnisbereiche des Plugins sind noch da.",
     "objects": "{count, plural, one {# Dateianhang gelöscht} other {# Dateianhänge gelöscht}}",
     "objects_failed": "{count, plural, one {# Dateianhang ließ sich nicht löschen} other {# Dateianhänge ließen sich nicht löschen}}",
-    "objects_keys_left": "{count, plural, one {# Dateianhang ist noch im Dateispeicher} other {# Dateianhänge sind noch im Dateispeicher}}",
     "objects_not_deleted": "{count, plural, one {# Dateianhang bleibt, weil der Dateispeicher nichts löschen kann} other {# Dateianhänge bleiben, weil der Dateispeicher nichts löschen kann}}",
     "objects_skipped": "{count, plural, one {# Dateianhang bleibt, weil er noch verwendet wird} other {# Dateianhänge bleiben, weil sie noch verwendet werden}}",
     "partial_body": "Die Tabellen sind gelöscht. Einiges im Gedächtnis oder im Dateispeicher ist noch da. Das steht auch im Audit-Log.",
@@ -189,6 +191,7 @@
     "invalid_body": "Die Anfrage war unvollständig. Es wurde nichts gelöscht.",
     "invalid_id": "Das ist keine gültige Plugin-ID.",
     "inventory_changed": "Seit der Vorschau hat sich an den Daten etwas geändert. Es wurde nichts gelöscht.",
+    "known_ids_incomplete": "idaria konnte nicht alle bekannten Plugins lesen und weiß deshalb nicht sicher, was zu welchem Plugin gehört. Es wurde nichts gelöscht.",
     "other_plugin_installed": "Eine ausgewählte Tabelle passt zum Präfix eines installierten Plugins. Es wurde nichts gelöscht.",
     "outcome_unknown": "Ob gelöscht wurde, ist unklar: Die Antwort kam nicht vollständig zurück. Teile der Daten können schon weg sein.",
     "preview_invalid": "Die Vorschau ist abgelaufen oder gehört zu einer anderen Auswahl. Es wurde nichts gelöscht.",
@@ -196,8 +199,7 @@
     "read_failed": "Die Daten ließen sich nicht lesen.",
     "sql_granted": "Das Plugin hat noch Zugriff auf die Datenbank. Es wurde nichts gelöscht.",
     "timeout": "Das Löschen hat zu lange gedauert und wurde abgebrochen. Es wurde nichts gelöscht.",
-    "unavailable": "Ohne Datenbank gibt es keine Daten von Plugins zu prüfen.",
-    "unavailable_delete": "idaria konnte nicht alle Plugins lesen und weiß deshalb nicht sicher, was zu welchem Plugin gehört. Es wurde nichts gelöscht."
+    "unavailable": "Ohne Datenbank gibt es keine Daten von Plugins zu prüfen."
   },
   "todo": {
     "audit_failed": "Versuch es noch einmal. Bleibt es dabei, prüf die Datenbank.",
@@ -212,6 +214,7 @@
     "invalid_body": "Lade die Seite neu und versuch es noch einmal.",
     "invalid_id": "Prüf die Schreibweise der Plugin-ID.",
     "inventory_changed": "Lade die Vorschau neu und prüf sie, bevor du löschst.",
+    "known_ids_incomplete": "Lade die Vorschau neu und versuch es noch einmal. Bleibt es dabei, prüf die Plugin-Registries.",
     "other_plugin_installed": "Lade die Vorschau neu und lass diese Tabelle aus.",
     "outcome_unknown": "Lade die Vorschau neu und sieh nach, was noch da ist. Das Audit-Log zeigt, was gelöscht wurde.",
     "preview_invalid": "Lade die Vorschau neu.",
@@ -219,8 +222,7 @@
     "read_failed": "Versuch es noch einmal.",
     "sql_granted": "Lade die Seite neu. Bleibt es dabei, installier das Plugin, nimm ihm unter „Grants“ den Datenbankzugriff und deinstallier es wieder.",
     "timeout": "Versuch es später noch einmal, wenn die Datenbank weniger zu tun hat.",
-    "unavailable": "Diese Ansicht braucht eine Postgres-Datenbank.",
-    "unavailable_delete": "Versuch es später noch einmal. Bleibt es dabei, prüf die Plugin-Registries."
+    "unavailable": "Diese Ansicht braucht eine Postgres-Datenbank."
   },
   "outside_prefix": {
     "column_select": "Mit löschen",

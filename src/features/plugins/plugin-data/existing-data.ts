@@ -23,9 +23,11 @@ interface SummaryRelation {
   estimated: boolean;
 }
 
+/** `existing_data` of the 409. `relations` holds every relation the grant
+ *  would attach to: attributed, unattributed and named outside the prefix,
+ *  without those that may be an installed plugin's. */
 export interface ExistingDataSummary {
   relations: SummaryRelation[];
-  unattributed: SummaryRelation[];
   archetype_schema: string | null;
   archetype_relations: number;
   archetype_roles: string[];
@@ -65,7 +67,6 @@ export function existingDataOf(error: unknown): ExistingDataSummary | null {
   const count = summary["archetype_relations"];
   return {
     relations: relationsOf(summary["relations"]),
-    unattributed: relationsOf(summary["unattributed"]),
     archetype_schema: typeof schema === "string" ? schema : null,
     archetype_relations: typeof count === "number" ? count : 0,
     archetype_roles: Array.isArray(roles)
@@ -84,9 +85,7 @@ const TABLE_KINDS: ReadonlySet<string> = new Set([
 export function summarizeExistingData(
   summary: ExistingDataSummary,
 ): DataSummary {
-  const tables = [...summary.relations, ...summary.unattributed].filter((r) =>
-    TABLE_KINDS.has(r.kind),
-  );
+  const tables = summary.relations.filter((r) => TABLE_KINDS.has(r.kind));
   const kernel = summary.kernel_tables.filter(
     (t) => t.rows === null || t.rows > 0,
   );

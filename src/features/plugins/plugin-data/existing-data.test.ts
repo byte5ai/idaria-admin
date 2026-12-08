@@ -10,9 +10,12 @@ import {
   withAdoption,
 } from "./existing-data";
 
+/** As `sqlDataSummary` answers: unattributed names sit in `relations` too. */
 const SUMMARY = {
-  relations: [{ name: "plg_p_a", kind: "table", rows: 4, estimated: false }],
-  unattributed: [{ name: "plg_p_b", kind: "table", rows: 90, estimated: true }],
+  relations: [
+    { name: "plg_p_a", kind: "table", rows: 4, estimated: false },
+    { name: "plg_p_b", kind: "table", rows: 90, estimated: true },
+  ],
   archetype_schema: null,
   archetype_relations: 0,
   archetype_roles: [],
@@ -32,7 +35,10 @@ describe("existingDataOf", () => {
     const summary = existingDataOf(
       refusal(409, "runtime.sql_existing_data", { existing_data: SUMMARY }),
     );
-    expect(summary?.relations.map((r) => r.name)).toEqual(["plg_p_a"]);
+    expect(summary?.relations.map((r) => r.name)).toEqual([
+      "plg_p_a",
+      "plg_p_b",
+    ]);
     expect(summarizeExistingData(summary!)).toMatchObject({
       tables: 2,
       rows: 94,

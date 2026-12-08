@@ -9,7 +9,10 @@ export function inventory(
     table_prefix: "plg_p_",
     installed: false,
     package_missing: false,
+    ledger_present: false,
+    known_ids_incomplete: false,
     relations: [],
+    named_outside_prefix: [],
     unattributed: [],
     contested: [],
     archetype: {
@@ -22,6 +25,7 @@ export function inventory(
     },
     kernel_tables: [],
     memory: [],
+    memory_unavailable: false,
     include: [],
     warnings: [],
     ...patch,

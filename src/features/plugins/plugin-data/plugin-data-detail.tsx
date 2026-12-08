@@ -67,7 +67,7 @@ function Inventory({
       />
       <SelectableSection
         group="outside_prefix"
-        relations={inventory.named_outside_prefix ?? []}
+        relations={inventory.named_outside_prefix}
         include={include}
         disabled={!selectable}
         onToggle={onToggle}
@@ -104,8 +104,8 @@ function Notices({ inventory }: { inventory: PluginDataInventory }) {
       )}
       <InventoryWarnings
         warnings={inventory.warnings}
-        knownIdsIncomplete={inventory.known_ids_incomplete === true}
-        memoryUnavailable={inventory.memory_unavailable === true}
+        knownIdsIncomplete={inventory.known_ids_incomplete}
+        memoryUnavailable={inventory.memory_unavailable}
       />
     </>
   );
@@ -144,7 +144,6 @@ export function PluginDataDetail({ pluginId }: { pluginId: string }) {
       return (
         <PluginDataError
           error={preview.error}
-          during="read"
           title={t("detail.load_failed")}
           onReload={() => reload(true)}
           onRetry={() => void preview.reload()}

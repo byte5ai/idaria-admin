@@ -25,14 +25,14 @@ export interface AttributedRelation extends CountedRelation {
   evidence: "ledger" | "migration";
 }
 
-export interface UnattributedRelation extends CountedRelation {
-  /** Other known ids whose `plg_<folded>_` prefix this name also starts with. */
+/** A relation the operator may include: unattributed under the prefix, or
+ *  created by the plugin's own migrations outside it (channel-teams
+ *  `teams_question_cards`). Kept unless included. */
+export interface IncludableRelation extends CountedRelation {
+  /** Other (not installed) known ids whose `plg_<folded>_` prefix this name
+   *  also starts with. */
   also_prefix_of: string[];
 }
-
-/** A relation the plugin's own migrations created outside its `plg_`
- *  prefix (channel-teams `teams_question_cards`). Kept unless included. */
-export type OutsidePrefixRelation = CountedRelation;
 
 export type ContestReason =
   "claimed" | "foreign_prefix" | "installed_prefix" | "unreadable_migrations";
@@ -40,8 +40,8 @@ export type ContestReason =
 export interface ContestedRelation {
   name: string;
   kind: RelationKind;
-  /** Why it may be another plugin's; absent on an older kernel. */
-  reason?: ContestReason;
+  /** Why it may be another plugin's. */
+  reason: ContestReason;
   /** The other plugins this name may belong to. */
   claimed_by: string[];
 }
@@ -72,6 +72,10 @@ export interface PluginMemoryTree {
   claim_record?: string;
 }
 
+/** `code` is one of the kernel's warning codes (`InventoryWarning` in
+ *  `pluginDataInventory.ts`); `file` names a migration file, `name` a
+ *  ledger, relation or memory tree. Typed loosely: an unknown code is shown
+ *  as a generic note. */
 export interface InventoryWarning {
   code: string;
   file?: string;
@@ -83,23 +87,24 @@ export interface PluginDataInventory {
   table_prefix: string;
   installed: boolean;
   package_missing: boolean;
-  /** The memory store could not be read: memory is neither listed nor
-   *  deleted. Absent on an older kernel (then a warning says so). */
-  memory_unavailable?: boolean;
+  /** The plugin's ledger table exists (shared schema or its own schema). */
+  ledger_present: boolean;
+  /** Not every known plugin id could be read: attribution may be short, and
+   *  a delete is refused with 503 `plugin_data.known_ids_incomplete`. */
+  known_ids_incomplete: boolean;
   relations: AttributedRelation[];
-  unattributed: UnattributedRelation[];
-  /** Absent on a kernel before the ADR 0425 review fixes. */
-  named_outside_prefix?: OutsidePrefixRelation[];
+  named_outside_prefix: IncludableRelation[];
+  unattributed: IncludableRelation[];
   contested: ContestedRelation[];
   archetype: ArchetypeInventory;
   kernel_tables: KernelTableInventory[];
   memory: PluginMemoryTree[];
+  /** The memory store could not be read: memory is neither listed nor
+   *  deleted. */
+  memory_unavailable: boolean;
   /** Unattributed (or outside-prefix) relations selected for deletion. */
   include: string[];
   warnings: InventoryWarning[];
-  /** Not every known plugin id could be read: attribution may be short, and
-   *  a delete is refused with 503 `plugin_data.unavailable`. */
-  known_ids_incomplete?: boolean;
 }
 
 /** `GET /plugin-data/:id`. The token only when the plugin is not installed. */
@@ -109,13 +114,26 @@ export interface PluginDataPreview {
   previewExpiresAt?: string;
 }
 
+/** One row of `GET /plugin-data`: counts only, from planner estimates. */
 export interface LeftoverPlugin {
   plugin_id: string;
   package_missing: boolean;
+  /** The plugin's ledger table exists. */
+  ledger: boolean;
+  /** Attributed relations (dropped by a purge). */
   relations: number;
+  /** Unattributed relations under the prefix (kept unless included). */
   unattributed: number;
+  /** Rows of the attributed, unattributed and archetype-schema relations. */
+  estimated_rows: number;
+  /** Always true: the listing never counts exactly. */
+  rows_estimated: true;
+  /** An archetype schema or role of the plugin exists. */
+  has_archetype: boolean;
   archetype_schema: boolean;
   archetype_roles: number;
+  /** Rows in the plugin-owned kernel tables (estimate). */
+  owned_rows: number;
   kernel_tables_with_rows: number;
   memory_trees: number;
 }
@@ -141,10 +159,7 @@ export interface ObjectDeleteOutcome {
   /** Left in place: the kernel has no object store that deletes. */
   not_deleted: number;
   /** Outside the attachment prefix, or still referenced by a kernel row. */
-  skipped?: number;
-  /** Keys still in the store after the purge (a count; the keys are only in
-   *  the audit row). Absent on an older kernel. */
-  keys_left?: number;
+  skipped: number;
 }
 
 export interface PluginDataPurgeResult {
@@ -155,7 +170,7 @@ export interface PluginDataPurgeResult {
   memory: MemoryDeleteOutcome;
   objects: ObjectDeleteOutcome;
   /** No memory store was reachable: the memory trees were not deleted. */
-  memory_unavailable?: boolean;
+  memory_unavailable?: true;
   followup_audit_failed?: true;
 }
 

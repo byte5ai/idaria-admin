@@ -37,7 +37,11 @@ import {
 import { PluginDataError } from "./plugin-data-error";
 import { PLUGIN_DATA_PATH, pluginDataHref } from "./plugin-data-paths";
 
-/** One line per plugin: what its leftover consists of. */
+/**
+ * One line per plugin: what its leftover consists of. Row counts are the
+ * planner's estimates (the listing never counts exactly). The ledger is named
+ * only when no own table or archetype schema already stands for it.
+ */
 function useLeftoverText() {
   const t = useTranslations("plugin_data");
   return (entry: LeftoverPlugin): string =>
@@ -45,11 +49,24 @@ function useLeftoverText() {
       entry.relations > 0 && t("count.tables", { count: entry.relations }),
       entry.unattributed > 0 &&
         t("count.unattributed", { count: entry.unattributed }),
+      entry.estimated_rows > 0 &&
+        t("count.rows", { count: entry.estimated_rows }),
+      entry.ledger &&
+        entry.relations === 0 &&
+        !entry.archetype_schema &&
+        t("count.ledger"),
       entry.archetype_schema && t("count.archetype_schema"),
       entry.archetype_roles > 0 &&
         t("count.archetype_roles", { count: entry.archetype_roles }),
       entry.kernel_tables_with_rows > 0 &&
-        t("count.kernel_tables", { count: entry.kernel_tables_with_rows }),
+        (entry.owned_rows > 0
+          ? t("count.kernel_rows", {
+              count: entry.kernel_tables_with_rows,
+              rows: entry.owned_rows,
+            })
+          : t("count.kernel_tables", {
+              count: entry.kernel_tables_with_rows,
+            })),
       entry.memory_trees > 0 &&
         t("count.memory_trees", { count: entry.memory_trees }),
     ]
@@ -215,7 +232,6 @@ export function PluginDataScreen() {
       {listing.error !== undefined && !listing.data ? (
         <PluginDataError
           error={listing.error}
-          during="read"
           title={t("list.load_failed")}
           onRetry={() => void listing.reload()}
         />

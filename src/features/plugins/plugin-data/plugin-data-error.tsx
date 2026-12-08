@@ -8,7 +8,6 @@ import { ApiError } from "@/lib/core/api";
 import {
   offersReload,
   outcomeUnknown,
-  type PluginDataErrorCode,
   pluginDataErrorCode,
 } from "./plugin-data-model";
 
@@ -20,30 +19,17 @@ function supportLine(error: unknown): string | undefined {
     .join(" · ");
 }
 
-/** On a delete, `unavailable` means the known ids could not all be read. */
-function textKey(
-  code: PluginDataErrorCode | null,
-  during: "read" | "delete",
-): string {
-  if (code === null) return "generic";
-  if (code === "unavailable" && during === "delete")
-    return "unavailable_delete";
-  return code;
-}
-
 /**
  * A refusal of the plugin-data routes in the operator's words. The kernel's
  * stable code picks the sentence; an unknown code gets a generic one.
  */
 export function PluginDataError({
   error,
-  during,
   title,
   onReload,
   onRetry,
 }: {
   error: unknown;
-  during: "read" | "delete";
   title?: string;
   /** Offered when a fresh preview resolves the refusal. */
   onReload?: () => void;
@@ -51,7 +37,7 @@ export function PluginDataError({
 }) {
   const t = useTranslations("plugin_data");
   const code = pluginDataErrorCode(error);
-  const key = textKey(code, during);
+  const key = code ?? "generic";
   const reload =
     onReload && (offersReload(code) || outcomeUnknown(code))
       ? { label: t("delete.reload"), onClick: onReload }

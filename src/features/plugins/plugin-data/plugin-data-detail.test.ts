@@ -55,7 +55,12 @@ function previewFor(include: string[]) {
         },
       ],
       contested: [
-        { name: "shared_t", kind: "table", claimed_by: ["@idaria/q"] },
+        {
+          name: "shared_t",
+          kind: "table",
+          reason: "claimed",
+          claimed_by: ["@idaria/q"],
+        },
       ],
       include,
     }),
@@ -80,7 +85,7 @@ const RESULT = {
   emptied_kernel_tables: [],
   archetype_dropped: false,
   memory: { deleted: [], failed: ["/memories/agents/p"] },
-  objects: { deleted: 0, failed: 0, not_deleted: 0, keys_left: 2 },
+  objects: { deleted: 0, failed: 0, not_deleted: 0, skipped: 2 },
 };
 
 function confirmInput(scope: HTMLElement): HTMLInputElement {
@@ -156,7 +161,7 @@ describe("PluginDataDetail", () => {
     expect(view.textContent).toContain(de.result.partial_title);
     expect(view.textContent).toContain("/memories/agents/p");
     expect(view.textContent).toContain(
-      "2 Dateianhänge sind noch im Dateispeicher",
+      "2 Dateianhänge bleiben, weil sie noch verwendet werden",
     );
   });
 
@@ -196,6 +201,25 @@ describe("PluginDataDetail", () => {
     await click(deleteButton(view));
     expect(view.textContent).toContain(de.error.outcome_unknown);
     expect(view.textContent).toContain(de.todo.outcome_unknown);
+  });
+
+  it("names the 503 known_ids_incomplete and offers a fresh preview", async () => {
+    const calls = kernel(() =>
+      json({ code: "plugin_data.known_ids_incomplete", message: "raw" }, 503),
+    );
+    const view = await mount(createElement(PluginDataDetail, { pluginId: ID }));
+    await type(confirmInput(view), ID);
+    await click(deleteButton(view));
+    expect(view.textContent).toContain(de.error.known_ids_incomplete);
+    expect(view.textContent).not.toContain("raw");
+    const reads = calls.filter((c) => c.method === "GET").length;
+    const reload = [...view.querySelectorAll("button, a")].find(
+      (b) => b.textContent?.trim() === de.delete.reload,
+    ) as HTMLElement | undefined;
+    expect(reload).toBeDefined();
+    await click(reload!);
+    await settle();
+    expect(calls.filter((c) => c.method === "GET").length).toBe(reads + 1);
   });
 
   it("gives an unknown code the generic text", async () => {

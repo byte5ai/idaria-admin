@@ -6,7 +6,7 @@
 import { ApiError } from "@/lib/core/api";
 
 import type {
-  CountedRelation,
+  IncludableRelation,
   KernelTableInventory,
   PluginDataInventory,
 } from "./plugin-data-api";
@@ -25,6 +25,7 @@ export const PLUGIN_DATA_ERROR_CODES = [
   "inventory_changed",
   "invalid_body",
   "invalid_id",
+  "known_ids_incomplete",
   "other_plugin_installed",
   "outcome_unknown",
   "preview_invalid",
@@ -40,9 +41,11 @@ export type PluginDataErrorCode = (typeof PLUGIN_DATA_ERROR_CODES)[number];
 const PREFIX = "plugin_data.";
 const KNOWN: ReadonlySet<string> = new Set(PLUGIN_DATA_ERROR_CODES);
 
-/** Refusals a fresh preview resolves: the button reloads it. */
+/** Refusals a fresh preview resolves: the button reloads it. A preview reads
+ *  the known ids again, so it also shows whether they are complete now. */
 const RELOADABLE: ReadonlySet<PluginDataErrorCode> = new Set([
   "inventory_changed",
+  "known_ids_incomplete",
   "preview_invalid",
   "include_invalid",
   "other_plugin_installed",
@@ -68,9 +71,9 @@ export function outcomeUnknown(code: PluginDataErrorCode | null): boolean {
   return code === "outcome_unknown";
 }
 
-/** Relations the operator may include one by one. */
-export function selectableOf(inv: PluginDataInventory): CountedRelation[] {
-  return [...inv.unattributed, ...(inv.named_outside_prefix ?? [])];
+/** Relations the operator may include one by one (`includableOf`). */
+export function selectableOf(inv: PluginDataInventory): IncludableRelation[] {
+  return [...inv.unattributed, ...inv.named_outside_prefix];
 }
 
 /** Warning codes of the inventory with a text under `warning.<code>`. */
@@ -92,7 +95,9 @@ const TABLE_KINDS: ReadonlySet<string> = new Set([
   "partitioned_table",
 ]);
 
-type Counted = Pick<CountedRelation, "rows" | "estimated"> & { kind?: string };
+type Counted = Pick<IncludableRelation, "rows" | "estimated"> & {
+  kind?: string;
+};
 
 /** One short sum of what a plugin keeps or would lose. */
 export interface DataSummary {
@@ -135,11 +140,9 @@ export function isEmptySummary(summary: DataSummary): boolean {
 
 /** Everything that stays after an uninstall, contested names aside. */
 export function summarizeInventory(inv: PluginDataInventory): DataSummary {
-  const tables = [
-    ...inv.relations,
-    ...inv.unattributed,
-    ...(inv.named_outside_prefix ?? []),
-  ].filter((r) => TABLE_KINDS.has(r.kind));
+  const tables = [...inv.relations, ...selectableOf(inv)].filter((r) =>
+    TABLE_KINDS.has(r.kind),
+  );
   const kernel = inv.kernel_tables.filter(holdsRows);
   return {
     tables: tables.length,
@@ -171,12 +174,13 @@ export function hasDeletable(inv: PluginDataInventory): boolean {
   );
 }
 
-/** Whether the inventory lists anything, deletable or not. */
+/** Whether the inventory lists anything, deletable or not. Covers what the
+ *  kernel lists as leftover (`hasLeftoverData`), plus what it never drops. */
 export function hasAnyData(inv: PluginDataInventory): boolean {
   return (
     inv.relations.length > 0 ||
-    inv.unattributed.length > 0 ||
-    (inv.named_outside_prefix ?? []).length > 0 ||
+    inv.ledger_present ||
+    selectableOf(inv).length > 0 ||
     inv.contested.length > 0 ||
     inv.archetype.schema_exists ||
     inv.archetype.roles.length > 0 ||

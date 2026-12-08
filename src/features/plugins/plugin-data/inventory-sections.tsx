@@ -24,10 +24,10 @@ import type {
   AttributedRelation,
   ContestedRelation,
   CountedRelation,
+  IncludableRelation,
   InventoryWarning,
   KernelTableInventory,
   PluginMemoryTree,
-  UnattributedRelation,
 } from "./plugin-data-api";
 import { INVENTORY_WARNING_CODES } from "./plugin-data-model";
 
@@ -132,7 +132,7 @@ export function SelectableSection({
   onToggle,
 }: {
   group: "unattributed" | "outside_prefix";
-  relations: (CountedRelation | UnattributedRelation)[];
+  relations: IncludableRelation[];
   include: readonly string[];
   disabled: boolean;
   onToggle: (name: string, on: boolean) => void;
@@ -158,7 +158,7 @@ export function SelectableSection({
           </thead>
           <tbody>
             {relations.map((r) => {
-              const others = "also_prefix_of" in r ? r.also_prefix_of : [];
+              const others = r.also_prefix_of;
               return (
                 <tr key={r.name}>
                   <Td>
@@ -205,8 +205,9 @@ const CONTEST_REASONS: ReadonlySet<string> = new Set([
   "unreadable_migrations",
 ]);
 
+/** An unknown reason (a newer kernel) falls back to the plain claim. */
 function contestKey(relation: ContestedRelation): string {
-  return relation.reason && CONTEST_REASONS.has(relation.reason)
+  return CONTEST_REASONS.has(relation.reason)
     ? `contested.reason_${relation.reason}`
     : "contested.claimed_by";
 }
@@ -371,8 +372,8 @@ export function MemorySection({ trees }: { trees: PluginMemoryTree[] }) {
 }
 
 /**
- * The inventory's notes. `known_ids_incomplete` and `memory_unavailable` are
- * flags on a newer kernel and warnings as well; each is shown once.
+ * The inventory's notes. The kernel reports `known_ids_incomplete` and
+ * `memory_unavailable` both as a flag and as a warning; each is shown once.
  */
 export function InventoryWarnings({
   warnings: listed,

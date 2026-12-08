@@ -22,8 +22,11 @@
   "count": {
     "archetype_roles": "{count, plural, one {# database role} other {# database roles}}",
     "archetype_schema": "Archetype schema",
+    "kernel_rows": "≈ {rows, number} entries in {count, plural, one {# idaria table} other {# idaria tables}}",
     "kernel_tables": "Entries in {count, plural, one {# idaria table} other {# idaria tables}}",
+    "ledger": "Migration ledger",
     "memory_trees": "{count, plural, one {# memory area} other {# memory areas}}",
+    "rows": "≈ {count, plural, one {# row} other {# rows}}",
     "tables": "{count, plural, one {# table} other {# tables}}",
     "unattributed": "{count, plural, one {# table without evidence} other {# tables without evidence}}"
   },
@@ -169,7 +172,6 @@
     "memory_unavailable": "Memory was not reachable. The plugin's memory areas are still there.",
     "objects": "{count, plural, one {# attachment deleted} other {# attachments deleted}}",
     "objects_failed": "{count, plural, one {# attachment could not be deleted} other {# attachments could not be deleted}}",
-    "objects_keys_left": "{count, plural, one {# attachment is still in the file storage} other {# attachments are still in the file storage}}",
     "objects_not_deleted": "{count, plural, one {# attachment stays, because the file storage cannot delete} other {# attachments stay, because the file storage cannot delete}}",
     "objects_skipped": "{count, plural, one {# attachment stays, because it is still in use} other {# attachments stay, because they are still in use}}",
     "partial_body": "The tables are deleted. Some of the memory or file storage is still there. The audit log says so too.",
@@ -189,6 +191,7 @@
     "invalid_body": "The request was incomplete. Nothing was deleted.",
     "invalid_id": "This is not a valid plugin id.",
     "inventory_changed": "The data changed since the preview. Nothing was deleted.",
+    "known_ids_incomplete": "idaria could not read every known plugin, so it cannot tell for sure what belongs to which plugin. Nothing was deleted.",
     "other_plugin_installed": "A selected table matches the prefix of an installed plugin. Nothing was deleted.",
     "outcome_unknown": "It is unclear whether anything was deleted: the answer did not come back in full. Parts of the data may already be gone.",
     "preview_invalid": "The preview expired or belongs to another selection. Nothing was deleted.",
@@ -196,8 +199,7 @@
     "read_failed": "The data could not be read.",
     "sql_granted": "The plugin still has database access. Nothing was deleted.",
     "timeout": "The delete took too long and was stopped. Nothing was deleted.",
-    "unavailable": "Without a database there is no plugin data to review.",
-    "unavailable_delete": "idaria could not read every plugin, so it cannot tell for sure what belongs to which plugin. Nothing was deleted."
+    "unavailable": "Without a database there is no plugin data to review."
   },
   "todo": {
     "audit_failed": "Try again. If it persists, check the database.",
@@ -212,6 +214,7 @@
     "invalid_body": "Reload the page and try again.",
     "invalid_id": "Check how the plugin id is spelled.",
     "inventory_changed": "Reload the preview and review it before you delete.",
+    "known_ids_incomplete": "Reload the preview and try again. If it persists, check the plugin registries.",
     "other_plugin_installed": "Reload the preview and leave that table out.",
     "outcome_unknown": "Reload the preview and check what is still there. The audit log shows what was deleted.",
     "preview_invalid": "Reload the preview.",
@@ -219,8 +222,7 @@
     "read_failed": "Try again.",
     "sql_granted": "Reload the page. If it persists, install the plugin, revoke its database access under “Grants” and uninstall it again.",
     "timeout": "Try again later, when the database is less busy.",
-    "unavailable": "This view needs a Postgres database.",
-    "unavailable_delete": "Try again later. If it persists, check the plugin registries."
+    "unavailable": "This view needs a Postgres database."
   },
   "outside_prefix": {
     "column_select": "Delete too",

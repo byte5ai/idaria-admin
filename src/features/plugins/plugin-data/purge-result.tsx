@@ -14,15 +14,13 @@ export function hasLeftAfterCommit(result: PluginDataPurgeResult): boolean {
     result.memory_unavailable === true ||
     result.objects.failed > 0 ||
     result.objects.not_deleted > 0 ||
-    (result.objects.keys_left ?? 0) > 0 ||
-    (result.objects.skipped ?? 0) > 0 ||
+    result.objects.skipped > 0 ||
     result.followup_audit_failed === true
   );
 }
 
 function Leftovers({ result }: { result: PluginDataPurgeResult }) {
   const t = useTranslations("plugin_data");
-  const keysLeft = result.objects.keys_left ?? 0;
   return (
     <InlineNotice tone="warn" title={t("result.partial_title")}>
       <Stack gap={6}>
@@ -52,15 +50,10 @@ function Leftovers({ result }: { result: PluginDataPurgeResult }) {
             })}
           </span>
         )}
-        {(result.objects.skipped ?? 0) > 0 && (
+        {result.objects.skipped > 0 && (
           <span>
-            {t("result.objects_skipped", {
-              count: result.objects.skipped ?? 0,
-            })}
+            {t("result.objects_skipped", { count: result.objects.skipped })}
           </span>
-        )}
-        {keysLeft > 0 && (
-          <span>{t("result.objects_keys_left", { count: keysLeft })}</span>
         )}
         {result.followup_audit_failed === true && (
           <span>{t("result.followup_audit_failed")}</span>

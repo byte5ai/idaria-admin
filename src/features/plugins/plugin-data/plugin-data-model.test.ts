@@ -7,6 +7,7 @@ import de from "../../../../messages/de/plugin_data.json";
 import en from "../../../../messages/en/plugin_data.json";
 import {
   confirmMatches,
+  hasAnyData,
   hasDeletable,
   offersReload,
   outcomeUnknown,
@@ -22,8 +23,14 @@ const coded = (code: string, status = 409) =>
   new ApiError(status, "x", JSON.stringify({ code, message: "raw text" }));
 
 describe("pluginDataErrorCode", () => {
-  it("maps every stable code of the brief", () => {
+  it("maps every code the kernel answers (routes/pluginData.ts, pluginDataPurge.ts)", () => {
     for (const code of [
+      "invalid_id",
+      "invalid_body",
+      "read_failed",
+      "unavailable",
+      "other_plugin_installed",
+      "known_ids_incomplete",
       "inventory_changed",
       "busy",
       "installed",
@@ -62,6 +69,7 @@ describe("pluginDataErrorCode", () => {
     expect(offersReload("inventory_changed")).toBe(true);
     expect(offersReload("preview_invalid")).toBe(true);
     expect(offersReload("include_invalid")).toBe(true);
+    expect(offersReload("known_ids_incomplete")).toBe(true);
     expect(offersReload("busy")).toBe(false);
     expect(offersReload(null)).toBe(false);
     expect(outcomeUnknown("outcome_unknown")).toBe(true);
@@ -157,9 +165,17 @@ describe("the delete gate", () => {
           also_prefix_of: [],
         },
       ],
-      contested: [{ name: "shared", kind: "table", claimed_by: ["q"] }],
+      contested: [
+        { name: "shared", kind: "table", reason: "claimed", claimed_by: ["q"] },
+      ],
     });
     expect(hasDeletable(keptOnly)).toBe(false);
     expect(hasDeletable({ ...keptOnly, include: ["plg_p_x"] })).toBe(true);
+  });
+
+  it("counts a ledger alone as data, like the kernel's listing", () => {
+    expect(hasAnyData(inventory())).toBe(false);
+    expect(hasAnyData(inventory({ ledger_present: true }))).toBe(true);
+    expect(hasDeletable(inventory({ ledger_present: true }))).toBe(false);
   });
 });
