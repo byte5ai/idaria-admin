@@ -49,7 +49,8 @@
     "restore": "Zugriff wiederherstellen",
     "edit": "Bearbeiten",
     "save_binding": "Bindung speichern",
-    "replace_binding": "Bindung ersetzen"
+    "replace_binding": "Bindung ersetzen",
+    "switch_to_service": "Auf Dienst umstellen"
   },
   "column": {
     "server": "Server",
@@ -344,7 +345,9 @@
     "binding_restore_title": "Zugriff wiederherstellen?",
     "binding_restore_text": "Der Key {key} erhält diese Tools sofort zurück:",
     "binding_replace_title": "Bestehende Bindung ersetzen?",
-    "binding_replace_text": "Der Key {key} ist bereits an {agent} gebunden. Speichern ersetzt Agent, Tools und Schreib-Budget dieser Bindung. Bisherige Tools:"
+    "binding_replace_text": "Der Key {key} ist bereits an {agent} gebunden. Speichern ersetzt Agent, Tools und Schreib-Budget dieser Bindung. Bisherige Tools:",
+    "service_title": "{name} auf Dienst umstellen?",
+    "service_text": "Danach handeln alle Agenten mit einer Freigabe für diesen Server in Chats, Routinen und Workflows unter einer gemeinsamen Identität, der des Operators, nicht mehr als die jeweilige Person. Die Umstellung gilt für den ganzen Server und steht im Audit-Log."
   },
   "error": {
     "servers_failed": "MCP-Server konnten nicht geladen werden.",

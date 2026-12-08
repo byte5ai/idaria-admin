@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   Button,
+  ConfirmAction,
   CopyValue,
   DegradedSection,
   Field,
@@ -278,28 +279,52 @@ export function ServerDelegation({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
 
-  const change = async (next: McpDelegation) => {
-    if (busy || next === delegation) return;
+  // Back to per user needs no question; the kernel takes it as is.
+  const toPerUser = async () => {
+    if (busy || delegation === "per_user") return;
     setBusy(true);
     setError(undefined);
-    await setMcpServerDelegation(server.id, next)
+    await setMcpServerDelegation(server.id, "per_user")
       .then(onChanged)
       .catch((cause: unknown) => setError(cause));
     setBusy(false);
   };
 
+  // ADR-0208 — `service` hits every caller of the server, so the kernel wants
+  // `confirm: true`; it is sent only from the dialog, which shows a refusal.
+  const toService = () =>
+    setMcpServerDelegation(server.id, "service", { confirm: true }).then(
+      onChanged,
+    );
+
   return (
     <Stack gap={10} className="min-w-0">
       <span className={LABEL}>{t("delegation.title")}</span>
-      <Segmented<McpDelegation>
-        aria-label={t("delegation.title")}
-        value={delegation}
-        onChange={(next) => void change(next)}
-        options={[
-          { value: "per_user", label: t("delegation.per_user") },
-          { value: "service", label: t("delegation.service") },
-        ]}
-      />
+      <ConfirmAction
+        level={1}
+        tone="warn"
+        title={t("confirm.service_title", { name: server.name })}
+        confirmLabel={t("button.switch_to_service")}
+        onConfirm={toService}
+        trigger={({ start }) => (
+          <Segmented<McpDelegation>
+            aria-label={t("delegation.title")}
+            value={delegation}
+            onChange={(next) => {
+              if (busy || next === delegation) return;
+              setError(undefined);
+              if (next === "service") start();
+              else void toPerUser();
+            }}
+            options={[
+              { value: "per_user", label: t("delegation.per_user") },
+              { value: "service", label: t("delegation.service") },
+            ]}
+          />
+        )}
+      >
+        <Hint>{t("confirm.service_text")}</Hint>
+      </ConfirmAction>
       <Hint>
         {delegation === "per_user"
           ? t("delegation.per_user_text")

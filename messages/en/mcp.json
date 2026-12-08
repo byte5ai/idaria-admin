@@ -49,7 +49,8 @@
     "restore": "Restore access",
     "edit": "Edit",
     "save_binding": "Save binding",
-    "replace_binding": "Replace binding"
+    "replace_binding": "Replace binding",
+    "switch_to_service": "Switch to service"
   },
   "column": {
     "server": "Server",
@@ -344,7 +345,9 @@
     "binding_restore_title": "Restore access?",
     "binding_restore_text": "The key {key} gets these tools back at once:",
     "binding_replace_title": "Replace the existing binding?",
-    "binding_replace_text": "The key {key} is already bound to {agent}. Saving replaces agent, tools and write budget of that binding. Tools so far:"
+    "binding_replace_text": "The key {key} is already bound to {agent}. Saving replaces agent, tools and write budget of that binding. Tools so far:",
+    "service_title": "Switch {name} to service?",
+    "service_text": "From then on every agent with a release for this server acts in chats, routines and workflows under one shared identity, the operator’s, no longer as the person concerned. The switch applies to the whole server and is recorded in the audit log."
   },
   "error": {
     "servers_failed": "MCP servers could not be loaded.",
