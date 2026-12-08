@@ -20,7 +20,9 @@ export type PersonPickerProps = {
 /** Directory search from 2 characters, 250 ms pause, 8 hits. Free text stays valid. */
 export function PersonPicker({ value, channel, onChange }: PersonPickerProps) {
   const t = useTranslations("workflows");
-  const skip = useRef<string | null>(null);
+  // A value the picker starts with (a prefill, a saved step) is not a query:
+  // the list opens only once the operator types.
+  const skip = useRef<string | null>(value.trim() ? value : null);
   const [people, setPeople] = useState<ConductorPersonCandidate[]>([]);
   const [partial, setPartial] = useState(false);
   const [state, setState] = useState<SearchState>("idle");
