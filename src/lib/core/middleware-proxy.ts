@@ -36,6 +36,18 @@ const HOP_BY_HOP = new Set([
   "upgrade",
 ]);
 
+/**
+ * idaria-admin#73 — request headers this hop answers itself and never relays.
+ * `Expect: 100-continue` is a hop-level handshake: the Next server already
+ * sent the client its `100 Continue`, and Node's fetch (undici) refuses any
+ * request carrying `Expect` with `NotSupportedError`. curl adds it to every
+ * body over 1 MB, so relaying it broke large uploads with a bare 500.
+ */
+const NOT_RELAYED = new Set(["expect"]);
+
+/** idaria-admin#73 — the envelope a failed relay answers with (the core's shape). */
+export const PROXY_UPSTREAM_FAILED_CODE = "proxy.upstream_failed";
+
 type RouteContext = { params: Promise<{ path?: string[] }> };
 
 export function createMiddlewareProxy(
@@ -55,7 +67,7 @@ export function createMiddlewareProxy(
     const headers = new Headers();
     req.headers.forEach((value, key) => {
       // `host` must be the upstream's own; fetch derives it from the URL.
-      if (HOP_BY_HOP.has(key) || key === "host") return;
+      if (HOP_BY_HOP.has(key) || NOT_RELAYED.has(key) || key === "host") return;
       // Set below from this hop's declared scheme, never relayed: the
       // middleware decides the auth cookies' `Secure` flag from this header
       // (#1310, §10o), so a browser must not be able to pick it.
@@ -88,18 +100,38 @@ export function createMiddlewareProxy(
         { status: 413 },
       );
     }
-    const upstream = await fetch(target, {
-      method: req.method,
-      headers,
-      body: hasBody ? req.body : undefined,
-      // Redirects (e.g. the OAuth broker) pass through to the browser
-      // unchanged, mirroring the old rewrite behaviour.
-      redirect: "manual",
-      cache: "no-store",
-      signal: req.signal,
-      // Node requires the half-duplex opt-in to stream request bodies.
-      ...(hasBody ? { duplex: "half" } : {}),
-    } as RequestInit);
+    let upstream: Response;
+    try {
+      upstream = await fetch(target, {
+        method: req.method,
+        headers,
+        body: hasBody ? req.body : undefined,
+        // Redirects (e.g. the OAuth broker) pass through to the browser
+        // unchanged, mirroring the old rewrite behaviour.
+        redirect: "manual",
+        cache: "no-store",
+        signal: req.signal,
+        // Node requires the half-duplex opt-in to stream request bodies.
+        ...(hasBody ? { duplex: "half" } : {}),
+      } as RequestInit);
+    } catch (err) {
+      // The client went away: nobody is left to answer.
+      if (req.signal.aborted) throw err;
+      // idaria-admin#73 — a relay that fails (core down, refused request)
+      // answers in the core's envelope instead of a bare 500. The cause
+      // stays in the server log; the client gets no internal error text.
+      console.error(
+        `[bot-api proxy] relay to the core failed (${req.method} ${targetPrefix}/${path.join("/")}):`,
+        relayFailureText(err),
+      );
+      return Response.json(
+        {
+          code: PROXY_UPSTREAM_FAILED_CODE,
+          message: "the request could not be relayed to the core",
+        },
+        { status: 502 },
+      );
+    }
 
     const resHeaders = new Headers();
     upstream.headers.forEach((value, key) => {
@@ -121,4 +153,14 @@ export function createMiddlewareProxy(
       headers: resHeaders,
     });
   };
+}
+
+/** The error and its cause (undici wraps the real one) for the server log. */
+function relayFailureText(err: unknown): string {
+  if (!(err instanceof Error)) return String(err);
+  const cause =
+    err.cause instanceof Error
+      ? ` (cause: ${err.cause.name}: ${err.cause.message})`
+      : "";
+  return `${err.name}: ${err.message}${cause}`;
 }

@@ -7,9 +7,20 @@ import {
 import type { AddressInfo } from "node:net";
 
 import { NextRequest } from "next/server";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
-import { createMiddlewareProxy } from "./middleware-proxy";
+import {
+  createMiddlewareProxy,
+  PROXY_UPSTREAM_FAILED_CODE,
+} from "./middleware-proxy";
 import { PROXY_MAX_BODY_BYTES } from "./proxy-body-limit";
 
 /**
@@ -288,5 +299,56 @@ describe("createMiddlewareProxy", () => {
     expect(res.status).toBe(413);
     expect(await res.json()).toMatchObject({ code: "upload.too_large" });
     expect(captured).toBeUndefined();
+  });
+
+  it("idaria-admin#73 — does not relay Expect: 100-continue, so the request reaches the core", async () => {
+    process.env.MIDDLEWARE_URL = baseUrl;
+    respond = (res) => {
+      res.statusCode = 401;
+      res.setHeader("content-type", "application/json");
+      res.end('{"code":"auth.invalid_credentials"}');
+    };
+    const proxy = createMiddlewareProxy("/api");
+    const req = new NextRequest(
+      "http://web-ui.local/bot-api/v1/auth/login/local",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", expect: "100-continue" },
+        body: '{"email":"nobody@example.com","password":"wrong-123456"}',
+      },
+    );
+    const res = await proxy(req, ctx(["v1", "auth", "login", "local"]));
+
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ code: "auth.invalid_credentials" });
+    expect(captured?.headers.expect).toBeUndefined();
+    expect(captured?.body).toContain("nobody@example.com");
+  });
+
+  it("idaria-admin#73 — a failed relay answers 502 in the core's envelope, not a bare 500", async () => {
+    // A port nothing listens on: the relay itself fails.
+    const closed = createServer();
+    await new Promise<void>((resolve) =>
+      closed.listen(0, "127.0.0.1", resolve),
+    );
+    const { port } = closed.address() as AddressInfo;
+    await new Promise((resolve) => closed.close(resolve));
+    process.env.MIDDLEWARE_URL = `http://127.0.0.1:${String(port)}`;
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const proxy = createMiddlewareProxy("/api");
+      const res = await proxy(
+        new NextRequest("http://web-ui.local/bot-api/v1/memory"),
+        ctx(["v1", "memory"]),
+      );
+
+      expect(res.status).toBe(502);
+      const body = (await res.json()) as { code: string; message: string };
+      expect(body.code).toBe(PROXY_UPSTREAM_FAILED_CODE);
+      expect(body.message).not.toMatch(/ECONNREFUSED|fetch failed/);
+      expect(log).toHaveBeenCalledOnce();
+    } finally {
+      log.mockRestore();
+    }
   });
 });
