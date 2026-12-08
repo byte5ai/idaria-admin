@@ -29,8 +29,8 @@ import { type GroupList, GROUPS_HREF } from "./access-scope-principals";
 import { OrphanTable, ScopeTable } from "./access-scope-tables";
 import {
   type AccessSaveGate,
-  type AccessScopeConsent,
   accessSaveGate,
+  type AccessScopeConsent,
   accessScopesOf,
   accessScopesRequest,
   type BindingDraft,
@@ -91,12 +91,7 @@ function SaveRow({
         {t("access_scope.save")}
       </Button>
       {dirty && (
-        <Button
-          variant="ghost"
-          size={32}
-          disabled={saving}
-          onClick={onDiscard}
-        >
+        <Button variant="ghost" size={32} disabled={saving} onClick={onDiscard}>
           {t("access_scope.discard")}
         </Button>
       )}
@@ -273,7 +268,10 @@ export function AccessScopesPane({
             </InlineNotice>
           )}
           {scopes.unavailable && (
-            <InlineNotice tone="warn" title={t("access_scope.unavailable_title")}>
+            <InlineNotice
+              tone="warn"
+              title={t("access_scope.unavailable_title")}
+            >
               {t("access_scope.unavailable_body")}
             </InlineNotice>
           )}

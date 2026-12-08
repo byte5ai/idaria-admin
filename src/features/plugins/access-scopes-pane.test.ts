@@ -63,12 +63,13 @@ function grantsView(stored: Stored) {
     declared: { ...base.declared, access_scopes: declared },
     granted: {
       ...base.granted,
-      access_scopes: stored.unreadable || stored.unavailable
-        ? []
-        : declared.map((scope) => ({
-            scope: scope.id,
-            principals: stored.bindings[scope.id] ?? [],
-          })),
+      access_scopes:
+        stored.unreadable || stored.unavailable
+          ? []
+          : declared.map((scope) => ({
+              scope: scope.id,
+              principals: stored.bindings[scope.id] ?? [],
+            })),
     },
     orphaned_access_scopes:
       stored.unreadable || stored.unavailable ? [] : (stored.orphaned ?? []),
@@ -318,7 +319,11 @@ describe("AccessScopesPane", () => {
   });
 
   it("binds nothing on an instance that cannot hold bindings", async () => {
-    const puts = installKernel({ bindings: {}, revision: "r1", unavailable: true });
+    const puts = installKernel({
+      bindings: {},
+      revision: "r1",
+      unavailable: true,
+    });
     await render({ onSaved: vi.fn() });
     expect(container.textContent).toContain(de.access_scope.unavailable_title);
     expect(container.textContent).toContain(de.access_scope.admins_only);
@@ -406,7 +411,9 @@ describe("AccessScopesPane after the grants pane saved", () => {
     await act(async () => button("role:hr entfernen").click());
 
     // Another tab bound someone; then the grants pane here saved.
-    stored.bindings = { "hr.absences": ["role:hr", "user:a@x.de", "user:c@x.de"] };
+    stored.bindings = {
+      "hr.absences": ["role:hr", "user:a@x.de", "user:c@x.de"],
+    };
     stored.publicPaths = ["/a"];
     stored.revision = "r2";
     await rerender({ onSaved: vi.fn(), refresh: 1 });
@@ -445,9 +452,8 @@ describe("AccessScopesPane adding people", () => {
     await act(async () => button(de.access_scope.add).click());
     await settle();
 
-    const search = container.querySelector<HTMLInputElement>(
-      '[role="combobox"]',
-    );
+    const search =
+      container.querySelector<HTMLInputElement>('[role="combobox"]');
     if (!search) throw new Error("no person search");
     await type(search, "Ma");
     await act(async () => {
@@ -455,7 +461,11 @@ describe("AccessScopesPane adding people", () => {
     });
     await settle();
 
-    const options = [...container.querySelectorAll('[role="option"]')];
+    // Only the person search's list; the group choice has options too.
+    const list = document.getElementById(
+      search.getAttribute("aria-controls") ?? "",
+    );
+    const options = [...(list?.querySelectorAll('[role="option"]') ?? [])];
     expect(options.map((o) => o.textContent)).toEqual(["Mara KöhlerMara@x.de"]);
     await act(async () => (options[0] as HTMLElement).click());
     await act(async () => button(de.access_scope.save).click());
