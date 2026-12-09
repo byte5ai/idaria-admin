@@ -526,6 +526,52 @@
         "what": "Code-Scan-Ergebnisse sind in diesem Deployment abgeschaltet.",
         "next": "Aktiviere den Scanner in der Deployment-Konfiguration, wenn du Ergebnisse brauchst."
       }
+    },
+    "domains": {
+      "read_failed": {
+        "what": "Die Übersicht der Domänen konnte nicht geladen werden.",
+        "next": "Lade die Seite neu. Passiert es wieder, steht der Grund im Server-Log."
+      }
+    },
+    "embeddingProvider": {
+      "read_failed": {
+        "what": "Die Embedding-Einstellungen konnten nicht gelesen werden.",
+        "next": "Lade die Seite neu. Passiert es wieder, steht der Grund im Server-Log."
+      }
+    },
+    "registry_config": {
+      "internal": {
+        "what": "Die Registry-Einstellungen konnten nicht verarbeitet werden.",
+        "next": "Lade die Seite neu, um den gespeicherten Stand zu sehen, und versuch es dann erneut. Passiert es wieder, steht der Grund im Server-Log."
+      }
+    },
+    "registry_install": {
+      "internal": {
+        "what": "Die Installation aus der Registry konnte nicht abgeschlossen werden.",
+        "next": "Lade die Plugin-Liste neu, um den aktuellen Stand zu sehen, und versuch es dann erneut. Passiert es wieder, steht der Grund im Server-Log."
+      }
+    },
+    "transcriptionProvider": {
+      "read_failed": {
+        "what": "Die Transkriptions-Einstellungen konnten nicht gelesen werden.",
+        "next": "Lade die Seite neu. Passiert es wieder, steht der Grund im Server-Log."
+      }
+    },
+    "update_history_failed": {
+      "what": "Der Update-Verlauf konnte nicht gelesen werden.",
+      "next": "Lade die Seite neu. Passiert es wieder, steht der Grund im Server-Log."
+    },
+    "usage": {
+      "dashboard_failed": {
+        "what": "Die Nutzungsübersicht konnte nicht geladen werden.",
+        "next": "Lade die Seite neu. Passiert es wieder, steht der Grund im Server-Log."
+      }
+    },
+    "vault_status": {
+      "read_failed": {
+        "what": "Der Zustand des Secret-Vaults konnte nicht gelesen werden.",
+        "next": "Lade die Seite neu. Passiert es wieder, steht der Grund im Server-Log."
+      }
     }
   },
   "field": {

@@ -526,6 +526,52 @@
         "what": "Code-scan verdicts are switched off on this deployment.",
         "next": "Enable the scanner in the deployment configuration if you need verdicts."
       }
+    },
+    "domains": {
+      "read_failed": {
+        "what": "The domain overview could not be loaded.",
+        "next": "Reload the page. If it happens again, the server log has the cause."
+      }
+    },
+    "embeddingProvider": {
+      "read_failed": {
+        "what": "The embedding settings could not be read.",
+        "next": "Reload the page. If it happens again, the server log has the cause."
+      }
+    },
+    "registry_config": {
+      "internal": {
+        "what": "The registry settings could not be processed.",
+        "next": "Reload the page to see what is stored, then try again. If it happens again, the server log has the cause."
+      }
+    },
+    "registry_install": {
+      "internal": {
+        "what": "The install from the registry could not be completed.",
+        "next": "Reload the plugin list to see the current state, then try again. If it happens again, the server log has the cause."
+      }
+    },
+    "transcriptionProvider": {
+      "read_failed": {
+        "what": "The transcription settings could not be read.",
+        "next": "Reload the page. If it happens again, the server log has the cause."
+      }
+    },
+    "update_history_failed": {
+      "what": "The update history could not be read.",
+      "next": "Reload the page. If it happens again, the server log has the cause."
+    },
+    "usage": {
+      "dashboard_failed": {
+        "what": "The usage overview could not be loaded.",
+        "next": "Reload the page. If it happens again, the server log has the cause."
+      }
+    },
+    "vault_status": {
+      "read_failed": {
+        "what": "The state of the secret vault could not be read.",
+        "next": "Reload the page. If it happens again, the server log has the cause."
+      }
     }
   },
   "field": {

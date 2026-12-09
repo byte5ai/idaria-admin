@@ -58,6 +58,24 @@ describe("resolveErrorHelp", () => {
   });
 });
 
+describe("#2734 neutral failure codes", () => {
+  it.each([
+    "domains.read_failed",
+    "embeddingProvider.read_failed",
+    "registry_config.internal",
+    "registry_install.internal",
+    "transcriptionProvider.read_failed",
+    "update_history_failed",
+    "usage.dashboard_failed",
+    "vault_status.read_failed",
+  ])("%s resolves to its what/next keys", (code) => {
+    expect(resolveErrorHelp(code, echoT)).toEqual({
+      what: `errorHelp.${code}.what`,
+      next: `errorHelp.${code}.next`,
+    });
+  });
+});
+
 describe("isErrorHelpCode", () => {
   it("accepts every code in the catalogue list", () => {
     for (const code of ERROR_HELP_CODES)
@@ -76,14 +94,23 @@ describe("error-help copy", () => {
     ["de", de],
     ["en", en],
   ] as const)("has %s what/next for every catalogued code", (_, messages) => {
-    const copy = messages.error_help as Record<
-      string,
-      Record<string, { what?: string; next?: string } | undefined>
-    >;
+    // A code is a path under `error_help`: `store.list_failed` is two
+    // levels deep, a code without a dot (`update_history_failed`) one.
+    const entryOf = (
+      code: string,
+    ): { what?: string; next?: string } | undefined =>
+      code
+        .split(".")
+        .reduce<unknown>(
+          (node, part) =>
+            node !== null && typeof node === "object"
+              ? (node as Record<string, unknown>)[part]
+              : undefined,
+          messages.error_help,
+        ) as { what?: string; next?: string } | undefined;
     for (const code of ERROR_HELP_CODES) {
-      const [group, key] = code.split(".") as [string, string];
-      expect(copy[group]?.[key]?.what, code).toBeTruthy();
-      expect(copy[group]?.[key]?.next, code).toBeTruthy();
+      expect(entryOf(code)?.what, code).toBeTruthy();
+      expect(entryOf(code)?.next, code).toBeTruthy();
     }
   });
 });

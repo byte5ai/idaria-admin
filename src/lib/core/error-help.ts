@@ -21,8 +21,9 @@
  * `providers.key_rejected`, `package.id_conflict_bundled` and
  * `cli_install.*`, which their services set rather than a route file, and a
  * few single codes from route files outside that set (`auth.*`,
- * `admin_users.*`). The rest of the middleware's codes are deliberately not
- * covered yet.
+ * `admin_users.*`, and the neutral read and request failures of #2734 listed
+ * under their route files below). The rest of the middleware's codes are
+ * deliberately not covered yet.
  *
  * `__tests__/errorHelpCoverage.test.ts` holds the scope to that promise. It
  * reads `code: '…'` literals out of the six files, FOLLOWS `install.ts`'s
@@ -42,6 +43,25 @@
  * fails as an orphan.
  */
 export const ERROR_HELP_CODES = [
+  // #2734 — the neutral answer to an unexpected failure: the middleware sends
+  // a fixed text and keeps the cause in its log, so the copy points there.
+  // adminDomains.ts
+  "domains.read_failed",
+  // adminEmbeddingProvider.ts
+  "embeddingProvider.read_failed",
+  // adminRegistries.ts, registryInstall.ts
+  "registry_config.internal",
+  "registry_install.internal",
+  // adminTranscriptionProvider.ts
+  "transcriptionProvider.read_failed",
+  // adminUpdate.ts. Not `audit_write_failed`: the update, memory purge and
+  // bulk promotion screens each say in their own words what it meant there
+  // (refused before it started, nothing deleted, applied without a record).
+  "update_history_failed",
+  // usage.ts
+  "usage.dashboard_failed",
+  // vaultStatus.ts
+  "vault_status.read_failed",
   // admin_users.ts — single codes, not the whole file: the four password
   // policy refusals (middleware/src/auth/passwordPolicy.ts, ADR 0396). The
   // forms show their own per-reason text with the policy's real minimum
