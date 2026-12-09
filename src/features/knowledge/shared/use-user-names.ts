@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { listAdminUsers } from "@/lib/core/api";
+import { listAllAdminUsers } from "@/features/shared/admin-users";
 
 type Names = ReadonlyMap<string, string>;
 
@@ -12,11 +12,11 @@ let shared: Promise<Names> | null = null;
 
 /** Pairs render this hook many times, so the list is fetched once per page. */
 function loadNames(): Promise<Names> {
-  shared ??= listAdminUsers()
+  shared ??= listAllAdminUsers()
     .then(
-      (res): Names =>
+      (users): Names =>
         new Map(
-          res.users.map((user) => [user.id, user.display_name || user.email]),
+          users.map((user) => [user.id, user.display_name || user.email]),
         ),
     )
     .catch(() => {

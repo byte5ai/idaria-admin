@@ -4,6 +4,8 @@ import {
   listPendingAwaits,
 } from "@/lib/core/api";
 
+import { toLogin } from "../shared/to-login";
+
 /** The server sends these two as well; the core type predates them. */
 export type FlowAwait = ConductorAwait & {
   unreachable?: boolean;
@@ -64,17 +66,6 @@ export function codedErrors(error: unknown): CodedMessage[] {
     const item = entry as Partial<CodedMessage>;
     return { code: item.code ?? "", message: item.message ?? "" };
   });
-}
-
-/** Same rule as the core helpers: a 401 goes to the login, never in a loop. */
-function toLogin(status: number): void {
-  if (typeof window === "undefined" || status !== 401) return;
-  const { pathname } = window.location;
-  if (pathname === "/login" || pathname === "/setup") return;
-  const path = pathname + window.location.search;
-  // A full load drops the stale session; the router would keep it.
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.assign(`/login?return=${encodeURIComponent(path)}`);
 }
 
 /** GET or POST against the operator API for routes the core helpers lack. */

@@ -20,11 +20,12 @@ import {
   Th,
   Tr,
 } from "@/components/ui";
-import { type AdminUser, listAdminUsers } from "@/lib/core/api";
+import type { AdminUser } from "@/lib/core/api";
 import { useHasCapability } from "@/lib/operator-capabilities-context";
 import { useResource } from "@/lib/use-resource";
 
 import { rowProps } from "../../privacy/row-props";
+import { listAllAdminUsers } from "../../shared/admin-users";
 import { shortDateTime } from "../../shared/date-text";
 import { belowPolicySince } from "../../shared/password-policy";
 import { useAdminPasswordPolicy } from "../../shared/use-password-policy";
@@ -108,13 +109,14 @@ export function UsersScreen() {
   const t = useTranslations("users");
   // ADR 0398 — Entra accounts appear only where Entra sign-in is active.
   const entraSignIn = useHasCapability("entraSignIn");
-  const users = useResource(listAdminUsers);
+  const users = useResource(listAllAdminUsers);
   const { isSelf } = useSelf();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const passwordPolicy = useAdminPasswordPolicy();
 
-  const list = users.data?.users;
+  // #67 — every page of the installation, not the kernel's first 100.
+  const list = users.data;
   const selected = list?.find((u) => u.id === selectedId) ?? list?.[0];
   const activeCount =
     list?.filter((user) => user.status === "active").length ?? 0;
@@ -133,16 +135,20 @@ export function UsersScreen() {
       : undefined;
 
   const replaceUser = (next: AdminUser) => {
-    users.mutate((current) => ({
-      users: (current?.users ?? []).map((user) =>
-        user.id === next.id ? next : user,
-      ),
-    }));
+    users.mutate((current) =>
+      (current ?? []).map((user) => (user.id === next.id ? next : user)),
+    );
   };
 
+  // The kernel orders by created_at, so the new account belongs at the end.
+  // It is shown right away; the reload only confirms it.
   const created = (user: AdminUser) => {
     setCreating(false);
     setSelectedId(user.id);
+    users.mutate((current) => [
+      ...(current ?? []).filter((entry) => entry.id !== user.id),
+      user,
+    ]);
     void users.reload();
   };
 

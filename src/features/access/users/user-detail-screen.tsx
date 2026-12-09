@@ -10,9 +10,10 @@ import {
   Pane,
   Skeleton,
 } from "@/components/ui";
-import { getAdminUser, listAdminUsers } from "@/lib/core/api";
+import { getAdminUser } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
+import { listAllAdminUsers } from "../../shared/admin-users";
 import { useAdminPasswordPolicy } from "../../shared/use-password-policy";
 import { userHref, USERS_PATH } from "../paths";
 import { useSelf } from "../use-self";
@@ -23,11 +24,12 @@ import { WeakPasswordsNotice } from "./weak-passwords-notice";
 export function UserDetailScreen({ id }: { id: string }) {
   const t = useTranslations("users");
   const resource = useResource(() => getAdminUser(id), [id]);
-  const all = useResource(listAdminUsers);
+  // #67 — all pages: the "last active admin" guard must count every account.
+  const all = useResource(listAllAdminUsers);
   const { isSelf } = useSelf();
   const passwordPolicy = useAdminPasswordPolicy();
   const user = resource.data?.user;
-  const activeCount = all.data?.users.filter(
+  const activeCount = all.data?.filter(
     (entry) => entry.status === "active",
   ).length;
 
