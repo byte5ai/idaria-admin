@@ -406,8 +406,8 @@
         "next": "Lade die Seite neu, damit das Formular zum Plugin passt, und lade die Datei erneut hoch."
       },
       "update_failed": {
-        "what": "Die Änderung konnte nicht geschrieben werden.",
-        "next": "Speichere erneut. Bleibt es dabei, kann die Middleware ihren Config-Store nicht schreiben."
+        "what": "Die Änderung konnte nicht vollständig übernommen werden.",
+        "next": "Lade die Seite neu, um zu sehen, was gespeichert ist, und speichere dann erneut. Passiert es wieder, steht der Grund im Server-Log."
       },
       "value_not_offered": {
         "what": "Einer der ausgewählten Werte steht nicht auf der Liste, die das Plugin anbietet.",
@@ -422,8 +422,8 @@
         "next": "Richte im Deployment einen Vault ein, bevor du hier Zugangsdaten einträgst."
       },
       "vault_write_failed": {
-        "what": "Die Zugangsdaten konnten nicht in den Vault geschrieben werden.",
-        "next": "Speichere erneut, sobald der Vault erreichbar ist."
+        "what": "Die Zugangsdaten konnten nicht vollständig im Vault gespeichert werden.",
+        "next": "Lade die Seite neu, um zu sehen, was gespeichert ist, und speichere erneut, sobald der Vault erreichbar ist."
       },
       "grants_in_flight": {
         "what": "Eine andere Berechtigungsänderung für dieses Plugin wird gerade noch angewendet, diese daher nicht.",
@@ -480,8 +480,8 @@
         "next": "Richte im Deployment einen Vault ein. Nicht-geheime Einstellungen funktionieren auch ohne."
       },
       "write_failed": {
-        "what": "Die Einstellungen konnten nicht geschrieben werden.",
-        "next": "Speichere erneut. Bleibt es dabei, kann die Middleware ihren Config-Store nicht schreiben."
+        "what": "Die Einstellungen konnten nicht vollständig gespeichert werden.",
+        "next": "Lade die Seite neu, um zu sehen, was gespeichert ist, und speichere dann erneut. Passiert es wieder, steht der Grund im Server-Log."
       },
       "openai_key_format": {
         "what": "Das ist kein OpenAI-API-Key. OpenAI-Keys beginnen mit „sk-“; ein Key mit „sk-ant-“ gehört zu Anthropic.",
@@ -525,6 +525,52 @@
       "verdicts_unavailable": {
         "what": "Code-Scan-Ergebnisse sind in diesem Deployment abgeschaltet.",
         "next": "Aktiviere den Scanner in der Deployment-Konfiguration, wenn du Ergebnisse brauchst."
+      }
+    },
+    "domains": {
+      "read_failed": {
+        "what": "Die Übersicht der Domänen konnte nicht geladen werden.",
+        "next": "Versuch es erneut. Passiert es wieder, steht der Grund im Server-Log."
+      }
+    },
+    "embeddingProvider": {
+      "read_failed": {
+        "what": "Die Embedding-Einstellungen konnten nicht gelesen werden.",
+        "next": "Versuch es erneut. Passiert es wieder, steht der Grund im Server-Log."
+      }
+    },
+    "registry_config": {
+      "internal": {
+        "what": "Die Registry-Einstellungen konnten nicht verarbeitet werden.",
+        "next": "Lade die Seite neu, um den gespeicherten Stand zu sehen, und versuch es dann erneut. Passiert es wieder, steht der Grund im Server-Log."
+      }
+    },
+    "registry_install": {
+      "internal": {
+        "what": "Das Paket konnte nicht aus der Registry übernommen werden.",
+        "next": "Lade die Seite neu, um den aktuellen Stand zu sehen, und versuch es dann erneut. Passiert es wieder, steht der Grund im Server-Log."
+      }
+    },
+    "transcriptionProvider": {
+      "read_failed": {
+        "what": "Die Transkriptions-Einstellungen konnten nicht gelesen werden.",
+        "next": "Versuch es erneut. Passiert es wieder, steht der Grund im Server-Log."
+      }
+    },
+    "update_history_failed": {
+      "what": "Der Update-Verlauf konnte nicht gelesen werden.",
+      "next": "Versuch es erneut. Passiert es wieder, steht der Grund im Server-Log."
+    },
+    "usage": {
+      "dashboard_failed": {
+        "what": "Die Nutzungsübersicht konnte nicht geladen werden.",
+        "next": "Versuch es erneut. Passiert es wieder, steht der Grund im Server-Log."
+      }
+    },
+    "vault_status": {
+      "read_failed": {
+        "what": "Der Zustand des Secret-Vaults konnte nicht gelesen werden.",
+        "next": "Versuch es erneut. Passiert es wieder, steht der Grund im Server-Log."
       }
     }
   },
