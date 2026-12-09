@@ -146,6 +146,22 @@
       "privacy_guard_required": {
         "what": "This plugin is the only Privacy Shield, and the org policy IDARIA_PRIVACY_FORCE_GUARDED requires masking, so it cannot be uninstalled.",
         "next": "Install another Privacy Shield provider first, or turn the org policy off in the middleware environment."
+      },
+      "archetype_confirmation_required": {
+        "what": "This plugin adds a new kind of agent (an archetype) to this instance. The server installs it only after your explicit confirmation, and that could not be asked for here or was not accepted.",
+        "next": "Reload the page and start the install again. If it happens again, tell support."
+      },
+      "system_module_confirmation_required": {
+        "what": "This plugin is a system module, infrastructure of idaria itself. The server installs it only after your explicit confirmation, and that was not accepted.",
+        "next": "Reload the page and start the install again. If it happens again, tell support."
+      },
+      "persona_declared": {
+        "what": "This plugin sets a persona or sender of its own. A plugin may not do that, so the install was refused.",
+        "next": "Upload a version without its own persona. Identity and personality belong to an agent or to an agent template."
+      },
+      "retired_kind": {
+        "what": "This plugin has a retired kind ('agent' or 'extension') and can no longer be installed.",
+        "next": "A plugin provides capabilities; you create an agent in the Agent Builder. Infrastructure is a 'system-module', a model provider a 'model'."
       }
     },
     "cli_install": {
@@ -436,6 +452,10 @@
       "verify_failed": {
         "what": "The connection check could not be carried out.",
         "next": "Try again. If it repeats, the detail below names what went wrong inside the server."
+      },
+      "provider_key_in_kernel_scope": {
+        "what": "A model provider API key was sent to this system module's own scope. The server does not accept it there; provider keys live in one shared scope.",
+        "next": "Enter the key under “LLM access”."
       }
     },
     "settings": {

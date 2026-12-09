@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import de from "../../../messages/de/global.json";
+import en from "../../../messages/en/global.json";
 import {
   ERROR_HELP_CODES,
   isErrorHelpCode,
@@ -66,5 +68,22 @@ describe("isErrorHelpCode", () => {
     expect(isErrorHelpCode("store.nope")).toBe(false);
     expect(isErrorHelpCode("")).toBe(false);
     expect(isErrorHelpCode(null)).toBe(false);
+  });
+});
+
+describe("error-help copy", () => {
+  it.each([
+    ["de", de],
+    ["en", en],
+  ] as const)("has %s what/next for every catalogued code", (_, messages) => {
+    const copy = messages.error_help as Record<
+      string,
+      Record<string, { what?: string; next?: string } | undefined>
+    >;
+    for (const code of ERROR_HELP_CODES) {
+      const [group, key] = code.split(".") as [string, string];
+      expect(copy[group]?.[key]?.what, code).toBeTruthy();
+      expect(copy[group]?.[key]?.next, code).toBeTruthy();
+    }
   });
 });
