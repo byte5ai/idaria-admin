@@ -58,10 +58,17 @@ describe("resolveErrorHelp", () => {
   });
 });
 
-describe("#2734 neutral failure codes", () => {
+describe("#2734, #2735 neutral failure codes", () => {
   it.each([
+    "agent_priorities.delete_failed",
+    "agent_priorities.read_failed",
+    "agent_priorities.write_failed",
+    "dev_graph.read_failed",
     "domains.read_failed",
     "embeddingProvider.read_failed",
+    "graph_lifecycle.read_failed",
+    "graph_lifecycle.run_failed",
+    "providers.oauth_store_failed",
     "registry_config.internal",
     "registry_install.internal",
     "transcriptionProvider.read_failed",
