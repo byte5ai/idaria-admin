@@ -6,6 +6,7 @@ import {
 
 import {
   KEPT_DATA_CODE,
+  KEPT_DATA_UNREADABLE_CODE,
   type KeptDataSummary,
   parseKeptDataSummary,
 } from "./install-kept-data";
@@ -70,6 +71,36 @@ export function isRefusalConfirmed(
   return refusal.kind === "kept_data"
     ? given.adoptKeptData === true
     : given.confirmArchetype === true;
+}
+
+/**
+ * The refusal to ask about after `error`, `null` when the error is final:
+ * not a confirmation, or one the operator already gave.
+ */
+export function pendingRefusal(
+  error: unknown,
+  given: InstallConfirmations,
+): InstallRefusal | null {
+  const refusal = installRefusal(error);
+  return refusal && !isRefusalConfirmed(refusal, given) ? refusal : null;
+}
+
+/**
+ * ADR 0441: configure runs the kept-data check again. A 409
+ * `install.kept_data` there means the kernel cancelled the job; ask, then
+ * create a new one with the adoption. Other refusals do not occur there.
+ */
+export function configureRefusal(
+  error: unknown,
+  given: InstallConfirmations,
+): InstallRefusal | null {
+  const refusal = pendingRefusal(error, given);
+  return refusal?.kind === "kept_data" ? refusal : null;
+}
+
+/** ADR 0441: the kept-data check failed; the same request may be retried. */
+export function isKeptDataUnreadable(error: unknown): boolean {
+  return error instanceof ApiError && error.code === KEPT_DATA_UNREADABLE_CODE;
 }
 
 /**

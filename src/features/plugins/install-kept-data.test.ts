@@ -4,11 +4,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError, createInstallJob } from "@/lib/core/api";
 
 import {
+  configureRefusal,
   confirmInstallRefusal,
   installRefusal,
+  isKeptDataUnreadable,
   isRefusalConfirmed,
+  pendingRefusal,
 } from "./install-confirm";
-import { isBlankKeptData, parseKeptDataSummary } from "./install-kept-data";
+import {
+  boundList,
+  keptDataView,
+  parseKeptDataSummary,
+  profileKeptDataSkip,
+} from "./install-kept-data";
 
 function refusal(status: number, body: unknown): ApiError {
   return new ApiError(status, "refused", JSON.stringify(body));
@@ -23,6 +31,7 @@ const KEPT = {
     { name: "plugin_kv", rows: 12, estimated: false },
     { name: "plugin_jobs", rows: 4000, estimated: true },
     { name: "plugin_files", rows: null, estimated: false },
+    { name: "plugin_empty", rows: 0, estimated: false },
   ],
   object_files: 3,
 };
@@ -63,14 +72,83 @@ describe("parseKeptDataSummary", () => {
     expect(parseKeptDataSummary("x")).toBeNull();
   });
 
-  it("calls a summary without anything to list blank", () => {
-    expect(isBlankKeptData(null)).toBe(true);
+  it("leaves out tables without rows, like the kernel", () => {
     expect(
-      isBlankKeptData({ memoryTrees: [], kernelTables: [], objectFiles: 0 }),
+      parseKeptDataSummary({
+        kernel_tables: [
+          { name: "a", rows: 0, estimated: false },
+          { name: "b", rows: 0, estimated: true },
+        ],
+      })?.kernelTables.map((table) => table.name),
+    ).toEqual(["b"]);
+  });
+});
+
+describe("keptDataView", () => {
+  it("tells unreadable, empty and listed apart", () => {
+    expect(keptDataView(null)).toEqual({ state: "unreadable" });
+    expect(
+      keptDataView({ memoryTrees: [], kernelTables: [], objectFiles: 0 }),
+    ).toEqual({ state: "empty" });
+    const unknownFiles = {
+      memoryTrees: [],
+      kernelTables: [],
+      objectFiles: null,
+    };
+    expect(keptDataView(unknownFiles)).toEqual({
+      state: "listed",
+      summary: unknownFiles,
+    });
+  });
+});
+
+describe("boundList", () => {
+  it("shows the first ten and counts the rest", () => {
+    const items = Array.from({ length: 13 }, (_, index) => index);
+    expect(boundList(items)).toEqual({
+      shown: items.slice(0, 10),
+      more: 3,
+    });
+    expect(boundList([1, 2])).toEqual({ shown: [1, 2], more: 0 });
+  });
+});
+
+describe("profileKeptDataSkip", () => {
+  it("tells a failed check from found data", () => {
+    expect(profileKeptDataSkip(null)).toBe("unchecked");
+    expect(profileKeptDataSkip(KEPT)).toBe("checked");
+  });
+});
+
+describe("retry decisions", () => {
+  const kept = refusal(409, { code: "install.kept_data" });
+  const archetype = refusal(409, {
+    code: "install.system_module_confirmation_required",
+  });
+
+  it("asks again only for what was not confirmed yet", () => {
+    expect(pendingRefusal(kept, {})?.kind).toBe("kept_data");
+    expect(pendingRefusal(kept, { adoptKeptData: true })).toBeNull();
+    expect(pendingRefusal(archetype, { adoptKeptData: true })?.kind).toBe(
+      "system_module",
+    );
+  });
+
+  it("asks at configure time only about kept data", () => {
+    expect(configureRefusal(kept, { confirmArchetype: true })?.kind).toBe(
+      "kept_data",
+    );
+    expect(configureRefusal(archetype, {})).toBeNull();
+    expect(configureRefusal(kept, { adoptKeptData: true })).toBeNull();
+  });
+
+  it("knows the retryable failed check", () => {
+    expect(
+      isKeptDataUnreadable(
+        refusal(503, { code: "install.kept_data_unreadable" }),
+      ),
     ).toBe(true);
-    expect(
-      isBlankKeptData({ memoryTrees: [], kernelTables: [], objectFiles: null }),
-    ).toBe(false);
+    expect(isKeptDataUnreadable(kept)).toBe(false);
   });
 });
 

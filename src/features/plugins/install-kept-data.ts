@@ -75,25 +75,60 @@ function entries<T>(raw: unknown, parse: (entry: unknown) => T | null): T[] {
   return raw.map(parse).filter((entry): entry is T => entry !== null);
 }
 
+/** A table the kernel counts as kept: rows, an estimate, or unknown. */
+function holdsRows(table: KeptKernelTable): boolean {
+  return table.rows === null || table.rows > 0 || table.estimated;
+}
+
 /**
- * The `kept_data` summary of a refusal or a profile skip; `null` when it is
- * missing or not an object. Malformed entries are dropped, not guessed at.
+ * The `kept_data` summary of an install refusal; `null` when it is missing or
+ * not an object. Malformed entries are dropped, not guessed at, and tables
+ * without rows are left out the way the kernel leaves them out.
  */
 export function parseKeptDataSummary(raw: unknown): KeptDataSummary | null {
   if (!isRecord(raw)) return null;
   return {
     memoryTrees: entries(raw.memory_trees, memoryTree),
-    kernelTables: entries(raw.kernel_tables, kernelTable),
+    kernelTables: entries(raw.kernel_tables, kernelTable).filter(holdsRows),
     objectFiles: count(raw.object_files),
   };
 }
 
-/** Nothing to list in the summary: show the generic text only. */
-export function isBlankKeptData(summary: KeptDataSummary | null): boolean {
-  return (
-    summary === null ||
-    (summary.memoryTrees.length === 0 &&
-      summary.kernelTables.length === 0 &&
-      summary.objectFiles === 0)
-  );
+/** What the confirmation can show of a summary. */
+export type KeptDataView =
+  | { state: "unreadable" }
+  | { state: "empty" }
+  | { state: "listed"; summary: KeptDataSummary };
+
+export function keptDataView(summary: KeptDataSummary | null): KeptDataView {
+  if (summary === null) return { state: "unreadable" };
+  const empty =
+    summary.memoryTrees.length === 0 &&
+    summary.kernelTables.length === 0 &&
+    summary.objectFiles === 0;
+  return empty ? { state: "empty" } : { state: "listed", summary };
+}
+
+/** Lists in the confirmation stop after this many entries. */
+export const KEPT_DATA_LIST_LIMIT = 10;
+
+/** The first `limit` entries and how many more there are. */
+export function boundList<T>(
+  items: readonly T[],
+  limit = KEPT_DATA_LIST_LIMIT,
+): { shown: T[]; more: number } {
+  return {
+    shown: items.slice(0, limit),
+    more: Math.max(0, items.length - limit),
+  };
+}
+
+/**
+ * A profile apply skipped a plugin for kept data: `checked` when the kernel
+ * found data, `unchecked` when its check failed (`kept_data: null`).
+ */
+export function profileKeptDataSkip(
+  keptData: unknown,
+): "checked" | "unchecked" {
+  return parseKeptDataSummary(keptData) === null ? "unchecked" : "checked";
 }

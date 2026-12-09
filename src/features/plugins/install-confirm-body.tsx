@@ -13,6 +13,7 @@ import {
 } from "@/lib/core/archetypes";
 
 import { channelName } from "./channel-names";
+import { DescriptorList } from "./descriptor-list";
 import {
   type InstallRefusal,
   NO_UPDATE_EXTRAS,
@@ -22,31 +23,6 @@ import {
 } from "./install-confirm";
 import { KeptDataConfirmBody } from "./kept-data-confirm-body";
 import { uploadTypesText } from "./turn-uploads";
-
-function DescriptorList({
-  heading,
-  empty,
-  items,
-}: {
-  heading: string;
-  empty: string;
-  items: readonly string[];
-}) {
-  return (
-    <section className="flex flex-col gap-4">
-      <h3 className="m-0 text-13 font-medium text-ink">{heading}</h3>
-      {items.length === 0 ? (
-        <Hint>{empty}</Hint>
-      ) : (
-        <ul className="m-0 flex list-disc flex-col gap-4 pl-20 text-14 leading-[1.5] text-text">
-          {items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
 
 /** What an archetype plugin adds and what its agents never get (#2088). */
 export function ArchetypeConfirmBody({

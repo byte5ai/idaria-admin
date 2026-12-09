@@ -418,12 +418,19 @@
     "delete_first": "Delete first",
     "files": "{count, plural, one {# file} other {# files}}",
     "files_heading": "File storage",
-    "files_unknown": "Count unknown",
+    "files_unknown": "count unknown",
+    "kind": {
+      "agent_scope": "agent scope",
+      "claimed_tree": "claimed tree",
+      "plugin_wide": "plugin-wide"
+    },
     "lead": "{plugin} was installed here before. Some of its data is still there, and the new installation would see it.",
     "memory_heading": "{count, plural, one {# memory area} other {# memory areas}}",
+    "more": "and {count} more",
     "rows": "{count, plural, one {# row} other {# rows}}",
     "rows_estimated": "≈ {count, plural, one {# row} other {# rows}}",
     "rows_unknown": "row count unknown",
+    "summary_empty": "The check reported data but named none of it.",
     "summary_unreadable": "What exactly is still there could not be read.",
     "tables_heading": "{count, plural, one {# idaria table} other {# idaria tables}}",
     "title": "Data from an earlier installation of {plugin}"
@@ -568,6 +575,7 @@
     "failed": "Profile {id} not applied.",
     "installed": "Installed",
     "intro": "You have not installed anything yet. A profile registers its plugins in the right order. You set secrets per plugin afterwards.",
+    "open_in_store": "Open in store",
     "plugin_count": "{count, plural, one {# plugin} other {# plugins}}",
     "reason_incompatible": "incompatible",
     "reason_not_in_catalog": "not in catalog",
@@ -578,6 +586,7 @@
     "skipped_capability": "{capability} is already provided by {owner}",
     "skipped_installed": "already installed",
     "skipped_kept_data": "data from an earlier installation is still there; install it from the store to decide",
+    "skipped_kept_data_unchecked": "whether an earlier installation left data could not be checked; install it from the store",
     "stats": "{installed} installed · {skipped} skipped · {errored} failed",
     "title": "Choose a start profile",
     "try_another": "Try another profile"

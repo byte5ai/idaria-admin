@@ -40,17 +40,20 @@ import {
 } from "./entity-system-overlap-notice";
 import { GrantStep, hasGrantsToAsk } from "./grant-step";
 import {
+  configureRefusal,
   confirmInstallRefusal,
   type InstallConfirmations,
   type InstallRefusal,
   installRefusal,
-  isRefusalConfirmed,
+  isKeptDataUnreadable,
+  pendingRefusal,
 } from "./install-confirm";
 import {
   InstallRefusalBody,
   useRefusalConfirmLabel,
   useRefusalTitle,
 } from "./install-confirm-body";
+import { KEPT_DATA_CODE } from "./install-kept-data";
 import { hasExistingDataHint } from "./plugin-data/existing-data";
 import { pluginDataHref } from "./plugin-data/plugin-data-paths";
 import {
@@ -80,6 +83,10 @@ type Phase =
       busy: boolean;
       /** What the operator confirmed before this refusal. */
       given: InstallConfirmations;
+      /** Configure found kept data (ADR 0441): keep the values entered. */
+      resume: boolean;
+      /** The last try failed in a way worth retrying (`kept_data_unreadable`). */
+      failure?: unknown;
     }
   | { kind: "form"; job: InstallJob }
   | { kind: "submitting"; job: InstallJob }
@@ -157,9 +164,15 @@ export function InstallFlow({
   const closed = useRef(false);
   const timer = useRef<number | undefined>(undefined);
 
-  const openForm = (job: InstallJob) => {
-    setDraft(initialDraft(installableFields(job.setup_schema?.fields)));
-    setFiles({});
+  /** The confirmations the current job was created with. */
+  const given = useRef<InstallConfirmations>({});
+
+  /** `resume` keeps what the operator entered for a re-created job. */
+  const openForm = (job: InstallJob, resume = false) => {
+    if (!resume) {
+      setDraft(initialDraft(installableFields(job.setup_schema?.fields)));
+      setFiles({});
+    }
     setErrors({});
     setPhase({ kind: "form", job });
   };
@@ -189,7 +202,13 @@ export function InstallFlow({
         const refusal = installRefusal(cause);
         setPhase(
           refusal
-            ? { kind: "confirm", refusal, busy: false, given: {} }
+            ? {
+                kind: "confirm",
+                refusal,
+                busy: false,
+                given: {},
+                resume: false,
+              }
             : resolution
               ? { kind: "wizard", resolution }
               : {
@@ -224,27 +243,45 @@ export function InstallFlow({
   const confirmRefusal = async () => {
     if (phase.kind !== "confirm" || phase.busy) return;
     setPhase({ ...phase, busy: true });
-    const given = confirmInstallRefusal(phase.refusal, phase.given);
-    await createInstallJob(plugin.id, given)
+    const confirmed = confirmInstallRefusal(phase.refusal, phase.given);
+    const { refusal, resume } = phase;
+    await createInstallJob(plugin.id, confirmed)
       .then(async ({ job }) => {
         if (closed.current) {
           await cancelInstallJob(job.id).catch(() => undefined);
           return job;
         }
-        openForm(job);
+        given.current = confirmed;
+        openForm(job, resume);
         return job;
       })
       .catch((cause: unknown) => {
-        const next = installRefusal(cause);
+        const next = pendingRefusal(cause, confirmed);
         setPhase(
-          next && !isRefusalConfirmed(next, given)
-            ? { kind: "confirm", refusal: next, busy: false, given }
-            : {
-                kind: "error",
-                job: null,
-                error: cause,
-                what: storeError(cause),
-              },
+          next
+            ? {
+                kind: "confirm",
+                refusal: next,
+                busy: false,
+                given: confirmed,
+                resume,
+              }
+            : isKeptDataUnreadable(cause)
+              ? // Retry keeps every confirmation given so far.
+                {
+                  kind: "confirm",
+                  refusal,
+                  busy: false,
+                  given: phase.given,
+                  resume,
+                  failure: cause,
+                }
+              : {
+                  kind: "error",
+                  job: null,
+                  error: cause,
+                  what: storeError(cause),
+                },
         );
       });
   };
@@ -316,7 +353,21 @@ export function InstallFlow({
           setPhase({ kind: "form", job });
           return;
         }
+        // ADR 0441: the kernel cancelled the job over kept data. Ask, then
+        // a new job with the adoption gets the values entered so far.
+        const refusal = configureRefusal(cause, given.current);
+        if (refusal) {
+          setPhase({
+            kind: "confirm",
+            refusal,
+            busy: false,
+            given: given.current,
+            resume: true,
+          });
+          return;
+        }
         const gone =
+          body?.code === KEPT_DATA_CODE ||
           body?.code === "install.wrong_state" ||
           body?.code === "install.job_not_found";
         setPhase({
@@ -456,6 +507,9 @@ export function InstallFlow({
     >
       <Stack gap={16}>
         <WizardSteps steps={steps} />
+        {phase.kind === "confirm" && phase.failure !== undefined && (
+          <ErrorBlock error={phase.failure} />
+        )}
         {phase.kind === "confirm" && (
           <InstallRefusalBody
             refusal={phase.refusal}
