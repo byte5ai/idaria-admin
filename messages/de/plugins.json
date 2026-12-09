@@ -106,6 +106,10 @@
       "kernel_relation": "Eine genannte Tabelle gehört idaria, nicht dem Plugin.",
       "ledger_with_keys": "Das Migrations-Ledger des Plugins ist mit Personenschlüsseln angegeben.",
       "foreign_tree": "Ein genannter Gedächtnispfad liegt außerhalb der Bereiche des Plugins."
+    },
+    "update_confirmation_required": {
+      "what": "Diese Version wartet auf deine Bestätigung.",
+      "next": "Fähigkeiten, die bisher nur als Workflow-Schritt liefen, wären in dieser Version Tools der Agenten mit diesem Plugin. Bis du das Update bestätigst, startet das Plugin nicht."
     }
   },
   "admin_ui": {
@@ -791,7 +795,15 @@
     "reason_adds_directory": "Das Plugin gleicht neu Mail-Adressen mit dem Personenverzeichnis ab. Es bekommt nur die Id einer passenden Person, kann das Verzeichnis nicht durchsuchen und ist pro Tag begrenzt. Eine eigene Freigabe gibt es dafür nicht: Mit dem Update erlaubst du es.",
     "reason_adds_direct_messages": "Das Plugin möchte neu Personen aus dem Verzeichnis als Agent direkt anschreiben.",
     "reason_adds_direct_messages_on": "Das Plugin möchte neu Personen aus dem Verzeichnis als Agent direkt anschreiben, über {channels}.",
-    "direct_messages_not_granted": "Das Update zu bestätigen erlaubt es nicht. Wer angeschrieben werden darf, wie oft und wann, legst du danach auf der Seite des Plugins unter „Grants“ fest."
+    "direct_messages_not_granted": "Das Update zu bestätigen erlaubt es nicht. Wer angeschrieben werden darf, wie oft und wann, legst du danach auf der Seite des Plugins unter „Grants“ fest.",
+    "reason_adds_turn_uploads": "Das Plugin liest neu Dateien, die Personen einem Agenten mit diesem Plugin schicken, mehr Dateiarten oder größere Dateien, oder es verlangt nicht mehr, dass das Modell des Agenten die Dateien nicht liest. Eine eigene Freigabe gibt es dafür nicht: Mit dem Update erlaubst du es.",
+    "turn_uploads_declared": "Neue Version: {types}, bis {size} MB.",
+    "turn_uploads_drops_ingest_off": "Fällt weg: Bisher reichte das Plugin Dateien nur weiter, wenn das Modell des Agenten sie nicht liest. Nach dem Update reicht es sie auch weiter, wenn das Modell sie gelesen hat.",
+    "turn_uploads_keeps_ingest_off": "Bleibt: Das Plugin reicht Dateien nur weiter, wenn das Modell des Agenten sie nicht liest.",
+    "reason_removes_conductor_only": "Fähigkeiten, die bisher nur als Workflow-Schritt liefen, werden Tools: Agenten mit diesem Plugin können sie danach selbst aufrufen.",
+    "conductor_only_agents": "{count, plural, one {Dieser Agent bekommt sie als Tool:} other {Diese Agenten bekommen sie als Tool:}}",
+    "conductor_only_no_agents": "Gerade hat kein Agent dieses Plugin.",
+    "turn_uploads_requires_ingest_off": "Das Plugin reicht Dateien nur weiter, wenn das Modell des Agenten sie nicht liest."
   },
   "upload": {
     "activation_failed": "Hochgeladen, aber das laufende Plugin ist nicht neu gestartet.",
@@ -959,5 +971,23 @@
     "code_blocked": "hat den Bot blockiert",
     "code_channel_error": "Fehler im Kanal",
     "code_outcome_unknown": "unklar, ob angekommen; nicht erneut gesendet"
+  },
+  "conductor_only": {
+    "line": "{count, plural, one {Läuft nur als Workflow-Schritt. Kein Agent mit diesem Plugin bekommt es als Tool:} other {Laufen nur als Workflow-Schritt. Kein Agent mit diesem Plugin bekommt sie als Tool:}}"
+  },
+  "confirm_update": {
+    "body": "{count, plural, =0 {Version {version} macht Fähigkeiten, die bisher nur als Workflow-Schritt liefen, zu Tools.} one {Version {version} macht diese Fähigkeit, die bisher nur als Workflow-Schritt lief, zum Tool:} other {Version {version} macht diese Fähigkeiten, die bisher nur als Workflow-Schritt liefen, zu Tools:}}",
+    "consequence": "Agenten mit diesem Plugin können sie danach selbst aufrufen. Bis du bestätigst, startet das Plugin nicht.",
+    "button": "Update bestätigen",
+    "title": "{name} {version} bestätigen?",
+    "yes": "Bestätigen und starten",
+    "done": "{name} {version} ist bestätigt.",
+    "restart_pending": "Das Plugin startet beim nächsten Neustart von idaria.",
+    "stays_inactive": "Das Plugin ist deaktiviert und bleibt es, bis du es wieder aktivierst.",
+    "error": {
+      "version_mismatch": "Inzwischen wartet eine andere Version. Prüfe die Liste oben und bestätige erneut.",
+      "nothing_to_confirm": "Für dieses Plugin wartet kein Update mehr auf eine Bestätigung.",
+      "reactivate_failed": "Bestätigt, aber das Plugin ist nicht gestartet. Den Grund zeigt die Seite nach dem Neuladen."
+    }
   }
 }

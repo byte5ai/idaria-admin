@@ -32,6 +32,7 @@ import type {
 import { useResource } from "@/lib/use-resource";
 
 import { channelName } from "./channel-names";
+import { ConductorOnlyTools } from "./conductor-only";
 import { ackPluginVerdict } from "./plugins-api";
 import { uploadTypesText } from "./turn-uploads";
 
@@ -68,9 +69,12 @@ function access(
 export function ManifestSection({
   perms,
   overlaps,
+  conductorOnlyTools = [],
 }: {
   perms: PluginPermissionsSummary;
   overlaps?: ReactNode;
+  /** ADR-0423 — capabilities that run only as a workflow step. */
+  conductorOnlyTools?: readonly string[];
 }) {
   const t = useTranslations("plugins");
   const format = useFormatter();
@@ -99,7 +103,8 @@ export function ManifestSection({
     kernelCapabilities.length === 0 &&
     !resolvesDirectory &&
     !directMessages &&
-    !turnUploads;
+    !turnUploads &&
+    conductorOnlyTools.length === 0;
   return (
     <SideSection title={t("permission.title")}>
       {empty ? (
@@ -173,6 +178,7 @@ export function ManifestSection({
               })}
             </PermissionRow>
           )}
+          <ConductorOnlyTools tools={conductorOnlyTools} />
           {directMessages && (
             <InlineNotice tone="warn" title={t("permission.direct_messages")}>
               <Stack gap={6}>

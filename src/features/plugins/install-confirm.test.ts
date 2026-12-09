@@ -178,7 +178,52 @@ describe("updateRefusalExtras", () => {
       kernelCapabilities: [],
       directoryResolve: ["email"],
       directMessageChannels: ["teams"],
+      turnUploads: null,
+      conductorOnlyRemoved: [],
+      agentsGainingTools: null,
     });
+  });
+
+  it("reads what ADR-0415/0433 and ADR-0423 add to the refusal", () => {
+    const error = refusal(409, {
+      code: "package.archetype_confirmation_required",
+      details: {
+        reasons: ["adds_turn_uploads", "removes_conductor_only"],
+        turn_uploads: {
+          media_types: ["application/pdf"],
+          max_bytes: 1048576,
+        },
+        conductor_only_removed: ["pleo.submit"],
+        agents_gaining_tools: ["finance", 3],
+      },
+    });
+    expect(updateRefusalReasons(error)).toEqual([
+      "adds_turn_uploads",
+      "removes_conductor_only",
+    ]);
+    expect(updateRefusalExtras(error)).toMatchObject({
+      turnUploads: {
+        mediaTypes: ["application/pdf"],
+        maxBytes: 1048576,
+        requiresIngestOff: false,
+      },
+      conductorOnlyRemoved: ["pleo.submit"],
+      agentsGainingTools: ["finance"],
+    });
+  });
+
+  it("keeps agents unnamed when the kernel names none", () => {
+    expect(
+      updateRefusalExtras(
+        refusal(409, {
+          code: "package.archetype_confirmation_required",
+          details: {
+            reasons: ["removes_conductor_only"],
+            conductor_only_removed: ["a"],
+          },
+        }),
+      ).agentsGainingTools,
+    ).toBeNull();
   });
 
   it("knows both new reasons", () => {
@@ -197,6 +242,9 @@ describe("updateRefusalExtras", () => {
       kernelCapabilities: [],
       directoryResolve: [],
       directMessageChannels: [],
+      turnUploads: null,
+      conductorOnlyRemoved: [],
+      agentsGainingTools: null,
     });
   });
 });

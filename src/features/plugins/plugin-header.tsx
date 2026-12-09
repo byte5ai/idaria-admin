@@ -450,7 +450,14 @@ export function PluginHeader({
         )}
         onConfirm={() => update(true)}
       >
-        <UpdateReasonList reasons={updateReasons ?? []} extras={updateExtras} />
+        <UpdateReasonList
+          reasons={updateReasons ?? []}
+          extras={updateExtras}
+          installedRequiresIngestOff={
+            plugin.permissions_summary.turn_uploads
+              ?.requires_upload_ingest_off === true
+          }
+        />
       </ConfirmAction>
       <ConfirmAction
         level={2}

@@ -14,7 +14,11 @@ import {
   type PluginActivationResult,
 } from "@/lib/core/activation-error";
 
-export const FEATURE_ACTIVATION_CODES = ["person_data_invalid"] as const;
+export const FEATURE_ACTIVATION_CODES = [
+  "person_data_invalid",
+  /** ADR-0423 — the version waits for the operator's confirmation. */
+  "update_confirmation_required",
+] as const;
 
 export type FeatureActivationCode = (typeof FEATURE_ACTIVATION_CODES)[number];
 

@@ -478,5 +478,15 @@
       "saved": "gespeichert",
       "save_failed": "Die Einstellungen konnten nicht gespeichert werden."
     }
+  },
+  "upload_ingest": {
+    "title": "Dateien von Personen",
+    "hint": "Schicken Personen dem Agenten eine Datei, liest sein Modell sie: Bilder sieht es, aus Dokumenten bekommt es den Text, Tabellen werden zu Datensätzen. Ausgeschaltet bekommt das Modell nur einen Platzhalter, ohne Dateiname und ohne Link. Gilt ab der nächsten Nachricht.",
+    "label": "Das Modell des Agenten liest Dateien, die Personen schicken",
+    "on_hint": "An: Der Agent kann Dateien zusammenfassen, vorlesen und Bilder beschreiben.",
+    "off_hint": "Aus: Kein Modell sieht den Inhalt der Dateien. Der Agent kann sie nicht zusammenfassen, lesen oder beschreiben und sagt das auch. Plugins, die Dateien weiterreichen, arbeiten weiter. Was früher gelesen wurde, bleibt im Verlauf.",
+    "offer_title": "{count, plural, one {{plugins} reicht nur Dateien weiter, wenn das Modell des Agenten sie nicht liest.} other {{plugins} reichen nur Dateien weiter, wenn das Modell des Agenten sie nicht liest.}}",
+    "offer_why": "Die Dateien, die Personen diesem Agenten schicken, sind für ein anderes System bestimmt und sollen kein Modell erreichen. Solange das Modell des Agenten Dateien liest, gibt das Plugin keine Datei weiter. Ausgeschaltet kann der Agent Dateien nicht mehr zusammenfassen oder beschreiben.",
+    "offer_switch_off": "Modell liest keine Dateien"
   }
 }

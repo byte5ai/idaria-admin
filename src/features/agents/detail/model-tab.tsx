@@ -38,6 +38,7 @@ import { isRevisionConflict } from "./agent-errors";
 import { FastLanePane } from "./fast-lane-pane";
 import { ModelRoutingPane } from "./model-routing-pane";
 import { useReportUnsaved } from "./unsaved-guard";
+import { UploadIngestPane } from "./upload-ingest-pane";
 import {
   RevisionConflictNotice,
   useAgentErrorText,
@@ -415,6 +416,7 @@ export function ModelTab({
       />
       {!facilitator && <ModelRoutingPane slug={slug} />}
       {!facilitator && <FastLanePane slug={slug} />}
+      <UploadIngestPane slug={slug} />
     </Stack>
   );
 }

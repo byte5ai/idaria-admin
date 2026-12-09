@@ -37,6 +37,7 @@ import { useErrorText } from "../shared/use-error-text";
 import { countOverrides, PluginConfigModal } from "./plugin-config-modal";
 import { pluginDependencies, type PluginDependency } from "./plugin-dependency";
 import { PluginDependencyLines } from "./plugin-dependency-lines";
+import { UploadIngestOffer } from "./upload-ingest-offer";
 
 type Selected = { enabled: boolean; config: Record<string, unknown> };
 type Ordered = { id: string; depth: 0 | 1 };
@@ -356,6 +357,16 @@ export function PluginAssignment({
   const dependenciesOf = (entry: PluginCatalogEntryDto) =>
     pluginDependencies(entry.depends_on, byId, storeById);
   const orphans = [...selected.keys()].filter((id) => !byId.has(id));
+  // ADR-0433 — assigned, enabled plugins that read files only while the
+  // agent's model does not.
+  const needIngestOff = [...selected]
+    .filter(
+      ([id, entry]) =>
+        entry.enabled &&
+        storeById?.get(id)?.permissions_summary.turn_uploads
+          ?.requires_upload_ingest_off === true,
+    )
+    .map(([id]) => byId.get(id)?.name ?? id);
   const disabled = busy || locked;
 
   const payload = useMemo(() => {
@@ -525,6 +536,7 @@ export function PluginAssignment({
             </Column>
           </div>
         )}
+        <UploadIngestOffer slug={slug} plugins={needIngestOff} />
         {orphans.length > 0 && (
           <Stack gap={8}>
             <Row justify="between">

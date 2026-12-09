@@ -106,6 +106,10 @@
       "kernel_relation": "A named table belongs to idaria, not to the plugin.",
       "ledger_with_keys": "The plugin's migration ledger is declared with person keys.",
       "foreign_tree": "A named memory path lies outside the plugin's own areas."
+    },
+    "update_confirmation_required": {
+      "what": "This version waits for your confirmation.",
+      "next": "Capabilities that so far ran only as a workflow step would be tools of the agents with this plugin in this version. Until you confirm the update, the plugin does not start."
     }
   },
   "admin_ui": {
@@ -791,7 +795,15 @@
     "reason_adds_directory": "The plugin newly checks mail addresses against the people directory. It only gets the id of a matching person, cannot browse the directory and is bounded per day. There is no separate grant: confirming the update allows it.",
     "reason_adds_direct_messages": "The plugin newly asks to write to directory people directly as an agent.",
     "reason_adds_direct_messages_on": "The plugin newly asks to write to directory people directly as an agent, on {channels}.",
-    "direct_messages_not_granted": "Confirming the update does not allow it. Who may be written to, how often and when, you set afterwards on the plugin's page under \"Grants\"."
+    "direct_messages_not_granted": "Confirming the update does not allow it. Who may be written to, how often and when, you set afterwards on the plugin's page under \"Grants\".",
+    "reason_adds_turn_uploads": "The plugin newly reads files people send an agent with this plugin, more file types or larger files, or it no longer requires the agent's model to leave the files unread. There is no separate grant: confirming the update allows it.",
+    "turn_uploads_declared": "New version: {types}, up to {size} MB.",
+    "turn_uploads_drops_ingest_off": "Dropped: so far the plugin passed files on only when the agent's model did not read them. After the update it also passes them on when the model has read them.",
+    "turn_uploads_keeps_ingest_off": "Kept: the plugin passes files on only when the agent's model does not read them.",
+    "reason_removes_conductor_only": "Capabilities that so far ran only as a workflow step become tools: agents with this plugin can call them themselves afterwards.",
+    "conductor_only_agents": "{count, plural, one {This agent gets them as tools:} other {These agents get them as tools:}}",
+    "conductor_only_no_agents": "No agent holds this plugin right now.",
+    "turn_uploads_requires_ingest_off": "The plugin passes files on only when the agent's model does not read them."
   },
   "upload": {
     "activation_failed": "Uploaded, but the running plugin did not restart.",
@@ -959,5 +971,23 @@
     "code_blocked": "blocked the bot",
     "code_channel_error": "channel error",
     "code_outcome_unknown": "unclear whether it arrived; not sent again"
+  },
+  "conductor_only": {
+    "line": "{count, plural, one {Runs only as a workflow step. No agent with this plugin gets it as a tool:} other {Run only as a workflow step. No agent with this plugin gets them as a tool:}}"
+  },
+  "confirm_update": {
+    "body": "{count, plural, =0 {Version {version} turns capabilities that so far ran only as a workflow step into tools.} one {Version {version} turns this capability, which so far ran only as a workflow step, into a tool:} other {Version {version} turns these capabilities, which so far ran only as a workflow step, into tools:}}",
+    "consequence": "Agents with this plugin can call them themselves afterwards. Until you confirm, the plugin does not start.",
+    "button": "Confirm update",
+    "title": "Confirm {name} {version}?",
+    "yes": "Confirm and start",
+    "done": "{name} {version} is confirmed.",
+    "restart_pending": "The plugin starts with the next restart of idaria.",
+    "stays_inactive": "The plugin is deactivated and stays so until you activate it again.",
+    "error": {
+      "version_mismatch": "Another version is waiting now. Check the list above and confirm again.",
+      "nothing_to_confirm": "No update of this plugin waits for a confirmation any more.",
+      "reactivate_failed": "Confirmed, but the plugin did not start. The page shows why after reloading."
+    }
   }
 }
