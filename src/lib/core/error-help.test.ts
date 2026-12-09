@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import de from "../../../messages/de/global.json";
+import en from "../../../messages/en/global.json";
 import {
   ERROR_HELP_CODES,
   isErrorHelpCode,
@@ -66,5 +68,38 @@ describe("isErrorHelpCode", () => {
     expect(isErrorHelpCode("store.nope")).toBe(false);
     expect(isErrorHelpCode("")).toBe(false);
     expect(isErrorHelpCode(null)).toBe(false);
+  });
+});
+
+describe("install.* copy", () => {
+  const INSTALL_CODES = ERROR_HELP_CODES.filter((code) =>
+    code.startsWith("install."),
+  );
+
+  it.each([
+    ["de", de],
+    ["en", en],
+  ] as const)("has %s what/next for every install.* code", (_, messages) => {
+    const copy = messages.error_help.install as Record<
+      string,
+      { what?: string; next?: string } | undefined
+    >;
+    for (const code of INSTALL_CODES) {
+      const entry = copy[code.slice("install.".length)];
+      expect(entry?.what, code).toBeTruthy();
+      expect(entry?.next, code).toBeTruthy();
+    }
+  });
+
+  it("resolves the two confirmation codes the kernel sends at install", () => {
+    for (const code of [
+      "install.archetype_confirmation_required",
+      "install.system_module_confirmation_required",
+    ]) {
+      expect(resolveErrorHelp(code, echoT)).toEqual({
+        what: `errorHelp.${code}.what`,
+        next: `errorHelp.${code}.next`,
+      });
+    }
   });
 });
