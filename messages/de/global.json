@@ -612,8 +612,8 @@
       "next": "Die Antwort steht in den Details. Oft fehlt dem Microsoft-365-Connector eine Berechtigung."
     },
     "mcp_oauth_registration_failed": {
-      "what": "Der Anbieter hat die Anmeldung von idaria als OAuth-Client abgelehnt.",
-      "next": "Die Antwort steht in den Details. Versuch es erneut oder hinterlege einen OAuth-Client von Hand."
+      "what": "Die Registrierung beim OAuth-Anbieter hat keine Antwort bekommen.",
+      "next": "Der Grund steht in den Details. Prüfe die Verbindung zum Anbieter und versuch es erneut."
     }
   },
   "field": {

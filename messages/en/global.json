@@ -612,8 +612,8 @@
       "next": "The details show the answer. Often the Microsoft 365 connector lacks a permission."
     },
     "mcp_oauth_registration_failed": {
-      "what": "The provider refused to register idaria as an OAuth client.",
-      "next": "The details show the answer. Try again, or enter an OAuth client by hand."
+      "what": "The registration with the OAuth provider got no answer.",
+      "next": "The details show the reason. Check the connection to the provider and try again."
     }
   },
   "field": {
