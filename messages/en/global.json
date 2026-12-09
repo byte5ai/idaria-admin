@@ -406,8 +406,8 @@
         "next": "Reload the page so the form matches the plugin, then upload the file again."
       },
       "update_failed": {
-        "what": "The change could not be written.",
-        "next": "Save again. If it repeats, the middleware cannot write to its config store."
+        "what": "The change could not be completed.",
+        "next": "Reload the page to see what was saved, then save again. If it happens again, the server log has the cause."
       },
       "value_not_offered": {
         "what": "One of the selected values is not on the list the plugin offers.",
@@ -422,8 +422,8 @@
         "next": "Configure a vault in the deployment before entering credentials here."
       },
       "vault_write_failed": {
-        "what": "The credentials could not be written to the vault.",
-        "next": "Save again once the vault is reachable."
+        "what": "The credentials could not be fully saved to the vault.",
+        "next": "Reload the page to see what was saved, and save again once the vault is reachable."
       },
       "grants_in_flight": {
         "what": "Another permission change for this plugin is still being applied, so this one was not.",
@@ -480,8 +480,8 @@
         "next": "Configure a vault in the deployment. Non-secret settings keep working without one."
       },
       "write_failed": {
-        "what": "The settings could not be written.",
-        "next": "Save again. If it repeats, the middleware cannot write to its config store."
+        "what": "The settings could not be fully saved.",
+        "next": "Reload the page to see what was saved, then save again. If it happens again, the server log has the cause."
       },
       "openai_key_format": {
         "what": "This is not an OpenAI API key. OpenAI keys start with “sk-”, and a key starting with “sk-ant-” belongs to Anthropic.",
@@ -530,13 +530,13 @@
     "domains": {
       "read_failed": {
         "what": "The domain overview could not be loaded.",
-        "next": "Reload the page. If it happens again, the server log has the cause."
+        "next": "Try again. If it happens again, the server log has the cause."
       }
     },
     "embeddingProvider": {
       "read_failed": {
         "what": "The embedding settings could not be read.",
-        "next": "Reload the page. If it happens again, the server log has the cause."
+        "next": "Try again. If it happens again, the server log has the cause."
       }
     },
     "registry_config": {
@@ -547,30 +547,30 @@
     },
     "registry_install": {
       "internal": {
-        "what": "The install from the registry could not be completed.",
-        "next": "Reload the plugin list to see the current state, then try again. If it happens again, the server log has the cause."
+        "what": "The package from the registry could not be applied.",
+        "next": "Reload the page to see the current state, then try again. If it happens again, the server log has the cause."
       }
     },
     "transcriptionProvider": {
       "read_failed": {
         "what": "The transcription settings could not be read.",
-        "next": "Reload the page. If it happens again, the server log has the cause."
+        "next": "Try again. If it happens again, the server log has the cause."
       }
     },
     "update_history_failed": {
       "what": "The update history could not be read.",
-      "next": "Reload the page. If it happens again, the server log has the cause."
+      "next": "Try again. If it happens again, the server log has the cause."
     },
     "usage": {
       "dashboard_failed": {
         "what": "The usage overview could not be loaded.",
-        "next": "Reload the page. If it happens again, the server log has the cause."
+        "next": "Try again. If it happens again, the server log has the cause."
       }
     },
     "vault_status": {
       "read_failed": {
         "what": "The state of the secret vault could not be read.",
-        "next": "Reload the page. If it happens again, the server log has the cause."
+        "next": "Try again. If it happens again, the server log has the cause."
       }
     }
   },

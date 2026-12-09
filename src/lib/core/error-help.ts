@@ -25,22 +25,17 @@
  * under their route files below). The rest of the middleware's codes are
  * deliberately not covered yet.
  *
- * `__tests__/errorHelpCoverage.test.ts` holds the scope to that promise. It
- * reads `code: '…'` literals out of the six files, FOLLOWS `install.ts`'s
- * `handleError` into `plugins/installService.ts` for the codes it re-emits
- * from a thrown `InstallError`, and fails on any `code:` in a covered file
- * that is neither a literal nor a registered, explained non-literal. Within
- * those five files it fails the moment one grows a code with no copy behind
- * it; outside them it claims nothing.
+ * `error-help.test.ts` checks that every listed code has de and en copy.
+ * Whether the middleware still emits each code is not checked here: no test
+ * in this repo reads the middleware's route files. Keep the list in step
+ * with them by hand.
  */
 
 /**
  * Every code with copy in `messages/*.json` under `errorHelp.<code>`.
  *
- * Keep alphabetical inside each family. `errorHelpCoverage.test.ts` asserts
- * this list matches what the covered route files actually emit, in BOTH
- * directions: a new code without copy fails, and copy without an emitter
- * fails as an orphan.
+ * Keep alphabetical inside each family. `error-help.test.ts` fails on a
+ * listed code without copy in either locale.
  */
 export const ERROR_HELP_CODES = [
   // #2734 — the neutral answer to an unexpected failure: the middleware sends

@@ -196,6 +196,9 @@ export function UpdateScreen({ webUiApp }: { webUiApp?: string }) {
   const [status, setStatus] = useState<UpdateStatus | null>(null);
   const [history, setHistory] = useState<UpdateAuditEntry[]>([]);
   const [loadError, setLoadError] = useState<unknown>(undefined);
+  // The history is read after the status; its failure is its own, so the
+  // status shown stays current and the history pane says what went wrong.
+  const [historyError, setHistoryError] = useState<unknown>(undefined);
   const [refreshing, setRefreshing] = useState(false);
   const [triggerError, setTriggerError] = useState<unknown>(undefined);
   const [inflight, setInflight] = useState<InflightUpdate | null>(null);
@@ -233,8 +236,12 @@ export function UpdateScreen({ webUiApp }: { webUiApp?: string }) {
         setStatus(next);
         setLoadError(undefined);
         if (next.auditAvailable) {
-          const trail = await getUpdateHistory();
-          setHistory(trail.entries);
+          await getUpdateHistory()
+            .then((trail) => {
+              setHistory(trail.entries);
+              setHistoryError(undefined);
+            })
+            .catch((cause: unknown) => setHistoryError(cause));
         }
         return next;
       })
@@ -559,6 +566,14 @@ export function UpdateScreen({ webUiApp }: { webUiApp?: string }) {
         status.platform?.kind !== "desktop" && (
           <ManualInstructions status={status} webUiApp={webUiApp} />
         )}
+
+      {status?.auditAvailable === true && historyError !== undefined && (
+        <ErrorBlock
+          title={t("history.pane")}
+          error={historyError}
+          onRetry={() => void load(true)}
+        />
+      )}
 
       {status?.auditAvailable === true && history.length > 0 && (
         <Pane flush title={t("history.pane")}>
