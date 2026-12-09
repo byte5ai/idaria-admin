@@ -71,35 +71,19 @@ describe("isErrorHelpCode", () => {
   });
 });
 
-describe("install.* copy", () => {
-  const INSTALL_CODES = ERROR_HELP_CODES.filter((code) =>
-    code.startsWith("install."),
-  );
-
+describe("error-help copy", () => {
   it.each([
     ["de", de],
     ["en", en],
-  ] as const)("has %s what/next for every install.* code", (_, messages) => {
-    const copy = messages.error_help.install as Record<
+  ] as const)("has %s what/next for every catalogued code", (_, messages) => {
+    const copy = messages.error_help as Record<
       string,
-      { what?: string; next?: string } | undefined
+      Record<string, { what?: string; next?: string } | undefined>
     >;
-    for (const code of INSTALL_CODES) {
-      const entry = copy[code.slice("install.".length)];
-      expect(entry?.what, code).toBeTruthy();
-      expect(entry?.next, code).toBeTruthy();
-    }
-  });
-
-  it("resolves the two confirmation codes the kernel sends at install", () => {
-    for (const code of [
-      "install.archetype_confirmation_required",
-      "install.system_module_confirmation_required",
-    ]) {
-      expect(resolveErrorHelp(code, echoT)).toEqual({
-        what: `errorHelp.${code}.what`,
-        next: `errorHelp.${code}.next`,
-      });
+    for (const code of ERROR_HELP_CODES) {
+      const [group, key] = code.split(".") as [string, string];
+      expect(copy[group]?.[key]?.what, code).toBeTruthy();
+      expect(copy[group]?.[key]?.next, code).toBeTruthy();
     }
   });
 });

@@ -148,20 +148,20 @@
         "next": "Installiere zuerst einen anderen Privacy-Shield-Provider oder schalte die Org-Richtlinie in der Middleware-Umgebung ab."
       },
       "archetype_confirmation_required": {
-        "what": "Dieses Plugin fügt dieser Instanz eine neue Art von Agent hinzu (Archetyp). Der Server installiert es nur nach deiner ausdrücklichen Bestätigung.",
-        "next": "Bestätige die Installation im Dialog, nachdem du gelesen hast, was der Archetyp hinzufügt und was seinen Agenten fehlt."
+        "what": "Dieses Plugin fügt dieser Instanz eine neue Art von Agent hinzu (Archetyp). Der Server installiert es nur nach deiner ausdrücklichen Bestätigung, und die ließ sich hier nicht einholen oder wurde nicht angenommen.",
+        "next": "Lade die Seite neu und starte die Installation erneut. Wenn es wieder passiert, melde es dem Support."
       },
       "system_module_confirmation_required": {
-        "what": "Dieses Plugin ist ein Systemmodul, also Infrastruktur von idaria selbst. Der Server installiert es nur nach deiner ausdrücklichen Bestätigung.",
-        "next": "Bestätige die Installation im Dialog, wenn du das Systemmodul auf diesem Server haben willst."
+        "what": "Dieses Plugin ist ein Systemmodul, also Infrastruktur von idaria selbst. Der Server installiert es nur nach deiner ausdrücklichen Bestätigung, und die wurde nicht angenommen.",
+        "next": "Lade die Seite neu und starte die Installation erneut. Wenn es wieder passiert, melde es dem Support."
       },
       "persona_declared": {
         "what": "Dieses Plugin legt eine eigene Persona oder einen eigenen Absender fest. Das ist in einem Plugin nicht erlaubt, deshalb wurde die Installation abgelehnt.",
         "next": "Lade eine Version ohne eigene Persona hoch. Identität und Persönlichkeit gehören zu einem Agenten oder in eine Agentenvorlage."
       },
       "retired_kind": {
-        "what": "Dieses Plugin hat eine ausgemusterte Art (agent oder extension) und wird nicht neu installiert.",
-        "next": "Nimm eine Version, die Fähigkeiten liefert (Plugin), Infrastruktur (Systemmodul) oder einen Modell-Anbieter (model)."
+        "what": "Dieses Plugin hat eine ausgemusterte Art ('agent' oder 'extension') und lässt sich nicht mehr installieren.",
+        "next": "Ein Plugin liefert Fähigkeiten; einen Agenten legst du im Agent Builder an. Infrastruktur ist ein 'system-module', ein Modell-Anbieter ein 'model'."
       }
     },
     "cli_install": {
@@ -452,6 +452,10 @@
       "verify_failed": {
         "what": "Die Verbindungsprüfung konnte nicht durchgeführt werden.",
         "next": "Versuch es erneut. Wenn es sich wiederholt, nennt das Detail unten, was im Server schiefging."
+      },
+      "provider_key_in_kernel_scope": {
+        "what": "Ein API-Schlüssel eines Modell-Anbieters wurde an den eigenen Bereich dieses Systemmoduls geschickt. Dort nimmt der Server ihn nicht an, die Schlüssel liegen in einem gemeinsamen Bereich.",
+        "next": "Trage den Schlüssel unter „LLM-Zugang“ ein."
       }
     },
     "settings": {
