@@ -41,6 +41,7 @@ export function ChatgptConnectModal({
   const [phase, setPhase] = useState<Phase>({ name: "starting" });
   const active = useRef(true);
   const run = useRef(0);
+  const pollFailure = useRef<unknown>(undefined);
 
   const start = useCallback(async () => {
     run.current += 1;
@@ -70,7 +71,14 @@ export function ChatgptConnectModal({
 
   const poll = async (): Promise<DeviceCodeState> => {
     if (phase.name !== "awaiting") return "failed";
-    const { status } = await pollProviderOAuth(phase.start.flowId);
+    pollFailure.current = undefined;
+    const { status } = await pollProviderOAuth(phase.start.flowId).catch(
+      (cause: unknown) => {
+        // Shown with the failure, e.g. tokens that could not be stored.
+        pollFailure.current = cause;
+        throw cause;
+      },
+    );
     if (status === "complete") return "success";
     if (status === "expired") return "expired";
     return status === "error" ? "failed" : "running";
@@ -79,7 +87,7 @@ export function ChatgptConnectModal({
   const settle = (state: DeviceCodeState) => {
     if (state === "success") onConnected();
     else if (state === "expired") setPhase({ name: "expired" });
-    else setPhase({ name: "failed" });
+    else setPhase({ name: "failed", cause: pollFailure.current });
   };
 
   return (

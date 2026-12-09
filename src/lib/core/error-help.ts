@@ -21,7 +21,7 @@
  * `providers.key_rejected`, `package.id_conflict_bundled` and
  * `cli_install.*`, which their services set rather than a route file, and a
  * few single codes from route files outside that set (`auth.*`,
- * `admin_users.*`, and the neutral read and request failures of #2734 listed
+ * `admin_users.*`, and the neutral read and request failures of #2734/#2735 listed
  * under their route files below). The rest of the middleware's codes are
  * deliberately not covered yet.
  *
@@ -38,8 +38,19 @@
  * listed code without copy in either locale.
  */
 export const ERROR_HELP_CODES = [
-  // #2734 — the neutral answer to an unexpected failure: the middleware sends
+  // #2734, #2735 — the neutral answer to an unexpected failure: the middleware sends
   // a fixed text and keeps the cause in its log, so the copy points there.
+  // agentPriorities.ts
+  "agent_priorities.delete_failed",
+  "agent_priorities.read_failed",
+  "agent_priorities.write_failed",
+  // devGraph.ts, devGraphLifecycle.ts
+  "dev_graph.read_failed",
+  "graph_lifecycle.read_failed",
+  "graph_lifecycle.run_failed",
+  // agentBuilder.ts, operatorAgents.ts: the provider's or connector's answer
+  "mcp_oauth_registration_failed",
+  "teams_uninstall_failed",
   // adminDomains.ts
   "domains.read_failed",
   // adminEmbeddingProvider.ts
@@ -125,6 +136,8 @@ export const ERROR_HELP_CODES = [
   "providers.not_installed",
   "providers.oauth_poll_failed",
   "providers.oauth_start_failed",
+  // idaria#2735 — the provider approved, storing the tokens failed.
+  "providers.oauth_store_failed",
   "providers.oauth_too_many_flows",
   "providers.oauth_unsupported",
   "providers.read_failed",

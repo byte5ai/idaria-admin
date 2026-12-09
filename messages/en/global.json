@@ -230,6 +230,10 @@
         "what": "The ChatGPT login could not be started.",
         "next": "Try again in a moment. If it persists, the OpenAI login service may be unreachable from this server."
       },
+      "oauth_store_failed": {
+        "what": "The sign-in was approved, but the credentials could not be fully saved.",
+        "next": "Start the sign-in again. If it happens again, the server log has the cause."
+      },
       "oauth_too_many_flows": {
         "what": "Too many ChatGPT logins are already in progress on this server.",
         "next": "Wait for the pending ones to finish or expire, then start the login again."
@@ -572,6 +576,44 @@
         "what": "The state of the secret vault could not be read.",
         "next": "Try again. If it happens again, the server log has the cause."
       }
+    },
+    "agent_priorities": {
+      "read_failed": {
+        "what": "The agent's priorities could not be loaded.",
+        "next": "Try again. If it happens again, the server log has the cause."
+      },
+      "write_failed": {
+        "what": "The priority could not be saved.",
+        "next": "Try again. If it happens again, the server log has the cause."
+      },
+      "delete_failed": {
+        "what": "The priority could not be removed.",
+        "next": "Try again. If it happens again, the server log has the cause."
+      }
+    },
+    "dev_graph": {
+      "read_failed": {
+        "what": "The knowledge graph data could not be loaded.",
+        "next": "Try again. If it happens again, the server log has the cause."
+      }
+    },
+    "graph_lifecycle": {
+      "read_failed": {
+        "what": "The state of the knowledge store could not be loaded.",
+        "next": "Try again. If it happens again, the server log has the cause."
+      },
+      "run_failed": {
+        "what": "The run could not be completed.",
+        "next": "Reload the page to see the current state, then try again. If it happens again, the server log has the cause."
+      }
+    },
+    "teams_uninstall_failed": {
+      "what": "The removal failed. The agent may still be listed there.",
+      "next": "The details show the answer. Often the Microsoft 365 connector lacks a permission."
+    },
+    "mcp_oauth_registration_failed": {
+      "what": "The registration with the OAuth provider got no answer.",
+      "next": "The details show the reason. Check the connection to the provider and try again."
     }
   },
   "field": {
