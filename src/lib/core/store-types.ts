@@ -165,8 +165,14 @@ export interface PluginPermissionsSummary {
   direct_messages?: { channels: string[]; reason: string } | null;
   /** ADR-0415 — files people send an agent that the plugin may read. No
    *  separate grant: assigning the plugin to an agent is the consent.
-   *  Absent until the kernel reports it. */
-  turn_uploads?: { media_types: string[]; max_bytes: number } | null;
+   *  Absent until the kernel reports it. ADR-0433 —
+   *  `requires_upload_ingest_off`: reads only in turns of an agent whose
+   *  model does not read files. */
+  turn_uploads?: {
+    media_types: string[];
+    max_bytes: number;
+    requires_upload_ingest_off?: boolean;
+  } | null;
 }
 
 /**
@@ -370,6 +376,10 @@ export interface Plugin {
   depends_on: string[];
   /** Manifest-declared background jobs. Always present (defaults to []). */
   jobs?: PluginJobSpec[];
+  /** ADR-0423 — capability ids the manifest declares `conductor_only`: they
+   *  run only as a workflow action step, never as a tool of an agent.
+   *  Absent = none. */
+  conductor_only_tools?: string[];
   /** Capabilities this plugin provides (e.g. `["memoryStore@1"]`). Always
    *  present (defaults to []). Mirrors middleware admin-v1. */
   provides?: string[];

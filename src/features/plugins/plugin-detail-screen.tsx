@@ -38,7 +38,9 @@ import { useResource } from "@/lib/use-resource";
 
 import { declaresAccessScopes } from "./access-scopes";
 import { AccessScopesPane } from "./access-scopes-pane";
+import { activationCopyCode } from "./activation-codes";
 import { AuditModePane } from "./audit-mode-pane";
+import { ConfirmUpdateNotice } from "./confirm-update-notice";
 import {
   EntitySystemOverlapNotice,
   useEntitySystemOverlaps,
@@ -142,16 +144,32 @@ function ActionStatusNotice({ status }: { status: PluginActionStatus }) {
 function NextSteps({
   plugin,
   attachedTo,
+  onReload,
 }: {
   plugin: Plugin;
   /** `null`: the agents could not be read. */
   attachedTo: string[] | null;
+  onReload: () => void;
 }) {
   const t = useTranslations("plugins");
   const format = useFormatter();
   const readiness = plugin.readiness;
   const state = readiness?.state;
 
+  if (
+    state === "errored" &&
+    activationCopyCode(readiness?.error_code) === "update_confirmation_required"
+  ) {
+    return (
+      <ConfirmUpdateNotice
+        pluginId={plugin.id}
+        pluginName={plugin.name}
+        version={plugin.version}
+        detail={readiness?.error_detail ?? null}
+        onConfirmed={onReload}
+      />
+    );
+  }
   if (state === "errored") {
     return (
       <ActivationNotice
@@ -304,6 +322,7 @@ function ManifestWithOverlap({ plugin }: { plugin: Plugin }) {
   return (
     <ManifestSection
       perms={plugin.permissions_summary}
+      conductorOnlyTools={plugin.conductor_only_tools}
       overlaps={
         <EntitySystemOverlapNotice
           overlaps={overlaps}
@@ -447,7 +466,13 @@ export function PluginDetailScreen({
             <LegacyKindNotice kind={plugin.kind} />
             {!installed && <InstallInfo detail={detail} />}
             {installed && action && <ActionStatusNotice status={action} />}
-            {installed && <NextSteps plugin={plugin} attachedTo={attachedTo} />}
+            {installed && (
+              <NextSteps
+                plugin={plugin}
+                attachedTo={attachedTo}
+                onReload={reload}
+              />
+            )}
             {installed && isRunning(plugin) && (
               <GrantToAgents
                 pluginId={plugin.id}

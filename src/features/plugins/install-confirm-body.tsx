@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { Code, Hint, Prose, Row, Stack } from "@/components/ui";
 import {
@@ -16,9 +16,11 @@ import { channelName } from "./channel-names";
 import {
   type InstallRefusal,
   NO_UPDATE_EXTRAS,
+  type TurnUploadsDeclaration,
   type UpdateReason,
   type UpdateRefusalExtras,
 } from "./install-confirm";
+import { uploadTypesText } from "./turn-uploads";
 
 function DescriptorList({
   heading,
@@ -196,13 +198,104 @@ function DirectMessagesReason({ channels }: { channels: readonly string[] }) {
   );
 }
 
+/**
+ * ADR-0415/0433: the update reads uploads newly or more widely, or no longer
+ * requires the agent's model to keep away from them.
+ */
+function TurnUploadsReason({
+  declaration,
+  installedRequiresIngestOff,
+}: {
+  declaration: TurnUploadsDeclaration | null;
+  installedRequiresIngestOff?: boolean;
+}) {
+  const t = useTranslations("plugins");
+  const format = useFormatter();
+  const dropsIngestOff =
+    installedRequiresIngestOff === true &&
+    declaration !== null &&
+    !declaration.requiresIngestOff;
+  return (
+    <Stack gap={4}>
+      <span>{t("update_confirm.reason_adds_turn_uploads")}</span>
+      {declaration && (
+        <Hint>
+          {t("update_confirm.turn_uploads_declared", {
+            types: uploadTypesText(declaration.mediaTypes),
+            size: format.number(declaration.maxBytes / 1_048_576, {
+              maximumFractionDigits: 1,
+            }),
+          })}
+        </Hint>
+      )}
+      {dropsIngestOff ? (
+        <span>{t("update_confirm.turn_uploads_drops_ingest_off")}</span>
+      ) : (
+        declaration?.requiresIngestOff && (
+          <Hint>
+            {t(
+              installedRequiresIngestOff === true
+                ? "update_confirm.turn_uploads_keeps_ingest_off"
+                : "update_confirm.turn_uploads_requires_ingest_off",
+            )}
+          </Hint>
+        )
+      )}
+    </Stack>
+  );
+}
+
+/** ADR-0423: capabilities stop being workflow-only and reach agents. */
+function ConductorOnlyRemovedReason({
+  tools,
+  agents,
+}: {
+  tools: readonly string[];
+  agents: readonly string[] | null;
+}) {
+  const t = useTranslations("plugins");
+  return (
+    <Stack gap={4}>
+      <span>{t("update_confirm.reason_removes_conductor_only")}</span>
+      {tools.length > 0 && (
+        <Row gap={6}>
+          {tools.map((id) => (
+            <Code key={id}>{id}</Code>
+          ))}
+        </Row>
+      )}
+      {agents !== null &&
+        (agents.length === 0 ? (
+          <Hint>{t("update_confirm.conductor_only_no_agents")}</Hint>
+        ) : (
+          <Stack gap={4}>
+            <span>
+              {t("update_confirm.conductor_only_agents", {
+                count: agents.length,
+              })}
+            </span>
+            <Row gap={6}>
+              {agents.map((slug) => (
+                <Code key={slug}>{slug}</Code>
+              ))}
+            </Row>
+          </Stack>
+        ))}
+    </Stack>
+  );
+}
+
 /** The reasons an update needs a confirmation. */
 export function UpdateReasonList({
   reasons,
   extras = NO_UPDATE_EXTRAS,
+  installedRequiresIngestOff,
 }: {
   reasons: readonly UpdateReason[];
   extras?: UpdateRefusalExtras;
+  /** ADR-0433: the installed version requires upload ingest off; unknown
+   *  when absent (an upload of a package names no installed version). */
+  installedRequiresIngestOff?: boolean;
 }) {
   const t = useTranslations("plugins");
   return (
@@ -218,6 +311,16 @@ export function UpdateReasonList({
                 />
               ) : reason === "adds_direct_messages" ? (
                 <DirectMessagesReason channels={extras.directMessageChannels} />
+              ) : reason === "adds_turn_uploads" ? (
+                <TurnUploadsReason
+                  declaration={extras.turnUploads}
+                  installedRequiresIngestOff={installedRequiresIngestOff}
+                />
+              ) : reason === "removes_conductor_only" ? (
+                <ConductorOnlyRemovedReason
+                  tools={extras.conductorOnlyRemoved}
+                  agents={extras.agentsGainingTools}
+                />
               ) : (
                 t(`update_confirm.reason_${reason}`)
               )}

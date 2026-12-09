@@ -32,6 +32,7 @@ import type {
   Plugin,
 } from "@/lib/core/store-types";
 
+import { ConductorOnlyTools } from "./conductor-only";
 import { DependencyChain } from "./dependency-chain";
 import {
   EntitySystemOverlapNotice,
@@ -443,6 +444,7 @@ export function InstallFlow({
               overlaps={overlaps}
               unavailable={unavailable}
             />
+            <ConductorOnlyTools tools={plugin.conductor_only_tools} />
             {guide && (
               <Callout title={t("install.guide")}>
                 <PluginMarkdown source={guide} />

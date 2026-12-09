@@ -478,5 +478,15 @@
       "saved": "saved",
       "save_failed": "The settings could not be saved."
     }
+  },
+  "upload_ingest": {
+    "title": "Files from people",
+    "hint": "When people send the agent a file, its model reads it: it sees images, gets the text of documents, and tables become datasets. Switched off, the model gets a placeholder only, without file name or link. Applies from the next message.",
+    "label": "The agent's model reads files people send",
+    "on_hint": "On: the agent can summarise and read files and describe images.",
+    "off_hint": "Off: no model sees the content of the files. The agent cannot summarise, read or describe them and says so. Plugins that pass files on keep working. What was read earlier stays in the history.",
+    "offer_title": "{count, plural, one {{plugins} passes files on only when the agent's model does not read them.} other {{plugins} pass files on only when the agent's model does not read them.}}",
+    "offer_why": "The files people send this agent are meant for another system and should reach no model. While the agent's model reads files, the plugin passes none on. Switched off, the agent can no longer summarise or describe files.",
+    "offer_switch_off": "Stop the model reading files"
   }
 }

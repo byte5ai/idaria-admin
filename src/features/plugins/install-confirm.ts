@@ -21,6 +21,11 @@ export const UPDATE_REASONS = [
   "adds_directory",
   /** ADR-0420: newly asks to write to people directly, or on a new channel. */
   "adds_direct_messages",
+  /** ADR-0415/0433: newly reads uploads, reads more of them, or no longer
+   *  requires the agent's model to keep away from them. */
+  "adds_turn_uploads",
+  /** ADR-0423: a capability stops being workflow-only. */
+  "removes_conductor_only",
 ] as const;
 
 export type UpdateReason = (typeof UPDATE_REASONS)[number];
@@ -74,6 +79,29 @@ export function updateRefusalKernelCapabilities(error: unknown): string[] {
   return stringList(updateRefusal(error)?.details?.kernel_capabilities);
 }
 
+/** ADR-0415 — the upload declaration of the new version, as the kernel names it. */
+export type TurnUploadsDeclaration = {
+  mediaTypes: string[];
+  maxBytes: number;
+  /** ADR-0433 — reads only for agents whose model does not read files. */
+  requiresIngestOff: boolean;
+};
+
+function turnUploadsDeclaration(raw: unknown): TurnUploadsDeclaration | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const value = raw as {
+    media_types?: unknown;
+    max_bytes?: unknown;
+    requires_upload_ingest_off?: unknown;
+  };
+  if (typeof value.max_bytes !== "number") return null;
+  return {
+    mediaTypes: stringList(value.media_types),
+    maxBytes: value.max_bytes,
+    requiresIngestOff: value.requires_upload_ingest_off === true,
+  };
+}
+
 /** What a refused update names beside its reasons. */
 export type UpdateRefusalExtras = {
   /** ADR-0407: kernel capabilities newly requested. */
@@ -82,12 +110,22 @@ export type UpdateRefusalExtras = {
   directoryResolve: string[];
   /** ADR-0420: channel types newly declared for direct messages. */
   directMessageChannels: string[];
+  /** ADR-0415: the new version's upload declaration. */
+  turnUploads: TurnUploadsDeclaration | null;
+  /** ADR-0423: capabilities that stop being workflow-only. */
+  conductorOnlyRemoved: string[];
+  /** ADR-0423: slugs of the agents that would gain them as tools; `null`
+   *  when the kernel did not name them. */
+  agentsGainingTools: string[] | null;
 };
 
 export const NO_UPDATE_EXTRAS: UpdateRefusalExtras = {
   kernelCapabilities: [],
   directoryResolve: [],
   directMessageChannels: [],
+  turnUploads: null,
+  conductorOnlyRemoved: [],
+  agentsGainingTools: null,
 };
 
 export function updateRefusalExtras(error: unknown): UpdateRefusalExtras {
@@ -96,6 +134,11 @@ export function updateRefusalExtras(error: unknown): UpdateRefusalExtras {
     kernelCapabilities: stringList(details?.kernel_capabilities),
     directoryResolve: stringList(details?.directory_resolve),
     directMessageChannels: stringList(details?.direct_message_channels),
+    turnUploads: turnUploadsDeclaration(details?.turn_uploads),
+    conductorOnlyRemoved: stringList(details?.conductor_only_removed),
+    agentsGainingTools: Array.isArray(details?.agents_gaining_tools)
+      ? stringList(details.agents_gaining_tools)
+      : null,
   };
 }
 
@@ -105,6 +148,9 @@ type UpdateRefusalDetails =
       kernel_capabilities?: unknown;
       directory_resolve?: unknown;
       direct_message_channels?: unknown;
+      turn_uploads?: unknown;
+      conductor_only_removed?: unknown;
+      agents_gaining_tools?: unknown;
     }
   | null
   | undefined;
