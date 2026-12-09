@@ -608,7 +608,7 @@
       }
     },
     "teams_uninstall_failed": {
-      "what": "Microsoft 365 refused to remove the agent from the team or chat. It is still listed there.",
+      "what": "The removal failed. The agent may still be listed there.",
       "next": "The details show the answer. Often the Microsoft 365 connector lacks a permission."
     },
     "mcp_oauth_registration_failed": {

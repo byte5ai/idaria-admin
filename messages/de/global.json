@@ -608,7 +608,7 @@
       }
     },
     "teams_uninstall_failed": {
-      "what": "Microsoft 365 hat das Entfernen aus dem Team oder Chat abgelehnt. Der Agent ist dort weiter eingetragen.",
+      "what": "Das Entfernen ist fehlgeschlagen. Der Agent ist dort möglicherweise noch eingetragen.",
       "next": "Die Antwort steht in den Details. Oft fehlt dem Microsoft-365-Connector eine Berechtigung."
     },
     "mcp_oauth_registration_failed": {
