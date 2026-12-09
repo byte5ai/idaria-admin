@@ -20,6 +20,7 @@ import {
   type UpdateReason,
   type UpdateRefusalExtras,
 } from "./install-confirm";
+import { KeptDataConfirmBody } from "./kept-data-confirm-body";
 import { uploadTypesText } from "./turn-uploads";
 
 function DescriptorList({
@@ -125,6 +126,8 @@ export function InstallRefusalBody({
       pluginName={pluginName}
       archetype={refusal.archetype}
     />
+  ) : refusal.kind === "kept_data" ? (
+    <KeptDataConfirmBody pluginName={pluginName} summary={refusal.summary} />
   ) : (
     <SystemModuleConfirmBody pluginName={pluginName} />
   );
@@ -143,7 +146,9 @@ export function useRefusalTitle(): (
             archetypeText(refusal.archetype.label, locale) ??
             refusal.archetype.id,
         })
-      : t("system_module_confirm.title", { plugin: pluginName });
+      : refusal.kind === "kept_data"
+        ? t("kept_data_confirm.title", { plugin: pluginName })
+        : t("system_module_confirm.title", { plugin: pluginName });
 }
 
 export function useRefusalConfirmLabel(): (refusal: InstallRefusal) => string {
@@ -156,7 +161,9 @@ export function useRefusalConfirmLabel(): (refusal: InstallRefusal) => string {
             archetypeText(refusal.archetype.label, locale) ??
             refusal.archetype.id,
         })
-      : t("system_module_confirm.confirm");
+      : refusal.kind === "kept_data"
+        ? t("kept_data_confirm.confirm")
+        : t("system_module_confirm.confirm");
 }
 
 /** ADR-0407: the capabilities an update newly requests, granted later. */

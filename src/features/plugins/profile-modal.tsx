@@ -62,7 +62,9 @@ function Outcome({ outcome }: { outcome: ProfileApplyOutcome }) {
                     capability: entry.capability,
                     owner: entry.owner_id,
                   })
-                : t("profile.skipped_installed")}
+                : entry.reason === "kept_data"
+                  ? t("profile.skipped_kept_data")
+                  : t("profile.skipped_installed")}
             </span>
           ))}
         </Stack>

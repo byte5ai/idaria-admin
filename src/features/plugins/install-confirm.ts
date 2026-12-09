@@ -4,11 +4,40 @@ import {
   type PluginArchetype,
 } from "@/lib/core/archetypes";
 
+import {
+  KEPT_DATA_CODE,
+  type KeptDataSummary,
+  parseKeptDataSummary,
+} from "./install-kept-data";
 import { parseErrorBody } from "./plugins-api";
 
 /** What the kernel asks the operator to confirm before it creates an install job. */
 export type InstallRefusal =
-  { kind: "archetype"; archetype: PluginArchetype } | { kind: "system_module" };
+  | { kind: "archetype"; archetype: PluginArchetype }
+  | { kind: "system_module" }
+  /** ADR 0441: an earlier installation left data the new one would see;
+   *  `summary` is `null` when the kernel's summary was unreadable. */
+  | { kind: "kept_data"; summary: KeptDataSummary | null };
+
+/** The confirmations an install job is retried with. */
+export type InstallConfirmations = {
+  confirmArchetype?: boolean;
+  adoptKeptData?: boolean;
+};
+
+/**
+ * The confirmations after the operator confirmed `refusal`, keeping the ones
+ * already given: the kernel asks one at a time, so an archetype confirmed
+ * before a `kept_data` refusal must ride along on the next retry.
+ */
+export function confirmInstallRefusal(
+  refusal: InstallRefusal,
+  given: InstallConfirmations = {},
+): InstallConfirmations {
+  return refusal.kind === "kept_data"
+    ? { ...given, adoptKeptData: true }
+    : { ...given, confirmArchetype: true };
+}
 
 /** Why an update of an installed plugin needs a confirmation (#2088). */
 export const UPDATE_REASONS = [
@@ -31,13 +60,35 @@ export const UPDATE_REASONS = [
 export type UpdateReason = (typeof UPDATE_REASONS)[number];
 
 /**
+ * Has the operator already given what `refusal` asks for? A refusal repeated
+ * after its own confirmation is an error, not a second question.
+ */
+export function isRefusalConfirmed(
+  refusal: InstallRefusal,
+  given: InstallConfirmations,
+): boolean {
+  return refusal.kind === "kept_data"
+    ? given.adoptKeptData === true
+    : given.confirmArchetype === true;
+}
+
+/**
  * The confirmation a refused install job asks for, `null` for every other
  * error. An archetype refusal without a readable descriptor is not
- * confirmable: the operator could not see what is being confirmed.
+ * confirmable: the operator could not see what is being confirmed. A
+ * `kept_data` refusal stays confirmable without a readable summary, which is
+ * only informational.
  */
 export function installRefusal(error: unknown): InstallRefusal | null {
   if (!(error instanceof ApiError) || error.status !== 409) return null;
   const body = parseErrorBody(error);
+  if (body?.code === KEPT_DATA_CODE) {
+    const details = body.details as { kept_data?: unknown } | undefined;
+    return {
+      kind: "kept_data",
+      summary: parseKeptDataSummary(details?.kept_data),
+    };
+  }
   if (body?.code === "install.system_module_confirmation_required") {
     return { kind: "system_module" };
   }

@@ -27,18 +27,26 @@ import { serverErrorMessage } from "@/lib/core/api-error-message";
 import type {
   CapabilityProviderRef,
   InstallChainResolution,
+  InstallCreateResponse,
   InstallJob,
   InstallSetupField,
   UnresolvedCapabilityEntry,
 } from "@/lib/core/store-types";
 
-import { type InstallRefusal, installRefusal } from "./install-confirm";
+import {
+  confirmInstallRefusal,
+  type InstallConfirmations,
+  type InstallRefusal,
+  installRefusal,
+  isRefusalConfirmed,
+} from "./install-confirm";
 import {
   InstallRefusalBody,
   useRefusalConfirmLabel,
   useRefusalTitle,
 } from "./install-confirm-body";
 import { usePluginKindLabel } from "./kind-label";
+import { pluginDataHref } from "./plugin-data/plugin-data-paths";
 import { OkNotice } from "./plugin-text";
 import {
   extractValues,
@@ -182,24 +190,36 @@ export function DependencyChain({
   };
 
   /**
-   * Creates the install job. An archetype or system module is installed only
-   * on an explicit confirmation: ask here instead of failing the chain.
+   * Creates the install job. An archetype, a system module or kept data of
+   * an earlier installation (ADR 0441) goes on only with an explicit
+   * confirmation: ask here instead of failing the chain. The kernel asks one
+   * at a time, so every confirmation given rides along on the next try.
    */
-  const createStepJob = async (steps: ChainStep[], index: number) => {
+  const createStepJob = async (
+    steps: ChainStep[],
+    index: number,
+    given: InstallConfirmations = {},
+  ): Promise<InstallCreateResponse> => {
     const step = steps[index] as ChainStep;
-    return createInstallJob(step.pluginId).catch(async (cause: unknown) => {
-      const refusal = installRefusal(cause);
-      if (!refusal) throw cause;
-      const confirmed = await new Promise<boolean>((resolve) => {
-        confirmResolver.current = resolve;
-        setPhase({ kind: "confirm", steps, index, refusal });
-      });
-      if (!confirmed) {
-        throw new Error(t("chain.step_not_confirmed", { label: step.label }));
-      }
-      setPhase({ kind: "installing", steps, index, form: null });
-      return createInstallJob(step.pluginId, { confirmArchetype: true });
-    });
+    return createInstallJob(step.pluginId, given).catch(
+      async (cause: unknown) => {
+        const refusal = installRefusal(cause);
+        if (!refusal || isRefusalConfirmed(refusal, given)) throw cause;
+        const confirmed = await new Promise<boolean>((resolve) => {
+          confirmResolver.current = resolve;
+          setPhase({ kind: "confirm", steps, index, refusal });
+        });
+        if (!confirmed) {
+          throw new Error(t("chain.step_not_confirmed", { label: step.label }));
+        }
+        setPhase({ kind: "installing", steps, index, form: null });
+        return createStepJob(
+          steps,
+          index,
+          confirmInstallRefusal(refusal, given),
+        );
+      },
+    );
   };
 
   const answerConfirm = (confirmed: boolean) => {
@@ -350,6 +370,16 @@ export function DependencyChain({
             <Button variant="ghost" onClick={() => answerConfirm(false)}>
               {t("button.cancel")}
             </Button>
+            {phase.refusal.kind === "kept_data" && (
+              <Button
+                variant="secondary"
+                href={pluginDataHref(
+                  phase.steps[phase.index]?.pluginId ?? targetId,
+                )}
+              >
+                {t("kept_data_confirm.delete_first")}
+              </Button>
+            )}
             <Button variant="primary" onClick={() => answerConfirm(true)}>
               {refusalConfirmLabel(phase.refusal)}
             </Button>

@@ -39,13 +39,20 @@ import {
   useEntitySystemOverlaps,
 } from "./entity-system-overlap-notice";
 import { GrantStep, hasGrantsToAsk } from "./grant-step";
-import { type InstallRefusal, installRefusal } from "./install-confirm";
+import {
+  confirmInstallRefusal,
+  type InstallConfirmations,
+  type InstallRefusal,
+  installRefusal,
+  isRefusalConfirmed,
+} from "./install-confirm";
 import {
   InstallRefusalBody,
   useRefusalConfirmLabel,
   useRefusalTitle,
 } from "./install-confirm-body";
 import { hasExistingDataHint } from "./plugin-data/existing-data";
+import { pluginDataHref } from "./plugin-data/plugin-data-paths";
 import {
   ActivationNotice,
   OkNotice,
@@ -67,7 +74,13 @@ import {
 
 type Phase =
   | { kind: "creating" }
-  | { kind: "confirm"; refusal: InstallRefusal; busy: boolean }
+  | {
+      kind: "confirm";
+      refusal: InstallRefusal;
+      busy: boolean;
+      /** What the operator confirmed before this refusal. */
+      given: InstallConfirmations;
+    }
   | { kind: "form"; job: InstallJob }
   | { kind: "submitting"; job: InstallJob }
   | {
@@ -176,7 +189,7 @@ export function InstallFlow({
         const refusal = installRefusal(cause);
         setPhase(
           refusal
-            ? { kind: "confirm", refusal, busy: false }
+            ? { kind: "confirm", refusal, busy: false, given: {} }
             : resolution
               ? { kind: "wizard", resolution }
               : {
@@ -203,11 +216,16 @@ export function InstallFlow({
     onDone();
   };
 
-  /** The operator confirmed an archetype or system module: create the job for real. */
+  /**
+   * The operator confirmed an archetype, a system module or adopting kept
+   * data: create the job for real, with every confirmation given so far. The
+   * kernel asks one at a time, so a further refusal asks again.
+   */
   const confirmRefusal = async () => {
     if (phase.kind !== "confirm" || phase.busy) return;
     setPhase({ ...phase, busy: true });
-    await createInstallJob(plugin.id, { confirmArchetype: true })
+    const given = confirmInstallRefusal(phase.refusal, phase.given);
+    await createInstallJob(plugin.id, given)
       .then(async ({ job }) => {
         if (closed.current) {
           await cancelInstallJob(job.id).catch(() => undefined);
@@ -216,14 +234,19 @@ export function InstallFlow({
         openForm(job);
         return job;
       })
-      .catch((cause: unknown) =>
-        setPhase({
-          kind: "error",
-          job: null,
-          error: cause,
-          what: storeError(cause),
-        }),
-      );
+      .catch((cause: unknown) => {
+        const next = installRefusal(cause);
+        setPhase(
+          next && !isRefusalConfirmed(next, given)
+            ? { kind: "confirm", refusal: next, busy: false, given }
+            : {
+                kind: "error",
+                job: null,
+                error: cause,
+                what: storeError(cause),
+              },
+        );
+      });
   };
 
   const settle = async (job: InstallJob) => {
@@ -397,6 +420,15 @@ export function InstallFlow({
                 ? t("button.cancel")
                 : t("button.close")}
             </Button>
+            {phase.kind === "confirm" && phase.refusal.kind === "kept_data" && (
+              <Button
+                variant="secondary"
+                disabled={phase.busy}
+                href={pluginDataHref(plugin.id)}
+              >
+                {t("kept_data_confirm.delete_first")}
+              </Button>
+            )}
             {phase.kind === "confirm" && (
               <Button
                 variant="primary"

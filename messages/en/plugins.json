@@ -412,6 +412,22 @@
       "sandbox": "Sandbox"
     }
   },
+  "kept_data_confirm": {
+    "choice": "Adopt: the plugin works on with this data. Delete first: remove it under “Data of uninstalled plugins”, then install again.",
+    "confirm": "Adopt and install",
+    "delete_first": "Delete first",
+    "files": "{count, plural, one {# file} other {# files}}",
+    "files_heading": "File storage",
+    "files_unknown": "Count unknown",
+    "lead": "{plugin} was installed here before. Some of its data is still there, and the new installation would see it.",
+    "memory_heading": "{count, plural, one {# memory area} other {# memory areas}}",
+    "rows": "{count, plural, one {# row} other {# rows}}",
+    "rows_estimated": "≈ {count, plural, one {# row} other {# rows}}",
+    "rows_unknown": "row count unknown",
+    "summary_unreadable": "What exactly is still there could not be read.",
+    "tables_heading": "{count, plural, one {# idaria table} other {# idaria tables}}",
+    "title": "Data from an earlier installation of {plugin}"
+  },
   "kind": {
     "agent": "Agent",
     "agent-template": "Agent template",
@@ -561,6 +577,7 @@
     "skipped": "Skipped",
     "skipped_capability": "{capability} is already provided by {owner}",
     "skipped_installed": "already installed",
+    "skipped_kept_data": "data from an earlier installation is still there; install it from the store to decide",
     "stats": "{installed} installed · {skipped} skipped · {errored} failed",
     "title": "Choose a start profile",
     "try_another": "Try another profile"
