@@ -13,6 +13,7 @@ import {
 } from "@/lib/core/archetypes";
 
 import { channelName } from "./channel-names";
+import { DescriptorList } from "./descriptor-list";
 import {
   type InstallRefusal,
   NO_UPDATE_EXTRAS,
@@ -20,32 +21,8 @@ import {
   type UpdateReason,
   type UpdateRefusalExtras,
 } from "./install-confirm";
+import { KeptDataConfirmBody } from "./kept-data-confirm-body";
 import { uploadTypesText } from "./turn-uploads";
-
-function DescriptorList({
-  heading,
-  empty,
-  items,
-}: {
-  heading: string;
-  empty: string;
-  items: readonly string[];
-}) {
-  return (
-    <section className="flex flex-col gap-4">
-      <h3 className="m-0 text-13 font-medium text-ink">{heading}</h3>
-      {items.length === 0 ? (
-        <Hint>{empty}</Hint>
-      ) : (
-        <ul className="m-0 flex list-disc flex-col gap-4 pl-20 text-14 leading-[1.5] text-text">
-          {items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
 
 /** What an archetype plugin adds and what its agents never get (#2088). */
 export function ArchetypeConfirmBody({
@@ -125,6 +102,8 @@ export function InstallRefusalBody({
       pluginName={pluginName}
       archetype={refusal.archetype}
     />
+  ) : refusal.kind === "kept_data" ? (
+    <KeptDataConfirmBody pluginName={pluginName} summary={refusal.summary} />
   ) : (
     <SystemModuleConfirmBody pluginName={pluginName} />
   );
@@ -143,7 +122,9 @@ export function useRefusalTitle(): (
             archetypeText(refusal.archetype.label, locale) ??
             refusal.archetype.id,
         })
-      : t("system_module_confirm.title", { plugin: pluginName });
+      : refusal.kind === "kept_data"
+        ? t("kept_data_confirm.title", { plugin: pluginName })
+        : t("system_module_confirm.title", { plugin: pluginName });
 }
 
 export function useRefusalConfirmLabel(): (refusal: InstallRefusal) => string {
@@ -156,7 +137,9 @@ export function useRefusalConfirmLabel(): (refusal: InstallRefusal) => string {
             archetypeText(refusal.archetype.label, locale) ??
             refusal.archetype.id,
         })
-      : t("system_module_confirm.confirm");
+      : refusal.kind === "kept_data"
+        ? t("kept_data_confirm.confirm")
+        : t("system_module_confirm.confirm");
 }
 
 /** ADR-0407: the capabilities an update newly requests, granted later. */

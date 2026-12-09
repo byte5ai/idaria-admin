@@ -412,6 +412,29 @@
       "sandbox": "Sandbox"
     }
   },
+  "kept_data_confirm": {
+    "choice": "Übernehmen: Das Plugin arbeitet mit diesen Daten weiter. Zuerst löschen: Du entfernst sie unter „Daten deinstallierter Plugins“ und installierst danach neu.",
+    "confirm": "Übernehmen und installieren",
+    "delete_first": "Zuerst löschen",
+    "files": "{count, plural, one {# Datei} other {# Dateien}}",
+    "files_heading": "Dateispeicher",
+    "files_unknown": "Anzahl unbekannt",
+    "kind": {
+      "agent_scope": "Bereich eines Agenten",
+      "claimed_tree": "beanspruchter Bereich",
+      "plugin_wide": "pluginweit"
+    },
+    "lead": "{plugin} war hier schon einmal installiert. Davon ist noch etwas da, und die neue Installation würde es sehen.",
+    "memory_heading": "{count, plural, one {# Gedächtnisbereich} other {# Gedächtnisbereiche}}",
+    "more": "und {count} weitere",
+    "rows": "{count, plural, one {# Zeile} other {# Zeilen}}",
+    "rows_estimated": "≈ {count, plural, one {# Zeile} other {# Zeilen}}",
+    "rows_unknown": "Zeilenzahl unbekannt",
+    "summary_empty": "Die Prüfung hat Daten gemeldet, aber nichts davon einzeln benannt.",
+    "summary_unreadable": "Was genau noch da ist, ließ sich nicht lesen.",
+    "tables_heading": "{count, plural, one {# Tabelle von idaria} other {# Tabellen von idaria}}",
+    "title": "Daten einer früheren Installation von {plugin}"
+  },
   "kind": {
     "agent": "Agent",
     "agent-template": "Agenten-Vorlage",
@@ -552,6 +575,7 @@
     "failed": "Profil {id} nicht angewendet.",
     "installed": "Installiert",
     "intro": "Noch hast du nichts installiert. Ein Profil registriert seine Plugins in der richtigen Reihenfolge. Secrets setzt du danach je Plugin.",
+    "open_in_store": "Im Store öffnen",
     "plugin_count": "{count, plural, one {# Plugin} other {# Plugins}}",
     "reason_incompatible": "inkompatibel",
     "reason_not_in_catalog": "nicht im Katalog",
@@ -561,6 +585,8 @@
     "skipped": "Übersprungen",
     "skipped_capability": "{capability} wird bereits von {owner} bereitgestellt",
     "skipped_installed": "bereits installiert",
+    "skipped_kept_data": "Daten einer früheren Installation vorhanden; installiere es im Store, um zu entscheiden",
+    "skipped_kept_data_unchecked": "ob eine frühere Installation Daten hinterlassen hat, ließ sich nicht prüfen; installiere es im Store",
     "stats": "{installed} installiert · {skipped} übersprungen · {errored} fehlgeschlagen",
     "title": "Startprofil wählen",
     "try_another": "Anderes Profil versuchen"

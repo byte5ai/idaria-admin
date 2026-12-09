@@ -884,12 +884,19 @@ export async function createInstallJob(
   pluginId: string,
   /** #2088 — `confirmArchetype`: the operator's explicit confirmation that a
    *  plugin of kind `archetype` adds a new kind of agent. Without it the
-   *  middleware answers 409 `install.archetype_confirmation_required`. */
-  opts: { confirmArchetype?: boolean } = {},
+   *  middleware answers 409 `install.archetype_confirmation_required`.
+   *  #2650 (ADR 0441) — `adoptKeptData`: the operator lets the new
+   *  installation see the data an earlier one left. Without it the middleware
+   *  answers 409 `install.kept_data` when such data exists. */
+  opts: { confirmArchetype?: boolean; adoptKeptData?: boolean } = {},
 ): Promise<InstallCreateResponse> {
+  const body = {
+    ...(opts.confirmArchetype === true ? { confirm_archetype: true } : {}),
+    ...(opts.adoptKeptData === true ? { adopt_kept_data: true } : {}),
+  };
   return postJson<InstallCreateResponse>(
     `/v1/install/plugins/${encodeURIComponent(pluginId)}`,
-    opts.confirmArchetype === true ? { confirm_archetype: true } : undefined,
+    Object.keys(body).length > 0 ? body : undefined,
   );
 }
 

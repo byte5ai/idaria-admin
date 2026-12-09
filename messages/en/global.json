@@ -110,6 +110,14 @@
         "what": "The install run this step belongs to is no longer on the server.",
         "next": "Start the installation again from the plugin in the store."
       },
+      "kept_data": {
+        "what": "An earlier installation of this plugin left data that the new installation would see.",
+        "next": "Install it again and decide in the dialog: adopt the data, or delete it first under “Data of uninstalled plugins”."
+      },
+      "kept_data_unreadable": {
+        "what": "idaria could not check whether an earlier installation of this plugin left data. Nothing was installed.",
+        "next": "Try again in a moment."
+      },
       "missing_capability": {
         "what": "The plugin needs capabilities that nothing installed provides yet.",
         "next": "Install the plugins that provide them first — the install wizard can chain them for you."

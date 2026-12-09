@@ -47,6 +47,9 @@ export interface ProfileApplyOutcome {
         owner_id: string;
         message: string;
       }
+    /** #2650 (ADR 0441): an earlier installation left data; the operator
+     *  decides in the store whether the new one adopts it. */
+    | { id: string; reason: "kept_data"; kept_data: unknown; message: string }
   >;
   errored: Array<{
     id: string;

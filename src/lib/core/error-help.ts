@@ -72,6 +72,10 @@ export const ERROR_HELP_CODES = [
   "install.invalid_job_id",
   "install.invalid_plugin_id",
   "install.job_not_found",
+  // #2650 (ADR 0441) — an earlier installation left data the new one would
+  // see (409, answered in the install dialog), or the check failed (503).
+  "install.kept_data",
+  "install.kept_data_unreadable",
   "install.missing_capability",
   "install.missing_dependencies",
   "install.no_schema",

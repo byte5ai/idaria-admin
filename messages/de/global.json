@@ -110,6 +110,14 @@
         "what": "Der Installationslauf, zu dem dieser Schritt gehört, liegt nicht mehr auf dem Server.",
         "next": "Starte die Installation erneut über das Plugin im Store."
       },
+      "kept_data": {
+        "what": "Von einer früheren Installation dieses Plugins sind noch Daten da, die die neue Installation sehen würde.",
+        "next": "Installiere es erneut und entscheide im Dialog: Daten übernehmen oder zuerst unter „Daten deinstallierter Plugins“ löschen."
+      },
+      "kept_data_unreadable": {
+        "what": "idaria konnte nicht prüfen, ob eine frühere Installation dieses Plugins Daten hinterlassen hat. Es wurde nichts installiert.",
+        "next": "Versuch es gleich noch einmal."
+      },
       "missing_capability": {
         "what": "Das Plugin braucht Capabilities, die noch kein installiertes Plugin liefert.",
         "next": "Installiere zuerst die Plugins, die sie liefern — der Installationsassistent kann sie verketten."

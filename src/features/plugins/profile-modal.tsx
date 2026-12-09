@@ -22,6 +22,9 @@ import type {
   ProfileSummary,
 } from "@/lib/core/profile-types";
 
+import { profileKeptDataSkip } from "./install-kept-data";
+import { pluginHref } from "./plugins-api";
+
 type Phase =
   | { kind: "idle" }
   | { kind: "applying"; id: string }
@@ -62,7 +65,21 @@ function Outcome({ outcome }: { outcome: ProfileApplyOutcome }) {
                     capability: entry.capability,
                     owner: entry.owner_id,
                   })
-                : t("profile.skipped_installed")}
+                : entry.reason === "kept_data"
+                  ? t(
+                      profileKeptDataSkip(entry.kept_data) === "unchecked"
+                        ? "profile.skipped_kept_data_unchecked"
+                        : "profile.skipped_kept_data",
+                    )
+                  : t("profile.skipped_installed")}
+              {entry.reason === "kept_data" && (
+                <>
+                  {" "}
+                  <TextLink href={pluginHref(entry.id)}>
+                    {t("profile.open_in_store")}
+                  </TextLink>
+                </>
+              )}
             </span>
           ))}
         </Stack>

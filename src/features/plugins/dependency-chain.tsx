@@ -32,13 +32,21 @@ import type {
   UnresolvedCapabilityEntry,
 } from "@/lib/core/store-types";
 
-import { type InstallRefusal, installRefusal } from "./install-confirm";
+import {
+  configureRefusal,
+  confirmInstallRefusal,
+  type InstallConfirmations,
+  type InstallRefusal,
+  pendingRefusal,
+} from "./install-confirm";
 import {
   InstallRefusalBody,
   useRefusalConfirmLabel,
   useRefusalTitle,
 } from "./install-confirm-body";
+import { useKeptDataErrorText } from "./kept-data-confirm-body";
 import { usePluginKindLabel } from "./kind-label";
+import { pluginDataHref } from "./plugin-data/plugin-data-paths";
 import { OkNotice } from "./plugin-text";
 import {
   extractValues,
@@ -158,6 +166,7 @@ export function DependencyChain({
   const confirmResolver = useRef<((confirmed: boolean) => void) | null>(null);
   const refusalTitle = useRefusalTitle();
   const refusalConfirmLabel = useRefusalConfirmLabel();
+  const keptDataError = useKeptDataErrorText();
 
   const allChosen = selections.every((entry) => entry.providerId !== null);
 
@@ -181,26 +190,67 @@ export function DependencyChain({
     return [...steps, { pluginId: targetId, label: targetName }];
   };
 
-  /**
-   * Creates the install job. An archetype or system module is installed only
-   * on an explicit confirmation: ask here instead of failing the chain.
-   */
-  const createStepJob = async (steps: ChainStep[], index: number) => {
+  /** Asks the operator; the confirmations to retry with, or throws. */
+  const askConfirm = async (
+    steps: ChainStep[],
+    index: number,
+    refusal: InstallRefusal,
+    given: InstallConfirmations,
+  ): Promise<InstallConfirmations> => {
     const step = steps[index] as ChainStep;
-    return createInstallJob(step.pluginId).catch(async (cause: unknown) => {
-      const refusal = installRefusal(cause);
-      if (!refusal) throw cause;
-      const confirmed = await new Promise<boolean>((resolve) => {
-        confirmResolver.current = resolve;
-        setPhase({ kind: "confirm", steps, index, refusal });
-      });
-      if (!confirmed) {
-        throw new Error(t("chain.step_not_confirmed", { label: step.label }));
-      }
-      setPhase({ kind: "installing", steps, index, form: null });
-      return createInstallJob(step.pluginId, { confirmArchetype: true });
+    const confirmed = await new Promise<boolean>((resolve) => {
+      confirmResolver.current = resolve;
+      setPhase({ kind: "confirm", steps, index, refusal });
     });
+    if (!confirmed) {
+      throw new Error(t("chain.step_not_confirmed", { label: step.label }));
+    }
+    setPhase({ kind: "installing", steps, index, form: null });
+    return confirmInstallRefusal(refusal, given);
   };
+
+  /**
+   * Creates the install job. An archetype, a system module or kept data of
+   * an earlier installation (ADR 0441) goes on only with an explicit
+   * confirmation: ask here instead of failing the chain. The kernel asks one
+   * at a time, so every confirmation given rides along on the next try.
+   */
+  const createStepJob = async (
+    steps: ChainStep[],
+    index: number,
+    given: InstallConfirmations = {},
+  ): Promise<{ job: InstallJob; given: InstallConfirmations }> => {
+    const step = steps[index] as ChainStep;
+    return createInstallJob(step.pluginId, given)
+      .then(({ job }) => ({ job, given }))
+      .catch(async (cause: unknown) => {
+        const refusal = pendingRefusal(cause, given);
+        if (!refusal) throw cause;
+        const next = await askConfirm(steps, index, refusal, given);
+        return createStepJob(steps, index, next);
+      });
+  };
+
+  /**
+   * Configures the job. ADR 0441: configure checks for kept data again and
+   * cancels the job when it finds some; ask, then configure a new job with
+   * the same values.
+   */
+  const configureStepJob = async (
+    steps: ChainStep[],
+    index: number,
+    created: { job: InstallJob; given: InstallConfirmations },
+    values: Record<string, unknown>,
+  ): Promise<InstallJob> =>
+    configureInstallJob(created.job.id, values)
+      .then(({ job }) => job)
+      .catch(async (cause: unknown) => {
+        const refusal = configureRefusal(cause, created.given);
+        if (!refusal) throw cause;
+        const next = await askConfirm(steps, index, refusal, created.given);
+        const again = await createStepJob(steps, index, next);
+        return configureStepJob(steps, index, again, values);
+      });
 
   const answerConfirm = (confirmed: boolean) => {
     const resolve = confirmResolver.current;
@@ -236,7 +286,8 @@ export function DependencyChain({
         return t("chain.step_needs_parents", { label: step.label });
       }
     }
-    const { job } = await createStepJob(steps, index);
+    const created = await createStepJob(steps, index);
+    const { job } = created;
     const fields = installableFields(job.setup_schema?.fields);
     let values: Record<string, unknown> = {};
     if (fields.some((field) => field.required)) {
@@ -248,7 +299,7 @@ export function DependencyChain({
       });
       setPhase({ kind: "installing", steps, index, form: null });
     }
-    const { job: configured } = await configureInstallJob(job.id, values);
+    const configured = await configureStepJob(steps, index, created, values);
     return settleStep(configured, step, notRunning);
   };
 
@@ -281,7 +332,10 @@ export function DependencyChain({
       const step = steps[index] as ChainStep;
       const failure = await runStep(steps, index, notRunning)
         .then((message) => message)
-        .catch((cause: unknown) => `${step.label}: ${describe(cause)}`);
+        .catch(
+          (cause: unknown) =>
+            `${step.label}: ${keptDataError(cause) ?? describe(cause)}`,
+        );
       if (failure) {
         setPhase({ kind: "error", message: failure });
         return;
@@ -350,6 +404,16 @@ export function DependencyChain({
             <Button variant="ghost" onClick={() => answerConfirm(false)}>
               {t("button.cancel")}
             </Button>
+            {phase.refusal.kind === "kept_data" && (
+              <Button
+                variant="secondary"
+                href={pluginDataHref(
+                  phase.steps[phase.index]?.pluginId ?? targetId,
+                )}
+              >
+                {t("kept_data_confirm.delete_first")}
+              </Button>
+            )}
             <Button variant="primary" onClick={() => answerConfirm(true)}>
               {refusalConfirmLabel(phase.refusal)}
             </Button>
