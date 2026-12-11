@@ -1,0 +1,72 @@
+{
+  "page": {
+    "title": "Plugin-Quellen",
+    "description": "Quellen, aus denen idaria Plugins und MCP-Server bezieht.",
+    "plugins_hint": "Quellen, aus denen der Store Plugins bezieht. Neue Instanzen starten mit <code>hub.idaria.ai</code>. Änderungen wirken ohne Neustart, eine geleerte Liste bleibt leer.",
+    "mcp_hint": "Quellen, die der Store nach MCP-Servern durchsucht. Bereits importierte Server bleiben bestehen, wenn du eine Quelle entfernst."
+  },
+  "tab": {
+    "label": "Art der Quelle",
+    "plugins": "Plugins",
+    "mcp": "MCP-Server"
+  },
+  "add": {
+    "pane": "Quelle hinzufügen"
+  },
+  "list": {
+    "pane": "Quellen",
+    "hint": "Token sind nur schreibbar und werden nie angezeigt.",
+    "index": "Letzter Index-Abruf",
+    "empty": "Keine Quellen konfiguriert.",
+    "empty_hint": "Ohne Quelle zeigt der Store nur Lokales."
+  },
+  "field": {
+    "name": "Name",
+    "url": "URL",
+    "token": "Token",
+    "optional": "optional",
+    "replace_token": "Token ersetzen",
+    "token_hint": "nur für private Quellen",
+    "token_unchanged": "unverändert",
+    "token_none": "keiner"
+  },
+  "token": {
+    "set": "gesetzt",
+    "public": "öffentlich"
+  },
+  "state": {
+    "unchecked": "noch nicht geprüft",
+    "reachable": "erreichbar · {count, plural, one {# Plugin} other {# Plugins}}",
+    "unreachable": "nicht erreichbar",
+    "detail": "Technisches Detail"
+  },
+  "reason": {
+    "timeout": "Zeitüberschreitung.",
+    "network": "Netzwerkfehler.",
+    "http": "HTTP-Fehler.",
+    "badIndex": "Ungültiger Index.",
+    "tooLarge": "Index zu groß.",
+    "unknown": "Unbekannter Fehler."
+  },
+  "button": {
+    "add": "Hinzufügen",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "edit": "Bearbeiten",
+    "remove": "Quelle entfernen",
+    "remove_token": "Token entfernen",
+    "actions": "Aktionen für {name}"
+  },
+  "remove": {
+    "title": "Quelle {name} entfernen?",
+    "body": "Plugins aus dieser Quelle tauchen nicht mehr im Store auf. Installierte Plugins bleiben."
+  },
+  "error": {
+    "duplicate": "Eine Quelle mit diesem Namen existiert bereits.",
+    "invalid_url": "Die URL ist ungültig, http(s) ist Pflicht.",
+    "invalid_name": "Der Name darf nur Buchstaben, Ziffern und . _ - enthalten.",
+    "missing_fields": "Name und URL sind Pflicht.",
+    "not_found": "Quelle nicht gefunden.",
+    "generic": "Fehler {status}."
+  }
+}
