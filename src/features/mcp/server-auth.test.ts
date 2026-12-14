@@ -136,6 +136,29 @@ describe("ServerAuth under service", () => {
     expect(document.body.textContent).toContain(de.auth.shared_connect_body);
   });
 
+  it("asks before Save and connect", async () => {
+    await render({
+      connected: false,
+      needsClient: true,
+      signInMode: "service",
+    });
+    const input = container.querySelector<HTMLInputElement>("input");
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )?.set;
+      setter?.call(input, "client-1");
+      input?.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => button(de.button.save_and_connect).click());
+    expect(calls).toEqual([]);
+    expect(document.body.textContent).toContain(de.auth.shared_connect_body);
+    await act(async () => button(de.button.save_and_connect, true).click());
+    await settle();
+    expect(calls[0]).toMatch(/^PUT|^POST/);
+  });
+
   it("names why a stored token no longer counts", async () => {
     await render({ connected: false, tokenInvalid: "rejected" });
     expect(container.textContent).toContain(de.auth.token_invalid_rejected);

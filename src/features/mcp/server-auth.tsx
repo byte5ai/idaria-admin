@@ -157,6 +157,7 @@ export function ServerAuth({
     setBusy(true);
     setError(undefined);
     setAuthorizeUrl(undefined);
+    setRevocation(null);
     await disconnectMcpServer(server.id)
       .then(async (result) => {
         setRevocation(result?.revocation ?? null);
@@ -186,6 +187,43 @@ export function ServerAuth({
   ) : (
     <Button size={32} loading={busy} onClick={() => void connect()}>
       {t("button.connect")}
+    </Button>
+  );
+
+  // Saving the client starts the sign-in at once, so under `service` it asks
+  // like Connect does.
+  const saveDisabled = !clientId.trim() || !issuer;
+  const saveButton = shared ? (
+    <ConfirmAction
+      level={1}
+      tone="warn"
+      title={t("auth.shared_connect_title", { name: server.name })}
+      confirmLabel={t("button.save_and_connect")}
+      confirmVariant="primary"
+      onConfirm={saveClient}
+      trigger={({ start }) => (
+        <Button
+          variant="primary"
+          size={32}
+          loading={busy}
+          disabled={saveDisabled}
+          onClick={start}
+        >
+          {t("button.save_and_connect")}
+        </Button>
+      )}
+    >
+      {t("auth.shared_connect_body")}
+    </ConfirmAction>
+  ) : (
+    <Button
+      variant="primary"
+      size={32}
+      loading={busy}
+      disabled={saveDisabled}
+      onClick={() => void saveClient()}
+    >
+      {t("button.save_and_connect")}
     </Button>
   );
 
@@ -290,17 +328,7 @@ export function ServerAuth({
 
       <Row gap={14}>
         {connected && disconnectButton}
-        {showClientForm && (
-          <Button
-            variant="primary"
-            size={32}
-            loading={busy}
-            disabled={!clientId.trim() || !issuer}
-            onClick={() => void saveClient()}
-          >
-            {t("button.save_and_connect")}
-          </Button>
-        )}
+        {showClientForm && saveButton}
         {!connected && !showClientForm && !link && connectButton}
         {!connected && link && (
           <>
