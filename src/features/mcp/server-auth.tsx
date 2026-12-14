@@ -266,7 +266,9 @@ export function ServerAuth({
         </Status>
       )}
       {shared && <Hint>{t("auth.shared_hint")}</Hint>}
-      {revocation && revocation !== "not_connected" && (
+      {/* The receipt speaks for the finished Disconnect, so it stays hidden
+          while the status still (or again) reads connected. */}
+      {!connected && revocation && revocation !== "not_connected" && (
         <Hint>{t(`auth.revocation_${revocation}`)}</Hint>
       )}
       {!hideAcquisition &&

@@ -8,6 +8,7 @@ import { act, type ComponentProps, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { Modal } from "@/components/ui/modal";
 import type { McpAuthStatus, McpServerNode } from "@/lib/core/agent-builder";
 import type { Resource } from "@/lib/use-resource";
 
@@ -62,27 +63,46 @@ function button(label: string, inDialog = false): HTMLButtonElement {
   return found;
 }
 
-async function render(status: Partial<McpAuthStatus>) {
-  const auth = {
-    data: {
-      protected: true,
-      issuer: "https://login.pleo.io",
-      needsClient: false,
-      ...status,
-    },
-    error: undefined,
-    loading: false,
-    reload: async () => undefined,
-  } as unknown as Resource<McpAuthStatus>;
-  await act(async () => {
+/**
+ * Renders the panel; `reloaded` is the status a reload returns (the same one
+ * when left out, like a reload that failed and kept the old data). `onClose`
+ * wraps it in a modal like the Flows dialog does.
+ */
+async function render(
+  status: Partial<McpAuthStatus>,
+  reloaded?: Partial<McpAuthStatus>,
+  onClose?: () => void,
+) {
+  const draw = (current: Partial<McpAuthStatus>) => {
+    const auth = {
+      data: {
+        protected: true,
+        issuer: "https://login.pleo.io",
+        needsClient: false,
+        ...current,
+      },
+      error: undefined,
+      loading: false,
+      reload: async () => {
+        await act(async () => draw(reloaded ?? current));
+      },
+    } as unknown as Resource<McpAuthStatus>;
+    const panel = createElement(ServerAuth, {
+      server: SERVER,
+      auth,
+      onConnected() {},
+    });
     root.render(
       createElement(
         NextIntlClientProvider,
         INTL,
-        createElement(ServerAuth, { server: SERVER, auth, onConnected() {} }),
+        onClose
+          ? createElement(Modal, { open: true, onClose, title: "Flows" }, panel)
+          : panel,
       ),
     );
-  });
+  };
+  await act(async () => draw(status));
   await settle();
 }
 
@@ -120,13 +140,44 @@ afterEach(() => {
 
 describe("ServerAuth under service", () => {
   it("asks before Disconnect and says the revocation was not confirmed", async () => {
-    await render({ connected: true, signInMode: "service" });
+    await render(
+      { connected: true, signInMode: "service" },
+      { connected: false, signInMode: "service" },
+    );
     await act(async () => button(de.button.disconnect).click());
     expect(calls).toEqual([]);
     await act(async () => button(de.button.disconnect, true).click());
     await settle();
     expect(calls).toEqual(["DELETE /bot-api/v1/admin/mcp-servers/srv-1/token"]);
     expect(container.textContent).toContain(de.auth.revocation_failed);
+  });
+
+  it("shows no revocation receipt next to a status still read as connected", async () => {
+    await render({ connected: true, signInMode: "service" });
+    await act(async () => button(de.button.disconnect).click());
+    await act(async () => button(de.button.disconnect, true).click());
+    await settle();
+    expect(calls).toEqual(["DELETE /bot-api/v1/admin/mcp-servers/srv-1/token"]);
+    expect(container.textContent).not.toContain(de.auth.revocation_failed);
+  });
+
+  it("Escape in the confirm closes only the confirm, not the dialog around it", async () => {
+    const onClose = vi.fn();
+    await render(
+      { connected: true, signInMode: "service" },
+      undefined,
+      onClose,
+    );
+    await act(async () => button(de.button.disconnect).click());
+    const dialogs = document.querySelectorAll("dialog[open]");
+    const inner = dialogs[dialogs.length - 1];
+    expect(dialogs.length).toBe(2);
+    await act(async () => {
+      inner?.dispatchEvent(new Event("cancel", { cancelable: true }));
+    });
+    await settle();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(document.querySelectorAll("dialog[open]").length).toBe(1);
   });
 
   it("asks before Connect", async () => {
