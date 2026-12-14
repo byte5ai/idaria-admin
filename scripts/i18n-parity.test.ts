@@ -54,4 +54,21 @@ describe("ICU argument and rich-tag parity (core WUI-23)", () => {
       "lacks {name}",
     ]);
   });
+
+  it("follows the FormatJS reader in edge cases", () => {
+    // An opening brace inside an argument name leaves one unmatched.
+    expect(messageShape("{{name}").errors).not.toEqual([]);
+    // A self-closing `<link/>` is literal text, not the rich tag.
+    expect(
+      parityProblems("<link>Dokumentation</link>", "<link/>Documentation"),
+    ).toEqual(["lacks <link>"]);
+    // `''` inside a quoted span is an apostrophe, not the end of the quote.
+    const quoted = messageShape("'{don''t {name}}'");
+    expect(quoted.errors).toEqual([]);
+    expect(quoted.args.size).toBe(0);
+    // An explicit type counts even when the name also occurs plain.
+    expect(
+      parityProblems("{n, plural, other {{n}}}", "{n, select, other {{n}}}"),
+    ).toEqual(["has {n, select} where the source has {n, plural}"]);
+  });
 });

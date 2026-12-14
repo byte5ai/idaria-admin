@@ -48,7 +48,8 @@ export function messageShape(text) {
 
   /** An argument after its `{`, up to and including its `}`. */
   const argument = () => {
-    const name = word(",}");
+    const name = word(",{}");
+    if (text[at] === "{") return fail(`"{" inside argument "${name}"`);
     if (at >= text.length) return fail(`unclosed argument "${name}"`);
     if (!name) return fail("argument without a name");
     if (text[at] === "}") {
@@ -92,6 +93,18 @@ export function messageShape(text) {
     }
   };
 
+  /** A quoted span from its `'`; `''` inside it is an apostrophe. */
+  const quoted = () => {
+    at += 1;
+    while (at < text.length) {
+      if (text[at] === "'" && text[at + 1] === "'") at += 2;
+      else if (text[at] === "'") {
+        at += 1;
+        return;
+      } else at += 1;
+    }
+  };
+
   /** A `<` in text: a tag, or a plain character. */
   const tagAt = () => {
     const tag = TAG_RE.exec(text.slice(at));
@@ -100,10 +113,10 @@ export function messageShape(text) {
       return;
     }
     const name = tag[2] ?? "";
-    // `</b>` closes a rich tag and `<br/>` stands alone; a lone `<scope>` is
-    // text (next-intl would refuse it as a tag).
-    if (tag[1] || tag[3]) shape.tags.add(name);
-    else opened.add(name);
+    // `</b>` closes a rich tag. A lone `<scope>` and a self-closing `<b/>` are
+    // text: the FormatJS reader keeps `<b/>` as a literal.
+    if (tag[1]) shape.tags.add(name);
+    else if (!tag[3]) opened.add(name);
     at += tag[0].length;
   };
 
@@ -116,8 +129,7 @@ export function messageShape(text) {
         if (next === "'") {
           at += 2;
         } else if (next !== undefined && QUOTABLE.has(next)) {
-          const end = text.indexOf("'", at + 1);
-          at = end === -1 ? text.length : end + 1;
+          quoted();
         } else {
           at += 1;
         }
@@ -140,7 +152,7 @@ export function messageShape(text) {
 
   body(false);
   for (const name of shape.tags) {
-    if (!opened.has(name) && !text.includes(`<${name}/>`)) {
+    if (!opened.has(name)) {
       shape.errors.push(`</${name}> closes no tag`);
     }
   }
@@ -166,25 +178,40 @@ export function parityProblems(source, translation) {
     const [name, type] = arg.split(":");
     return type ? `{${name ?? ""}, ${type}}` : `{${name ?? ""}}`;
   };
+  /** Name → its explicit types (empty for a plain `{name}` only). */
   /** @param {Set<string>} args */
-  const byName = (args) =>
-    new Map([...args].map((arg) => [arg.split(":")[0] ?? "", arg]));
+  const byName = (args) => {
+    /** @type {Map<string, Set<string>>} */
+    const map = new Map();
+    for (const arg of args) {
+      const [name = "", type = ""] = arg.split(":");
+      const types = map.get(name) ?? new Set();
+      if (type) types.add(type);
+      map.set(name, types);
+    }
+    return map;
+  };
+  /** @param {string} name @param {Set<string>} types */
+  const first = (name, types) => `${name}:${[...types].sort()[0] ?? ""}`;
   const sourceArgs = byName(a.args);
   const translatedArgs = byName(b.args);
   // A translation may drop a plural the source needs (`{count} more`), so
   // the type counts only where both state one.
   const missingArgs = [...sourceArgs]
     .filter(([name]) => !translatedArgs.has(name))
-    .map(([, arg]) => arg);
+    .map(([name, types]) => first(name, types));
   const extraArgs = [...translatedArgs]
     .filter(([name]) => !sourceArgs.has(name))
-    .map(([, arg]) => arg);
-  for (const [name, arg] of sourceArgs) {
+    .map(([name, types]) => first(name, types));
+  for (const [name, types] of sourceArgs) {
     const other = translatedArgs.get(name);
-    const [, type] = arg.split(":");
-    const [, otherType] = (other ?? "").split(":");
-    if (other && type && otherType && type !== otherType) {
-      problems.push(`has ${show(other)} where the source has ${show(arg)}`);
+    if (!other || types.size === 0 || other.size === 0) continue;
+    const same =
+      types.size === other.size && [...types].every((type) => other.has(type));
+    if (!same) {
+      problems.push(
+        `has ${show(first(name, other))} where the source has ${show(first(name, types))}`,
+      );
     }
   }
   const missingTags = minus(a.tags, b.tags);
