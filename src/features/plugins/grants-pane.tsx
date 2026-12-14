@@ -53,6 +53,7 @@ import {
 } from "./grants-selection";
 import { kernelCapabilityGrants } from "./kernel-capability-grants";
 import { useKernelCapabilityText } from "./kernel-capability-text";
+import { mcpDependencyRows } from "./mcp-dependencies";
 import { McpGrantsSection } from "./mcp-dependencies-view";
 import {
   existingDataOf,
@@ -351,9 +352,15 @@ export function GrantsPane({
     const hasDirectMessages = showsDirectMessages(view);
     const gate = saveGate(view, selection);
     if (!hasTable && !hasTls && !hasDirectMessages) {
+      // MCP tools are granted at the server, not saved here; a plugin that
+      // needs only those still shows what is missing and where to grant it.
       return (
         <Stack>
-          <Prose>{t("grant.nothing_declared")}</Prose>
+          {mcpDependencyRows(view).length > 0 ? (
+            <McpGrantsSection view={view} />
+          ) : (
+            <Prose>{t("grant.nothing_declared")}</Prose>
+          )}
           <OptionalRequires view={view} />
         </Stack>
       );

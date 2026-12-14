@@ -1038,6 +1038,6 @@
     "not_connected": "kein Server verbunden",
     "missing": "{count, plural, one {# Werkzeug fehlt} other {# Werkzeuge fehlen}}",
     "connect": "Aus dem Katalog verbinden",
-    "grant": "Werkzeuge am Server freigeben"
+    "grant": "Server öffnen"
   }
 }
