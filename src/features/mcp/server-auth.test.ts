@@ -65,15 +65,16 @@ function button(label: string, inDialog = false): HTMLButtonElement {
 
 /**
  * Renders the panel; `reloaded` is the status a reload returns (the same one
- * when left out, like a reload that failed and kept the old data). `onClose`
- * wraps it in a modal like the Flows dialog does.
+ * when left out). `"failed"` keeps the old data with an error, like
+ * `useResource` after a failed reload. `onClose` wraps it in a modal like the
+ * Flows dialog does.
  */
 async function render(
   status: Partial<McpAuthStatus>,
-  reloaded?: Partial<McpAuthStatus>,
+  reloaded?: Partial<McpAuthStatus> | "failed",
   onClose?: () => void,
 ) {
-  const draw = (current: Partial<McpAuthStatus>) => {
+  const draw = (current: Partial<McpAuthStatus>, error?: unknown) => {
     const auth = {
       data: {
         protected: true,
@@ -81,10 +82,14 @@ async function render(
         needsClient: false,
         ...current,
       },
-      error: undefined,
+      error,
       loading: false,
       reload: async () => {
-        await act(async () => draw(reloaded ?? current));
+        await act(async () =>
+          reloaded === "failed"
+            ? draw(current, new Error("offline"))
+            : draw(reloaded ?? current),
+        );
       },
     } as unknown as Resource<McpAuthStatus>;
     const panel = createElement(ServerAuth, {
@@ -152,13 +157,22 @@ describe("ServerAuth under service", () => {
     expect(container.textContent).toContain(de.auth.revocation_failed);
   });
 
-  it("shows no revocation receipt next to a status still read as connected", async () => {
+  it("shows no revocation receipt next to a status refreshed as connected", async () => {
     await render({ connected: true, signInMode: "service" });
     await act(async () => button(de.button.disconnect).click());
     await act(async () => button(de.button.disconnect, true).click());
     await settle();
     expect(calls).toEqual(["DELETE /bot-api/v1/admin/mcp-servers/srv-1/token"]);
     expect(container.textContent).not.toContain(de.auth.revocation_failed);
+  });
+
+  it("keeps the receipt and calls the status stale when the refresh fails", async () => {
+    await render({ connected: true, signInMode: "service" }, "failed");
+    await act(async () => button(de.button.disconnect).click());
+    await act(async () => button(de.button.disconnect, true).click());
+    await settle();
+    expect(container.textContent).toContain(de.auth.revocation_failed);
+    expect(container.textContent).toContain(de.auth.status_stale);
   });
 
   it("Escape in the confirm closes only the confirm, not the dialog around it", async () => {

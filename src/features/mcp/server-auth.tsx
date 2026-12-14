@@ -266,11 +266,15 @@ export function ServerAuth({
         </Status>
       )}
       {shared && <Hint>{t("auth.shared_hint")}</Hint>}
+      {/* A failed reload keeps the old status: say it may be out of date. */}
+      {Boolean(auth.error) && <Hint>{t("auth.status_stale")}</Hint>}
       {/* The receipt speaks for the finished Disconnect, so it stays hidden
-          while the status still (or again) reads connected. */}
-      {!connected && revocation && revocation !== "not_connected" && (
-        <Hint>{t(`auth.revocation_${revocation}`)}</Hint>
-      )}
+          once a refresh reads the server connected again. */}
+      {(!connected || Boolean(auth.error)) &&
+        revocation &&
+        revocation !== "not_connected" && (
+          <Hint>{t(`auth.revocation_${revocation}`)}</Hint>
+        )}
       {!hideAcquisition &&
         status.acquisitionMode &&
         status.acquisitionMode !== "stored" && (

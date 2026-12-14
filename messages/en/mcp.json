@@ -185,7 +185,8 @@
     "token_invalid_rejected": "not connected: the server refused the stored token",
     "revocation_revoked": "The provider confirmed the revocation.",
     "revocation_unsupported": "The provider offers no revocation. Access stays live there until the token expires; the stored credentials are deleted.",
-    "revocation_failed": "The provider did not confirm the revocation. Access may stay live there until the token expires; the stored credentials are deleted."
+    "revocation_failed": "The provider did not confirm the revocation. Access may stay live there until the token expires; the stored credentials are deleted.",
+    "status_stale": "The status could not be refreshed and may be out of date."
   },
   "sign_in_mode": {
     "title": "Acting identity",

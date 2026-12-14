@@ -185,7 +185,8 @@
     "token_invalid_rejected": "nicht verbunden: Der Server hat das gespeicherte Token abgelehnt",
     "revocation_revoked": "Der Anbieter hat den Widerruf bestätigt.",
     "revocation_unsupported": "Der Anbieter bietet keinen Widerruf an. Der Zugriff bleibt dort bis zum Ablauf des Tokens bestehen; die gespeicherten Zugangsdaten sind gelöscht.",
-    "revocation_failed": "Der Anbieter hat den Widerruf nicht bestätigt. Der Zugriff kann dort bis zum Ablauf des Tokens bestehen bleiben; die gespeicherten Zugangsdaten sind gelöscht."
+    "revocation_failed": "Der Anbieter hat den Widerruf nicht bestätigt. Der Zugriff kann dort bis zum Ablauf des Tokens bestehen bleiben; die gespeicherten Zugangsdaten sind gelöscht.",
+    "status_stale": "Der Status ließ sich nicht neu laden und ist womöglich veraltet."
   },
   "sign_in_mode": {
     "title": "Handelnde Identität",
