@@ -96,4 +96,14 @@ describe("ICU argument and rich-tag parity (core WUI-23)", () => {
     expect(messageShape("{d, date, '{'}").errors).toEqual([]);
     expect(messageShape("{d, date, '{}").errors).not.toEqual([]);
   });
+
+  it("uses the runtime's whitespace, U+0085 included", () => {
+    expect(parityProblems("<b\u0085>Text</b\u0085>", "Text")).toEqual([
+      "lacks <b>",
+    ]);
+    expect(parityProblems("{name\u0085}", "{name}")).toEqual([]);
+    const plural = messageShape("{n,\u0085plural,\u0085other\u0085{{x}}}");
+    expect(plural.errors).toEqual([]);
+    expect(plural.args).toEqual(new Set(["n:plural", "x:"]));
+  });
 });

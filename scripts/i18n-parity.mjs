@@ -9,10 +9,17 @@
  */
 
 const SELECT_TYPES = new Set(["plural", "selectordinal", "select"]);
+// The runtime's whitespace (Unicode White_Space as FormatJS lists it): not
+// JavaScript's `\s`, which lacks U+0085 and adds U+00A0 and others.
+const SPACE = "[\\t-\\r \\u0085\\u200E\\u200F\\u2028\\u2029]";
+const SPACE_RE = new RegExp(`^${SPACE}$`, "u");
+const TRIM_RE = new RegExp(`^${SPACE}+|${SPACE}+$`, "gu");
 // The runtime's tag name: an ASCII letter, then the custom-element name
 // characters (dots and most non-ASCII letters included).
-const TAG_RE =
-  /^<(\/?)([A-Za-z](?:[-.0-9_A-Za-z\u00B7\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u037D\u037F-\u1FFF\u203F\u2040\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u{10000}-\u{EFFFF}]|\u200C|\u200D)*)\s*(\/?)>/u;
+const TAG_RE = new RegExp(
+  String.raw`^<(\/?)([A-Za-z](?:[-.0-9_A-Za-z\u00B7\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u037D\u037F-\u1FFF\u203F\u2040\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u{10000}-\u{EFFFF}]|\u200C|\u200D)*)${SPACE}*(\/?)>`,
+  "u",
+);
 // What a `'` quotes; `#` only inside a plural or selectordinal option.
 const QUOTABLE = new Set(["{", "}", "<", ">"]);
 const POUND_TYPES = new Set(["plural", "selectordinal"]);
@@ -41,14 +48,14 @@ export function messageShape(text) {
   };
 
   const skipSpace = () => {
-    while (at < text.length && /\s/.test(text[at] ?? "")) at += 1;
+    while (at < text.length && SPACE_RE.test(text[at] ?? "")) at += 1;
   };
 
   /** Reads up to (not including) one of `stops`. @param {string} stops */
   const word = (stops) => {
     const start = at;
     while (at < text.length && !stops.includes(text[at] ?? "")) at += 1;
-    return text.slice(start, at).trim();
+    return text.slice(start, at).replace(TRIM_RE, "");
   };
 
   /** An argument after its `{`, up to and including its `}`. */
