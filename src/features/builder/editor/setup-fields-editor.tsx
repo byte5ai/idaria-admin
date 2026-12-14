@@ -73,6 +73,15 @@ function FieldRow({
   const error = key !== field.key ? keyError(key) : undefined;
   const type = field.type ?? "string";
 
+  // A language switch: both drafts belong to the old locale, so they start
+  // again from the new one before a blur could write them there.
+  const [seenLocale, setSeenLocale] = useState(locale);
+  if (seenLocale !== locale) {
+    setSeenLocale(locale);
+    setLabel(fieldLabel(field, locale));
+    setDescription(fieldHelp(field, locale));
+  }
+
   // Another window or the builder changed this field.
   const [seen, setSeen] = useState(field);
   if (seen !== field) {

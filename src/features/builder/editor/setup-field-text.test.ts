@@ -35,4 +35,11 @@ describe("Builder setup field text in the UI locale (WUI-22)", () => {
     expect(labelPatch(plain, "de", "")).toEqual({ label: undefined });
     expect(helpPatch(plain, "de", "Basis")).toEqual({ description: "Basis" });
   });
+
+  it("clears help and its description fallback together", () => {
+    const both = { key: "url", help: "Current", description: "Legacy" };
+    const cleared = { ...both, ...helpPatch(both, "de", "") };
+    expect(fieldHelp(cleared, "de")).toBe("");
+    expect(helpPatch(both, "de", "Neu")).toEqual({ help: "Neu" });
+  });
 });

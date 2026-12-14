@@ -45,7 +45,10 @@ export function helpPatch(
       help_localized: { ...field.help_localized, [asLocale(locale)]: text },
     };
   }
-  // `help` wins over `description` in codegen, so edit the one that counts.
-  if (field.help !== undefined) return { help: text || undefined };
+  // `help` wins over `description` in codegen, so edit the one that counts;
+  // clearing it clears the fallback too, or `description` would show again.
+  if (field.help !== undefined) {
+    return text ? { help: text } : { help: undefined, description: undefined };
+  }
   return { description: text || undefined };
 }
