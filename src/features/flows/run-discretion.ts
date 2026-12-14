@@ -71,7 +71,7 @@ export function readDiscretionRefusal(
       ? (detail as Record<string, unknown>)
       : {};
   const violations = Array.isArray(d["violations"]) ? d["violations"] : [];
-  return {
+  const refusal: DiscretionRefusal = {
     egress: typeof d["egress"] === "string" ? d["egress"] : null,
     target: typeof d["target"] === "string" ? d["target"] : null,
     reasons: violations.flatMap((entry: unknown) => {
@@ -82,6 +82,8 @@ export function readDiscretionRefusal(
         : [{ label: entry, reason: "" }];
     }),
   };
+  // Nothing to show: the caller keeps the stored message instead.
+  return refusal.target || refusal.reasons.length > 0 ? refusal : null;
 }
 
 export type ContentRemoval = { removedAt: string; days: number | null };

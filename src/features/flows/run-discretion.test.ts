@@ -55,5 +55,10 @@ describe("run discretion labels (ADR 0438)", () => {
       reasons: [{ label: "source:pleo", reason: "agent_lacks_grant" }],
     });
     expect(readDiscretionRefusal("step_timeout", {})).toBeNull();
+    // Without usable detail the run keeps its stored message.
+    expect(readDiscretionRefusal("discretion_refused", undefined)).toBeNull();
+    expect(
+      readDiscretionRefusal("discretion_refused", { egress: "agent" }),
+    ).toBeNull();
   });
 });
