@@ -71,4 +71,29 @@ describe("ICU argument and rich-tag parity (core WUI-23)", () => {
       parityProblems("{n, plural, other {{n}}}", "{n, select, other {{n}}}"),
     ).toEqual(["has {n, select} where the source has {n, plural}"]);
   });
+
+  it("reads tag names, quotes and styles as the FormatJS runtime does", () => {
+    // Tag names may hold dots and non-ASCII letters after the first letter.
+    expect(parityProblems("<foo.bar>Text</foo.bar>", "Text")).toEqual([
+      "lacks <foo.bar>",
+    ]);
+    expect(parityProblems("<bä>Text</bä>", "Text")).toEqual(["lacks <bä>"]);
+    // `'` quotes `#` only inside plural or selectordinal, and never `|`.
+    expect(parityProblems("'# {name}", "'# {mail}")).toEqual([
+      "lacks {name}",
+      "adds {mail}",
+    ]);
+    expect(messageShape("'| {name}").args).toEqual(new Set(["name:"]));
+    expect(messageShape("{n, plural, other {'#' {x}}}").args).toEqual(
+      new Set(["n:plural", "x:"]),
+    );
+    expect(messageShape("{n, select, other {'#' {x}}}").args.has("x:")).toBe(
+      true,
+    );
+    // An opening brace inside an argument type leaves one unmatched.
+    expect(messageShape("{n, number{}").errors).not.toEqual([]);
+    // A quoted brace in a style does not open a nested one.
+    expect(messageShape("{d, date, '{'}").errors).toEqual([]);
+    expect(messageShape("{d, date, '{}").errors).not.toEqual([]);
+  });
 });

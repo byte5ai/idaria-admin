@@ -9,8 +9,13 @@
  */
 
 const SELECT_TYPES = new Set(["plural", "selectordinal", "select"]);
-const TAG_RE = /^<(\/?)([A-Za-z][\w-]*)\s*(\/?)>/;
-const QUOTABLE = new Set(["{", "}", "#", "<", ">", "|"]);
+// The runtime's tag name: an ASCII letter, then the custom-element name
+// characters (dots and most non-ASCII letters included).
+const TAG_RE =
+  /^<(\/?)([A-Za-z](?:[-.0-9_A-Za-z\u00B7\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u037D\u037F-\u1FFF\u203F\u2040\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u{10000}-\u{EFFFF}]|\u200C|\u200D)*)\s*(\/?)>/u;
+// What a `'` quotes; `#` only inside a plural or selectordinal option.
+const QUOTABLE = new Set(["{", "}", "<", ">"]);
+const POUND_TYPES = new Set(["plural", "selectordinal"]);
 
 /**
  * @typedef {{ args: Set<string>, tags: Set<string>, errors: string[] }} Shape
@@ -58,7 +63,8 @@ export function messageShape(text) {
       return undefined;
     }
     at += 1; // ","
-    const type = word(",}");
+    const type = word(",{}");
+    if (text[at] === "{") return fail(`"{" inside the type of "${name}"`);
     shape.args.add(`${name}:${type}`);
     if (at >= text.length) return fail(`unclosed argument "${name}"`);
     if (text[at] === "}") {
@@ -66,17 +72,7 @@ export function messageShape(text) {
       return undefined;
     }
     at += 1; // ","
-    if (!SELECT_TYPES.has(type)) {
-      // A style (`number, ::currency/EUR`): skip to the matching brace.
-      let depth = 1;
-      while (at < text.length && depth > 0) {
-        if (text[at] === "{") depth += 1;
-        if (text[at] === "}") depth -= 1;
-        at += 1;
-      }
-      if (depth > 0) fail(`unclosed argument "${name}"`);
-      return undefined;
-    }
+    if (!SELECT_TYPES.has(type)) return style(name);
     for (;;) {
       skipSpace();
       if (text[at] === "}") {
@@ -88,9 +84,30 @@ export function messageShape(text) {
         return fail(`option of "${name}" without a message`);
       }
       at += 1;
-      body(true);
+      body(true, type);
       if (text[at - 1] !== "}") return fail(`unclosed option of "${name}"`);
     }
+  };
+
+  /**
+   * A style (`number, ::currency/EUR`) up to and including the brace that
+   * closes its argument; a quoted span hides its braces.
+   * @param {string} name
+   */
+  const style = (name) => {
+    let depth = 1;
+    while (at < text.length && depth > 0) {
+      if (text[at] === "'") {
+        const end = text.indexOf("'", at + 1);
+        if (end === -1) return fail(`unclosed quote in "${name}"`);
+        at = end;
+      }
+      if (text[at] === "{") depth += 1;
+      if (text[at] === "}") depth -= 1;
+      at += 1;
+    }
+    if (depth > 0) fail(`unclosed argument "${name}"`);
+    return undefined;
   };
 
   /** A quoted span from its `'`; `''` inside it is an apostrophe. */
@@ -120,15 +137,22 @@ export function messageShape(text) {
     at += tag[0].length;
   };
 
-  /** A message body; nested ones end after their closing `}`. @param {boolean} nested */
-  const body = (nested) => {
+  /**
+   * A message body; nested ones end after their closing `}`.
+   * @param {boolean} nested @param {string} [type] the enclosing argument's
+   */
+  const body = (nested, type = "") => {
+    /** @param {string | undefined} next */
+    const quotes = (next) =>
+      next !== undefined &&
+      (QUOTABLE.has(next) || (next === "#" && POUND_TYPES.has(type)));
     while (at < text.length) {
       const char = text[at];
       if (char === "'") {
         const next = text[at + 1];
         if (next === "'") {
           at += 2;
-        } else if (next !== undefined && QUOTABLE.has(next)) {
+        } else if (quotes(next)) {
           quoted();
         } else {
           at += 1;
