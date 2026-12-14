@@ -313,8 +313,9 @@
   },
   "confirm": {
     "unbind_title": "Zuordnung von {chat} lösen?",
-    "unbind_body": "Nachrichten in {chat} erreichen {agent} nicht mehr. Der Chat fällt auf das Routing des Kanals zurück. Du kannst ihn wieder zuordnen.",
+    "unbind_body": "Die feste Zuordnung von {chat} zu {agent} wird gelöst. Der Chat folgt dann dem Routing des Kanals, das weiterhin zu {agent} führen kann. Du kannst ihn wieder zuordnen.",
     "grant_off_title": "{plugin} für diesen Agenten ausschalten?",
-    "grant_off_body": "{agent} verliert ab dem nächsten Turn die Werkzeuge von {plugin}. Workflows und Routinen, die sie brauchen, scheitern an diesem Schritt. Du kannst die Freigabe wieder einschalten."
+    "grant_off_body": "{agent} verliert ab dem nächsten Turn die Werkzeuge von {plugin}. Workflows und Routinen, die sie brauchen, scheitern an diesem Schritt. Du kannst die Freigabe wieder einschalten.",
+    "grant_off_inactive_body": "Die gespeicherte Freigabe von {plugin} für {agent} wirkt derzeit nicht. Ausschalten entfernt sie, sodass sie auch später nicht greift. Du kannst sie wieder einschalten."
   }
 }

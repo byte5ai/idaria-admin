@@ -77,7 +77,7 @@ async function confirmFlow(
 
 describe("canvas writes that remove configuration", () => {
   it("asks before removing a channel binding", async () => {
-    const unbind = vi.fn();
+    const unbind = vi.fn(async () => undefined);
     await confirmFlow(
       createElement(UnbindBinding, {
         chat: "Finanzen",
@@ -91,7 +91,7 @@ describe("canvas writes that remove configuration", () => {
   });
 
   it("asks before switching a grant off", async () => {
-    const off = vi.fn();
+    const off = vi.fn(async () => undefined);
     await confirmFlow(
       createElement(GrantOff, {
         plugin: "pleo",
@@ -102,5 +102,45 @@ describe("canvas writes that remove configuration", () => {
       de.button.grant_off,
       off,
     );
+  });
+
+  it("keeps the confirmation open with the refusal", async () => {
+    const off = vi.fn(async () => {
+      throw new Error("refused");
+    });
+    await confirmFlow(
+      createElement(GrantOff, {
+        plugin: "pleo",
+        agent: "Mira",
+        busy: false,
+        onConfirm: off,
+      }),
+      de.button.grant_off,
+      off,
+    );
+    expect(document.body.querySelector("dialog[open]")).not.toBeNull();
+  });
+
+  it("does not promise a loss for a grant without effect", async () => {
+    const off = vi.fn(async () => undefined);
+    await act(async () => {
+      root.render(
+        createElement(
+          NextIntlClientProvider,
+          INTL,
+          createElement(GrantOff, {
+            plugin: "pleo",
+            agent: "Mira",
+            busy: false,
+            inactive: true,
+            onConfirm: off,
+          }),
+        ),
+      );
+    });
+    await act(async () => buttons(de.button.grant_off)[0]!.click());
+    const text = document.body.querySelector("dialog[open]")?.textContent;
+    expect(text).toContain("wirkt derzeit nicht");
+    expect(text).not.toContain("scheitern");
   });
 });

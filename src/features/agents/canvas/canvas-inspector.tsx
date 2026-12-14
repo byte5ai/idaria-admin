@@ -74,8 +74,11 @@ export type CanvasSelection =
 
 export type InspectorActions = {
   busy: boolean;
-  unbind: (channelType: string, channelKey: string) => void;
+  /** Settles when the write is done; rejects with its refusal. */
+  unbind: (channelType: string, channelKey: string) => Promise<unknown>;
   setGrant: (agentSlug: string, pluginId: string, enabled: boolean) => void;
+  /** Settles when the write is done; rejects with its refusal. */
+  grantOff: (agentSlug: string, pluginId: string) => Promise<unknown>;
   editConsultation: (grant: ConsultationGrantDto) => void;
   revokeConsultation: (from: string, to: string) => Promise<unknown>;
   /** Open the dialogs that link without a line, with what is known. */
@@ -320,7 +323,7 @@ export function UnbindBinding({
   chat: string;
   agent: string;
   busy: boolean;
-  onConfirm: () => void | Promise<unknown>;
+  onConfirm: () => Promise<unknown>;
 }) {
   const t = useTranslations("agent_canvas");
   return (
@@ -329,7 +332,7 @@ export function UnbindBinding({
       tone="warn"
       title={t("confirm.unbind_title", { chat })}
       confirmLabel={t("button.unbind")}
-      onConfirm={async () => onConfirm()}
+      onConfirm={onConfirm}
       trigger={({ start }) => (
         <Button size={32} disabled={busy} onClick={start}>
           {t("button.unbind")}
@@ -346,12 +349,15 @@ export function GrantOff({
   plugin,
   agent,
   busy,
+  inactive = false,
   onConfirm,
 }: {
   plugin: string;
   agent: string;
   busy: boolean;
-  onConfirm: () => void | Promise<unknown>;
+  /** Stored on the instance default, so it has no effect today. */
+  inactive?: boolean;
+  onConfirm: () => Promise<unknown>;
 }) {
   const t = useTranslations("agent_canvas");
   return (
@@ -360,14 +366,17 @@ export function GrantOff({
       tone="warn"
       title={t("confirm.grant_off_title", { plugin })}
       confirmLabel={t("button.grant_off")}
-      onConfirm={async () => onConfirm()}
+      onConfirm={onConfirm}
       trigger={({ start }) => (
         <Button size={32} disabled={busy} onClick={start}>
           {t("button.grant_off")}
         </Button>
       )}
     >
-      {t("confirm.grant_off_body", { plugin, agent })}
+      {t(
+        inactive ? "confirm.grant_off_inactive_body" : "confirm.grant_off_body",
+        { plugin, agent },
+      )}
     </ConfirmAction>
   );
 }
@@ -923,9 +932,8 @@ function EdgeDetails({
               plugin={pluginId}
               agent={agentName}
               busy={actions.busy}
-              onConfirm={() =>
-                actions.setGrant(data.agentSlug, pluginId, false)
-              }
+              inactive={state.status === "inactive"}
+              onConfirm={() => actions.grantOff(data.agentSlug, pluginId)}
             />
           ) : (
             <Button
