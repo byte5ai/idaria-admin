@@ -114,7 +114,10 @@ describe("memory tab and the shared agent", () => {
     const box = document.querySelector<HTMLInputElement>(
       "dialog input[type=checkbox]",
     );
+    expect(box).not.toBeNull();
+    expect(button(de.context_memory.off_confirm).disabled).toBe(true);
     await act(async () => box?.click());
+    expect(button(de.context_memory.off_confirm).disabled).toBe(false);
     await act(async () => button(de.context_memory.off_confirm).click());
     await settle();
     expect(puts).toEqual([{ mode: "off", shared: true, expected_revision: 4 }]);
