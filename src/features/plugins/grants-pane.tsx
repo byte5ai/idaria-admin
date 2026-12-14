@@ -53,6 +53,7 @@ import {
 } from "./grants-selection";
 import { kernelCapabilityGrants } from "./kernel-capability-grants";
 import { useKernelCapabilityText } from "./kernel-capability-text";
+import { McpGrantsSection } from "./mcp-dependencies-view";
 import {
   existingDataOf,
   type ExistingDataSummary,
@@ -493,6 +494,7 @@ export function GrantsPane({
         {capabilities.declared.length > 0 && (
           <Hint>{t("grant.kernel_capabilities_intro")}</Hint>
         )}
+        <McpGrantsSection view={view} />
         {hasTls && (
           <TlsTrustSection
             networkHosts={networkHostsOf(view)}
