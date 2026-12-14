@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+
+import { messageShape, parityProblems } from "./i18n-parity.mjs";
+
+describe("ICU argument and rich-tag parity (core WUI-23)", () => {
+  it("reads arguments, nested plurals and rich tags", () => {
+    const shape = messageShape(
+      "{count, plural, one {# Agent von <b>{name}</b>} other {# Agenten}} am {date, date, short}",
+    );
+    expect([...shape.args].sort()).toEqual([
+      "count:plural",
+      "date:date",
+      "name:",
+    ]);
+    expect([...shape.tags]).toEqual(["b"]);
+    expect(shape.errors).toEqual([]);
+  });
+
+  it("treats quoted braces and lone angle brackets as text", () => {
+    const shape = messageShape("turn:<scope>:<zeit> '{'literal'}'");
+    expect(shape.args.size).toBe(0);
+    expect(shape.tags.size).toBe(0);
+  });
+
+  it("passes a faithful translation", () => {
+    expect(
+      parityProblems(
+        "{count, plural, one {# Tool} other {# Tools}} für <link>{name}</link>",
+        "{count, plural, one {# tool} other {# tools}} for <link>{name}</link>",
+      ),
+    ).toEqual([]);
+    // English may drop a plural the German source needs.
+    expect(
+      parityProblems("{count, plural, other {# mehr}}", "{count} more"),
+    ).toEqual([]);
+  });
+
+  it("names a lost or renamed argument and a lost tag", () => {
+    expect(parityProblems("Hallo {name}", "Hello {nme}")).toEqual([
+      "lacks {name}",
+      "adds {nme}",
+    ]);
+    expect(parityProblems("Siehe <link>Doku</link>", "See the docs")).toEqual([
+      "lacks <link>",
+    ]);
+    expect(
+      parityProblems("{n, select, a {A} other {B}}", "{n, plural, other {B}}"),
+    ).toEqual(["has {n, plural} where the source has {n, select}"]);
+  });
+
+  it("reports a translation that cannot be read", () => {
+    expect(parityProblems("Hallo {name}", "Hello {name")).toEqual([
+      expect.stringContaining("cannot be read"),
+      "lacks {name}",
+    ]);
+  });
+});
