@@ -2,7 +2,7 @@
   "page": {
     "title": "Daten deinstallierter Plugins",
     "description": "Was deinstallierte Plugins in der Datenbank und im Gedächtnis zurückgelassen haben. Prüfen, dann bei Bedarf endgültig löschen.",
-    "section": "Fähigkeiten",
+    "section": "Bibliothek",
     "plugins": "Plugins",
     "never": "Eine Deinstallation löscht nur die Geheimnisse eines Plugins. Tabellen, Einträge und Gedächtnis bleiben, damit eine erneute Installation dort weitermacht. Gelöscht wird erst hier, nach einer Vorschau und mit deiner Bestätigung."
   },
@@ -54,7 +54,7 @@
     "neutral": "Daten, die das Plugin gespeichert hat, bleiben nach der Deinstallation erhalten.",
     "nothing": "Das Plugin hat keine Daten gespeichert, die bleiben würden.",
     "object_files": "Dateianhänge im Dateispeicher",
-    "pointer": "Löschen lässt sich das nach der Deinstallation unter Fähigkeiten › Plugins › „Daten deinstallierter Plugins“.",
+    "pointer": "Löschen lässt sich das nach der Deinstallation unter Bibliothek › Plugins › „Daten deinstallierter Plugins“.",
     "rows": "{count, plural, one {# Zeile} other {# Zeilen}}",
     "rows_estimated": "etwa {count, plural, one {# Zeile} other {# Zeilen}}",
     "tables": "{count, plural, one {# Tabelle} other {# Tabellen}} mit {rows}"

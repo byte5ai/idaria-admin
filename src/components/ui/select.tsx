@@ -197,7 +197,7 @@ export function Select<V extends string = string>({
         onClick={() => (open ? close() : openList())}
         onKeyDown={onKeyDown}
         className={cn(
-          "flex h-42 cursor-pointer items-center gap-8 rounded-control border bg-lit px-12 py-0 text-left text-14 text-ink transition-colors duration-150 ease-light disabled:cursor-default disabled:opacity-[.5]",
+          "flex h-42 cursor-pointer items-center gap-8 rounded-control border bg-lit px-12 py-0 text-left text-14 text-ink transition-colors duration-150 ease-light not-disabled:hover:border-ink disabled:cursor-default disabled:opacity-[.5]",
           open
             ? "border-ink ring-focus"
             : control.invalid

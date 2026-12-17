@@ -2,12 +2,12 @@
   "button": {
     "manage": "Manage",
     "hide": "Hide",
-    "show_setup": "Show setup"
+    "show_setup": "Show setup",
+    "show_calm": "{count, plural, one {Show # running area} other {Show # running areas}}"
   },
   "title": {
     "system_state": "System state",
     "setup": "Setup",
-    "jump": "Jump to",
     "llm": "LLM access",
     "mcp": "MCP servers",
     "plugins": "Plugins",
@@ -19,16 +19,7 @@
   "hint": {
     "overview": "Overview",
     "version": "idaria {version}",
-    "checked_at": "As of {time}, fresh on every visit",
-    "system_state": "What needs attention sits on top and in the light."
-  },
-  "jump": {
-    "chat": "Debug chat",
-    "plugins": "Plugins",
-    "agents": "Agents",
-    "mcp": "MCP servers",
-    "routines": "Routines",
-    "approvals": "Approvals"
+    "checked_at": "As of {time}, fresh on every visit"
   },
   "headline": {
     "all_running": "{total, select, 7 {All seven areas are running.} other {All {total} areas are running.}}",
@@ -39,7 +30,7 @@
     "database_down": "The database is unreachable.",
     "middleware_down": "The middleware is unreachable.",
     "no_agent": "No agent is running yet.",
-    "embeddings_off": "Embeddings are off.",
+    "embeddings_off": "Memory search is not set up yet.",
     "memory_degraded": "Memory features are off.",
     "plugins_not_ready": "{count, plural, one {# plugin is not ready.} other {# plugins are not ready.}}",
     "mcp_discovery": "{count, plural, one {# MCP server needs discovery.} other {# MCP servers need discovery.}}",
@@ -69,7 +60,7 @@
     "none_configured": "none set up",
     "agents_active": "{count} active",
     "embeddings_active": "Embeddings active",
-    "embeddings_off": "Embeddings off",
+    "embeddings_off": "not set up",
     "none": "none",
     "plugins_not_ready": "{count} not ready",
     "ready": "all ready",
@@ -91,7 +82,7 @@
     "agents_none": "No agent set up",
     "agents_default": "Default: {slug}",
     "agents_available": "{count, plural, one {# agent available} other {# agents available}}",
-    "embeddings_off": "No embedding provider active",
+    "embeddings_off": "Semantic search and duplicate detection stay off until then.",
     "feature_on": "{name} on",
     "feature_off": "{name} off ({why})",
     "plugins_none": "No plugins installed yet",
@@ -168,8 +159,6 @@
     "no_plugins": "No recommendations for this case.",
     "catalog_failed_title": "Plugin catalog unreachable",
     "catalog_failed_body": "Recommendations cannot be matched right now. The other data is current.",
-    "embeddings_note": "Embeddings are off: process memory, semantic search and duplicate detection stay off until a provider runs. There is also a way without an API key.",
-    "embeddings_action": "Set up embeddings",
     "bring_skills": "Bring your own skills",
     "open_store": "Open the whole store"
   },

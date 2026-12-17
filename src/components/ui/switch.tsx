@@ -41,7 +41,9 @@ export function Switch({
       onClick={() => onChange?.(!checked)}
       className={cn(
         "flex h-24 w-40 shrink-0 cursor-pointer items-center rounded-pill border-0 p-3 transition-colors duration-150 ease-light disabled:cursor-default disabled:opacity-[.5]",
-        checked ? "justify-end bg-primary" : "justify-start bg-line-strong",
+        checked
+          ? "justify-end bg-primary not-disabled:hover:opacity-80"
+          : "justify-start bg-line-strong not-disabled:hover:bg-dim",
       )}
     >
       <span

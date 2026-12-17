@@ -1,7 +1,7 @@
 {
   "access_scope": {
     "add": "Add",
-    "admins_hint": "Admins always have access, even without an entry here. The entries apply to people who come in through Teams or in a conversation with an agent.",
+    "admins_hint": "Admins always have access, even without an entry here. The entries apply to people who come in through a conversation with an agent or a channel.",
     "admins_only": "Admins only",
     "bound_unknown": "Not known",
     "close": "Close",
@@ -147,7 +147,7 @@
     "omits_empty": "Nothing: its agents can be given everything a standard agent can.",
     "omits_heading": "What its agents never get",
     "requirement": {
-      "own_channel_identity": "Its own identity in the channel it works in (for Teams its own bot). It never speaks through another agent's identity."
+      "own_channel_identity": "Its own identity in the channel it works in. It never speaks through another agent's identity."
     },
     "requires_heading": "What such an agent needs",
     "title": "Add the archetype “{name}”?",
@@ -173,7 +173,7 @@
     "title": "Audit egress"
   },
   "breadcrumb": {
-    "capabilities": "Capabilities"
+    "capabilities": "Library"
   },
   "button": {
     "cancel": "Cancel",
@@ -355,16 +355,6 @@
     "yes": "yes"
   },
   "grant_agents": {
-    "already": "already granted",
-    "declined": "{agent}: {plugin} was not granted because the confirmation for access to every connected system was declined.",
-    "done": "Granted to {agents}.",
-    "failed": "The grant to {agent} failed.",
-    "hint": "Installing gave {plugin} to no agent. Pick the agents that may use it. None are preselected.",
-    "load_failed": "The agents could not be loaded, so this plugin cannot be offered to an agent here.",
-    "load_failed_hint": "It is granted to no agent until you grant it on an agent's page.",
-    "no_agents": "There is no agent yet. Create one on the Agents page, then grant it from there.",
-    "submit": "Grant to selected agents",
-    "title": "Grant to agents",
     "reads_uploads": "Reads files people send this agent",
     "reads_uploads_body": "Whoever you give the plugin to, it can take files from their chats that people send the agent ({types}). There is no separate grant for this."
   },
@@ -474,18 +464,12 @@
     "version": "Current version"
   },
   "next": {
-    "attach": "“{name}” is running. Attach it to an agent so it gets used.",
-    "attached": "Active on {agents}.",
-    "attached_title": "Running and attached",
-    "attached_unknown": "Whether it is attached to agents is unknown right now.",
     "integration": "Dependent agents use it automatically.",
     "llm": "\"{name}\" is installed, but the LLM provider it is assigned to has no verified access yet.",
     "running": "“{name}” is running.",
     "running_title": "Running",
     "setup": "“{name}” is installed but needs setup before it can run.",
-    "to_chat": "Ask in the debug chat",
     "to_llm": "Set up LLM access",
-    "to_agents": "To the agents",
     "to_setup": "{count, plural, =0 {Finish setup} one {Finish setup (# missing)} other {Finish setup (# missing)}}"
   },
   "oauth": {
@@ -567,14 +551,14 @@
     "applying": "Applying the profile",
     "bundled_blank": "Empty profile. Build the stack yourself in the plugin store; upload custom plugins as a ZIP under Plugins's \"Local\" tab.",
     "bundled_minimal_dev": "Agent runtime stack without the verifier. Embeddings are included because orchestrator-extras needs them. The memory and knowledge-graph backend follows DATABASE_URL and is set up at startup. Add channel plugins from the store afterwards.",
-    "bundled_production": "Full agent runtime stack with the verifier. Set DATABASE_URL so the startup selects the Postgres memory and knowledge-graph backend, and an LLM key, before applying. Install channel plugins (Teams, Telegram, …) from the store afterwards.",
+    "bundled_production": "Full agent runtime stack with the verifier. Set DATABASE_URL so the startup selects the Postgres memory and knowledge-graph backend, and an LLM key, before applying. Install channel plugins from the store afterwards.",
     "dismiss": "Later",
     "done": "Done",
     "errored": "Failed",
     "export": "Download profile export",
     "failed": "Profile {id} not applied.",
     "installed": "Installed",
-    "intro": "You have not installed anything yet. A profile registers its plugins in the right order. You set secrets per plugin afterwards.",
+    "intro": "The plugins are installed in the right order. You enter credentials for each plugin afterwards.",
     "open_in_store": "Open in store",
     "plugin_count": "{count, plural, one {# plugin} other {# plugins}}",
     "reason_incompatible": "incompatible",
@@ -589,7 +573,8 @@
     "skipped_kept_data_unchecked": "whether an earlier installation left data could not be checked; install it from the store",
     "stats": "{installed} installed · {skipped} skipped · {errored} failed",
     "title": "Choose a start profile",
-    "try_another": "Try another profile"
+    "try_another": "Try another profile",
+    "offer": "A start profile installs several plugins at once."
   },
   "remove_package": {
     "acknowledge": "I understand this cannot be undone.",
@@ -1015,5 +1000,11 @@
       "nothing_to_confirm": "No update of this plugin waits for a confirmation any more.",
       "reactivate_failed": "Confirmed, but the plugin did not start. The page shows why after reloading."
     }
+  },
+  "used_by": {
+    "title": "Used by",
+    "empty": "No agent yet. You can add it on the page of an agent.",
+    "to_agents": "To the agents",
+    "load_failed": "Which agents use this plugin cannot be loaded right now."
   }
 }

@@ -206,9 +206,17 @@ function ChannelCard({
 
 /**
  * Spec 2042 §5.3 — the agent's own bot on Telegram, Discord or Slack. The
- * fields come from the channel plugin; secrets are never returned.
+ * fields come from the channel plugin; secrets are never returned. Without a
+ * plugin that can run one, the section is gone unless it stands alone.
  */
-export function ChannelIdentitiesPane({ slug }: { slug: string }) {
+export function ChannelIdentitiesPane({
+  slug,
+  standalone,
+}: {
+  slug: string;
+  /** Nothing else on the tab: an empty list says so instead of vanishing. */
+  standalone: boolean;
+}) {
   const t = useTranslations("agent_detail");
   const errorText = useIdentityErrorText();
   const identities = useResource(() => getAgentChannelIdentities(slug), [slug]);
@@ -225,6 +233,7 @@ export function ChannelIdentitiesPane({ slug }: { slug: string }) {
   }
   if (!identities.data) return <Skeleton height={200} />;
   const { channels } = identities.data;
+  if (channels.length === 0 && !standalone) return null;
 
   return (
     <Stack gap={16}>

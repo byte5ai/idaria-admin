@@ -10,6 +10,20 @@ const NONE = {
   entraSignIn: false,
 };
 
+describe("core groups", () => {
+  it("keeps teams with the agents and channels with the system", () => {
+    const groups = mergePluginEntries([]);
+    const hrefs = (key: string) =>
+      groups.find((group) => group.key === key)?.items.map((item) => item.href);
+    expect(hrefs("agents")).toEqual([
+      "/agents/all",
+      "/agents/teams",
+      "/agents/canvas",
+    ]);
+    expect(hrefs("system")).toContain("/system/channels");
+  });
+});
+
 describe("gateByCapabilities (ADR 0398)", () => {
   const groups = mergePluginEntries([]);
 

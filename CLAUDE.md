@@ -18,13 +18,15 @@ Eigenständiges Admin-Interface für die idaria Middleware. Next.js 16 (App Rout
 - Nur Tokens: `bg-lit`, `text-ink`, `border-line`, `rounded-panel` … Keine Hex-Werte in `src/`, keine `dark:`-Varianten. Nacht und Tag laufen über CSS-Variablen; beide müssen ohne Sonderfall funktionieren.
 - Erhabene Licht-Flächen tragen `shadow-lit` (am Tag sichtbar, nachts `none`).
 - Seitenbreite: Inhalte füllen `main` vollständig. Die `max-w-1200`, `max-w-1240` und `max-w-1400` der Boards werden nicht übernommen. Lesebreiten für Fließtext (`max-w-[72ch]` u. Ä.) bleiben.
+- Agentenseite: vier Bereiche (Identität, Fähigkeiten, Verfügbarkeit, Erweitert) statt eines Tabs je Einstellung wie in den Boards; `?tab=` nennt weiter den einzelnen Tab (`TAB_GROUPS` in `detail-tabs.ts`). Kurzname, ID und Datenschutzprofil stehen unter „Technische Angaben“. Selten Gebrauchtes liegt eingeklappt (`Disclosure`).
+- Fähigkeiten werden am Agenten oder im Team vergeben. Die Bibliothek installiert und verbindet nur; eine Plugin-Seite zeigt unter „Verwendet von“, welche Agenten es nutzen.
 - Anmeldung und Ersteinrichtung: Das Formular steht vertikal mittig auf der Seite (`EntryFrame`), abweichend vom festen Abstand oben in den Boards.
 - Kontomenü: `AccountPanel` weicht bewusst vom Board `konto` ab. Zeilen mit Bezeichnung links und Wert rechts, statt eines Abschnitts pro Einstellung.
 - Effekte: Kegel und Partikel hinter dem Inhalt (`ContentCone`) sind standardmäßig an, jeder kann sie im Kontomenü ausschalten. Auf Handys und Tablets (`HANDHELD_QUERY`) bleiben sie aus und lassen sich nicht einschalten, weil sie dort ruckeln; Anmeldung und Ersteinrichtung sind davon nicht betroffen. Experience (nur die schwebende Navigation über `floating-nav:`), Transparenz und die Einzelschalter für Kegel und Partikel gibt es nur in der Entwicklung (`DEV_EFFECTS` in `src/components/shell/appearance.ts`); ein Produktions-Build ignoriert ihre Cookies.
 - Lichttemperatur: Die Seite bestimmt sie, nicht der Nutzer (`lightForPath` in `src/components/shell/appearance.ts`). 2700 K für Entscheidung und Aufsicht, 6500 K für Plattform und Entwicklung, sonst 4500 K. Neue Routen dort einordnen.
 - Bewegung: `ease-light` (`cubic-bezier(.22,1,.36,1)`). `prefers-reduced-motion` ist global abgedeckt.
 - Preflight ist aktiv, also `box-sizing: border-box`. Wo ein Board `box-content` trägt, bleibt das stehen.
-- Hover und Fokus zeigen die Boards nicht. Regeln: Icon-Buttons und Menüeinträge auf `bg-lit`; Felder im Fokus `bg-lit border-ink ring-focus`.
+- Hover und Fokus zeigen die Boards nicht. Regeln: Icon-Buttons und Menüeinträge auf `bg-lit`; klickbare Zeilen auf `bg-ink/5`; Textlinks unterstrichen; Karten, Auswahlfelder, Checkboxen mit hellerem Rand. Alles Klickbare braucht einen sichtbaren Hover; Felder im Fokus `bg-lit border-ink ring-focus`.
 
 ## Struktur
 
@@ -43,7 +45,8 @@ Dateien und Ordner kebab-case. Komponenten PascalCase, benannte Exporte; nur `pa
 
 ## Daten
 
-- **Microsoft-Funktionen (ADR 0398 im Core):** Directory, Teams-Anmeldung, Teams-Identität eines Agenten und Entra-Hinweise erscheinen nur, wenn der Kernel sie meldet (`GET /api/v1/operator/capabilities`, `src/lib/operator-capabilities.ts`). Die Shell lädt die Zusammenfassung einmal (Layout, danach bei jeder Navigation) und reicht sie über `useHasCapability` weiter; Nav-Einträge tragen `requires`. Unbekannt (älterer Kernel, Fehler) heißt: alles zeigen. Ein Direktlink auf eine ausgeblendete Seite zeigt `NotSetUp` (`src/features/shared/not-set-up.tsx`).
+- **Microsoft-Funktionen (ADR 0398 im Core):** Directory, Teams-Anmeldung, Teams-Identität eines Agenten und Entra-Hinweise erscheinen nur, wenn der Kernel sie meldet (`GET /api/v1/operator/capabilities`, `src/lib/operator-capabilities.ts`). Die Shell lädt die Zusammenfassung einmal (Layout, danach bei jeder Navigation) und reicht sie über `useHasCapability` weiter; Nav-Einträge tragen `requires`. Kennt der Kernel die Abfrage nicht (404, vor v0.269), leitet die UI sie aus den installierten Plugins und den Anmeldeverfahren ab. Unbekannt (Fehler) heißt: alles zeigen. Ein Direktlink auf eine ausgeblendete Seite zeigt `NotSetUp` (`src/features/shared/not-set-up.tsx`).
+- **Keine Hinweise auf fehlende Plugins:** Ein Hinweis, der nur mit einem bestimmten Plugin Sinn ergibt, erscheint nur, wenn es installiert ist (`useHasCapability`, sonst `usePluginInstalled` in `src/lib/use-plugin-installed.ts`). Ausnahme: Warnungen, weil etwas Vorhandenes ohne das Plugin nicht funktioniert oder ungeschützt ist.
 
 - Alles läuft im Browser über `src/lib/core/api.ts` und die Geschwister dort (`/bot-api/*` → Middleware `/api/*`). Fehlt eine Funktion, in der neuen Feature-Datei mit derselben Form ergänzen, `src/lib/core/` nicht ändern.
 - Laden: `useResource(() => api.fn(), [deps])`. Jede Datenquelle fällt einzeln aus. „Status nicht verfügbar“ ist nicht „leer“; Ersteinrichtung ist kein Fehler (Muster „Degradiert ist nicht leer“).
@@ -67,9 +70,11 @@ Dateien und Ordner kebab-case. Komponenten PascalCase, benannte Exporte; nur `pa
 | Anmelden / Ersteinrichtung | `/login`, `/setup` | login, setup |
 | Dashboard | `/` | dashboard |
 | Alle Agenten | `/agents/all`, `/agents/all/[slug]` (`/agents/orchestrators/*` leitet dorthin) | orchestratoren, orchestrator-charakter, orchestrator-teams, orchestrator-werkzeuge |
-| Kanal-Routing | `/agents/channels` (`/agents/teams` leitet auf `/access/auth#teams`, ohne Microsoft-365-Connector auf `/access/auth`) | kanal-routing |
+| Agent anlegen (vier Schritte in Alltagssprache: Bereich, Name und Aufgabe, Programme, Ausprobieren; der Agent wird nach dem dritten Schritt aktiv angelegt und ist bis zur Freischaltung nur für die anlegende Person erreichbar, `src/features/agents/create/`) | `/agents/new` | – |
+| Teams (Agenten-Teams, nicht Microsoft Teams; dessen Anmeldung liegt unter `/access/auth#teams`) | `/agents/teams` | – |
+| Kanäle (Kanal-Plugins installieren und verbinden, dazu verwaiste Zuordnungen, `src/features/channels/`). Welches Gespräch ein Agent beantwortet, steht auf seiner Seite unter Verfügbarkeit › Kanäle (`?tab=teams`) | `/system/channels` (`/agents/channels` leitet dorthin) | kanal-routing |
 | Canvas (Belegschaft: Organigramm von oben nach unten, Teams als Baum mit der Leitung über ihren Mitgliedern, Agenten als Personenkarten mit Bild; „darf fragen“ als gestrichelte Linie. Erst ein gewählter Agent zeigt links seine Kanäle, Trigger und Routinen und rechts seine Systeme. `?view=connections`: Kanäle, Agenten und Systeme als Spalten. Linien ziehen verbindet; Testchats docken unten an, je Agent ein Fenster; „Belegschaft aus Prompt“ erzeugt einen Plan, den der Kernel in Schritte übersetzt, `src/features/agents/workforce-prompt/`) | `/agents/canvas` | – (abgeleitet aus workflow-designer) |
-| Plugins | `/capabilities/plugins`, `/capabilities/plugins/[id]`, `/capabilities/plugins/[id]/install` | plugins, plugin-detail, plugin-installation |
+| Plugins (Navigationsgruppe „Bibliothek“, Schlüssel und Routen bleiben `capabilities`) | `/capabilities/plugins`, `/capabilities/plugins/[id]`, `/capabilities/plugins/[id]/install` | plugins, plugin-detail, plugin-installation |
 | Daten deinstallierter Plugins (Inventar, Vorschau, Löschen mit eingetippter ID; ADR 0425 im Core, `src/features/plugins/plugin-data/`) | `/capabilities/plugin-data`, `/capabilities/plugin-data/[id]` | – (abgeleitet aus plugin-detail und gedaechtnis-loeschen) |
 | Builder | `/capabilities/builder`, `/capabilities/builder/[id]` | builder, builder-erweitert |
 | Skills (Ansichten Bibliothek und `?view=lifecycle`), MCP-Server | `/capabilities/skills`, `/capabilities/mcp` | skills, mcp-server |
@@ -80,7 +85,7 @@ Dateien und Ordner kebab-case. Komponenten PascalCase, benannte Exporte; nur `pa
 | Feldklassifizierung, Nachweise, Meldungen | `/privacy/fields`, `/privacy/evidence`, `/privacy/reports` | feldklassifizierung, nachweise |
 | Wissen | `/knowledge/memories`, `/knowledge/memories/[id]`, `/knowledge/context`, `/knowledge/datasets`, `/knowledge/maintenance`, `/knowledge/topics`, `/knowledge/topics/[id]`, `/knowledge/bulk-promote` | pflege |
 | Wissen (Graph, Lebenszyklus, Prioritäten) | `/knowledge/graph`, `/knowledge/lifecycle`, `/knowledge/priorities` | – |
-| System | `/system/llm`, `/system/embeddings`, `/system/transcription`, `/system/storage`, `/system/usage`, `/system/platform`, `/system/update`, `/system/registries` (Tabs Plugins und MCP-Server), `/system/domains`, `/system/sandboxes`; `/system/danger-zone` leitet auf `/system/storage#memory-purge` | llm-zugang, nutzung, plattform, update, gedaechtnis-loeschen |
+| System | `/system/llm`, `/system/embeddings`, `/system/transcription`, `/system/storage`, `/system/usage`, `/system/platform`, `/system/update`, `/system/registries` (Tabs Plugins und MCP-Server), `/system/sandboxes`; `/system/danger-zone` leitet auf `/system/storage#memory-purge` | llm-zugang, nutzung, plattform, update, gedaechtnis-loeschen |
 | Zugang | `/access/users`, `/access/users/[id]`, `/access/directory`, `/access/credentials` (Schlüsselbund), `/access/credentials/asks` (Anfragen, `?ask=`; `/admin/credentials/asks` leitet dorthin), `/access/auth` (mit Teams-Anmeldung), `/access/api-keys`, `/access/audit` | benutzer, api-keys, audit-log |
 | Debug-Chat | `/workbench/chat`, erreichbar über die Bubble unten rechts (`ChatBubble`, Popover nur mit dem Chat) und ⌘K, kein Menüpunkt | debug-chat |
 | Plugin-Oberflächen | `/plugin-ui/[pluginId]` | – |

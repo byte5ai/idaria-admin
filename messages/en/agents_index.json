@@ -121,25 +121,13 @@
   },
   "first_run": {
     "title": "Set up your first agent",
-    "body": "Give it a name and choose the capabilities it gets. Nothing is preselected, and choosing none is fine. You can grant capabilities later.",
+    "body": "Give it a task and try it out. It takes four short steps.",
     "load_error": "The first-run setup could not be loaded",
-    "name": "Name",
-    "description": "Description",
-    "capabilities": "Capabilities",
-    "capabilities_hint": "Each capability gives the agent access to one system or tool. Grant only what it needs.",
-    "capabilities_empty": "No capability plugin is installed yet. Install one under Plugins and grant it afterwards.",
-    "submit": "Create agent",
-    "rename_hint": "The slug is derived from the name, so a different name gives a different slug."
+    "submit": "Create agent"
   },
   "archetype": {
     "col_agent": "Agent",
-    "col_status": "Status",
     "col_readiness": "Readiness",
-    "enabled": "enabled",
-    "disabled": "disabled",
-    "runtime_active": "Runtime active",
-    "runtime_inactive": "Runtime inactive",
-    "toggle": "Enable or disable {slug}",
     "actions": "Actions for {slug}",
     "open": "Open details",
     "delete": "Delete",
@@ -154,10 +142,9 @@
   },
   "facilitator": {
     "title": "{count, plural, one {# facilitator} other {# facilitators}}",
-    "intro": "A facilitator only moderates: decisions, votes, prioritisations, retrospectives. It works for no single person, holds no opinion on the content and speaks under its own name, in Teams or through its own bot on another channel.",
+    "intro": "Moderates decisions, votes and retrospectives without an opinion on the content.",
     "create": "Create facilitator",
     "empty": "No facilitators yet.",
-    "omitted": "No plugins, tools, MCP servers, memory, internal helpers, schedules or conversations with other agents, and never the default: access to company data or to one person's interests would make a moderator partial.",
     "delete_body": "Its running facilitations are ended. Its record stays under “Deleted agents” until you remove it for good.",
     "view_link": "Open running facilitations ({label})"
   },
@@ -190,18 +177,25 @@
     "engine_link": "Repair"
   },
   "availability": {
-    "legend": "Who can reach this agent",
+    "who": "Who may use the agent?",
     "everyone": "Everyone",
-    "principals_hint": "Or only these people and groups:",
-    "principal": "Person or group",
-    "principal_placeholder": "user:… or role:…",
+    "some": "Only certain people and groups",
+    "nobody": "Nobody",
+    "group": "Group",
+    "pick": "Add a person or group",
+    "by_email": "Someone missing? Add by email address",
+    "email": "Email address",
+    "email_placeholder": "name@company.com",
+    "email_invalid": "This is not a valid email address.",
     "add": "Add",
     "remove": "Remove {principal}",
-    "invalid": "Enter “user:” followed by a user id, or “role:” followed by a group key.",
-    "restrict_channels": "Only in some channels",
-    "channels": "Channels, comma-separated",
-    "channels_placeholder": "teams, web",
-    "reaches_nobody": "Nobody can reach this agent like this."
+    "list_failed": "The list of people and groups is incomplete, part of it could not be loaded.",
+    "gap_people": "Add at least one person or group, otherwise nobody can use it.",
+    "where": "Where does it answer?",
+    "all_channels": "In every channel",
+    "some_channels": "Only in certain channels",
+    "web_chat": "Web chat",
+    "gap_channels": "Choose at least one channel, otherwise nobody can use it."
   },
   "template": {
     "source": "Start from",
@@ -243,5 +237,13 @@
     "delete_draft_title": "Delete the draft “{slug}”?",
     "delete_draft_body": "The half-created agent goes out of service and moves to “Deleted agents”.",
     "close": "Close"
+  },
+  "audience": {
+    "title": "For whom",
+    "everyone": "Everyone",
+    "nobody": "nobody yet",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "groups": "{count, plural, one {# group} other {# groups}}",
+    "only_in": "{who}, only in {channels}"
   }
 }

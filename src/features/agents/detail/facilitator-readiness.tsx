@@ -162,7 +162,6 @@ export function FacilitatorReadiness({
 }) {
   const t = useTranslations("agent_detail");
   const format = useFormatter();
-  const teamsIdentity = useHasCapability("teamsProvisioner");
   if (teams === "loading" || engine.phase === "loading") {
     return <Hint>{t("facilitator.readiness.checking")}</Hint>;
   }
@@ -187,11 +186,7 @@ export function FacilitatorReadiness({
           <li>
             {teams === "provisioning" || teams === "failed"
               ? t(`facilitator.readiness.teams_${teams}`)
-              : t(
-                  teamsIdentity
-                    ? "facilitator.readiness.no_identity"
-                    : "facilitator.readiness.no_identity_without_teams",
-                )}{" "}
+              : t("facilitator.readiness.no_identity")}{" "}
             <TextLink onClick={() => onOpenTab("teams")}>
               {t("facilitator.readiness.open_channels")}
             </TextLink>

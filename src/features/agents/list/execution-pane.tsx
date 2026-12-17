@@ -23,15 +23,16 @@ import {
 } from "@/components/ui";
 import {
   clearKillSwitch,
+  type ExecutionOverviewDto,
   type ExecutionScopeDto,
   type KillSwitchDto,
   releaseReservation,
   setKillSwitch,
   stopDiscussion,
 } from "@/lib/core/agents";
-import { useResource } from "@/lib/use-resource";
+import type { Resource } from "@/lib/use-resource";
 
-import { isInstanceStopped, loadExecutionOverview } from "./execution";
+import { isInstanceStopped } from "./execution";
 import { HeldReservations, RunningDiscussions } from "./execution-held";
 
 function ScopesTable({
@@ -196,9 +197,12 @@ function KillSwitches({
  * cleared; it ends and deletes nothing. Agent discussions and held
  * conversations follow with their own controls.
  */
-export function ExecutionPane({ refreshKey }: { refreshKey: number }) {
+export function ExecutionPane({
+  overview,
+}: {
+  overview: Resource<ExecutionOverviewDto>;
+}) {
   const t = useTranslations("agents_index");
-  const overview = useResource(() => loadExecutionOverview(), [refreshKey]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(undefined);
 

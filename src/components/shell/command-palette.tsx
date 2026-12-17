@@ -160,7 +160,7 @@ function useSections(groups: readonly NavGroup[]): Section[] {
       icon: "route",
       label: t("action.test_routing"),
       kind: t("kind.action"),
-      href: "/agents/channels",
+      href: "/agents/all",
     },
   ];
 

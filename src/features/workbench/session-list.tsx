@@ -193,7 +193,7 @@ function SessionRow({
           onClick={onSelect}
           onDoubleClick={() => setEditing(true)}
           className={cn(
-            "h-full min-w-0 flex-1 cursor-pointer overflow-hidden border-0 bg-transparent p-0 text-left text-14 text-ellipsis whitespace-nowrap",
+            "h-full min-w-0 flex-1 cursor-pointer overflow-hidden border-0 bg-transparent p-0 text-left text-14 text-ellipsis whitespace-nowrap hover:opacity-80",
             active ? "text-ink" : "text-text",
           )}
         >

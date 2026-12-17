@@ -28,10 +28,6 @@ export function PluginCard({
   const statusOf = usePluginStatus();
   const status = statusOf(plugin);
   const action = plugin.action_status;
-  const categories = plugin.categories
-    .filter((entry) => entry !== "legacy" || plugin.categories.length === 1)
-    .slice(0, 3);
-  const targets = plugin.integrations_summary;
   const description =
     pickLocalized(plugin.description_localized, locale) ?? plugin.description;
   const setup = plugin.setup_profile;
@@ -48,40 +44,31 @@ export function PluginCard({
     <Link
       href={pluginHref(plugin.id)}
       id={highlighted ? "highlighted-plugin" : undefined}
-      className="flex min-w-0 no-underline"
+      className="group flex min-w-0 no-underline hover:opacity-100"
     >
-      <Card className={cn("flex-1", highlighted && "bg-lit shadow-lit")}>
+      <Card
+        className={cn(
+          "flex-1 transition-colors duration-150 ease-light group-hover:border-line-strong group-hover:bg-lit",
+          highlighted && "bg-lit shadow-lit",
+        )}
+      >
         <div className="flex items-start gap-12">
           <Monogram size={40}>{initials}</Monogram>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <span className="text-15 font-medium text-ink">{plugin.name}</span>
-            <span className="flex flex-wrap items-baseline gap-10">
-              {plugin.install_state === "update-available" &&
-              plugin.available_version ? (
-                <span className="text-12 text-ink">
-                  {t("card.update", {
-                    from: plugin.version,
-                    to: plugin.available_version,
-                  })}
-                </span>
-              ) : (
-                <span className="font-mono text-12 text-meta">
-                  {plugin.version}
-                </span>
-              )}
-              <span className="text-12 text-meta">
-                {plugin.signed
-                  ? plugin.signed_by
-                    ? t("card.signed_by", { name: plugin.signed_by })
-                    : t("meta.signed")
-                  : t("meta.unsigned")}
+            {plugin.install_state === "update-available" &&
+            plugin.available_version ? (
+              <span className="text-12 text-ink">
+                {t("card.update", {
+                  from: plugin.version,
+                  to: plugin.available_version,
+                })}
               </span>
-              {plugin.source && (
-                <span className="text-12 text-meta">
-                  {t("card.hub", { registry: plugin.source.registry })}
-                </span>
-              )}
-            </span>
+            ) : (
+              <span className="text-12 text-meta">
+                {kindLabel(plugin.kind)}
+              </span>
+            )}
           </div>
         </div>
         <p className="m-0 line-clamp-3 text-13 leading-[1.5] text-text">
@@ -117,27 +104,9 @@ export function PluginCard({
                 : action.title}
             </Status>
           )}
-          <span className="flex flex-wrap gap-10">
-            {categories.map((category) => (
-              <span key={category} className="text-12 text-meta">
-                {category}
-              </span>
-            ))}
-            <span className="text-12 text-meta">{kindLabel(plugin.kind)}</span>
-            {targets.slice(0, 2).map((target) => (
-              <span key={target} className="text-12 text-meta">
-                {target}
-              </span>
-            ))}
-            {targets.length > 2 && (
-              <span className="text-12 text-meta tabular-nums">
-                +{targets.length - 2}
-              </span>
-            )}
-          </span>
-          <span className="text-12 text-meta">
-            {effort.length > 0 ? effort.join(" · ") : "–"}
-          </span>
+          {effort.length > 0 && (
+            <span className="text-12 text-meta">{effort.join(" · ")}</span>
+          )}
         </div>
       </Card>
     </Link>

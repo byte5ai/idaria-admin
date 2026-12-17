@@ -40,7 +40,7 @@ export function TextArea({
       aria-invalid={control.invalid || undefined}
       aria-describedby={control.describedBy}
       className={cn(
-        "w-full resize-y border transition-colors duration-150 ease-light outline-none focus:border-ink focus:ring-focus disabled:opacity-[.5]",
+        "w-full resize-y border transition-colors duration-150 ease-light outline-none hover:border-line-strong focus:border-ink focus:ring-focus disabled:opacity-[.5]",
         editor
           ? "h-240 rounded-editor bg-web-card px-14 py-12 font-mono text-[12.5px] leading-[1.6] whitespace-pre text-(--light-neutral)"
           : "rounded-control bg-lit px-12 py-10 leading-[1.55] text-ink",

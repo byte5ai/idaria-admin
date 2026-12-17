@@ -122,7 +122,7 @@ function ServerRow({
             event.stopPropagation();
             onSelect();
           }}
-          className="cursor-pointer border-0 bg-transparent p-0 text-left font-medium text-ink"
+          className="cursor-pointer border-0 bg-transparent p-0 text-left font-medium text-ink underline-offset-4 hover:underline"
         >
           {server.name}
         </button>

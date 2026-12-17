@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { Icon, type IconName } from "./icon";
 
 const BASE =
-  "inline-flex items-center gap-6 text-13 font-medium whitespace-nowrap text-ink no-underline";
+  "inline-flex items-center gap-6 text-13 font-medium whitespace-nowrap text-ink no-underline decoration-line-strong underline-offset-4 not-disabled:hover:underline not-disabled:hover:opacity-100";
 
 export type TextLinkProps = {
   /** Link target. Without it, the action renders as a button. */
@@ -71,7 +71,7 @@ export function TextLink({
       aria-controls={ariaControls}
       className={cn(
         BASE,
-        "cursor-pointer not-disabled:hover:opacity-80 disabled:cursor-default disabled:opacity-[.5]",
+        "cursor-pointer disabled:cursor-default disabled:opacity-[.5]",
         className,
       )}
     >

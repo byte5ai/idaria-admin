@@ -1,6 +1,6 @@
 {
   "page": {
-    "section": "Capabilities",
+    "section": "Library",
     "title": "Published apps",
     "description": "Internal web apps agents published from their sandbox. Every publication is a new, immutable version; one of them is live.",
     "hint": "Read only. A rollback moves the live pointer and is done by the agent's rollback tool, not by this page. The version list needs the Postgres database."

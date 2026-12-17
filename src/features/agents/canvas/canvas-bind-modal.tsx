@@ -16,7 +16,9 @@ import {
 } from "@/components/ui";
 import type { OperatorAgentDto } from "@/lib/core/agents";
 import type { ChannelsListDto } from "@/lib/core/channels";
+import { useHasCapability } from "@/lib/operator-capabilities-context";
 
+import { channelTypeLabel } from "../shared/agent-format";
 import {
   bindingInput,
   CHANNEL_KEY_MAX,
@@ -27,7 +29,6 @@ import {
   TEAMS_CHANNEL_TYPE,
   withPickedConversations,
 } from "./canvas-dialogs";
-import { channelTypeLabel } from "./canvas-nodes";
 import { CanvasTeamsSearch } from "./canvas-teams-search";
 
 export type BindPrefill = {
@@ -45,6 +46,8 @@ export function CanvasBindModal({
   channelTypes,
   agents,
   prefill,
+  fixedAgent = false,
+  typeLabel = channelTypeLabel,
   errorText,
   onSubmit,
   onClose,
@@ -54,6 +57,9 @@ export function CanvasBindModal({
   /** Agents a binding can name. */
   agents: readonly OperatorAgentDto[];
   prefill: BindPrefill;
+  /** Opened from the agent's page: the prefilled agent is not a choice. */
+  fixedAgent?: boolean;
+  typeLabel?: (type: string) => string;
   errorText: (cause: unknown) => string;
   /** Rejects with the cause when the write fails. */
   onSubmit: (
@@ -83,8 +89,12 @@ export function CanvasBindModal({
     channelType,
   );
   // The directory is the tenant's; the route only needs an agent that exists.
+  // The connector runs the search; without it there is nothing to offer.
+  const connector = useHasCapability("teamsProvisioner");
   const searchSlug =
-    channelType === TEAMS_CHANNEL_TYPE ? agents[0]?.slug : undefined;
+    connector && channelType === TEAMS_CHANNEL_TYPE
+      ? agents[0]?.slug
+      : undefined;
   const typed = choices.length === 0 || conversation === OTHER_KEY;
   const input = bindingInput({
     channelType,
@@ -118,7 +128,7 @@ export function CanvasBindModal({
       width={520}
       onClose={busy ? undefined : onClose}
       title={t("bind.title")}
-      description={t("bind.description")}
+      description={fixedAgent ? undefined : t("bind.description")}
       footer={
         <>
           <Button variant="ghost" disabled={busy} onClick={onClose}>
@@ -143,8 +153,8 @@ export function CanvasBindModal({
               disabled={busy}
               options={channelTypes.map((value) => ({
                 value,
-                label: channelTypeLabel(value),
-                description: value,
+                label: typeLabel(value),
+                description: fixedAgent ? undefined : value,
               }))}
               onChange={(next) => {
                 setChannelType(next);
@@ -220,28 +230,30 @@ export function CanvasBindModal({
             />
           </Field>
         )}
-        <Field label={t("node.agent")} required>
-          <Select
-            searchable
-            value={agentSlug}
-            disabled={busy}
-            placeholder={
-              agents.length === 0
-                ? t("dialog.agent_none")
-                : t("dialog.agent_placeholder")
-            }
-            options={agents.map((agent) => ({
-              value: agent.slug,
-              label: agent.name,
-              text: agent.name,
-              description:
-                agent.status === "enabled"
-                  ? agent.slug
-                  : `${agent.slug} · ${t("node.disabled")}`,
-            }))}
-            onChange={setAgentSlug}
-          />
-        </Field>
+        {!fixedAgent && (
+          <Field label={t("node.agent")} required>
+            <Select
+              searchable
+              value={agentSlug}
+              disabled={busy}
+              placeholder={
+                agents.length === 0
+                  ? t("dialog.agent_none")
+                  : t("dialog.agent_placeholder")
+              }
+              options={agents.map((agent) => ({
+                value: agent.slug,
+                label: agent.name,
+                text: agent.name,
+                description:
+                  agent.status === "enabled"
+                    ? agent.slug
+                    : `${agent.slug} · ${t("node.disabled")}`,
+              }))}
+              onChange={setAgentSlug}
+            />
+          </Field>
+        )}
         {/* Only Teams reports a room's members to the kernel (ADR 0389). */}
         {channelType === TEAMS_CHANNEL_TYPE && (
           <Hint>{t("bind.room_access_hint")}</Hint>

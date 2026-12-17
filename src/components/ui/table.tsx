@@ -175,7 +175,8 @@ export function Tr({
         className={cn(
           selected && "bg-lit",
           muted && "opacity-[.55]",
-          onClick && "cursor-pointer hover:bg-surface",
+          onClick && "cursor-pointer transition-colors duration-150 ease-light",
+          onClick && !selected && "hover:bg-ink/5",
           className,
         )}
         {...rest}

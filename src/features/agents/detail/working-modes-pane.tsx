@@ -104,6 +104,9 @@ export function WorkingModesPane({
     (skill) => !attached.includes(skill.id),
   );
   const chosen = byId.get(choice);
+  // No skill in the library and none attached: nothing to choose or to say.
+  if (!facilitator && attached.length === 0 && skills.data?.skills.length === 0)
+    return null;
 
   async function run(op: () => Promise<unknown>) {
     setBusy(true);

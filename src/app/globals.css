@@ -188,6 +188,13 @@
   }
 }
 
+/* Unlayered: the summaries carry their own text colour as a utility. */
+@media (hover: hover) {
+  summary:hover {
+    color: var(--ink);
+  }
+}
+
 @utility ring-focus {
   box-shadow: 0 0 0 4px var(--focus-ring);
 }
@@ -426,15 +433,16 @@
       calc(var(--edge-y) + var(--room-y, 0px)),
     transparent 0deg,
     color-mix(
-      in srgb,
-      var(--edge-color, var(--cone)) var(--edge-light, 16%),
-      transparent
-    ) 7deg,
+        in srgb,
+        var(--edge-color, var(--cone)) var(--edge-light, 16%),
+        transparent
+      )
+      7deg,
     color-mix(
-      in srgb,
-      var(--edge-color, var(--cone)) var(--edge-light, 16%),
-      transparent
-    )
+        in srgb,
+        var(--edge-color, var(--cone)) var(--edge-light, 16%),
+        transparent
+      )
       calc(var(--cone-span, 44deg) - 7deg),
     transparent var(--cone-span, 44deg),
     transparent 360deg

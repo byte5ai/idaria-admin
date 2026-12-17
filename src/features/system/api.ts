@@ -86,27 +86,3 @@ export async function getUsageDashboard(query: {
   if (query.since) params.set("since", query.since);
   return getJson<UsageDashboard>(`/usage/dashboard?${params.toString()}`);
 }
-
-export type DomainPlugin = {
-  id: string;
-  name: string;
-  kind: "agent" | "tool" | "integration" | "channel" | "extension";
-  domain: string;
-  version: string;
-  installState: string;
-};
-
-export type DomainBucket = {
-  domain: string;
-  isFallback: boolean;
-  plugins: DomainPlugin[];
-};
-
-export type DomainsResponse = {
-  totals: { plugins: number; domains: number; fallbackDomains: number };
-  buckets: DomainBucket[];
-};
-
-export async function getDomains(): Promise<DomainsResponse> {
-  return getJson<DomainsResponse>("/admin/domains");
-}

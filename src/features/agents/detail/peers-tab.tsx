@@ -20,6 +20,7 @@ import {
   Td,
   Th,
 } from "@/components/ui";
+import { getAgentChannelIdentities } from "@/lib/core/agent-channel-identities";
 import {
   getAgentPeerChannels,
   type PeerChatCandidateDto,
@@ -33,6 +34,7 @@ import { useResource } from "@/lib/use-resource";
 import { useErrorText } from "../shared/use-error-text";
 import { isRevisionConflict } from "./agent-errors";
 import { ConsultationPane } from "./consultation-pane";
+import type { DetailTab } from "./detail-tabs";
 import {
   RevisionConflictNotice,
   useAgentErrorText,
@@ -42,7 +44,27 @@ function candidateLabel(candidate: PeerChatCandidateDto): string {
   return candidate.label ?? candidate.channelKey;
 }
 
-export function PeersTab({ slug }: { slug: string }) {
+type Props = {
+  slug: string;
+  name: string;
+  onOpenTab: (tab: DetailTab) => void;
+};
+
+export function PeersTab(props: Props) {
+  return (
+    <Stack gap={24}>
+      <ConsultationPane slug={props.slug} />
+      <GroupChats {...props} />
+    </Stack>
+  );
+}
+
+/**
+ * Asking a colleague works everywhere; discussing in a group chat needs a bot
+ * of the agent's own. Without one the section says only that, and where no
+ * installed channel can run a bot it is gone.
+ */
+function GroupChats({ slug, name, onOpenTab }: Props) {
   const t = useTranslations("agents");
   // ADR 0398 — Teams-specific hints only where Teams is there.
   const teamsChats = useHasCapability("teamsChannel");
@@ -51,6 +73,7 @@ export function PeersTab({ slug }: { slug: string }) {
   const errorText = useAgentErrorText();
   const [conflict, setConflict] = useState(false);
   const peers = useResource(() => getAgentPeerChannels(slug), [slug]);
+  const identities = useResource(() => getAgentChannelIdentities(slug), [slug]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [channelType, setChannelType] = useState("");
@@ -82,6 +105,26 @@ export function PeersTab({ slug }: { slug: string }) {
   if (!peers.data) return <Skeleton height={260} />;
 
   const { mode, channels, channelTypes, available, revision } = peers.data;
+  if (channelTypes.length === 0 && channels.length === 0) {
+    // Not readable is not „impossible“: the section then stays.
+    const botPossible =
+      teamsIdentity ||
+      identities.error !== undefined ||
+      (identities.data?.channels.length ?? 0) > 0;
+    if (!botPossible) return null;
+    return (
+      <Pane title={t("peer.heading")} pad={20} gap={12}>
+        <span className="max-w-[72ch] text-14 leading-[1.5] text-text">
+          {t("peer.needs_bot", { name })}
+        </span>
+        <Row>
+          <Button size={32} onClick={() => onOpenTab("teams")}>
+            {t("peer.set_up_bot")}
+          </Button>
+        </Row>
+      </Pane>
+    );
+  }
   const activeType = channelType || channelTypes[0] || "";
   const offered = available.filter(
     (chat) =>
@@ -140,11 +183,7 @@ export function PeersTab({ slug }: { slug: string }) {
       >
         {channels.length === 0 ? (
           <div className="p-18">
-            <Hint>
-              {channelTypes.length === 0
-                ? t(teamsIdentity ? "peer.no_bot" : "peer.no_bot_generic")
-                : t("peer.chats_empty")}
-            </Hint>
+            <Hint>{t("peer.chats_empty")}</Hint>
           </div>
         ) : (
           <TableScroll>
@@ -321,7 +360,6 @@ export function PeersTab({ slug }: { slug: string }) {
           </Stack>
         </Pane>
       )}
-      <ConsultationPane slug={slug} />
     </Stack>
   );
 }

@@ -1,0 +1,27 @@
+{
+  "page": {
+    "group": "System",
+    "title": "Kanäle",
+    "description": "Verbinde die Dienste, über die Menschen deinen Agenten schreiben. Wo ein Agent antwortet, legst du bei ihm unter Verfügbarkeit › Kanäle fest.",
+    "to_agents": "Zu den Agenten"
+  },
+  "button": {
+    "add_channel": "Kanal hinzufügen",
+    "add": "Hinzufügen",
+    "setup": "Einrichten"
+  },
+  "row": {
+    "action_for": "{name}: {action}"
+  },
+  "installed": {
+    "title": "Installiert"
+  },
+  "available": {
+    "title": "Kanal hinzufügen",
+    "none_installed": "Noch ist kein Kanal installiert.",
+    "empty": "Es gibt keinen weiteren Kanal zum Hinzufügen.",
+    "registry_down": "Eine Registry antwortet nicht. Die Liste kann unvollständig sein.",
+    "to_plugins": "Zu den Plugins"
+  },
+  "load_failed": "Kanäle konnten nicht geladen werden"
+}

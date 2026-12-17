@@ -1,0 +1,39 @@
+{
+  "section": {
+    "systems": "Systems and tools",
+    "built_in": "Built in",
+    "modules": "{count, plural, one {# system module} other {# system modules}}",
+    "credentials": "Granted credentials",
+    "grants": "All grants in detail"
+  },
+  "button": {
+    "add": "Add capability",
+    "remove": "Remove",
+    "give": "Add",
+    "install": "Install",
+    "close": "Close",
+    "reload": "Reload",
+    "done": "Done"
+  },
+  "list": {
+    "empty": "{name} has no capabilities yet and answers from the language model only.",
+    "remove_aria": "Remove {capability}",
+    "details_aria": "Details of {capability}",
+    "missing": "The package is no longer installed. The capability has no effect."
+  },
+  "add": {
+    "title": "Add a capability to {name}",
+    "search": "Search capabilities",
+    "installed": "Installed",
+    "installed_empty": "{name} already has everything that is installed.",
+    "store": "From the store",
+    "store_hint": "The installation and its credentials apply to the whole instance. After that you give the capability to {name}.",
+    "store_failed": "The store cannot be reached. You can still add installed capabilities.",
+    "no_match": "Nothing found.",
+    "ready": "{capability} is installed. Now add it to {name}.",
+    "declined": "{capability} was not added.",
+    "added": "added",
+    "give_aria": "Add {capability}",
+    "install_aria": "Install {capability}"
+  }
+}

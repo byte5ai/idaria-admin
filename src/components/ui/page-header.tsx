@@ -29,7 +29,10 @@ export function Breadcrumbs({ items }: { items: readonly BreadcrumbItem[] }) {
               {item.label}
             </span>
           ) : item.href ? (
-            <Link href={item.href} className="text-13 text-meta no-underline">
+            <Link
+              href={item.href}
+              className="text-13 text-meta no-underline transition-colors duration-150 ease-light hover:text-ink hover:opacity-100"
+            >
               {item.label}
             </Link>
           ) : (

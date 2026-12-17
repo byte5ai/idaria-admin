@@ -3,6 +3,7 @@ import {
   type ModelPolicy,
   type ModelRef,
   type OperatorAgentDto,
+  type PluginCatalogEntryDto,
 } from "@/lib/core/agents";
 
 export function refLabel(ref: ModelRef): string {
@@ -29,4 +30,22 @@ export function deriveChannelType(pluginId: string): string {
   if (match?.[1]) return match[1].toLowerCase();
   const last = pluginId.split(/[./]/).pop();
   return (last ?? pluginId).toLowerCase();
+}
+
+/** Types of the installed channel plugins, each once, sorted. */
+export function channelTypesOf(
+  catalog: readonly Pick<PluginCatalogEntryDto, "id" | "kind">[],
+): string[] {
+  return [
+    ...new Set(
+      catalog
+        .filter((entry) => entry.kind === "channel")
+        .map((entry) => deriveChannelType(entry.id)),
+    ),
+  ].sort();
+}
+
+/** `teams` → „Teams“. */
+export function channelTypeLabel(type: string): string {
+  return type.charAt(0).toUpperCase() + type.slice(1);
 }

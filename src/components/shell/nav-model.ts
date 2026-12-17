@@ -39,7 +39,7 @@ export const CORE_GROUPS: readonly NavGroup[] = [
     icon: "target",
     items: [
       { href: "/agents/all", labelKey: "agents" },
-      { href: "/agents/channels", labelKey: "channels" },
+      { href: "/agents/teams", labelKey: "teams" },
       { href: "/agents/canvas", labelKey: "canvas" },
     ],
   },
@@ -94,6 +94,7 @@ export const CORE_GROUPS: readonly NavGroup[] = [
     icon: "sun",
     items: [
       { href: "/system/llm", labelKey: "llm" },
+      { href: "/system/channels", labelKey: "channels" },
       { href: "/system/embeddings", labelKey: "embeddings" },
       { href: "/system/transcription", labelKey: "transcription" },
       { href: "/system/storage", labelKey: "storage" },
@@ -102,7 +103,6 @@ export const CORE_GROUPS: readonly NavGroup[] = [
       { href: "/system/platform", labelKey: "platform" },
       { href: "/system/update", labelKey: "update" },
       { href: "/system/registries", labelKey: "registries" },
-      { href: "/system/domains", labelKey: "domains" },
     ],
   },
   {

@@ -368,7 +368,7 @@ export function Nav({
         <button
           type="button"
           onClick={onOpenPalette}
-          className="mx-2 mt-0 mb-10 flex h-34 shrink-0 cursor-pointer items-center gap-8 rounded-menu border border-line bg-lit px-10 py-0 text-13 text-meta"
+          className="mx-2 mt-0 mb-10 flex h-34 shrink-0 cursor-pointer items-center gap-8 rounded-menu border border-line bg-lit px-10 py-0 text-13 text-meta transition-colors duration-150 ease-light hover:border-line-strong hover:text-ink"
         >
           <Icon name="search" size={14} className="text-meta" />
           <span className="flex-1 text-left">{t("button.search")}</span>

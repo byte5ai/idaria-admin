@@ -13,7 +13,7 @@ import { useFieldControl } from "./field";
 import { Icon, type IconName } from "./icon";
 
 const FRAME =
-  "flex items-center gap-8 rounded-control border bg-lit py-0 transition-colors duration-150 ease-light focus-within:border-ink focus-within:ring-focus has-disabled:opacity-[.5]";
+  "flex items-center gap-8 rounded-control border bg-lit py-0 transition-colors duration-150 ease-light hover:border-line-strong focus-within:border-ink focus-within:ring-focus has-disabled:opacity-[.5]";
 
 const INPUT =
   "min-w-0 flex-1 border-0 bg-transparent px-2 text-ink outline-none disabled:cursor-default";

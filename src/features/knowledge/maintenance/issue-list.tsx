@@ -87,7 +87,7 @@ function IssueRow({
       aria-current={active ? "true" : undefined}
       onClick={onSelect}
       className={cn(
-        "flex w-full cursor-pointer flex-col gap-6 border-0 border-b border-b-line px-14 py-12 text-left",
+        "flex w-full cursor-pointer flex-col gap-6 border-0 border-b border-b-line px-14 py-12 text-left hover:bg-ink/5",
         active ? "bg-lit" : "bg-transparent hover:bg-surface",
       )}
     >

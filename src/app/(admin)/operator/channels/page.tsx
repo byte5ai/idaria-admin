@@ -6,5 +6,5 @@ export default async function LegacyChannelsRedirect({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  return redirectWithQuery("/agents/channels", searchParams);
+  return redirectWithQuery("/system/channels", searchParams);
 }

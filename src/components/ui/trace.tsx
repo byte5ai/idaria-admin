@@ -63,7 +63,7 @@ export function TraceRow({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         className={cn(
-          "flex w-full cursor-pointer items-center gap-10 border-b border-b-line text-left hover:bg-surface",
+          "flex w-full cursor-pointer items-center gap-10 border-b border-b-line text-left hover:bg-ink/5",
           size === 12 ? "py-8" : "py-7",
           INDENT[depth],
         )}

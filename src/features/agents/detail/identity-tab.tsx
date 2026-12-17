@@ -15,6 +15,7 @@ import {
   Stack,
   Status,
 } from "@/components/ui";
+import { cn } from "@/lib/cn";
 import {
   type AgentIdentityDto,
   type AgentIdentityInput,
@@ -286,6 +287,9 @@ function Editor({
     (warning) => !dismissed.has(warning.id),
   );
 
+  const hasAside =
+    section === "character" || teamsIdentity || dropped.length > 0;
+
   return (
     <>
       <div className="flex min-w-0 flex-wrap items-center justify-start gap-16">
@@ -298,9 +302,13 @@ function Editor({
           }))}
           onChange={setSection}
         />
-        <Hint>{t("identity.section_hint")}</Hint>
       </div>
-      <div className="grid grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)] items-start gap-20">
+      <div
+        className={cn(
+          "grid items-start gap-20",
+          hasAside && "grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]",
+        )}
+      >
         <div className="flex min-w-0 flex-col gap-16">
           {visibleWarnings.map((warning) => (
             <InlineNotice
@@ -395,43 +403,38 @@ function Editor({
             <PromptPreview dto={dto} dirty={dirty} facilitator={facilitator} />
           )}
         </div>
-        <div className="flex min-w-0 flex-col gap-16">
-          {section === "character" && (
-            <PersonaOverview
-              persona={draft.persona}
-              baseline={dto.persona_baseline}
-              byAxis={byAxis}
-              facilitator={facilitator}
-            />
-          )}
-          {teamsIdentity ? (
-            <Pane title={t("identity.teams_title")} pad={16} gap={8}>
-              <Stack>
-                <span className="text-13 font-normal text-text">
-                  {outcome
-                    ? t(`identity.republish.${outcome.republish}`)
-                    : t("identity.teams_body")}
-                </span>
-                <Hint>{t("identity.teams_hint")}</Hint>
-                <Hint>
-                  {t("identity.revision", { revision: dto.identity.revision })}
-                </Hint>
-              </Stack>
-            </Pane>
-          ) : (
-            <Hint>
-              {t("identity.revision", { revision: dto.identity.revision })}
-            </Hint>
-          )}
-          {dropped.length > 0 && (
-            <InlineNotice
-              tone="warn"
-              title={t("identity.dropped_presets", {
-                ids: dropped.join(", "),
-              })}
-            />
-          )}
-        </div>
+        {hasAside && (
+          <div className="flex min-w-0 flex-col gap-16">
+            {section === "character" && (
+              <PersonaOverview
+                persona={draft.persona}
+                baseline={dto.persona_baseline}
+                byAxis={byAxis}
+                facilitator={facilitator}
+              />
+            )}
+            {teamsIdentity && (
+              <Pane title={t("identity.teams_title")} pad={16} gap={8}>
+                <Stack>
+                  <span className="text-13 font-normal text-text">
+                    {outcome
+                      ? t(`identity.republish.${outcome.republish}`)
+                      : t("identity.teams_body")}
+                  </span>
+                  <Hint>{t("identity.teams_hint")}</Hint>
+                </Stack>
+              </Pane>
+            )}
+            {dropped.length > 0 && (
+              <InlineNotice
+                tone="warn"
+                title={t("identity.dropped_presets", {
+                  ids: dropped.join(", "),
+                })}
+              />
+            )}
+          </div>
+        )}
       </div>
       {conflict && <RevisionConflictNotice onReload={() => void onReload()} />}
       {error && !conflict && issues.length === 0 && <ErrorBlock what={error} />}

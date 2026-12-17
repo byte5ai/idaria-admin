@@ -80,7 +80,8 @@ export function EmptyState({ title, message, hint, action }: EmptyStateProps) {
         {hint && (
           <span className="text-13 leading-[1.45] text-meta">{hint}</span>
         )}
-        {action}
+        {/* Its own width: a button must not stretch across the pane. */}
+        {action && <div className="self-start">{action}</div>}
       </Stack>
     </Pane>
   );

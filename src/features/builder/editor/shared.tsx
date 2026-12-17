@@ -131,7 +131,7 @@ export function Disclosure({
           aria-expanded={expanded}
           aria-controls={id}
           onClick={toggle}
-          className="flex cursor-pointer items-center gap-8 border-0 bg-transparent p-0 text-left text-13 font-medium text-meta"
+          className="flex cursor-pointer items-center gap-8 border-0 bg-transparent p-0 text-left text-13 font-medium text-meta hover:text-ink"
         >
           <Icon
             name={expanded ? "chevron-down" : "chevron-right"}
@@ -216,7 +216,7 @@ export function ListField({
                   disabled={disabled}
                   aria-label={t("list.remove", { value: text })}
                   onClick={() => onRemove(index)}
-                  className="inline-flex h-22 w-22 shrink-0 cursor-pointer items-center justify-center rounded-keycap border-0 bg-transparent text-meta disabled:cursor-default"
+                  className="inline-flex h-22 w-22 shrink-0 cursor-pointer items-center justify-center rounded-keycap border-0 bg-transparent text-meta hover:text-ink disabled:cursor-default"
                 >
                   <Icon name="x" size={12} />
                 </button>

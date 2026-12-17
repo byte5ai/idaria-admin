@@ -5,35 +5,25 @@ import { useState } from "react";
 
 import {
   Button,
-  Code,
   ErrorBlock,
-  Field,
   Hint,
-  IconButton,
-  InlineNotice,
   Pane,
   Row,
   Skeleton,
   Stack,
   Status,
-  Switch,
-  TextInput,
 } from "@/components/ui";
-import {
-  type AgentAvailability,
-  reachesAnybody,
-} from "@/lib/core/agent-availability";
+import type { AgentAvailability } from "@/lib/core/agent-availability";
 import { listOperatorChannels } from "@/lib/core/channels";
 import { useResource } from "@/lib/use-resource";
 
+import { AvailabilityEditor } from "../shared/availability-editor";
 import { useBroadReachConfirm } from "../shared/broad-reach";
 import { roomLabelIndex } from "../shared/room-access-lines";
 import { RoomAccessSection } from "../shared/room-access-section";
 import { isRevisionConflict } from "./agent-errors";
 import {
-  addPrincipal,
   getConfigRevisions,
-  parseChannelList,
   sameAvailability,
   saveAvailability,
 } from "./availability-logic";
@@ -60,28 +50,13 @@ function Editor({
   const errorText = useAgentErrorText();
   const broadReach = useBroadReachConfirm();
   const [draft, setDraft] = useState(saved);
-  const [channelsText, setChannelsText] = useState(
-    (saved.channels ?? []).join(", "),
-  );
-  const [principal, setPrincipal] = useState("");
-  const [principalInvalid, setPrincipalInvalid] = useState(false);
+  const [discards, setDiscards] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
 
   const dirty = !sameAvailability(draft, saved);
   useReportUnsaved("availability", dirty);
-
-  function add() {
-    const result = addPrincipal(draft, principal);
-    if (!result.ok) {
-      setPrincipalInvalid(true);
-      return;
-    }
-    setPrincipalInvalid(false);
-    setPrincipal("");
-    setDraft(result.next);
-  }
 
   async function save() {
     setBusy(true);
@@ -102,114 +77,15 @@ function Editor({
   }
 
   return (
-    <Pane
-      title={t("availability.title")}
-      description={t("availability.hint")}
-      pad={20}
-      gap={16}
-    >
+    <Pane pad={20} gap={16}>
       {broadReach.dialog}
       <Stack gap={16}>
-        <Switch
-          checked={draft.everyone}
+        <AvailabilityEditor
+          key={discards}
+          value={draft}
           disabled={busy}
-          label={t("availability.everyone")}
-          description={t("availability.everyone_hint")}
-          onChange={(everyone) => setDraft({ ...draft, everyone })}
+          onChange={setDraft}
         />
-        <Field
-          label={t("availability.principals_label")}
-          hint={t("availability.principals_hint")}
-          error={
-            principalInvalid ? t("availability.principal_invalid") : undefined
-          }
-        >
-          <Row align="end">
-            <TextInput
-              mono
-              className="w-320"
-              value={principal}
-              disabled={busy}
-              placeholder={t("availability.principal_placeholder")}
-              onChange={(event) => {
-                setPrincipal(event.target.value);
-                setPrincipalInvalid(false);
-              }}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter") return;
-                event.preventDefault();
-                add();
-              }}
-            />
-            <Button disabled={busy || principal.trim() === ""} onClick={add}>
-              {t("availability.add_principal")}
-            </Button>
-          </Row>
-        </Field>
-        {draft.principals.length > 0 && (
-          <ul className="m-0 flex list-none flex-wrap gap-8 p-0">
-            {draft.principals.map((entry) => (
-              <li
-                key={entry}
-                className="flex items-center gap-4 rounded-control border border-line py-2 pr-2 pl-10"
-              >
-                <Code size={12}>{entry}</Code>
-                <IconButton
-                  icon="x"
-                  size={26}
-                  disabled={busy}
-                  label={t("availability.remove_principal", {
-                    principal: entry,
-                  })}
-                  onClick={() =>
-                    setDraft({
-                      ...draft,
-                      principals: draft.principals.filter((p) => p !== entry),
-                    })
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-        <Switch
-          checked={draft.channels !== null}
-          disabled={busy}
-          label={t("availability.restrict_channels")}
-          description={t("availability.restrict_channels_hint")}
-          onChange={(on) =>
-            setDraft({
-              ...draft,
-              channels: on ? parseChannelList(channelsText) : null,
-            })
-          }
-        />
-        {draft.channels !== null && (
-          <Field
-            label={t("availability.channels_label")}
-            hint={t("availability.channels_hint")}
-          >
-            <TextInput
-              mono
-              className="w-420"
-              value={channelsText}
-              disabled={busy}
-              placeholder={t("availability.channels_placeholder")}
-              onChange={(event) => {
-                setChannelsText(event.target.value);
-                setDraft({
-                  ...draft,
-                  channels: parseChannelList(event.target.value),
-                });
-              }}
-            />
-          </Field>
-        )}
-        {!reachesAnybody(draft) && (
-          <InlineNotice tone="warn" title={t("availability.reaches_nobody")}>
-            {t("availability.reaches_nobody_body")}
-          </InlineNotice>
-        )}
         {conflict && (
           <RevisionConflictNotice onReload={() => void onReload()} />
         )}
@@ -223,20 +99,21 @@ function Editor({
           >
             {t("availability.save")}
           </Button>
-          <Button
-            variant="ghost"
-            disabled={!dirty || busy}
-            onClick={() => {
-              setDraft(saved);
-              setChannelsText((saved.channels ?? []).join(", "));
-            }}
-          >
-            {t("button.discard")}
-          </Button>
-          {dirty ? (
-            <Status tone="warn">{t("status.unsaved")}</Status>
-          ) : (
-            <Hint>{t("status.no_changes")}</Hint>
+          {dirty && (
+            <>
+              <Button
+                variant="ghost"
+                disabled={busy}
+                onClick={() => {
+                  setDraft(saved);
+                  // The editor keeps its own answer; it starts afresh.
+                  setDiscards((count) => count + 1);
+                }}
+              >
+                {t("button.discard")}
+              </Button>
+              <Status tone="warn">{t("status.unsaved")}</Status>
+            </>
           )}
         </Row>
       </Stack>
@@ -288,7 +165,7 @@ export function AvailabilityTab({
 }) {
   return (
     <Stack gap={24}>
-      <AvailabilityEditor
+      <SavedAvailability
         slug={slug}
         availability={availability}
         reloadAgent={reloadAgent}
@@ -298,7 +175,7 @@ export function AvailabilityTab({
   );
 }
 
-function AvailabilityEditor({
+function SavedAvailability({
   slug,
   availability,
   reloadAgent,

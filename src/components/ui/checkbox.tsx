@@ -44,7 +44,9 @@ export function Checkbox({
     <label
       className={cn(
         "relative flex items-start gap-10",
-        disabled ? "cursor-default opacity-[.5]" : "cursor-pointer",
+        disabled
+          ? "cursor-default opacity-[.5]"
+          : "group/choice cursor-pointer",
         className,
       )}
     >
@@ -59,7 +61,7 @@ export function Checkbox({
       />
       <span
         aria-hidden="true"
-        className="mt-1 inline-flex h-18 w-18 shrink-0 items-center justify-center rounded-[5px] bg-transparent text-ground transition-colors duration-150 ease-light [border:1.5px_solid_var(--line-strong)] peer-checked:bg-primary peer-checked:[border:1.5px_solid_var(--ink)] peer-indeterminate:bg-primary peer-indeterminate:[border:1.5px_solid_var(--ink)] peer-focus-visible:ring-focus peer-focus-visible:outline-1 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-ink peer-checked:[&>.check]:block peer-indeterminate:[&>.dash]:block"
+        className="mt-1 inline-flex h-18 w-18 shrink-0 items-center justify-center rounded-[5px] bg-transparent text-ground transition-colors duration-150 ease-light [border:1.5px_solid_var(--line-strong)] group-hover/choice:[border-color:var(--ink)] peer-checked:bg-primary peer-checked:[border:1.5px_solid_var(--ink)] peer-indeterminate:bg-primary peer-indeterminate:[border:1.5px_solid_var(--ink)] peer-focus-visible:ring-focus peer-focus-visible:outline-1 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-ink peer-checked:[&>.check]:block peer-indeterminate:[&>.dash]:block"
       >
         <Icon
           name="check"

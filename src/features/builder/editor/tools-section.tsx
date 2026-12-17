@@ -48,7 +48,7 @@ function ToolRow({
         title={tool.description || t("tool.no_description")}
         onClick={onSelect}
         className={cn(
-          "flex w-full cursor-pointer items-center justify-between gap-8 border-0 border-b border-b-line px-12 py-10 text-left",
+          "flex w-full cursor-pointer items-center justify-between gap-8 border-0 border-b border-b-line px-12 py-10 text-left hover:bg-ink/5",
           selected ? "bg-lit" : "bg-transparent",
           over && "bg-surface",
         )}

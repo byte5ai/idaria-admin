@@ -1,42 +1,10 @@
-import {
-  type AgentAvailability,
-  isPrincipal,
-} from "@/lib/core/agent-availability";
+import type { AgentAvailability } from "@/lib/core/agent-availability";
 import {
   type BroadReachConfirmation,
   callJson,
   confirmationFields,
   revisionField,
 } from "@/lib/core/agents";
-
-/** "teams, web,teams" → ["teams", "web"]. */
-export function parseChannelList(raw: string): string[] {
-  return [
-    ...new Set(
-      raw
-        .split(",")
-        .map((channel) => channel.trim())
-        .filter((channel) => channel.length > 0),
-    ),
-  ];
-}
-
-export type PrincipalAdd =
-  { ok: true; next: AgentAvailability } | { ok: false; reason: "invalid" };
-
-/** Add a `user:…`/`role:…` entry; a duplicate leaves the value as it is. */
-export function addPrincipal(
-  value: AgentAvailability,
-  raw: string,
-): PrincipalAdd {
-  const principal = raw.trim();
-  if (!isPrincipal(principal)) return { ok: false, reason: "invalid" };
-  if (value.principals.includes(principal)) return { ok: true, next: value };
-  return {
-    ok: true,
-    next: { ...value, principals: [...value.principals, principal] },
-  };
-}
 
 export function sameAvailability(
   a: AgentAvailability,

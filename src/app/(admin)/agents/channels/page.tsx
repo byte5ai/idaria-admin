@@ -1,9 +1,6 @@
-import { ChannelsScreen } from "@/features/agents/channels/channels-screen";
-import { fetchDisclosurePosture } from "@/lib/core/disclosure";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default async function ChannelsPage() {
-  const posture = await fetchDisclosurePosture();
-  return <ChannelsScreen posture={posture} />;
+/** Conversations are assigned on the agent's page; old links land here. */
+export default function ChannelRoutingRedirect() {
+  redirect("/system/channels");
 }

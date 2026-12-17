@@ -48,7 +48,7 @@ function LongText({ text }: { text: string }) {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="cursor-pointer border-0 bg-transparent p-0 text-13 font-medium text-ink"
+        className="cursor-pointer border-0 bg-transparent p-0 text-13 font-medium text-ink underline-offset-4 hover:underline"
       >
         {open
           ? t("trace.less")
@@ -92,7 +92,7 @@ function JsonNode({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="cursor-pointer border-0 bg-transparent p-0 font-mono text-12 text-meta"
+        className="cursor-pointer border-0 bg-transparent p-0 font-mono text-12 text-meta underline-offset-4 hover:underline"
       >
         {open ? "▾" : "▸"} {name}{" "}
         {Array.isArray(value) ? `[${entries.length}]` : `{${entries.length}}`}

@@ -23,10 +23,10 @@
     "agent": "Agent",
     "purpose": "Zweck",
     "when": "Wann",
-    "until": "Bis",
     "cost": "Kosten",
     "state": "Status",
-    "cost_of": "{spent} von {budget}"
+    "cost_of": "{spent} von {budget}",
+    "until_at": "bis {at}"
   },
   "origin": {
     "agent": "vom Agent gesetzt",

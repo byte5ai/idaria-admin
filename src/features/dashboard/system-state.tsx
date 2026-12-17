@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import {
   Pane,
@@ -74,16 +74,24 @@ export function SystemState({
   actions?: ReactNode;
 }) {
   const t = useTranslations("dashboard");
+  const [all, setAll] = useState(false);
+  // Running areas need nobody; loading ones hold their place.
+  const calm = all
+    ? []
+    : rows.filter((row) => row.tone === "ok" && !row.loading);
+  const shown = rows.filter((row) => !calm.includes(row));
   return (
-    <Pane
-      flush
-      title={t("title.system_state")}
-      description={t("hint.system_state")}
-      actions={actions}
-    >
-      {rows.map((row) => (
+    <Pane flush title={t("title.system_state")} actions={actions}>
+      {shown.map((row) => (
         <SystemRow key={row.id} row={row} />
       ))}
+      {calm.length > 0 && (
+        <div className="px-20 py-14">
+          <TextLink onClick={() => setAll(true)}>
+            {t("button.show_calm", { count: calm.length })}
+          </TextLink>
+        </div>
+      )}
     </Pane>
   );
 }

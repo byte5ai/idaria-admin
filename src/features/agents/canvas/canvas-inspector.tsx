@@ -307,7 +307,7 @@ function ChannelDetails({
         >
           {t("inspector.add_binding")}
         </TextLink>
-        <TextLink href="/agents/channels" icon="arrow-right">
+        <TextLink href="/system/channels" icon="arrow-right">
           {t("inspector.open_routing")}
         </TextLink>
       </LinkActions>
@@ -897,7 +897,10 @@ function EdgeDetails({
           </KeyValueRow>
         </Rows>
         <Hint>{t("inspector.mcp_hint")}</Hint>
-        <TextLink href={agentHref(data.agentSlug, "tools")} icon="arrow-right">
+        <TextLink
+          href={agentHref(data.agentSlug, "plugins")}
+          icon="arrow-right"
+        >
           {t("inspector.open_agent_tools")}
         </TextLink>
       </Pane>

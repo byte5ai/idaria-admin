@@ -1,0 +1,28 @@
+{
+  "page": {
+    "title": "Teams",
+    "agents": "Agenten",
+    "description": "Wer welches Team leitet und was die Mitglieder können.",
+    "load_error": "Teams konnten nicht geladen werden"
+  },
+  "button": {
+    "create": "Team anlegen",
+    "create_agent": "Agent erstellen"
+  },
+  "table": {
+    "member": "Mitglied",
+    "capabilities": "Fähigkeiten"
+  },
+  "member": {
+    "actions": "Aktionen für {name}",
+    "open": "Agent öffnen",
+    "add_capability": "Fähigkeit hinzufügen",
+    "no_capabilities": "Noch keine",
+    "more": "+{count}"
+  },
+  "empty": {
+    "no_teams": "Es gibt noch kein Team.",
+    "no_agents": "Für ein Team brauchst du zuerst Agenten.",
+    "unsupported": "Teams gibt es erst nach einem Update dieser Instanz."
+  }
+}

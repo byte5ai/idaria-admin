@@ -16,6 +16,7 @@ import {
   Td,
   Th,
 } from "@/components/ui";
+import { Disclosure } from "@/features/workbench/disclosure";
 import { cn } from "@/lib/cn";
 import { listMcpServers, type McpServerNode } from "@/lib/core/agent-builder";
 import { type AgentGrantsDto, getAgentGrants } from "@/lib/core/agents";
@@ -76,7 +77,7 @@ function ServerLink({
       aria-current={active}
       onClick={onSelect}
       className={cn(
-        "flex cursor-pointer flex-col gap-2 rounded-control border px-12 py-10 text-left",
+        "flex cursor-pointer flex-col gap-2 rounded-control border px-12 py-10 text-left transition-colors duration-150 ease-light hover:border-ink",
         active ? "border-line bg-lit" : "border-transparent bg-transparent",
         disabled ? "opacity-[.55]" : "opacity-[1]",
       )}
@@ -212,8 +213,10 @@ function GrantsPane({
   );
 }
 
+/** The MCP servers an agent may use, and every tool grant on demand. */
 export function ToolsTab({ slug }: { slug: string }) {
   const t = useTranslations("agents");
+  const tCapabilities = useTranslations("agent_capabilities");
   const errorText = useErrorText("grant.errors");
   const servers = useResource(() => listMcpServers(), []);
   const grants = useResource(() => getAgentGrants(slug), [slug]);
@@ -229,7 +232,7 @@ export function ToolsTab({ slug }: { slug: string }) {
       ),
     [servers.data, granted],
   );
-  const server = visible.find((item) => item.id === chosen) ?? visible[0];
+  const server = visible.find((item) => item.id === chosen);
 
   async function refresh() {
     await Promise.all([servers.reload(), grants.reload()]);
@@ -252,25 +255,26 @@ export function ToolsTab({ slug }: { slug: string }) {
         />
       ) : !servers.data || (!grants.data && grants.loading) ? (
         <Skeleton height={320} />
-      ) : (
-        <div className="grid grid-cols-[260px_minmax(0,1fr)] items-start gap-20">
+      ) : visible.length === 0 ? null : (
+        <div
+          className={cn(
+            "grid items-start gap-20",
+            server && "grid-cols-[260px_minmax(0,1fr)]",
+          )}
+        >
           <Pane flush title={t("mcp.heading")}>
             <div className="flex flex-col gap-4 p-8">
-              {visible.length === 0 ? (
-                <div className="p-8">
-                  <Hint>{t("tool.empty")}</Hint>
-                </div>
-              ) : (
-                visible.map((item) => (
-                  <ServerLink
-                    key={item.id}
-                    server={item}
-                    granted={granted.get(item.id)?.size ?? 0}
-                    active={item.id === server?.id}
-                    onSelect={() => setChosen(item.id)}
-                  />
-                ))
-              )}
+              {visible.map((item) => (
+                <ServerLink
+                  key={item.id}
+                  server={item}
+                  granted={granted.get(item.id)?.size ?? 0}
+                  active={item.id === server?.id}
+                  onSelect={() =>
+                    setChosen((id) => (id === item.id ? null : item.id))
+                  }
+                />
+              ))}
             </div>
           </Pane>
           {server && grantSet && (
@@ -293,10 +297,12 @@ export function ToolsTab({ slug }: { slug: string }) {
         />
       ) : (
         grants.data && (
-          <GrantsPane
-            grants={grants.data}
-            onRefresh={() => void grants.reload()}
-          />
+          <Disclosure label={tCapabilities("section.grants")}>
+            <GrantsPane
+              grants={grants.data}
+              onRefresh={() => void grants.reload()}
+            />
+          </Disclosure>
         )
       )}
     </Stack>

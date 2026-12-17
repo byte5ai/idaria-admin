@@ -1,0 +1,39 @@
+{
+  "section": {
+    "systems": "Systeme und Werkzeuge",
+    "built_in": "Eingebaut",
+    "modules": "{count, plural, one {# Systemmodul} other {# Systemmodule}}",
+    "credentials": "Freigegebene Zugangsdaten",
+    "grants": "Alle Freigaben im Einzelnen"
+  },
+  "button": {
+    "add": "Fähigkeit hinzufügen",
+    "remove": "Entfernen",
+    "give": "Hinzufügen",
+    "install": "Installieren",
+    "close": "Schließen",
+    "reload": "Neu laden",
+    "done": "Fertig"
+  },
+  "list": {
+    "empty": "{name} hat noch keine Fähigkeiten und antwortet nur aus dem Sprachmodell.",
+    "remove_aria": "{capability} entfernen",
+    "details_aria": "Details zu {capability}",
+    "missing": "Das Paket ist nicht mehr installiert. Die Fähigkeit wirkt nicht."
+  },
+  "add": {
+    "title": "Fähigkeit für {name} hinzufügen",
+    "search": "Fähigkeit suchen",
+    "installed": "Installiert",
+    "installed_empty": "{name} hat schon alles, was installiert ist.",
+    "store": "Aus dem Store",
+    "store_hint": "Installation und Zugangsdaten gelten für die ganze Instanz. Danach gibst du die Fähigkeit {name}.",
+    "store_failed": "Der Store ist nicht erreichbar. Installierte Fähigkeiten kannst du trotzdem hinzufügen.",
+    "no_match": "Nichts gefunden.",
+    "ready": "{capability} ist installiert. Füge es jetzt {name} hinzu.",
+    "declined": "{capability} wurde nicht hinzugefügt.",
+    "added": "hinzugefügt",
+    "give_aria": "{capability} hinzufügen",
+    "install_aria": "{capability} installieren"
+  }
+}

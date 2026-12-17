@@ -45,7 +45,6 @@ import {
   EntitySystemOverlapNotice,
   useEntitySystemOverlaps,
 } from "./entity-system-overlap-notice";
-import { GrantToAgents } from "./grant-to-agents";
 import { GrantsPane } from "./grants-pane";
 import { LegacyKindNotice } from "./legacy-kind-notice";
 import { PluginHeader } from "./plugin-header";
@@ -62,6 +61,7 @@ import { adminUiSrc } from "./plugins-api";
 import { PrivacyModePane } from "./privacy-mode-pane";
 import { SelfExtensionPane } from "./self-extension-pane";
 import { SetupFieldsPane } from "./setup-fields-pane";
+import { UsedByPane } from "./used-by-pane";
 
 const ATTACHABLE: ReadonlySet<PluginKind> = new Set<PluginKind>([
   "agent",
@@ -78,17 +78,6 @@ function isInstalled(plugin: Plugin): boolean {
   return (
     plugin.install_state === "installed" ||
     plugin.install_state === "update-available"
-  );
-}
-
-/** Offered to agents only once the plugin runs: setup and errors come first. */
-function isRunning(plugin: Plugin): boolean {
-  const state = plugin.readiness?.state;
-  return (
-    state !== "errored" &&
-    state !== "connection_failed" &&
-    state !== "config_required" &&
-    state !== "awaiting_llm"
   );
 }
 
@@ -143,16 +132,12 @@ function ActionStatusNotice({ status }: { status: PluginActionStatus }) {
 
 function NextSteps({
   plugin,
-  attachedTo,
   onReload,
 }: {
   plugin: Plugin;
-  /** `null`: the agents could not be read. */
-  attachedTo: string[] | null;
   onReload: () => void;
 }) {
   const t = useTranslations("plugins");
-  const format = useFormatter();
   const readiness = plugin.readiness;
   const state = readiness?.state;
 
@@ -208,35 +193,8 @@ function NextSteps({
     );
   }
 
-  const links = (
-    <>
-      <TextLink href="/agents/all" icon="arrow-right">
-        {t("next.to_agents")}
-      </TextLink>
-      <TextLink href="/workbench/chat" icon="arrow-right">
-        {t("next.to_chat")}
-      </TextLink>
-    </>
-  );
-
-  if (ATTACHABLE.has(plugin.kind)) {
-    if (attachedTo === null) {
-      return (
-        <OkNotice title={t("next.running_title")} actions={links}>
-          {t("next.attached_unknown")}
-        </OkNotice>
-      );
-    }
-    return attachedTo.length > 0 ? (
-      <OkNotice title={t("next.attached_title")} actions={links}>
-        {t("next.attached", { agents: format.list(attachedTo) })}
-      </OkNotice>
-    ) : (
-      <OkNotice title={t("next.running_title")} actions={links}>
-        {t("next.attach", { name: plugin.name })}
-      </OkNotice>
-    );
-  }
+  // The situation line and "used by" already say that it runs, and where.
+  if (ATTACHABLE.has(plugin.kind)) return null;
   return (
     <OkNotice title={t("next.running_title")}>
       {plugin.kind === "integration"
@@ -401,25 +359,17 @@ export function PluginDetailScreen({
   const description =
     pickLocalized(plugin.description_localized, locale) ?? plugin.description;
   const guide = pickLocalized(plugin.setup_guide, locale);
-  const attachedTo =
-    agents.error !== undefined
-      ? null
-      : (agents.data?.agents ?? [])
-          .filter(
-            (agent) =>
-              // ADR-0366 — the instance default does not use its stored rows.
-              !holdsBaseModulesOnly(agent) &&
-              agent.plugins.some(
-                (entry) => entry.id === plugin.id && entry.enabled,
-              ),
-          )
-          .map((agent) => agent.name);
+  const usedBy = agents.data?.agents.filter(
+    (agent) =>
+      // ADR-0366 — the instance default does not use its stored rows.
+      !holdsBaseModulesOnly(agent) &&
+      agent.plugins.some((entry) => entry.id === plugin.id && entry.enabled),
+  );
   const attachable = installed && ATTACHABLE.has(plugin.kind);
   const situation = detailSituation(t, {
     plugin: { ...plugin, action_status: action },
     attachable,
-    attached:
-      attachable && attachedTo && agents.data ? attachedTo.length : undefined,
+    attached: attachable ? usedBy?.length : undefined,
     installBlocked:
       !detail.install_available || Boolean(detail.blocked_by_active_provider),
   });
@@ -466,20 +416,12 @@ export function PluginDetailScreen({
             <LegacyKindNotice kind={plugin.kind} />
             {!installed && <InstallInfo detail={detail} />}
             {installed && action && <ActionStatusNotice status={action} />}
-            {installed && (
-              <NextSteps
-                plugin={plugin}
-                attachedTo={attachedTo}
-                onReload={reload}
-              />
-            )}
-            {installed && isRunning(plugin) && (
-              <GrantToAgents
-                pluginId={plugin.id}
-                pluginName={plugin.name}
-                uploadTypes={
-                  plugin.permissions_summary.turn_uploads?.media_types ?? null
-                }
+            {installed && <NextSteps plugin={plugin} onReload={reload} />}
+            {attachable && (
+              <UsedByPane
+                agents={usedBy}
+                error={agents.error}
+                onRetry={() => void agents.reload()}
               />
             )}
             {!installed && descriptionPane}

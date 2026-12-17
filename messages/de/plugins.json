@@ -1,7 +1,7 @@
 {
   "access_scope": {
     "add": "Hinzufügen",
-    "admins_hint": "Admins haben immer Zugriff, auch ohne Eintrag hier. Die Einträge gelten für Personen, die über Teams oder im Gespräch mit einem Agenten zugreifen.",
+    "admins_hint": "Admins haben immer Zugriff, auch ohne Eintrag hier. Die Einträge gelten für Personen, die im Gespräch mit einem Agenten oder über einen Kanal zugreifen.",
     "admins_only": "Nur Admins",
     "bound_unknown": "Nicht bekannt",
     "close": "Schließen",
@@ -147,7 +147,7 @@
     "omits_empty": "Nichts: Seine Agenten können alles erhalten, was ein Standard-Agent erhalten kann.",
     "omits_heading": "Was seine Agenten nie erhalten",
     "requirement": {
-      "own_channel_identity": "Eine eigene Identität im Kanal, in dem er arbeitet (in Teams ein eigener Bot). Er spricht nie über die Identität eines anderen Agenten."
+      "own_channel_identity": "Eine eigene Identität im Kanal, in dem er arbeitet. Er spricht nie über die Identität eines anderen Agenten."
     },
     "requires_heading": "Was ein solcher Agent braucht",
     "title": "Archetyp „{name}“ hinzufügen?",
@@ -173,7 +173,7 @@
     "title": "Audit-Egress"
   },
   "breadcrumb": {
-    "capabilities": "Fähigkeiten"
+    "capabilities": "Bibliothek"
   },
   "button": {
     "cancel": "Abbrechen",
@@ -355,16 +355,6 @@
     "yes": "ja"
   },
   "grant_agents": {
-    "already": "bereits freigegeben",
-    "declined": "{agent}: {plugin} wurde nicht vergeben, die Bestätigung für den Zugriff auf alle verbundenen Systeme fehlt.",
-    "done": "Freigegeben für {agents}.",
-    "failed": "Die Freigabe für {agent} ist fehlgeschlagen.",
-    "hint": "Die Installation hat {plugin} keinem Agenten gegeben. Wähle die Agenten, die es nutzen dürfen. Vorausgewählt ist keiner.",
-    "load_failed": "Die Agenten konnten nicht geladen werden, deshalb lässt sich dieses Plugin hier keinem Agenten anbieten.",
-    "load_failed_hint": "Es ist keinem Agenten freigegeben, bis du es auf der Seite eines Agenten freigibst.",
-    "no_agents": "Es gibt noch keinen Agenten. Lege einen auf der Seite „Agenten“ an und gib es dort frei.",
-    "submit": "Für ausgewählte Agenten freigeben",
-    "title": "Agenten freigeben",
     "reads_uploads": "Liest Dateien, die Personen diesem Agenten schicken",
     "reads_uploads_body": "Wem du das Plugin gibst, dessen Chats kann es Dateien entnehmen, die Personen dem Agenten schicken ({types}). Eine eigene Freigabe gibt es dafür nicht."
   },
@@ -474,18 +464,12 @@
     "version": "Aktuelle Version"
   },
   "next": {
-    "attach": "„{name}“ läuft. Häng es an einen Agenten an, damit es genutzt wird.",
-    "attached": "An {agents} aktiv.",
-    "attached_title": "Läuft und ist angehängt",
-    "attached_unknown": "Ob es an Agenten hängt, ist gerade unbekannt.",
     "integration": "Abhängige Agenten nutzen es automatisch.",
     "llm": "„{name}“ ist installiert, aber der zugewiesene LLM-Anbieter hat noch keinen geprüften Zugang.",
     "running": "„{name}“ läuft.",
     "running_title": "Läuft",
     "setup": "„{name}“ ist installiert, braucht aber noch Setup, bevor es laufen kann.",
-    "to_chat": "Im Debug-Chat fragen",
     "to_llm": "LLM-Zugang einrichten",
-    "to_agents": "Zu den Agenten",
     "to_setup": "{count, plural, =0 {Einrichtung abschließen} one {Einrichtung abschließen (# fehlt)} other {Einrichtung abschließen (# fehlen)}}"
   },
   "oauth": {
@@ -567,14 +551,14 @@
     "applying": "Profil wird angewendet",
     "bundled_blank": "Leeres Profil. Stell den Stack selbst unter Plugins zusammen, eigene Plugins lädst du als ZIP im Bereich Lokal hoch.",
     "bundled_minimal_dev": "Stack der Agentenlaufzeit ohne Verifier. Embeddings sind enthalten, weil orchestrator-extras sie braucht. Das Memory- und Knowledge-Graph-Backend richtet sich nach DATABASE_URL und wird beim Start eingerichtet. Channel-Plugins fügst du danach unter Plugins hinzu.",
-    "bundled_production": "Vollständiger Stack der Agentenlaufzeit mit Verifier. Setze vor dem Anwenden DATABASE_URL, damit der Start das Postgres-Memory- und Knowledge-Graph-Backend wählt, und einen LLM-Key. Channel-Plugins (Teams, Telegram, …) installierst du danach unter Plugins.",
+    "bundled_production": "Vollständiger Stack der Agentenlaufzeit mit Verifier. Setze vor dem Anwenden DATABASE_URL, damit der Start das Postgres-Memory- und Knowledge-Graph-Backend wählt, und einen LLM-Key. Channel-Plugins installierst du danach unter Plugins.",
     "dismiss": "Später",
     "done": "Fertig",
     "errored": "Fehlgeschlagen",
     "export": "Profil-Export herunterladen",
     "failed": "Profil {id} nicht angewendet.",
     "installed": "Installiert",
-    "intro": "Noch hast du nichts installiert. Ein Profil registriert seine Plugins in der richtigen Reihenfolge. Secrets setzt du danach je Plugin.",
+    "intro": "Die Plugins werden in der richtigen Reihenfolge installiert. Zugangsdaten trägst du danach je Plugin ein.",
     "open_in_store": "Im Store öffnen",
     "plugin_count": "{count, plural, one {# Plugin} other {# Plugins}}",
     "reason_incompatible": "inkompatibel",
@@ -589,7 +573,8 @@
     "skipped_kept_data_unchecked": "ob eine frühere Installation Daten hinterlassen hat, ließ sich nicht prüfen; installiere es im Store",
     "stats": "{installed} installiert · {skipped} übersprungen · {errored} fehlgeschlagen",
     "title": "Startprofil wählen",
-    "try_another": "Anderes Profil versuchen"
+    "try_another": "Anderes Profil versuchen",
+    "offer": "Ein Startprofil installiert mehrere Plugins auf einmal."
   },
   "remove_package": {
     "acknowledge": "Ich verstehe, dass das nicht rückgängig zu machen ist.",
@@ -1015,5 +1000,11 @@
       "nothing_to_confirm": "Für dieses Plugin wartet kein Update mehr auf eine Bestätigung.",
       "reactivate_failed": "Bestätigt, aber das Plugin ist nicht gestartet. Den Grund zeigt die Seite nach dem Neuladen."
     }
+  },
+  "used_by": {
+    "title": "Verwendet von",
+    "empty": "Noch von keinem Agenten. Hinzufügen kannst du es beim jeweiligen Agenten.",
+    "to_agents": "Zu den Agenten",
+    "load_failed": "Welche Agenten das Plugin verwenden, lässt sich gerade nicht laden."
   }
 }

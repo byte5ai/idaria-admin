@@ -1,5 +1,6 @@
-import { DomainsScreen } from "@/features/system/domains-screen";
+import { redirect } from "next/navigation";
 
-export default function Page() {
-  return <DomainsScreen />;
+/** Grouped the installed plugins by a manifest field; the library lists them. */
+export default function DomainsRedirect() {
+  redirect("/capabilities/plugins");
 }

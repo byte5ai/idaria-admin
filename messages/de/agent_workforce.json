@@ -8,7 +8,7 @@
   },
   "prompt": {
     "label": "Was soll entstehen?",
-    "placeholder": "Ich hätte gerne einen Agenten der Geschäftsführung. Der hat als Team einen Buchhalter und einen HR-Mitarbeiter. Beide haben Zugriff auf Odoo.",
+    "placeholder": "Ich hätte gerne einen Agenten der Geschäftsführung. Der hat als Team einen Buchhalter und einen HR-Mitarbeiter.",
     "hint": "Rollen, Systeme und Beziehungen in eigenen Worten. Systeme, die noch nicht verbunden sind, verbindest du danach Schritt für Schritt.",
     "follow_up_label": "Plan ändern",
     "follow_up_placeholder": "Gib dem Buchhalter auch Confluence.",

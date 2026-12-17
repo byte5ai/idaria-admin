@@ -2,45 +2,13 @@
 
 import { useTranslations } from "next-intl";
 
-import { Code, ConfirmAction, Hint, Menu, Switch } from "@/components/ui";
+import { ConfirmAction, Menu } from "@/components/ui";
 import {
   type AgentChangeResult,
   drainAgentSessions,
-  isModelRef,
   killAgentSessions,
   type OperatorAgentDto,
 } from "@/lib/core/agents";
-
-import { fallbackRefOf, refLabel } from "../shared/agent-format";
-
-export function ModelCell({ agent }: { agent: OperatorAgentDto }) {
-  const t = useTranslations("agents");
-  const policy = agent.model_policy;
-  const fallback = fallbackRefOf(policy);
-  return (
-    <span className="text-13">
-      {policy && isModelRef(policy.primary) ? (
-        <Code size={12} color="text">
-          {refLabel(policy.primary)}
-        </Code>
-      ) : agent.effective_model ? (
-        t("table.model_auto_resolved", { model: agent.effective_model })
-      ) : (
-        t("table.model_auto")
-      )}
-      {fallback && (
-        <>
-          <br />
-          <Hint>
-            {t("table.model_fallback", {
-              model: fallback === "auto" ? t("table.model_auto") : fallback,
-            })}
-          </Hint>
-        </>
-      )}
-    </span>
-  );
-}
 
 export function RowActions({
   agent,
@@ -63,12 +31,6 @@ export function RowActions({
 
   return (
     <div className="flex min-w-0 items-center justify-start gap-8">
-      <Switch
-        checked={enabled}
-        disabled={locked}
-        aria-label={t("table.toggle", { slug: agent.slug })}
-        onChange={() => void run(() => onToggle(agent))}
-      />
       <ConfirmAction
         level={2}
         tone="down"
@@ -93,6 +55,11 @@ export function RowActions({
                   {
                     label: t("button.open_details"),
                     href: `/agents/all/${encodeURIComponent(agent.slug)}`,
+                  },
+                  {
+                    label: t(enabled ? "button.disable" : "button.enable"),
+                    disabled: locked,
+                    onSelect: () => void run(() => onToggle(agent)),
                   },
                   {
                     label: t("button.drain"),

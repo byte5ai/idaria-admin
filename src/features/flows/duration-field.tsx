@@ -51,7 +51,7 @@ export function DurationField({ label, value, onChange }: DurationFieldProps) {
         trailing={
           <select
             aria-label={t("duration.unit")}
-            className="cursor-pointer appearance-none border-0 bg-transparent text-right text-12 text-meta outline-none"
+            className="cursor-pointer appearance-none border-0 bg-transparent text-right text-12 text-meta outline-none hover:text-ink"
             value={shownUnit}
             onChange={(event) => {
               const next = event.target.value as DurationUnit;

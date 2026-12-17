@@ -1,6 +1,6 @@
 {
   "tab": {
-    "availability": "Verfügbarkeit",
+    "availability": "Zugriff",
     "teams": "Kanäle",
     "work": "Arbeitsweise",
     "engine": "Moderation",
@@ -40,25 +40,9 @@
     "broad_reach_confirmation_required": "Diese Änderung gäbe dem Agenten Zugriff auf alle angebundenen Systeme und braucht deine ausdrückliche Bestätigung."
   },
   "availability": {
-    "title": "Wer diesen Agenten erreicht",
-    "hint": "Ein neuer Agent ist für niemanden verfügbar, bis du hier festlegst, wer ihn nutzen darf und in welchen Kanälen.",
-    "everyone": "Alle",
-    "everyone_hint": "Jede Person kann diesen Agenten erreichen.",
-    "principals_label": "Bestimmte Personen und Gruppen",
-    "principals_hint": "Zusätzlich zu „Alle“ oder stattdessen: user:'<ID>' für eine Person, role:'<Schlüssel>' für eine Gruppe.",
-    "principal_placeholder": "user:… oder role:…",
-    "principal_invalid": "Gib „user:“ mit einer Personen-ID oder „role:“ mit einem Gruppen-Schlüssel ein.",
-    "add_principal": "Hinzufügen",
-    "remove_principal": "{principal} entfernen",
-    "restrict_channels": "Nur in bestimmten Kanälen",
-    "restrict_channels_hint": "Aus: Der Agent antwortet in jedem Kanal.",
-    "channels_label": "Kanäle",
-    "channels_hint": "Kanaltypen, durch Kommas getrennt.",
-    "channels_placeholder": "teams, web",
-    "reaches_nobody": "Mit diesen Einstellungen erreicht niemand diesen Agenten.",
-    "reaches_nobody_body": "Wähle „Alle“ oder trage mindestens eine Person oder Gruppe ein. Ist die Kanalliste eingeschaltet, braucht sie mindestens einen Kanal.",
+    "title": "Zugriff",
     "not_reported": "Diese Middleware meldet noch nicht, wer diesen Agenten erreichen darf.",
-    "save": "Verfügbarkeit speichern",
+    "save": "Speichern",
     "header_nobody": "für niemanden verfügbar",
     "header_fix": "Verfügbarkeit festlegen"
   },
@@ -432,14 +416,13 @@
       "not_ready": "nicht bereit",
       "teams_provisioning": "Die Teams-Identität wird noch eingerichtet.",
       "teams_failed": "Das Einrichten der Teams-Identität ist fehlgeschlagen.",
-      "no_identity": "Noch keine eigene Identität auf einem Kanal (eine Teams-Identität oder ein eigener Bot auf Slack, Discord oder Telegram).",
+      "no_identity": "Noch keine eigene Identität auf einem Kanal.",
       "open_channels": "Kanäle öffnen",
       "identity_on": "Eigene Identität auf {channels}.",
       "engine_not_ready": "Auf dieser Instanz gibt es keine nutzbare Moderations-Engine. In einer Gruppe angesprochen, sagt dieser Facilitator nur, dass Moderationen noch nicht eingerichtet sind.",
       "engine_missing": "Die Moderations-Engine ist diesem Facilitator nicht angehängt, obwohl das normalerweise automatisch geschieht.",
       "engine_disabled": "Die Moderations-Engine ist für diesen Facilitator abgeschaltet.",
-      "fix": "Beheben",
-      "no_identity_without_teams": "Noch keine eigene Identität auf einem Kanal (ein eigener Bot auf Slack, Discord oder Telegram)."
+      "fix": "Beheben"
     },
     "engine": {
       "title": "Moderations-Engine",
@@ -488,5 +471,16 @@
     "offer_title": "{count, plural, one {{plugins} reicht nur Dateien weiter, wenn das Modell des Agenten sie nicht liest.} other {{plugins} reichen nur Dateien weiter, wenn das Modell des Agenten sie nicht liest.}}",
     "offer_why": "Die Dateien, die Personen diesem Agenten schicken, sind für ein anderes System bestimmt und sollen kein Modell erreichen. Solange das Modell des Agenten Dateien liest, gibt das Plugin keine Datei weiter. Ausgeschaltet kann der Agent Dateien nicht mehr zusammenfassen oder beschreiben.",
     "offer_switch_off": "Modell liest keine Dateien"
+  },
+  "group": {
+    "identity": "Identität",
+    "plugins": "Fähigkeiten",
+    "reach": "Verfügbarkeit",
+    "advanced": "Erweitert"
+  },
+  "technical": {
+    "title": "Technische Angaben",
+    "slug": "Kurzname",
+    "privacy": "Datenschutzprofil"
   }
 }

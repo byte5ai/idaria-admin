@@ -178,7 +178,7 @@ export function CatalogScreen({
   }
   const [uploading, setUploading] = useState(false);
   const [dismissed, setDismissed] = useState(readDismissed);
-  const [profileRun, setProfileRun] = useState(false);
+  const [profilesOpen, setProfilesOpen] = useState(false);
   const scrolled = useRef(false);
 
   const plugins = useMemo(() => catalog.data?.items ?? [], [catalog.data]);
@@ -245,12 +245,12 @@ export function CatalogScreen({
     if (query) void found.reload();
   };
 
-  const showProfiles =
+  const offerProfiles =
     !dismissed &&
     Boolean(catalog.data) &&
     catalog.error === undefined &&
     (profiles.data ?? []).length > 0 &&
-    (profileRun || !plugins.some(isOperatorInstalled));
+    !plugins.some(isOperatorInstalled);
 
   const hubEmpty = (): ReactNode => {
     if (registries.length === 0) {
@@ -434,6 +434,22 @@ export function CatalogScreen({
           }))}
         />
       </Row>
+      {offerProfiles && (
+        <InlineNotice
+          tone="info"
+          title={t("profile.offer")}
+          actions={
+            <Button size={32} onClick={() => setProfilesOpen(true)}>
+              {t("profile.title")}
+            </Button>
+          }
+          onDismiss={() => {
+            setDismissed(true);
+            storeDismissed();
+          }}
+          dismissLabel={t("profile.dismiss")}
+        />
+      )}
       {source === "installed" && <PackagelessEntries />}
       {source === "hub" && !catalog.error && failed.length > 0 && (
         <RegistryNotices failed={failed} healthy={healthy} />
@@ -469,17 +485,11 @@ export function CatalogScreen({
       {uploading && (
         <UploadModal onClose={() => setUploading(false)} onUploaded={reload} />
       )}
-      {showProfiles && (
+      {profilesOpen && (
         <ProfileModal
           profiles={profiles.data ?? []}
-          onClose={() => {
-            setDismissed(true);
-            storeDismissed();
-          }}
-          onApplied={() => {
-            setProfileRun(true);
-            reload();
-          }}
+          onClose={() => setProfilesOpen(false)}
+          onApplied={reload}
         />
       )}
     </Page>

@@ -211,7 +211,7 @@ function DashboardPages({ send }: { send: (patches: JsonPatch[]) => void }) {
                 type="button"
                 aria-expanded={open}
                 onClick={() => setExpanded(open ? null : route.id)}
-                className="flex min-w-0 flex-1 cursor-pointer items-center gap-8 border-0 bg-transparent p-0 text-left text-14 text-ink"
+                className="flex min-w-0 flex-1 cursor-pointer items-center gap-8 border-0 bg-transparent p-0 text-left text-14 text-ink hover:opacity-80"
               >
                 <Icon
                   name={open ? "chevron-down" : "chevron-right"}

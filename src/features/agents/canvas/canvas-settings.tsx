@@ -51,7 +51,7 @@ function Rows({ children }: { children: ReactNode }) {
 }
 
 /** The pages of the agent that hold what the dialog does not. */
-const AGENT_PAGES = ["identity", "model", "availability", "plugins", "tools"];
+const AGENT_PAGES = ["identity", "model", "availability", "plugins"];
 const FACILITATOR_PAGES = ["identity", "model", "engine", "moderation"];
 
 /**
@@ -392,7 +392,7 @@ export function ChannelSettingsModal({
       description={t("node.channel")}
       footer={
         <>
-          <TextLink href="/agents/channels" icon="arrow-right">
+          <TextLink href="/system/channels" icon="arrow-right">
             {t("inspector.open_routing")}
           </TextLink>
           <span className="flex-1" />

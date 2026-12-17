@@ -68,7 +68,7 @@ function DockWindow({
           aria-expanded={!folded}
           title={t(folded ? "dock.unfold" : "dock.fold")}
           onClick={onFold}
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-8 self-stretch text-left"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-8 self-stretch text-left hover:text-ink"
         >
           {running ? (
             <AgentDot size={18} />

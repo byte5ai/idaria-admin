@@ -8,18 +8,21 @@ import {
   Button,
   Code,
   ErrorBlock,
+  Fact,
+  FactGrid,
   Modal,
   Page,
   PageHeader,
+  Segmented,
   Skeleton,
   Stack,
   Status,
   Tabs,
   TextLink,
 } from "@/components/ui";
+import { Disclosure } from "@/features/workbench/disclosure";
 import { reachesAnybody } from "@/lib/core/agent-availability";
 import {
-  getAgentGrants,
   isFacilitatorAgent,
   listOperatorAgents,
   type OperatorAgentDto,
@@ -27,21 +30,29 @@ import {
 import { runtimeUnavailableCause } from "@/lib/core/runtime-readiness";
 import { useResource } from "@/lib/use-resource";
 
+import { CapabilitiesTab } from "../capabilities/capabilities-tab";
 import { AgentRuntimeSetupState } from "../shared/agent-runtime-setup-state";
+import { AgentStatus } from "../shared/agent-status";
 import { AutoMemoryPane } from "./auto-memory-pane";
 import { AvailabilityTab } from "./availability-tab";
+import { ChannelBindingsPane } from "./channel-bindings-pane";
 import { ChannelsTab } from "./channels-tab";
-import { CredentialGrantsPane } from "./credential-grants-pane";
 import { HeaderActions, RenameModal } from "./detail-header-actions";
-import { type DetailTab, resolveTab, tabsFor } from "./detail-tabs";
+import {
+  type DetailTab,
+  groupOf,
+  resolveTab,
+  TAB_GROUPS,
+  type TabGroup,
+  tabsFor,
+} from "./detail-tabs";
 import { FacilitatorBody } from "./facilitator-body";
 import { IdentityTab } from "./identity-tab";
+import { MemoryScopes } from "./memory-scopes";
 import { MemoryTab } from "./memory-tab";
 import { ModelTab } from "./model-tab";
 import { PeersTab } from "./peers-tab";
-import { PluginsTab } from "./plugins-tab";
 import { TemplateExportModal } from "./template-export-modal";
-import { ToolsTab } from "./tools-tab";
 import { UnsavedChangesContext, useUnsavedTracker } from "./unsaved-guard";
 import { WorkTab } from "./work-tab";
 
@@ -57,10 +68,12 @@ const DETAIL_LABELS: ReadonlySet<DetailTab> = new Set([
 function StandardPanel({
   agent,
   tab,
+  onOpenTab,
   reloadAgent,
 }: {
   agent: OperatorAgentDto;
   tab: DetailTab;
+  onOpenTab: (tab: DetailTab) => void;
   reloadAgent: () => Promise<void>;
 }) {
   const slug = agent.slug;
@@ -76,19 +89,18 @@ function StandardPanel({
     );
   }
   if (tab === "model") return <ModelTab slug={slug} />;
-  if (tab === "peers") return <PeersTab slug={slug} />;
-  if (tab === "teams") return <ChannelsTab slug={slug} />;
-  if (tab === "plugins") return <PluginsTab slug={slug} />;
-  if (tab === "tools") {
+  if (tab === "peers")
+    return <PeersTab slug={slug} name={agent.name} onOpenTab={onOpenTab} />;
+  if (tab === "teams") {
     return (
       <Stack gap={24}>
-        <ToolsTab slug={slug} />
-        <CredentialGrantsPane
-          slug={slug}
-          onChanged={() => void reloadAgent()}
-        />
+        <ChannelBindingsPane agent={agent} onSaved={reloadAgent} />
+        <ChannelsTab slug={slug} />
       </Stack>
     );
+  }
+  if (tab === "plugins") {
+    return <CapabilitiesTab agent={agent} reloadAgent={reloadAgent} />;
   }
   if (tab === "work") return <WorkTab slug={slug} />;
   if (tab === "memory") {
@@ -96,6 +108,7 @@ function StandardPanel({
       <Stack gap={24}>
         <MemoryTab slug={slug} />
         <AutoMemoryPane slug={slug} />
+        <MemoryScopes scopes={agent.memory_scope} />
       </Stack>
     );
   }
@@ -112,7 +125,6 @@ export function AgentDetail({
   const t = useTranslations("agents");
   const tDetail = useTranslations("agent_detail");
   const agents = useResource(() => listOperatorAgents(), []);
-  const grants = useResource(() => getAgentGrants(slug), [slug]);
   const [tab, setTab] = useState(initialTab);
   const [renaming, setRenaming] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -161,7 +173,6 @@ export function AgentDetail({
   const agent = agents.data.agents.find((item) => item.slug === slug);
   if (!agent) notFound();
 
-  const enabled = agent.status === "enabled";
   const facilitator = isFacilitatorAgent(agent);
   const tabs = tabsFor(facilitator);
   const current = resolveTab(tab, tabs);
@@ -190,19 +201,45 @@ export function AgentDetail({
     changeTab(next);
   }
 
-  const tabBar = (
+  const labelOf = (value: DetailTab) =>
+    DETAIL_LABELS.has(value)
+      ? tDetail(`tab.${value}`)
+      : t(`detail_tab.${value}`);
+  const group = groupOf(current);
+
+  const tabBar = facilitator ? (
     <Tabs
       aria-label={t("detail_tab.aria")}
       value={current}
       onChange={requestTab}
-      items={tabs.map((value) => ({
-        value,
-        label: DETAIL_LABELS.has(value)
-          ? tDetail(`tab.${value}`)
-          : t(`detail_tab.${value}`),
-        count: value === "tools" ? grants.data?.tool_grants.length : undefined,
-      }))}
+      items={tabs.map((value) => ({ value, label: labelOf(value) }))}
     />
+  ) : (
+    <>
+      <Tabs<TabGroup["id"]>
+        aria-label={t("detail_tab.aria")}
+        value={group.id}
+        onChange={(id) => {
+          const next = TAB_GROUPS.find((item) => item.id === id);
+          if (next && next.id !== group.id) requestTab(next.tabs[0]);
+        }}
+        items={TAB_GROUPS.map(({ id }) => ({
+          value: id,
+          label: tDetail(`group.${id}`),
+        }))}
+      />
+      {group.tabs.length > 1 && (
+        <Segmented<DetailTab>
+          aria-label={tDetail(`group.${group.id}`)}
+          value={current}
+          onChange={requestTab}
+          options={group.tabs.map((value) => ({
+            value,
+            label: labelOf(value),
+          }))}
+        />
+      )}
+    </>
   );
 
   return (
@@ -210,6 +247,7 @@ export function AgentDetail({
       <div className="flex flex-col gap-10">
         <PageHeader
           title={agent.name}
+          description={agent.description ?? undefined}
           breadcrumbs={crumbs}
           actions={
             <HeaderActions
@@ -222,17 +260,7 @@ export function AgentDetail({
           }
         />
         <div className="flex flex-wrap items-center gap-18">
-          <Code size={13}>{agent.slug}</Code>
-          <Status tone={enabled ? "ok" : "rest"}>
-            {t(enabled ? "status.enabled" : "status.disabled")}
-          </Status>
-          <Status tone={agent.active ? "ok" : "rest"}>
-            {t(
-              agent.active
-                ? "status.runtime_active"
-                : "status.runtime_inactive",
-            )}
-          </Status>
+          <AgentStatus agent={agent} />
           {facilitator && (
             <span className="text-13 text-meta">
               {tDetail("facilitator.kind")}
@@ -248,15 +276,6 @@ export function AgentDetail({
               </TextLink>
             </span>
           )}
-          <span className="text-13 text-meta">
-            {t("header.privacy_full", { profile: agent.privacy_profile })}
-          </span>
-          <span className="text-13 text-meta">
-            {t("header.id")}{" "}
-            <Code size={12} color="text">
-              {agent.id}
-            </Code>
-          </span>
         </div>
       </div>
       {actionError !== undefined && <ErrorBlock error={actionError} />}
@@ -275,11 +294,27 @@ export function AgentDetail({
             <StandardPanel
               agent={agent}
               tab={current}
+              onOpenTab={requestTab}
               reloadAgent={agents.reload}
             />
           </>
         )}
       </UnsavedChangesContext.Provider>
+      {(facilitator || group.id === "advanced") && (
+        <Disclosure label={tDetail("technical.title")}>
+          <FactGrid columns={3}>
+            <Fact label={tDetail("technical.slug")}>
+              <Code color="text">{agent.slug}</Code>
+            </Fact>
+            <Fact label={t("header.id")}>
+              <Code color="text">{agent.id}</Code>
+            </Fact>
+            <Fact label={tDetail("technical.privacy")}>
+              {t("header.privacy", { profile: agent.privacy_profile })}
+            </Fact>
+          </FactGrid>
+        </Disclosure>
+      )}
       {renaming && (
         <RenameModal
           agent={agent}

@@ -1,6 +1,6 @@
 {
   "tab": {
-    "availability": "Availability",
+    "availability": "Access",
     "teams": "Channels",
     "work": "Working style",
     "engine": "Moderation",
@@ -40,25 +40,9 @@
     "broad_reach_confirmation_required": "This change would give the agent access to every connected system and needs your explicit confirmation."
   },
   "availability": {
-    "title": "Who can reach this agent",
-    "hint": "A new agent is available to nobody until you decide here who may use it and in which channels.",
-    "everyone": "Everyone",
-    "everyone_hint": "Every person can reach this agent.",
-    "principals_label": "Specific people and groups",
-    "principals_hint": "In addition to or instead of \"Everyone\": user:'<id>' for a person, role:'<key>' for a group.",
-    "principal_placeholder": "user:… or role:…",
-    "principal_invalid": "Enter \"user:\" with a person id or \"role:\" with a group key.",
-    "add_principal": "Add",
-    "remove_principal": "Remove {principal}",
-    "restrict_channels": "Only in certain channels",
-    "restrict_channels_hint": "Off: the agent answers in every channel.",
-    "channels_label": "Channels",
-    "channels_hint": "Channel types, separated by commas.",
-    "channels_placeholder": "teams, web",
-    "reaches_nobody": "With these settings nobody can reach this agent.",
-    "reaches_nobody_body": "Choose \"Everyone\" or add at least one person or group. When the channel list is on, it needs at least one channel.",
+    "title": "Access",
     "not_reported": "This middleware does not report yet who may reach this agent.",
-    "save": "Save availability",
+    "save": "Save",
     "header_nobody": "available to nobody",
     "header_fix": "Set availability"
   },
@@ -432,14 +416,13 @@
       "not_ready": "not ready",
       "teams_provisioning": "The Teams identity is still being set up.",
       "teams_failed": "Setting up the Teams identity failed.",
-      "no_identity": "No identity of its own on any channel yet (a Teams identity or an own bot on Slack, Discord or Telegram).",
+      "no_identity": "No identity of its own on a channel yet.",
       "open_channels": "Open channels",
       "identity_on": "Own identity on {channels}.",
       "engine_not_ready": "This instance has no usable moderation engine. Addressed in a group, this facilitator only says that moderations are not set up yet.",
       "engine_missing": "The moderation engine is not attached to this facilitator, although that normally happens automatically.",
       "engine_disabled": "The moderation engine is switched off for this facilitator.",
-      "fix": "Fix",
-      "no_identity_without_teams": "No identity of its own on any channel yet (an own bot on Slack, Discord or Telegram)."
+      "fix": "Fix"
     },
     "engine": {
       "title": "Moderation engine",
@@ -488,5 +471,16 @@
     "offer_title": "{count, plural, one {{plugins} passes files on only when the agent's model does not read them.} other {{plugins} pass files on only when the agent's model does not read them.}}",
     "offer_why": "The files people send this agent are meant for another system and should reach no model. While the agent's model reads files, the plugin passes none on. Switched off, the agent can no longer summarise or describe files.",
     "offer_switch_off": "Stop the model reading files"
+  },
+  "group": {
+    "identity": "Identity",
+    "plugins": "Capabilities",
+    "reach": "Availability",
+    "advanced": "Advanced"
+  },
+  "technical": {
+    "title": "Technical details",
+    "slug": "Slug",
+    "privacy": "Privacy profile"
   }
 }

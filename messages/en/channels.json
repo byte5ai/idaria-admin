@@ -1,33 +1,10 @@
 {
   "routing": {
-    "meta_title": "Channels · idaria",
-    "title": "Channels",
-    "subtitle": "Route inbound webhooks per channel key to an agent. Each channel plugin reports its own keys, you only pick which agent answers them.",
-    "load_error": "Failed to load channels",
-    "awaiting_runtime": "Channel routing becomes available once the agent runtime is running.",
-    "empty_heading": "No channels known yet.",
-    "empty_explain": "Channel plugins (Teams, Telegram, …) report their keys during activation. As soon as a channel plugin is installed and active, its keys appear here.",
-    "empty_directories_known": "Registered channel types: {types}",
-    "fallback_hint": "Channels without an explicit binding fall through to the default agent ({fallback}).",
-    "fallback_hint_none": "no standard set",
-    "origin_label": "via",
-    "members_line": "Members: {names}",
-    "members_more": "{count, plural, one {+# more} other {+# more}}",
-    "stale_badge": "stale",
     "quiet_note": "No message since the channel started. The binding applies.",
-    "routes_to": "→ Agent:",
-    "routes_to_fallback": "(standard · {fallback})",
-    "clear_stale": "Clear binding",
     "disclosure": {
       "heading": "AI marking differs from the delivered state",
-      "body": "Answers on these channels are marked differently than on delivery: {channels}.",
       "inert": "Configured but not yet in effect: {channels}. Turns on these channels do not report their channel type, so they use the global setting.",
       "note": "This is your decision as the operator, nothing is blocked. Shown so a setting from a test setup does not go unnoticed.",
-      "level": {
-        "standard": "full marking",
-        "concise": "short marking",
-        "off": "no marking"
-      },
       "uses": {
         "standard": "uses full labelling",
         "concise": "uses short labelling",
@@ -39,33 +16,10 @@
         "per_answer": "on every answer",
         "per_conversation": "once per conversation"
       }
-    },
-    "bound_unavailable": "Bound to {name} ({status, select, deleted {deleted} other {disabled}})"
+    }
   },
   "page": {
-    "title": "Channel routing",
-    "agents": "Agents",
-    "description": "Choose per incoming channel which agent answers. Channel plugins report the channels themselves.",
-    "fallback_line": "Without a binding the default answers, {fallback}.",
-    "search": "Search channel or key",
-    "disclosure_details": "Details",
-    "clear_binding": "Release binding",
-    "default_with": "Default ({slug})",
-    "default_none": "Default (none)",
-    "no_match": "No channel matches “{query}”.",
-    "channel_count": "{count, plural, one {# channel} other {# channels}}",
-    "marking": {
-      "concise": "short marking",
-      "off": "no marking",
-      "standard": "full marking"
-    },
-    "registered_without_keys": "Registered, no channels yet:"
-  },
-  "table": {
-    "channel": "Channel",
-    "members": "Members",
-    "origin": "Reported by",
-    "agent": "Agent"
+    "disclosure_details": "Details"
   },
   "error": {
     "agent_not_found": "This agent no longer exists. Reload the page.",
@@ -75,8 +29,23 @@
     "multi_orchestrator_unavailable": "The agent runtime is unavailable.",
     "unknown": "The change failed: {detail}"
   },
-  "situation": {
-    "count": "{count, plural, one {# channel} other {# channels}}, {bound, plural, other {# bound}}.",
-    "stale": "{count, plural, one {One binding is stale.} other {# bindings are stale.}}"
+  "agent": {
+    "title": "Assigned conversations",
+    "assign": "Assign conversation",
+    "fallback": "In conversations without an assignment, {fallback} answers.",
+    "empty": "{name} is not assigned to any conversation yet.",
+    "no_channels": "No channel is set up yet.",
+    "to_setup": "Set up channels",
+    "release": "Release",
+    "release_aria": "Release the assignment of {channel}",
+    "stale": "This channel no longer exists.",
+    "unreported": "The channel has not reported this conversation yet.",
+    "load_error": "The assignments could not be loaded"
+  },
+  "leftover": {
+    "title": "Leftover assignments",
+    "description": "No agent answers here any more. Once released, the default takes over.",
+    "agent_deleted": "{name} is deleted",
+    "channel_gone": "was assigned to {name}, the channel no longer exists"
   }
 }

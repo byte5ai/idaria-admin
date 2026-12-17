@@ -2,13 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 
-import {
-  Button,
-  type IconName,
-  Page,
-  PageHeader,
-  Skeleton,
-} from "@/components/ui";
+import { Button, Page, PageHeader, Skeleton } from "@/components/ui";
 
 import { DashboardNotices } from "./dashboard-notices";
 import { Onboarding } from "./onboarding";
@@ -16,15 +10,6 @@ import { useOnboardingHidden } from "./onboarding-store";
 import { type HealthRow, SystemState } from "./system-state";
 import { useDashboardData } from "./use-dashboard-data";
 import { useHealthRows } from "./use-health-rows";
-
-const JUMPS: readonly { key: string; href: string; icon: IconName }[] = [
-  { key: "chat", href: "/workbench/chat", icon: "chat" },
-  { key: "plugins", href: "/capabilities/plugins", icon: "apps-add" },
-  { key: "agents", href: "/agents/all", icon: "target" },
-  { key: "mcp", href: "/capabilities/mcp", icon: "plug" },
-  { key: "routines", href: "/flows/routines", icon: "clock" },
-  { key: "approvals", href: "/flows/approvals", icon: "inbox" },
-];
 
 /** The statement is the title; the count of running areas gives its context. */
 function useHeadline(rows: readonly HealthRow[]) {
@@ -127,17 +112,6 @@ export function DashboardScreen() {
           <Onboarding data={data} onHide={() => setHidden(true)} />
         </div>
       )}
-
-      <div className="flex flex-col gap-10">
-        <span className="text-13 font-medium text-meta">{t("title.jump")}</span>
-        <div className="flex flex-wrap gap-8">
-          {JUMPS.map((jump) => (
-            <Button key={jump.key} href={jump.href} icon={jump.icon}>
-              {t(`jump.${jump.key}`)}
-            </Button>
-          ))}
-        </div>
-      </div>
     </Page>
   );
 }

@@ -1,0 +1,28 @@
+{
+  "page": {
+    "title": "Teams",
+    "agents": "Agents",
+    "description": "Who leads which team and what its members can do.",
+    "load_error": "Could not load the teams"
+  },
+  "button": {
+    "create": "Create team",
+    "create_agent": "Create agent"
+  },
+  "table": {
+    "member": "Member",
+    "capabilities": "Capabilities"
+  },
+  "member": {
+    "actions": "Actions for {name}",
+    "open": "Open agent",
+    "add_capability": "Add capability",
+    "no_capabilities": "None yet",
+    "more": "+{count}"
+  },
+  "empty": {
+    "no_teams": "There is no team yet.",
+    "no_agents": "You need agents before you can build a team.",
+    "unsupported": "Teams become available after this instance is updated."
+  }
+}

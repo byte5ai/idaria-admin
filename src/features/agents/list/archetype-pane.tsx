@@ -4,14 +4,10 @@ import { useLocale, useTranslations } from "next-intl";
 
 import {
   Button,
-  Code,
   ConfirmAction,
   Hint,
   Menu,
   Pane,
-  Stack,
-  Status,
-  Switch,
   Table,
   TableScroll,
   Td,
@@ -24,6 +20,7 @@ import {
 } from "@/lib/core/agents";
 import { archetypeText } from "@/lib/core/archetypes";
 
+import { AgentStatus } from "../shared/agent-status";
 import type { ArchetypeSection } from "./archetype-sections";
 import type { FacilitationEngineLoad } from "./facilitator-readiness";
 import {
@@ -55,30 +52,15 @@ function AgentRow({
   deleteBody: string;
 }) {
   const t = useTranslations("agents_index");
+  const tAgents = useTranslations("agents");
   const enabled = agent.status === "enabled";
   return (
     <tr className={enabled ? undefined : "opacity-[.55]"}>
       <Td strong>
-        <Stack gap={2}>
+        <div className="flex flex-col gap-2">
           <span className="text-14 font-medium text-ink">{agent.name}</span>
-          <Code size={12} color="meta">
-            {agent.slug}
-          </Code>
-        </Stack>
-      </Td>
-      <Td>
-        <Stack gap={2}>
-          <Status tone={enabled ? "ok" : "rest"}>
-            {t(enabled ? "archetype.enabled" : "archetype.disabled")}
-          </Status>
-          <Hint>
-            {t(
-              agent.active
-                ? "archetype.runtime_active"
-                : "archetype.runtime_inactive",
-            )}
-          </Hint>
-        </Stack>
+          <AgentStatus agent={agent} quiet />
+        </div>
       </Td>
       {engine && (
         <Td>
@@ -87,12 +69,6 @@ function AgentRow({
       )}
       <Td>
         <div className="flex min-w-0 items-center justify-start gap-8">
-          <Switch
-            checked={enabled}
-            disabled={locked}
-            aria-label={t("archetype.toggle", { slug: agent.slug })}
-            onChange={() => void onToggle(agent)}
-          />
           <ConfirmAction
             level={2}
             tone="warn"
@@ -107,6 +83,13 @@ function AgentRow({
                   {
                     label: t("archetype.open"),
                     href: facilitatorHref(agent.slug),
+                  },
+                  {
+                    label: tAgents(
+                      enabled ? "button.disable" : "button.enable",
+                    ),
+                    disabled: locked,
+                    onSelect: () => void onToggle(agent),
                   },
                   {
                     label: t("archetype.delete"),
@@ -152,9 +135,8 @@ function AgentsTable({
         <thead>
           <tr>
             <Th>{t("archetype.col_agent")}</Th>
-            <Th className="w-170">{t("archetype.col_status")}</Th>
             {engine && <Th>{t("archetype.col_readiness")}</Th>}
-            <Th className="w-96" />
+            <Th className="w-60" />
           </tr>
         </thead>
         <tbody>
@@ -216,7 +198,10 @@ function FacilitatorsPane({
       }
     >
       <div className="flex flex-col gap-10 px-18 pt-14 empty:hidden">
-        <FacilitationEngineNotice engine={engine} />
+        <FacilitationEngineNotice
+          engine={engine}
+          inUse={section.agents.length > 0}
+        />
         {view && (
           <TextLink href={view.href} icon="arrow-right">
             {t("facilitator.view_link", { label: view.label })}
@@ -230,9 +215,6 @@ function FacilitatorsPane({
         deleteBody={t("facilitator.delete_body")}
         {...callbacks}
       />
-      <div className="border-t border-line px-18 py-12">
-        <Hint>{t("facilitator.omitted")}</Hint>
-      </div>
     </Pane>
   );
 }

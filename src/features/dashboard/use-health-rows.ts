@@ -259,10 +259,13 @@ export function useHealthRows(data: DashboardData): HealthRow[] {
         )
       : [];
     const model = state.activeModel?.modelId ?? state.activeProviderId;
-    const detail = [
-      state.capabilityPublished ? model : t("detail.embeddings_off"),
-      ...summary,
-    ]
+    // Without embeddings one sentence says what is missing; the single
+    // features are on the linked page.
+    const detail = (
+      state.capabilityPublished
+        ? [model, ...summary]
+        : [t("detail.embeddings_off")]
+    )
       .filter(Boolean)
       .join(" · ");
     const ok = state.capabilityPublished && !degraded;

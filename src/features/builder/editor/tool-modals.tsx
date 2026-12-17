@@ -64,7 +64,7 @@ export function ToolTemplateModal({
           >
             <button
               type="button"
-              className="flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-4 border-0 bg-transparent p-0 text-left"
+              className="flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-4 border-0 bg-transparent p-0 text-left hover:opacity-80"
               onClick={() => {
                 onInsert(withFreeId(template.tool, takenIds));
                 onClose();

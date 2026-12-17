@@ -60,7 +60,7 @@ export function FacilitatorBody({
       {tabBar}
       {tab === "identity" && <IdentityTab slug={agent.slug} facilitator />}
       {tab === "model" && <ModelTab slug={agent.slug} facilitator />}
-      {tab === "teams" && <ChannelsTab slug={agent.slug} />}
+      {tab === "teams" && <ChannelsTab slug={agent.slug} standalone />}
       {tab === "engine" && (
         <FacilitatorEngineTab
           agent={agent}

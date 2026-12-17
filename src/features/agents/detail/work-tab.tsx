@@ -10,9 +10,8 @@ import { useResource } from "@/lib/use-resource";
 import { SchedulesPane } from "./schedules-pane";
 import { SubAgentsPane } from "./subagents-pane";
 import { useAgentErrorText } from "./use-agent-error-text";
-import { WorkingModesPane } from "./working-modes-pane";
 
-/** How the agent works: working modes, helpers and its own schedules. */
+/** How the agent works: helpers and its own schedules. */
 export function WorkTab({ slug }: { slug: string }) {
   const t = useTranslations("agent_detail");
   const errorText = useAgentErrorText();
@@ -52,10 +51,5 @@ export function WorkTab({ slug }: { slug: string }) {
     );
   }
 
-  return (
-    <Stack gap={16}>
-      <WorkingModesPane slug={slug} />
-      {helpers}
-    </Stack>
-  );
+  return <Stack gap={16}>{helpers}</Stack>;
 }

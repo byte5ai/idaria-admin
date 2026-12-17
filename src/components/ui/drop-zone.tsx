@@ -45,7 +45,9 @@ export function DropZone({
       className={cn(
         "relative flex flex-col items-center gap-8 rounded-control border border-dashed p-22 transition-colors duration-150 ease-light focus-within:border-ink focus-within:ring-focus",
         over ? "border-ink bg-surface" : "border-line-strong",
-        disabled ? "cursor-default opacity-[.5]" : "cursor-pointer",
+        disabled
+          ? "cursor-default opacity-[.5]"
+          : "cursor-pointer hover:border-ink",
       )}
     >
       <input

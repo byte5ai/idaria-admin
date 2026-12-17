@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { ErrorBlock, Pane, Skeleton, Stack, Switch } from "@/components/ui";
 import { getAgentAutoMemory, setAgentAutoMemory } from "@/lib/core/agents";
+import { ApiError } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
 import { isRevisionConflict } from "./agent-errors";
@@ -26,6 +27,10 @@ export function AutoMemoryPane({ slug }: { slug: string }) {
   const [error, setError] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
 
+  // The page has loaded the agent, so a 404 is a kernel without this setting.
+  if (memory.error instanceof ApiError && memory.error.status === 404) {
+    return null;
+  }
   if (memory.error !== undefined && !memory.data) {
     return (
       <ErrorBlock

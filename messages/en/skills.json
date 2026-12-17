@@ -7,7 +7,7 @@
     "contracts": "Capability contracts"
   },
   "breadcrumb": {
-    "capabilities": "Capabilities"
+    "capabilities": "Library"
   },
   "text": {
     "page_description": "Shared library of SKILL.md packages for agents and the Builder."

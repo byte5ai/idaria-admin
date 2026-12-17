@@ -35,6 +35,7 @@ import {
 import type { QualityConfig, SycophancyLevel } from "@/lib/core/builder-types";
 import { FACILITATOR_DEFAULT_SYCOPHANCY } from "@/lib/core/facilitators";
 import { useHasCapability } from "@/lib/operator-capabilities-context";
+import { usePluginInstalled } from "@/lib/use-plugin-installed";
 
 import { snakeKey } from "../shared/use-error-text";
 import { avatarHintKey } from "./avatar-hint";
@@ -47,6 +48,7 @@ export type ProfileForm = {
   verbosity: string;
 };
 
+const QUALITY_GUARD = "@idaria/plugin-quality-guard";
 const INHERIT = "__inherit";
 const CATEGORIES: readonly BoundaryCategory[] = [
   "data",
@@ -150,7 +152,11 @@ export function ProfileEditor({
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-16">
           <Field
             label={t("identity.fields.display_name")}
-            hint={t("identity.fields.display_name_hint")}
+            hint={t(
+              teamsIdentity
+                ? "identity.fields.display_name_hint"
+                : "identity.fields.display_name_hint_plain",
+            )}
             aside={
               <InheritedValue
                 source={form.display_name.trim() ? "override" : "default"}
@@ -169,7 +175,11 @@ export function ProfileEditor({
           </Field>
           <Field
             label={t("identity.fields.accent_color")}
-            hint={t("identity.fields.accent_color_hint")}
+            hint={t(
+              teamsIdentity
+                ? "identity.fields.accent_color_hint"
+                : "identity.fields.accent_color_hint_plain",
+            )}
             error={colorInvalid ? t("profile.color_invalid") : undefined}
           >
             <TextInput
@@ -216,7 +226,11 @@ export function ProfileEditor({
         </Field>
         <Field
           label={t("identity.fields.short_description")}
-          hint={t("identity.fields.short_description_hint")}
+          hint={
+            teamsIdentity
+              ? t("identity.fields.short_description_hint")
+              : undefined
+          }
           aside={<Counter used={form.short_description.length} max={80} />}
         >
           <TextInput
@@ -268,6 +282,7 @@ export function BoundariesEditor({
   onCustomText: (next: string) => void;
 }) {
   const t = useTranslations("agents");
+  const qualityGuard = usePluginInstalled(QUALITY_GUARD);
   // Unset is its own state (the Quality Guard default applies), not "off";
   // a facilitator's guard is never off and its unset shows its default.
   const levels: readonly (SycophancyLevel | typeof UNSET)[] = facilitator
@@ -298,7 +313,9 @@ export function BoundariesEditor({
       gap={16}
     >
       <Stack gap={16}>
-        <Hint>{t("identity.boundaries.plugin_stack_note")}</Hint>
+        {qualityGuard && (
+          <Hint>{t("identity.boundaries.plugin_stack_note")}</Hint>
+        )}
         {unknown.length > 0 && (
           <InlineNotice
             tone="warn"
@@ -343,7 +360,11 @@ export function BoundariesEditor({
         </Field>
         <Field
           label={t("boundary.sycophancy")}
-          hint={t("identity.boundaries.sycophancy_hint")}
+          hint={t(
+            qualityGuard
+              ? "identity.boundaries.sycophancy_hint"
+              : "identity.boundaries.sycophancy_hint_plain",
+          )}
           error={sycophancyError}
         >
           <div>
@@ -379,6 +400,7 @@ export function PromptPreview({
   facilitator?: boolean;
 }) {
   const t = useTranslations("agents");
+  const qualityGuard = usePluginInstalled(QUALITY_GUARD);
   const tDetail = useTranslations("agent_detail");
   return (
     <Pane title={t("identity.tabs.prompt")} pad={20} gap={16}>
@@ -391,7 +413,12 @@ export function PromptPreview({
             ? t("identity.prompt.hint_with_family", {
                 family: dto.composed_family,
               })
-            : t("identity.prompt.hint")}
+            : t("identity.prompt.hint")}{" "}
+          {t(
+            qualityGuard
+              ? "identity.prompt.before_with_guard"
+              : "identity.prompt.before",
+          )}
         </Hint>
         {dirty && (
           <InlineNotice tone="warn" title={t("identity.prompt.stale")} />

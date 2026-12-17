@@ -162,7 +162,7 @@ function AgentUsageList({ session }: { session: ChatSession }) {
           key={row.agent.id}
           type="button"
           onClick={() => setSelected(row.agent.id)}
-          className="cursor-pointer border-0 bg-transparent p-0 text-left"
+          className="cursor-pointer border-0 bg-transparent p-0 text-left hover:opacity-80"
         >
           <Fact label={row.agent.label}>
             {t("usage.calls", { count: row.count })}

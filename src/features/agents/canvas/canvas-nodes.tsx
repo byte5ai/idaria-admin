@@ -19,6 +19,7 @@ import {
 import { Icon, type IconName, Status, TextLink } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
+import { channelTypeLabel } from "../shared/agent-format";
 import type { CanvasIdentity } from "./canvas-api";
 import {
   EXTERNAL_IN,
@@ -157,9 +158,7 @@ export const CanvasViewContext = createContext<CanvasView>({
   identities: new Map(),
 });
 
-export function channelTypeLabel(type: string): string {
-  return type.charAt(0).toUpperCase() + type.slice(1);
-}
+export { channelTypeLabel };
 
 // A ring, not a dot: a filled dot belongs to the agent.
 export const HANDLE =
@@ -538,7 +537,7 @@ function StackNodeView({ data }: NodeProps<StackNode>) {
           CATEGORY[category].bar,
           // The node is neither selectable nor draggable, so React Flow takes
           // the pointer from it: the switch takes it back.
-          "nodrag nopan pointer-events-auto flex h-60 cursor-pointer flex-col justify-center gap-4 border px-12",
+          "nodrag nopan pointer-events-auto flex h-60 cursor-pointer flex-col justify-center gap-4 border px-12 transition-colors duration-150 ease-light hover:border-ink",
           data.open
             ? "border-dashed border-line-strong bg-transparent shadow-none"
             : "border-line-strong bg-surface after:absolute after:inset-x-8 after:-bottom-5 after:h-5 after:rounded-b-control after:border after:border-t-0 after:border-line-strong after:bg-surface after:content-[''] hover:bg-lit",

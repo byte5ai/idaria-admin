@@ -5,27 +5,234 @@ import { useState } from "react";
 
 import {
   Button,
+  Checkbox,
   Field,
   Hint,
   IconButton,
-  Mono,
+  Radio,
+  RadioGroup,
+  Row,
+  Select,
   Stack,
   Status,
-  Switch,
   TextInput,
+  TextLink,
 } from "@/components/ui";
 import {
-  type AgentAvailability,
-  isPrincipal,
-  reachesAnybody,
-} from "@/lib/core/agent-availability";
+  groupPrincipal,
+  personPrincipal,
+  principalRef,
+  typedPersonPrincipal,
+} from "@/features/plugins/access-scopes";
+import { DirectoryPersonSearch } from "@/features/plugins/directory-people";
+import { listAllAdminUsers } from "@/features/shared/admin-users";
+import type { AgentAvailability } from "@/lib/core/agent-availability";
+import { listConductorRoles } from "@/lib/core/api";
+import { useHasCapability } from "@/lib/operator-capabilities-context";
+import { useResource } from "@/lib/use-resource";
 
-import { channelList } from "./availability";
+import {
+  audienceGap,
+  type AudienceMode,
+  audienceMode,
+  withMode,
+} from "./audience";
+import { useChannelNames } from "./use-channel-names";
+
+/** Someone who is in no list yet, by e-mail. */
+function ByEmail({
+  disabled,
+  onAdd,
+}: {
+  disabled?: boolean;
+  onAdd: (principal: string) => void;
+}) {
+  const t = useTranslations("agents_index");
+  const [value, setValue] = useState("");
+  const [invalid, setInvalid] = useState(false);
+
+  function add() {
+    const principal = typedPersonPrincipal(value);
+    setInvalid(principal === null);
+    if (principal === null) return;
+    setValue("");
+    onAdd(principal);
+  }
+
+  return (
+    <Field
+      label={t("availability.email")}
+      error={invalid ? t("availability.email_invalid") : undefined}
+    >
+      <Row>
+        <TextInput
+          className="w-320"
+          value={value}
+          placeholder={t("availability.email_placeholder")}
+          disabled={disabled}
+          onChange={(event) => {
+            setValue(event.target.value);
+            setInvalid(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            add();
+          }}
+        />
+        <Button disabled={disabled || value.trim() === ""} onClick={add}>
+          {t("availability.add")}
+        </Button>
+      </Row>
+    </Field>
+  );
+}
+
+function People({
+  principals,
+  disabled,
+  onChange,
+}: {
+  principals: readonly string[];
+  disabled?: boolean;
+  onChange: (next: string[]) => void;
+}) {
+  const t = useTranslations("agents_index");
+  const directory = useHasCapability("entraDirectory");
+  const users = useResource(() => listAllAdminUsers(), []);
+  const roles = useResource(() => listConductorRoles(), []);
+  const [typing, setTyping] = useState(false);
+
+  // The web chat knows a person by e-mail, and so does every channel that
+  // verified it.
+  const people = (users.data ?? [])
+    .filter((user) => user.status === "active" && user.email)
+    .map((user) => ({
+      principal: `user:${user.email.toLowerCase()}`,
+      name: user.display_name || user.email,
+      email: user.email,
+    }));
+  const groups = (roles.data?.roles ?? []).map((role) => ({
+    principal: groupPrincipal(role.key),
+    name: role.label || role.key,
+  }));
+
+  const options = [
+    ...groups.map((group) => ({
+      value: group.principal,
+      label: group.name,
+      text: group.name,
+      description: t("availability.group"),
+    })),
+    ...people.map((person) => ({
+      value: person.principal,
+      label: person.name,
+      text: `${person.name} ${person.email}`,
+      description: person.email,
+    })),
+  ].filter((option) => !principals.includes(option.value));
+
+  function describe(principal: string): { name: string; detail?: string } {
+    const person = people.find((item) => item.principal === principal);
+    if (person) return { name: person.name, detail: person.email };
+    const ref = principalRef(principal);
+    if (ref.kind === "group") {
+      return {
+        name:
+          groups.find((item) => item.principal === principal)?.name ?? ref.key,
+        detail: t("availability.group"),
+      };
+    }
+    return { name: ref.kind === "person" ? ref.ref : ref.raw };
+  }
+
+  function add(principal: string) {
+    if (!principals.includes(principal)) onChange([...principals, principal]);
+  }
+
+  // Nothing to pick from: the e-mail field is then the way in.
+  const listed = directory || options.length > 0;
+  const failed = users.error !== undefined || roles.error !== undefined;
+
+  return (
+    <Stack gap={12}>
+      {principals.length > 0 && (
+        <ul className="m-0 flex max-w-[520px] list-none flex-col rounded-control border border-line p-0">
+          {principals.map((principal) => {
+            const { name, detail } = describe(principal);
+            return (
+              <li
+                key={principal}
+                className="flex items-center justify-between gap-12 border-b border-b-line py-6 pr-6 pl-12 last:border-b-0"
+              >
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-14 text-ink">{name}</span>
+                  {detail && (
+                    <span className="truncate text-12 text-meta">{detail}</span>
+                  )}
+                </span>
+                <IconButton
+                  icon="x"
+                  size={26}
+                  label={t("availability.remove", { principal: name })}
+                  disabled={disabled}
+                  onClick={() =>
+                    onChange(principals.filter((item) => item !== principal))
+                  }
+                />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {directory && (
+        <div className="w-320">
+          <DirectoryPersonSearch
+            exclude={[]}
+            hide={(person) => {
+              const principal = personPrincipal(person);
+              // Without an e-mail there is nothing to name the person by.
+              return principal === null || principals.includes(principal);
+            }}
+            disabled={disabled}
+            onPick={(person) => {
+              const principal = personPrincipal(person);
+              if (principal) add(principal);
+            }}
+          />
+        </div>
+      )}
+      {options.length > 0 && (
+        <Select
+          className="w-320"
+          searchable
+          aria-label={t("availability.pick")}
+          placeholder={t("availability.pick")}
+          value=""
+          options={options}
+          disabled={disabled}
+          onChange={add}
+        />
+      )}
+      {failed && <Hint>{t("availability.list_failed")}</Hint>}
+      {typing || (!listed && !users.loading && !roles.loading) ? (
+        <ByEmail disabled={disabled} onAdd={add} />
+      ) : (
+        listed && (
+          <div>
+            <TextLink disabled={disabled} onClick={() => setTyping(true)}>
+              {t("availability.by_email")}
+            </TextLink>
+          </div>
+        )
+      )}
+    </Stack>
+  );
+}
 
 /**
- * Spec 2042: who may reach an agent. Everyone, or the listed users and roles;
- * in every channel or only some. A new agent reaches nobody. Controlled: the
- * caller saves.
+ * Spec 2042: who may reach an agent and where. One question each: everyone,
+ * some or nobody; every channel or a few. Controlled: the caller saves.
  */
 export function AvailabilityEditor({
   value,
@@ -37,126 +244,84 @@ export function AvailabilityEditor({
   disabled?: boolean;
 }) {
   const t = useTranslations("agents_index");
-  const [channelsText, setChannelsText] = useState(
-    (value.channels ?? []).join(", "),
-  );
-  const [principal, setPrincipal] = useState("");
-  const [invalid, setInvalid] = useState(false);
-
-  function addPrincipal() {
-    const next = principal.trim();
-    if (!isPrincipal(next)) {
-      setInvalid(true);
-      return;
-    }
-    setInvalid(false);
-    setPrincipal("");
-    if (value.principals.includes(next)) return;
-    onChange({ ...value, principals: [...value.principals, next] });
-  }
+  const { types, nameOf } = useChannelNames();
+  // „Some“ without a name yet looks like „nobody“ in what is stored.
+  const [mode, setMode] = useState<AudienceMode>(() => audienceMode(value));
+  const [kept, setKept] = useState<readonly string[]>(value.principals);
+  const gap = audienceGap(value, mode);
+  const stored = value.channels ?? [];
+  const channels = [...new Set([...types, ...stored])];
 
   return (
-    <Stack>
-      <span className="text-13 font-medium text-meta">
-        {t("availability.legend")}
-      </span>
-      <Switch
-        label={t("availability.everyone")}
-        checked={value.everyone}
-        disabled={disabled}
-        onChange={(everyone) => onChange({ ...value, everyone })}
-      />
-      {!value.everyone && (
-        <Stack gap={8}>
-          <Hint>{t("availability.principals_hint")}</Hint>
-          {value.principals.length > 0 && (
-            <div className="flex flex-wrap gap-8">
-              {value.principals.map((entry) => (
-                <span
-                  key={entry}
-                  className="inline-flex items-center gap-4 rounded-control border border-line py-2 pr-2 pl-10"
-                >
-                  <Mono size={12} color="text">
-                    {entry}
-                  </Mono>
-                  <IconButton
-                    icon="x"
-                    size={26}
-                    label={t("availability.remove", { principal: entry })}
-                    disabled={disabled}
-                    onClick={() =>
-                      onChange({
-                        ...value,
-                        principals: value.principals.filter(
-                          (item) => item !== entry,
-                        ),
-                      })
-                    }
-                  />
-                </span>
+    <Stack gap={24}>
+      <Stack gap={12}>
+        <RadioGroup
+          label={t("availability.who")}
+          value={mode}
+          disabled={disabled}
+          onChange={(next) => {
+            setMode(next as AudienceMode);
+            onChange(withMode(value, next as AudienceMode, kept));
+          }}
+        >
+          <Radio value="everyone" label={t("availability.everyone")} />
+          <Radio value="nobody" label={t("availability.nobody")} />
+          <Radio value="some" label={t("availability.some")} />
+        </RadioGroup>
+        {mode === "some" && (
+          <div className="flex flex-col gap-12 pl-28">
+            <People
+              principals={value.principals}
+              disabled={disabled}
+              onChange={(principals) => {
+                setKept(principals);
+                onChange({ ...value, principals });
+              }}
+            />
+            {gap === "people" && (
+              <Status tone="warn">{t("availability.gap_people")}</Status>
+            )}
+          </div>
+        )}
+      </Stack>
+      {/* With the web chat alone there is nothing to choose. */}
+      {mode !== "nobody" && (channels.length > 1 || value.channels) && (
+        <Stack gap={12}>
+          <RadioGroup
+            label={t("availability.where")}
+            value={value.channels === null ? "all" : "some"}
+            disabled={disabled}
+            onChange={(next) =>
+              onChange({ ...value, channels: next === "all" ? null : channels })
+            }
+          >
+            <Radio value="all" label={t("availability.all_channels")} />
+            <Radio value="some" label={t("availability.some_channels")} />
+          </RadioGroup>
+          {value.channels !== null && (
+            <div className="flex flex-col gap-10 pl-28">
+              {channels.map((type) => (
+                <Checkbox
+                  key={type}
+                  checked={stored.includes(type)}
+                  disabled={disabled}
+                  label={nameOf(type)}
+                  onChange={(event) =>
+                    onChange({
+                      ...value,
+                      channels: event.target.checked
+                        ? [...stored, type]
+                        : stored.filter((item) => item !== type),
+                    })
+                  }
+                />
               ))}
+              {gap === "channels" && (
+                <Status tone="warn">{t("availability.gap_channels")}</Status>
+              )}
             </div>
           )}
-          <div className="flex min-w-0 items-start gap-8">
-            <div className="min-w-0 flex-1">
-              <Field
-                label=""
-                error={invalid ? t("availability.invalid") : undefined}
-              >
-                <TextInput
-                  mono
-                  aria-label={t("availability.principal")}
-                  placeholder={t("availability.principal_placeholder")}
-                  value={principal}
-                  disabled={disabled}
-                  onChange={(event) => {
-                    setPrincipal(event.target.value);
-                    setInvalid(false);
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key !== "Enter") return;
-                    event.preventDefault();
-                    addPrincipal();
-                  }}
-                />
-              </Field>
-            </div>
-            <Button
-              disabled={disabled || principal.trim() === ""}
-              onClick={addPrincipal}
-            >
-              {t("availability.add")}
-            </Button>
-          </div>
         </Stack>
-      )}
-      <Switch
-        label={t("availability.restrict_channels")}
-        checked={value.channels !== null}
-        disabled={disabled}
-        onChange={(restrict) =>
-          onChange({
-            ...value,
-            channels: restrict ? channelList(channelsText) : null,
-          })
-        }
-      />
-      {value.channels !== null && (
-        <Field label={t("availability.channels")}>
-          <TextInput
-            mono
-            value={channelsText}
-            placeholder={t("availability.channels_placeholder")}
-            disabled={disabled}
-            onChange={(event) => {
-              setChannelsText(event.target.value);
-              onChange({ ...value, channels: channelList(event.target.value) });
-            }}
-          />
-        </Field>
-      )}
-      {!reachesAnybody(value) && (
-        <Status tone="warn">{t("availability.reaches_nobody")}</Status>
       )}
     </Stack>
   );

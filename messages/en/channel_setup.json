@@ -1,0 +1,27 @@
+{
+  "page": {
+    "group": "System",
+    "title": "Channels",
+    "description": "Connect the services people use to write to your agents. Where an agent answers is set on its page, under Availability › Channels.",
+    "to_agents": "To the agents"
+  },
+  "button": {
+    "add_channel": "Add channel",
+    "add": "Add",
+    "setup": "Set up"
+  },
+  "row": {
+    "action_for": "{name}: {action}"
+  },
+  "installed": {
+    "title": "Installed"
+  },
+  "available": {
+    "title": "Add channel",
+    "none_installed": "No channel is installed yet.",
+    "empty": "There is no further channel to add.",
+    "registry_down": "A registry is not responding. The list may be incomplete.",
+    "to_plugins": "To the plugins"
+  },
+  "load_failed": "Channels could not be loaded"
+}

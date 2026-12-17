@@ -277,19 +277,7 @@ export function WorkflowsScreen() {
           ) : workflows.data === undefined ? (
             <Skeleton height={200} />
           ) : list.length === 0 ? (
-            <EmptyState
-              title={t("workflow.empty_title")}
-              message={t("workflow.empty")}
-              action={
-                <Button
-                  variant="primary"
-                  icon="plus"
-                  href="/flows/workflows/new"
-                >
-                  {t("action.new")}
-                </Button>
-              }
-            />
+            <EmptyState message={t("workflow.empty")} />
           ) : (
             <WorkflowTable
               workflows={list}

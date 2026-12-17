@@ -35,3 +35,11 @@ Dieses Repo ist die Oberfläche von idaria. Der Kernel liegt in [`byte5ai/idaria
 **Regeln für Änderungen** (Design, Styling, Struktur, i18n, Routen) stehen in [CLAUDE.md](CLAUDE.md) und gelten für jeden Agenten, nicht nur für Claude Code.
 
 **Ausliefern:** Nach dem Merge hier braucht es im Core einen PR, der `ref` in `admin-ui.json` auf den neuen Commit (voller 40-stelliger SHA) setzt. Erst das Release des Cores veröffentlicht das Image.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

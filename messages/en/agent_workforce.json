@@ -8,7 +8,7 @@
   },
   "prompt": {
     "label": "What should exist?",
-    "placeholder": "I would like a managing director agent. Its team is an accountant and an HR colleague. Both have access to Odoo.",
+    "placeholder": "I would like a managing director agent. Its team is an accountant and an HR colleague.",
     "hint": "Roles, systems and relations in your own words. Systems that are not connected yet are connected step by step afterwards.",
     "follow_up_label": "Change the plan",
     "follow_up_placeholder": "Give the accountant Confluence as well.",

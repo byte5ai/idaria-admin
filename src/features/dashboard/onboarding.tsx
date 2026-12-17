@@ -6,7 +6,6 @@ import { type ReactNode, useState } from "react";
 import {
   Button,
   Divider,
-  Hint,
   Pane,
   Radio,
   RadioGroup,
@@ -214,7 +213,7 @@ export function Onboarding({
           <button
             type="button"
             onClick={() => setCaseId(null)}
-            className="cursor-pointer border-0 bg-transparent p-0 text-12 text-meta underline"
+            className="cursor-pointer border-0 bg-transparent p-0 text-12 text-meta underline hover:text-ink"
           >
             {t("setup.change")}
           </button>
@@ -242,8 +241,6 @@ export function Onboarding({
       ),
     },
   ];
-
-  const embeddingsOff = data.embeddings.data?.capabilityPublished === false;
 
   return (
     <Pane
@@ -273,18 +270,6 @@ export function Onboarding({
           />
         ) : (
           <CasePicker onSelect={setCaseId} />
-        )}
-        {embeddingsOff && (
-          <Stack gap={4}>
-            <Hint>{t("setup.embeddings_note")}</Hint>
-            <TextLink
-              href="/system/embeddings"
-              icon="arrow-right"
-              className="self-start"
-            >
-              {t("setup.embeddings_action")}
-            </TextLink>
-          </Stack>
         )}
         {imported ? (
           <SkillImportResultRow

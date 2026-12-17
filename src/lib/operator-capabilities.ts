@@ -7,9 +7,12 @@
  * once and gates nav entries, tabs and sections on it, instead of every screen
  * asking its own route and rendering the refusal as a warning.
  *
- * Fail open: `null` means "not known" (older kernel, network, 5xx), and every
- * flag reads as present then, so a UI ahead of its kernel shows what it showed
- * before instead of hiding a working feature. The flags gate presentation
+ * A kernel without the route (before v0.269) answers 404. The flags then come
+ * from the installed plugins and the active sign-in providers, so nothing
+ * speaks of a plugin that is not there.
+ *
+ * Fail open: `null` means "not known" (network, 5xx), and every flag reads as
+ * present then, so an outage does not hide a working feature. The flags gate presentation
  * only; each kernel route keeps its own check.
  *
  * Fetched like `core/navigation.ts`: server-side from the admin layout with the
@@ -79,54 +82,76 @@ export function hasCapability(
 /** Same bound as the nav lookup: this runs in the layout of every page. */
 const CAPABILITIES_FETCH_TIMEOUT_MS = 2_000;
 
+async function getBody(path: string): Promise<{
+  status: number;
+  body: unknown;
+} | null> {
+  const res = await fetch(botApi(path), {
+    headers: await forwardCookieHeader(),
+    cache: "no-store",
+    signal: AbortSignal.timeout(CAPABILITIES_FETCH_TIMEOUT_MS),
+  }).catch(() => null);
+  if (!res) return null;
+  return {
+    status: res.status,
+    body: res.ok ? ((await res.json().catch(() => null)) as unknown) : null,
+  };
+}
+
+const TEAMS_CHANNEL_PLUGIN = "@idaria/channel-teams";
+const MICROSOFT_365_PLUGIN = "@idaria/integration-microsoft365";
+const INSTALLED_STATES: readonly unknown[] = ["installed", "update-available"];
+
+function listOf(
+  payload: unknown,
+  key: string,
+): Record<string, unknown>[] | null {
+  if (typeof payload !== "object" || payload === null) return null;
+  const list = (payload as Record<string, unknown>)[key];
+  if (!Array.isArray(list)) return null;
+  return list.filter(
+    (item): item is Record<string, unknown> =>
+      typeof item === "object" && item !== null,
+  );
+}
+
+/**
+ * The flags as the plugin catalogue and the sign-in providers show them, for a
+ * kernel without the summary. `null` when either list is not readable.
+ */
+export function deriveCapabilities(
+  store: unknown,
+  auth: unknown,
+): OperatorCapabilities | null {
+  const plugins = listOf(store, "items");
+  const providers = listOf(auth, "providers");
+  if (!plugins || !providers) return null;
+  const installed = (id: string) =>
+    plugins.some(
+      (plugin) =>
+        plugin["id"] === id &&
+        INSTALLED_STATES.includes(plugin["install_state"]),
+    );
+  const teamsChannel = installed(TEAMS_CHANNEL_PLUGIN);
+  const teamsProvisioner = installed(MICROSOFT_365_PLUGIN);
+  return {
+    teamsChannel,
+    teamsProvisioner,
+    teamsSignIn: teamsProvisioner,
+    // The Teams channel plugin is the source of the directory.
+    entraDirectory: teamsChannel,
+    entraSignIn: providers.some((provider) => provider["id"] === "entra"),
+  };
+}
+
 /** Never throws: every failure is `null` (not known). */
 export const fetchOperatorCapabilities: () => Promise<OperatorCapabilities | null> =
   cache(async (): Promise<OperatorCapabilities | null> => {
-    const res = await fetch(botApi("/v1/operator/capabilities"), {
-      headers: await forwardCookieHeader(),
-      cache: "no-store",
-      signal: AbortSignal.timeout(CAPABILITIES_FETCH_TIMEOUT_MS),
-    }).catch(() => null);
-    if (!res?.ok) return null;
-    const body = (await res.json().catch(() => null)) as unknown;
-    return parseCapabilities(body);
+    const summary = await getBody("/v1/operator/capabilities");
+    if (summary?.status !== 404) return parseCapabilities(summary?.body);
+    const [store, auth] = await Promise.all([
+      getBody("/v1/store/plugins"),
+      getBody("/v1/auth/providers"),
+    ]);
+    return deriveCapabilities(store?.body, auth?.body);
   });
-
-/**
- * Where the old `/agents/teams` link lands. The Teams sign-in section on
- * `/access/auth` is gated on `teamsProvisioner`, not `teamsSignIn`: a
- * connector too old for the delegated sign-in still needs its upgrade hint
- * there. Without the connector the anchor does not exist.
- */
-export function teamsSignInHref(
-  capabilities: OperatorCapabilities | null,
-): string {
-  return hasCapability(capabilities, "teamsProvisioner")
-    ? "/access/auth#teams"
-    : "/access/auth";
-}
-
-/** The plugins Teams needs (ADR 0412 in the core), by catalogue id. */
-export const TEAMS_PLUGINS = {
-  channel: "@idaria/channel-teams",
-  connector: "@idaria/integration-microsoft365",
-} as const;
-
-export type TeamsPlugin = keyof typeof TEAMS_PLUGINS;
-
-/**
- * ADR 0412 — what the "Connect Microsoft Teams" card links to, `null` when
- * no card shows. It shows exactly where ADR 0398 hides the Teams surfaces:
- * when the summary says `teamsProvisioner` is `false`. A summary that is not
- * known shows the surfaces (fail open), so no card. The channel plugin is
- * linked only while no plugin serves the Teams channel (`teamsChannel` says
- * exactly that). The connector is linked always: `teamsProvisioner` is also
- * false when it is installed but inactive or the kernel lacks its database,
- * which the flags cannot tell apart, and its catalogue entry shows which.
- */
-export function connectTeamsLinks(
-  capabilities: OperatorCapabilities | null,
-): TeamsPlugin[] | null {
-  if (capabilities === null || capabilities.teamsProvisioner) return null;
-  return capabilities.teamsChannel ? ["connector"] : ["channel", "connector"];
-}

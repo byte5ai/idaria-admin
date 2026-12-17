@@ -201,7 +201,7 @@ export function DirectoryPersonSearch({
                   onMouseEnter={() => setActive(shown.indexOf(person))}
                   onClick={() => pick(person)}
                   className={cn(
-                    "flex w-full cursor-pointer flex-col rounded-menu px-8 py-6 text-left",
+                    "flex w-full cursor-pointer flex-col rounded-menu px-8 py-6 text-left hover:bg-ink/5",
                     current?.id === person.id && "bg-surface",
                   )}
                 >

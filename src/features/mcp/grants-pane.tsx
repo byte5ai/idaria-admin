@@ -434,7 +434,7 @@ function GrantMatrix({ grants }: { grants: Resource<McpGrantMatrixRow[]> }) {
                           event.stopPropagation();
                           toggle(group.key);
                         }}
-                        className="inline-flex cursor-pointer items-center gap-8 border-0 bg-transparent p-0 text-left font-medium text-ink"
+                        className="inline-flex cursor-pointer items-center gap-8 border-0 bg-transparent p-0 text-left font-medium text-ink underline-offset-4 hover:underline"
                       >
                         <Icon
                           name={expanded ? "chevron-down" : "chevron-right"}

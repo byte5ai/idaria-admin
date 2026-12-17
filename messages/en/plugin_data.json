@@ -2,7 +2,7 @@
   "page": {
     "title": "Data of uninstalled plugins",
     "description": "What uninstalled plugins left in the database and in memory. Review it, then delete it for good if you need to.",
-    "section": "Capabilities",
+    "section": "Library",
     "plugins": "Plugins",
     "never": "Uninstalling deletes only a plugin's secrets. Tables, entries and memory stay, so a new installation picks up where the old one left off. Deleting happens only here, after a preview and with your confirmation."
   },
@@ -54,7 +54,7 @@
     "neutral": "Data the plugin stored stays after the uninstall.",
     "nothing": "The plugin stored no data that would stay.",
     "object_files": "attachments in the file storage",
-    "pointer": "You can delete it after the uninstall under Capabilities › Plugins › “Data of uninstalled plugins”.",
+    "pointer": "You can delete it after the uninstall under Library › Plugins › “Data of uninstalled plugins”.",
     "rows": "{count, plural, one {# row} other {# rows}}",
     "rows_estimated": "about {count, plural, one {# row} other {# rows}}",
     "tables": "{count, plural, one {# table} other {# tables}} with {rows}"

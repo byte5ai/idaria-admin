@@ -108,7 +108,7 @@ export function SimpleConversation() {
                   type="button"
                   disabled={readOnly}
                   onClick={() => void turn.send(t(`chat.${key}`))}
-                  className="max-w-[82%] cursor-pointer rounded-12 border border-line bg-lit px-14 py-10 text-left text-15 leading-[1.5] text-ink"
+                  className="max-w-[82%] cursor-pointer rounded-12 border border-line bg-lit px-14 py-10 text-left text-15 leading-[1.5] text-ink transition-colors duration-150 ease-light hover:border-ink"
                 >
                   {t(`chat.${key}`)}
                 </button>

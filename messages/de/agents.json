@@ -2,7 +2,7 @@
   "setup": {
     "eyebrow": "Erststart",
     "title_no_access": "Noch läuft kein Agent",
-    "body_no_access": "Agenten und ihr Kanal-Routing erscheinen hier, sobald die Agentenlaufzeit läuft. Dafür braucht es einen LLM-Zugang: Hinterlege im LLM-Zugang einen API-Key oder verbinde ein bestehendes Claude/Codex-Abo und ordne die Agentenlaufzeit diesem Zugang zu.",
+    "body_no_access": "Agenten und ihre Kanäle erscheinen hier, sobald die Agentenlaufzeit läuft. Dafür braucht es einen LLM-Zugang: Hinterlege im LLM-Zugang einen API-Key oder verbinde ein bestehendes Claude/Codex-Abo und ordne die Agentenlaufzeit diesem Zugang zu.",
     "title_no_assignment": "Agentenlaufzeit noch nicht zugeordnet",
     "body_no_assignment": "Ein LLM-Zugang ist vorhanden, aber die Agentenlaufzeit ist noch keinem Provider mit Zugang zugeordnet. Wähle im LLM-Zugang unter Zuordnung den verbundenen Provider für die Agentenlaufzeit. Die Agenten erscheinen danach hier, ohne Neustart.",
     "title_unknown": "Agentenlaufzeit läuft nicht",
@@ -26,28 +26,6 @@
     "model_policy_unavailable": "Der Modell-Katalog ist gerade nicht verfügbar, die Policy kann nicht geprüft werden. Versuch es gleich noch einmal.",
     "unknown": "Request fehlgeschlagen: {detail}",
     "invalid_confirm_token": "Die Bestätigung war ungültig. Es wurde nichts geschrieben; versuch es noch einmal."
-  },
-  "plugin_config": {
-    "title": "Konfiguration, {plugin}",
-    "close": "Schließen",
-    "done": "Fertig",
-    "override_summary": "{set} von {total} überschrieben",
-    "intro_mixed": "Überschriebene Felder gelten nur für diesen Agenten; jedes andere Feld behält die Store-Konfiguration.",
-    "intro_all_from_store": "Nichts überschrieben, dieses Plugin läuft komplett auf der Store-Konfiguration.",
-    "reset_all": "Alle Overrides entfernen",
-    "filter_placeholder": "Felder filtern …",
-    "filter_empty": "Kein Feld passt zu diesem Filter.",
-    "badge_secret": "Secret · Vault",
-    "badge_config": "Config",
-    "badge_secret_title": "Secret, verschlüsselt im Vault des Agenten",
-    "badge_config_title": "Config, nicht-sensitiver Wert in der Instanz-Konfiguration",
-    "no_password_warning": "Hier gehört kein Konto-Passwort hinein. Erwartet wird ein technischer Schlüssel aus der Anbieter-Konsole.",
-    "status_overridden": "überschreibt die Store-Konfiguration",
-    "status_from_store": "aus der Store-Konfiguration",
-    "status_from_store_with_default": "aus der Store-Konfiguration · Default: {default}",
-    "not_set": "nicht gesetzt",
-    "reset": "Auf Store-Wert zurücksetzen",
-    "unsaved_hint": "Änderungen greifen erst mit „Zuordnung speichern“."
   },
   "mcp": {
     "heading": "MCP-Server",
@@ -166,8 +144,8 @@
     "unchanged": "Keine ungespeicherte Änderung."
   },
   "peer": {
-    "heading": "Gespräche zwischen Agenten",
-    "hint": "Ob dieser Agent mit anderen Agenten eine Themen-Diskussion führen darf, und in welchen Chats. Beide Schalter müssen an sein: der des Agenten und einer je Chat. Jeder Teilnehmer postet unter seinem eigenen Bot; ein Umschalten hier stoppt eine laufende Diskussion beim nächsten Beitrag dieses Agenten.",
+    "heading": "Diskussionen im Gruppenchat",
+    "hint": "Im Gruppenchat kann der Agent ein Thema mit anderen Agenten besprechen. Alle Beiträge sind für die Gruppe sichtbar.",
     "loading": "Peer-Einstellungen werden geladen…",
     "state_unknown": "Aktuell: unbekannt",
     "state_summary": "Aktuell: {mode} · {chats, plural, =0 {kein Chat freigeschaltet} one {# Chat freigeschaltet} other {# Chats freigeschaltet}}",
@@ -180,7 +158,7 @@
       "on": "Der Agent darf an Diskussionen mit anderen Agenten teilnehmen, in den unten freigeschalteten Chats."
     },
     "chats_heading": "Freigeschaltete Chats",
-    "chats_hint": "Eine Zeile je Chat. Angeboten werden nur Chats, in denen der eigene Bot dieses Agenten wirklich ist, den Bot zuerst in Teams zum Gruppenchat hinzufügen, dann erscheint er hier. Das Relay berücksichtigt nur Bots, die anwesend sind.",
+    "chats_hint": "Zur Auswahl stehen Gruppenchats, in denen der Bot des Agenten Mitglied ist. Füge ihn dafür in Teams zum Chat hinzu.",
     "chats_empty": "Noch kein Chat freigeschaltet.",
     "chat_enabled": "freigeschaltet",
     "chat_disabled": "gesperrt",
@@ -191,21 +169,21 @@
     "chat_select_label": "Chat",
     "chat_select_placeholder": "Chat wählen…",
     "chat_select_none": "Kein Chat verfügbar",
-    "no_known_chats": "Dieser Bot ist in keinem Gruppenchat, der nicht schon gelistet ist. Den Bot in Teams zu einem Gruppenchat hinzufügen, dann taucht er hier auf.",
-    "no_bot": "Dieser Agent hat noch keinen eigenen Bot. Zuerst eine Teams-Identität bereitstellen, ohne Bot gibt es keinen Chat zum Freischalten.",
+    "no_known_chats": "Der Bot ist in keinem weiteren Gruppenchat. Füge ihn in Teams zu einem hinzu, dann erscheint der Chat hier.",
     "chat_option": "{chat} · mit {partners}",
     "chat_option_no_partners": "{chat} · kein weiterer Bot anwesend",
     "chat_partners": "Anwesende Bots: {partners}",
     "chat_partners_none": "Kein weiterer Bot anwesend, eine Diskussion braucht einen zweiten.",
     "chat_not_present": "Der Bot ist nicht (mehr) in diesem Chat; die Zeile wirkt nicht.",
     "chat_members": "Teilnehmer: {members}",
-    "switch_label": "Agent-zu-Agent-Gespräche erlauben",
+    "switch_label": "Darf mit anderen Agenten diskutieren",
     "table_chat": "Chat",
     "table_partners": "Partner",
     "table_state": "Freigegeben",
-    "chats_hint_generic": "Eine Zeile je Chat. Angeboten werden nur Chats, in denen der eigene Bot dieses Agenten wirklich ist, den Bot zuerst zum Gruppenchat hinzufügen, dann erscheint er hier. Das Relay berücksichtigt nur Bots, die anwesend sind.",
-    "no_bot_generic": "Dieser Agent hat noch keinen eigenen Bot. Zuerst unter Kanäle einen eigenen Bot einrichten, ohne Bot gibt es keinen Chat zum Freischalten.",
-    "no_known_chats_generic": "Dieser Bot ist in keinem Gruppenchat, der nicht schon gelistet ist. Den Bot zu einem Gruppenchat hinzufügen, dann taucht er hier auf."
+    "chats_hint_generic": "Zur Auswahl stehen Gruppenchats, in denen der Bot des Agenten Mitglied ist.",
+    "no_known_chats_generic": "Der Bot ist in keinem weiteren Gruppenchat. Füge ihn zu einem hinzu, dann erscheint der Chat hier.",
+    "needs_bot": "{name} kann in einem Gruppenchat ein Thema mit anderen Agenten besprechen, und alle in der Gruppe lesen mit. Dafür braucht {name} dort ein eigenes Konto, einen Bot.",
+    "set_up_bot": "Bot einrichten"
   },
   "context_memory": {
     "heading": "Chat-Kontext-Gedächtnis",
@@ -355,7 +333,7 @@
     "avatar_hint_plain": "PNG, JPEG oder WebP bis 2 MB.",
     "fields": {
       "display_name": "Anzeigename",
-      "display_name_hint": "So heißt der Agent in Teams, und so stellt er sich im Chat vor. Leer lassen heißt: Name aus der Registry.",
+      "display_name_hint": "So heißt der Agent in Teams, und so stellt er sich im Chat vor. Ohne Eintrag gilt der Name des Agenten.",
       "accent_color": "Akzentfarbe",
       "accent_color_hint": "Als #RRGGBB. Färbt das Teams-App-Paket ein.",
       "short_description": "Kurzbeschreibung",
@@ -364,7 +342,7 @@
       "instructions": "Verhalten",
       "instructions_hint": "Wie dieser Agent auftreten und antworten soll. Ersetzt für diesen Agenten den plattformweiten Standardtext, leer lassen heißt: Standard.",
       "verbosity": "Antwortumfang",
-      "verbosity_hint": "Wie viel eine Antwort enthält, vom reinen Ergebnis bis zu jedem Zwischenschritt. Übersteuert für diesen Agenten die installationsweite Einstellung der Agentenlaufzeit. Bittet ein User um „kurz“ oder „alle Details“, gewinnt das für diesen Turn.",
+      "verbosity_hint": "Wie ausführlich der Agent antwortet. Bittet jemand im Chat um „kurz“ oder „alle Details“, gilt das für diese Antwort.",
       "verbosity_inherit": "Installationsweite Einstellung übernehmen",
       "verbosity_levels": {
         "tldr": "TL;DR, 1 bis 3 Sätze, nur das Ergebnis",
@@ -372,7 +350,9 @@
         "standard": "Standard, Auslieferungszustand",
         "detailed": "Ausführlich, mit Begründung, Quellen und Annahmen",
         "max": "Maximal, alle Zwischenschritte, Rohwerte und Unsicherheiten"
-      }
+      },
+      "display_name_hint_plain": "So stellt sich der Agent im Chat vor. Ohne Eintrag gilt der Name des Agenten.",
+      "accent_color_hint_plain": "Als #RRGGBB."
     },
     "republish": {
       "queued": "Teams-Paket wird neu veröffentlicht.",
@@ -380,7 +360,6 @@
       "no_installed_app": "Gespeichert. Dieser Agent hat noch keine installierte Teams-App, deshalb wird nichts veröffentlicht.",
       "provisioner_unavailable": "Gespeichert. Der M365-Connector ist gerade nicht installiert, deshalb konnte das Teams-Paket nicht neu veröffentlicht werden."
     },
-    "revision": "Fassung {revision}",
     "tabs": {
       "profile": "Steckbrief",
       "character": "Charakter",
@@ -388,10 +367,12 @@
       "prompt": "Prompt"
     },
     "prompt": {
-      "hint": "Das ist der agenteneigene Teil des System-Prompts, zusammengesetzt aus Verhalten, Charakter-Achsen, Grenzen und Anti-Schmeichelei. In einem Turn können zwei Blöcke davor stehen: der bisherige Gesprächskontext und die Regeln des Quality-Guard-Plugins für alles, was dieser Agent nicht selbst festlegt.",
-      "hint_with_family": "Das ist der agenteneigene Teil des System-Prompts. Die Charakter-Achsen sind gegen die Grundhaltung der Modellfamilie {family} gerechnet, nur Abweichungen davon werden überhaupt geschrieben. In einem Turn können zwei Blöcke davor stehen: der bisherige Gesprächskontext und die Regeln des Quality-Guard-Plugins für alles, was dieser Agent nicht selbst festlegt.",
+      "hint": "Das ist der agenteneigene Teil des System-Prompts, zusammengesetzt aus Verhalten, Charakter-Achsen, Grenzen und Anti-Schmeichelei.",
+      "hint_with_family": "Das ist der agenteneigene Teil des System-Prompts. Die Charakter-Achsen sind gegen die Grundhaltung der Modellfamilie {family} gerechnet, nur Abweichungen davon werden geschrieben.",
       "stale": "Ungespeicherte Änderungen sind hier noch nicht drin, erst nach dem Speichern.",
-      "empty": "Noch nichts gesetzt. Der Agent nutzt den plattformweiten Standardtext."
+      "empty": "Noch nichts gesetzt. Der Agent nutzt den plattformweiten Standardtext.",
+      "before": "Davor kann in einem Turn der bisherige Gesprächskontext stehen.",
+      "before_with_guard": "Davor können in einem Turn der bisherige Gesprächskontext und die Regeln des Quality Guard stehen. Sie gelten für alles, was dieser Agent nicht selbst festlegt."
     },
     "dropped_presets": "Diese Grenzen-Vorlagen kennt der Server nicht (mehr): {ids}",
     "persona": {
@@ -418,7 +399,7 @@
     "boundaries": {
       "presets_heading": "Grenzen aus der Bibliothek",
       "presets_hint": "Harte Verbote. Sie landen als eigener Abschnitt im Prompt, unterhalb des Charakters.",
-      "plugin_stack_note": "Ist das Quality-Guard-Plugin installiert, gelten dessen plattformweite Vorgaben zusätzlich zu diesen Einstellungen, Grenzen und Anti-Schmeichelei addieren sich im Prompt, sie ersetzen sich nicht.",
+      "plugin_stack_note": "Die plattformweiten Vorgaben des Quality Guard gelten zusätzlich zu diesen Grenzen und zur Anti-Schmeichelei.",
       "unknown_presets": "Unbekannte Vorlagen bleiben gespeichert, wirken aber nicht: {ids}",
       "categories": {
         "data": "Daten",
@@ -437,9 +418,9 @@
         "low": "Leicht",
         "medium": "Mittel",
         "high": "Stark"
-      }
+      },
+      "sycophancy_hint_plain": "Wie deutlich der Agent widersprechen darf, statt dem Nutzer nach dem Mund zu reden."
     },
-    "section_hint": "Ein Dokument, eine Speichern-Aktion. Leere Felder erben vom Standard.",
     "teams_title": "Teams",
     "teams_body": "Nach dem Speichern wird die Teams-App neu veröffentlicht.",
     "teams_hint": "Name, Beschreibungen und Farbe landen im Teams-App-Paket."
@@ -733,8 +714,7 @@
     "model": "Modell",
     "peers": "Gespräche",
     "teams": "Teams",
-    "plugins": "Plugins",
-    "tools": "Werkzeuge",
+    "plugins": "Fähigkeiten",
     "memory": "Gedächtnis"
   },
   "persona": {
@@ -892,8 +872,9 @@
     "agents": "Agenten",
     "description": "Jeder Agent antwortet unter eigenem Namen, mit eigenem Modell und eigenen Werkzeugen. Kanalverkehr ohne Bindung landet beim Standard.",
     "load_error": "Agenten konnten nicht geladen werden",
-    "catalog_error": "Der Plugin-Katalog ließ sich nicht laden. Die Plugin-Zuordnung bleibt bis zum Neuladen unbenutzbar.",
-    "reload_done": "Registry neu geladen, {actions} Aktionen."
+    "catalog_error": "Der Plugin-Katalog ließ sich nicht laden. Bis zum Neuladen fehlen die Kanaltypen in den Auswahllisten.",
+    "reload_done": "Registry neu geladen, {actions} Aktionen.",
+    "more_settings": "Weitere Einstellungen"
   },
   "button": {
     "cancel": "Abbrechen",
@@ -948,18 +929,6 @@
       "default": "über den Standard"
     }
   },
-  "binding": {
-    "title": "Kanal-Bindungen",
-    "empty": "Keine Bindungen, ungebundener Verkehr landet beim Standard.",
-    "channel_type": "Kanaltyp",
-    "channel_key": "Kanalschlüssel",
-    "remove": "Bindung entfernen",
-    "add": "Zeile hinzufügen",
-    "save": "Bindungen speichern",
-    "taken": "Ein anderer Agent bindet diesen Kanal schon.",
-    "taken_next": "Löse die Bindung dort, oder setze den Kanal unter Kanal-Routing neu.",
-    "remove_row": "Zeile entfernen"
-  },
   "status": {
     "unsaved": "{count, plural, one {# ungespeicherte Änderung} other {# ungespeicherte Änderungen}}",
     "no_changes": "Keine ungespeicherten Änderungen",
@@ -968,15 +937,12 @@
     "active": "aktiv",
     "inactive": "inaktiv",
     "runtime_active": "Laufzeit aktiv",
-    "runtime_inactive": "Laufzeit inaktiv"
+    "runtime_inactive": "Laufzeit inaktiv",
+    "not_running": "startet nicht"
   },
-  "advanced": {
-    "title": "{slug} · Erweitert",
-    "sessions": "Sitzungen",
-    "drain_hint": "Nächster Turn übernimmt die aktuelle Konfiguration. Ohne Rückfrage.",
-    "kill_hint": "Verlauf geht verloren. Mit Rückfrage.",
-    "memory_scopes": "Gedächtnis-Scopes",
-    "memory_scope_empty": "kein Scope"
+  "memory_scope": {
+    "title": "Gedächtnis-Scopes",
+    "empty": "kein Scope"
   },
   "kill": {
     "title": "Sitzungen von {slug} beenden?",
@@ -990,42 +956,21 @@
     "body": "Der Agent ist danach außer Dienst und antwortet nirgends mehr. Sein Datensatz mit Identität, Freigaben, Zuordnungen und Zeitplänen bleibt während der Aufbewahrungsfrist erhalten, damit ein ihm zugeordnetes Gespräch nicht von einem anderen Agenten übernommen wird. Unter „Gelöschte Agenten“ auf der Seite „Alle Agenten“ lässt er sich endgültig entfernen."
   },
   "table": {
-    "model_auto_resolved": "Auto · {model}",
     "model_auto": "Auto",
-    "model_fallback": "fällt zurück auf {model}",
-    "toggle": "{slug} aktivieren oder deaktivieren",
     "actions": "Aktionen für {slug}",
-    "count": "{count, plural, one {# Agent} other {# Agenten}}",
     "empty": "Noch keine Agenten.",
     "agent": "Agent",
-    "status": "Status",
-    "runtime": "Laufzeit",
     "model": "Modell",
-    "plugins": "Plugins",
-    "bindings": "Bindungen",
     "standard": "Standard"
   },
   "header": {
     "privacy": "{profile} · nicht durchgesetzt",
-    "privacy_full": "Datenschutzprofil {profile} · nicht durchgesetzt",
     "id": "ID"
   },
   "plugin": {
-    "attach": "Zuordnen",
     "single_instance": "nur eine Instanz",
     "memory_reads": "liest {scopes}",
     "memory_writes": "schreibt {scopes}",
-    "config": "Konfiguration",
-    "config_overrides": "Konfiguration · {count} überschrieben",
-    "assignment_title": "Plugin-Zuordnung",
-    "counts": "{assigned} zugeordnet · {available} verfügbar",
-    "available": "Verfügbar",
-    "available_empty": "Alle installierten Plugins sind zugeordnet.",
-    "assigned": "Zugeordnet",
-    "assigned_empty": "Plugins hierher ziehen oder zuordnen.",
-    "save": "Zuordnung speichern",
-    "unsaved": "ungespeicherte Änderungen",
-    "order_hint": "Zugewiesen wird nur das Plugin selbst. Wovon es abhängt, muss auf der Instanz installiert und verbunden sein, nicht am Agenten hängen. Die Reihenfolge wird nicht gespeichert.",
     "dependency": {
       "connected": "nutzt „{parent}“ (installiert und verbunden)",
       "installed": "nutzt „{parent}“ (installiert)",
@@ -1034,16 +979,11 @@
       "connect": "System verbinden",
       "tooltip": "Dieses Plugin arbeitet über das genannte Paket der Instanz. Das Paket muss dem Agenten dafür nicht zugewiesen sein; der Agent bekommt nur die Werkzeuge des zugewiesenen Plugins."
     },
-    "assigned_title": "Zugeordnete Plugins",
-    "assigned_hint": "Der Schalter speichert sofort, nur für diesen Agenten. Die Konfiguration bleibt.",
-    "none_assigned": "Keine Plugins zugeordnet.",
     "instance_default_title": "Standard für die ganze Instanz",
     "instance_default_hint": "Dieser Agent antwortet, wenn niemand angesprochen wird, und nutzt deshalb nur die Basis-Module: Gedächtnis, Anhänge, Rückfragen, Konsultation und lesender Wissensgraph. Zugewiesene Plugins und Fähigkeiten wirken hier nicht; gib sie einem anderen Agenten.",
-    "plugin": "Plugin",
-    "active": "Aktiv",
-    "drop_attach": "Hier ablegen zum Zuordnen",
-    "drop_detach": "Hier ablegen zum Lösen",
-    "inactive_on_default": "wirkt hier nicht"
+    "inactive_on_default": "wirkt hier nicht",
+    "details": "Details",
+    "details_hide": "Weniger"
   },
   "character": {
     "title": "Persönlichkeit",
@@ -1275,18 +1215,10 @@
     }
   },
   "overview": {
-    "detail_toggle_aria": "{plugin} aktivieren oder deaktivieren",
-    "catalog_empty": "Keine installierten Plugins.",
     "privacy_strict_badge": "strikt",
     "memory_read_tooltip": "Gedächtnis-Read-Scope dieses Plugins",
     "memory_write_tooltip": "Gedächtnis-Write-Scope dieses Plugins",
     "network_label": "Netzwerk:",
-    "orphan_plugins_heading": "Veraltet",
-    "detach": "Lösen",
-    "enabled_short": "aktiv",
-    "orphan_detach_all": "Alle entfernen",
-    "orphan_explain": "Plugin-IDs aus früheren Seeds, die im aktuellen Katalog nicht mehr existieren (typisch: Umbenennung de.byte5.agent.* → @idaria/*). Werden beim nächsten „Speichern\" verworfen, außer du markierst sie als „Behalten\".",
-    "orphan_keep": "Behalten",
     "seeded_description": "Beim ersten Start automatisch angelegt. Empfängt Kanalverkehr ohne explizite Zuordnung, bis du eine einrichtest."
   },
   "situation": {

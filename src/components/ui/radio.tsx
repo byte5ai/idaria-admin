@@ -103,7 +103,9 @@ export function Radio({
     <label
       className={cn(
         "relative flex items-start gap-10",
-        isDisabled ? "cursor-default opacity-[.5]" : "cursor-pointer",
+        isDisabled
+          ? "cursor-default opacity-[.5]"
+          : "group/choice cursor-pointer",
         className,
       )}
     >
@@ -122,7 +124,7 @@ export function Radio({
       {/* The selection is a square: nothing but the agent is a filled dot. */}
       <span
         aria-hidden="true"
-        className="mt-1 inline-flex h-18 w-18 shrink-0 items-center justify-center rounded-pill transition-colors duration-150 ease-light [border:1.5px_solid_var(--line-strong)] peer-checked:[border:1.5px_solid_var(--ink)] peer-focus-visible:ring-focus peer-focus-visible:outline-1 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-ink peer-checked:[&>span]:block"
+        className="mt-1 inline-flex h-18 w-18 shrink-0 items-center justify-center rounded-pill transition-colors duration-150 ease-light [border:1.5px_solid_var(--line-strong)] group-hover/choice:[border-color:var(--ink)] peer-checked:[border:1.5px_solid_var(--ink)] peer-focus-visible:ring-focus peer-focus-visible:outline-1 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-ink peer-checked:[&>span]:block"
       >
         <span className="box-content hidden h-8 w-8 rounded-editor bg-primary" />
       </span>

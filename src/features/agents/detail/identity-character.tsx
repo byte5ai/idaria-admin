@@ -440,7 +440,7 @@ export function PersonaOverview({
           <button
             key={axis}
             type="button"
-            className="block w-full cursor-pointer border-0 bg-transparent p-0 text-left"
+            className="block w-full cursor-pointer rounded-menu border-0 bg-transparent p-0 text-left hover:bg-ink/5"
             onClick={() => jump(axis)}
           >
             <AxisMeter

@@ -2,12 +2,12 @@
   "button": {
     "manage": "Verwalten",
     "hide": "Ausblenden",
-    "show_setup": "Einrichtung einblenden"
+    "show_setup": "Einrichtung einblenden",
+    "show_calm": "{count, plural, one {# Bereich läuft} other {# Bereiche laufen}}, anzeigen"
   },
   "title": {
     "system_state": "Systemzustand",
     "setup": "Einrichtung",
-    "jump": "Springen",
     "llm": "LLM-Zugang",
     "mcp": "MCP-Server",
     "plugins": "Plugins",
@@ -19,16 +19,7 @@
   "hint": {
     "overview": "Übersicht",
     "version": "idaria {version}",
-    "checked_at": "Stand {time}, frisch bei jedem Aufruf",
-    "system_state": "Was Aufmerksamkeit braucht, steht oben und im Licht."
-  },
-  "jump": {
-    "chat": "Debug-Chat",
-    "plugins": "Plugins",
-    "agents": "Agenten",
-    "mcp": "MCP-Server",
-    "routines": "Routinen",
-    "approvals": "Freigaben"
+    "checked_at": "Stand {time}, frisch bei jedem Aufruf"
   },
   "headline": {
     "all_running": "{total, select, 7 {Alle sieben Bereiche laufen.} other {Alle {total} Bereiche laufen.}}",
@@ -39,7 +30,7 @@
     "database_down": "Die Datenbank ist nicht erreichbar.",
     "middleware_down": "Die Middleware ist nicht erreichbar.",
     "no_agent": "Es läuft noch kein Agent.",
-    "embeddings_off": "Embeddings sind aus.",
+    "embeddings_off": "Die Suche im Gedächtnis ist noch nicht eingerichtet.",
     "memory_degraded": "Gedächtnisfunktionen sind aus.",
     "plugins_not_ready": "{count, plural, one {# Plugin ist nicht bereit.} other {# Plugins sind nicht bereit.}}",
     "mcp_discovery": "{count, plural, one {# MCP-Server braucht Discovery.} other {# MCP-Server brauchen Discovery.}}",
@@ -69,7 +60,7 @@
     "none_configured": "keiner eingerichtet",
     "agents_active": "{count} aktiv",
     "embeddings_active": "Embeddings aktiv",
-    "embeddings_off": "Embeddings aus",
+    "embeddings_off": "nicht eingerichtet",
     "none": "keine",
     "plugins_not_ready": "{count} nicht bereit",
     "ready": "alle bereit",
@@ -91,7 +82,7 @@
     "agents_none": "Kein Agent eingerichtet",
     "agents_default": "Standard: {slug}",
     "agents_available": "{count, plural, one {# Agent verfügbar} other {# Agenten verfügbar}}",
-    "embeddings_off": "Kein Embedding-Provider aktiv",
+    "embeddings_off": "Semantische Suche und Dublettenerkennung bleiben bis dahin aus.",
     "feature_on": "{name} an",
     "feature_off": "{name} aus ({why})",
     "plugins_none": "Noch keine Plugins installiert",
@@ -168,8 +159,6 @@
     "no_plugins": "Für diesen Fall gibt es keine Empfehlungen.",
     "catalog_failed_title": "Plugin-Katalog nicht erreichbar",
     "catalog_failed_body": "Die Empfehlungen lassen sich gerade nicht abgleichen. Die übrigen Daten sind aktuell.",
-    "embeddings_note": "Embeddings sind aus: Prozessgedächtnis, semantische Suche und Dublettenerkennung bleiben aus, bis ein Provider läuft. Es gibt auch einen Weg ohne API-Key.",
-    "embeddings_action": "Embeddings einrichten",
     "bring_skills": "Eigene Skills mitbringen",
     "open_store": "Ganzen Store öffnen"
   },

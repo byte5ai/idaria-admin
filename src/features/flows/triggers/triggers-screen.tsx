@@ -39,6 +39,7 @@ import { useResource } from "@/lib/use-resource";
 
 import { rowProps } from "../../privacy/row-props";
 import { shortDateTime } from "../../shared/date-text";
+import { shortCron } from "../cron";
 import { pauseReasonKey, scheduleOf, stepKey } from "./trigger-text";
 
 const TRIGGERS_PATH = "/flows/triggers";
@@ -144,9 +145,14 @@ function TriggerDetail({ trigger }: { trigger: TriggerDto }) {
 function scheduleLabel(
   trigger: TriggerDto,
   t: Translate,
+  tFlows: Translate,
   formatAt: (iso: string) => string,
 ): string {
   const text = scheduleOf(trigger, formatAt);
+  if (text?.key === "schedule.cron") {
+    const readable = shortCron(text.values.cron, tFlows);
+    if (readable) return `${readable} (${text.values.timezone})`;
+  }
   return text ? t(text.key, text.values) : "—";
 }
 
@@ -166,6 +172,7 @@ function TriggerRow({
   onEnd: () => Promise<unknown>;
 }) {
   const t = useTranslations("triggers");
+  const tFlows = useTranslations("routines");
   const format = useFormatter();
   const usd = useMoney();
   const paused = trigger.state === "paused";
@@ -184,9 +191,12 @@ function TriggerRow({
         </span>
       </Td>
       <Td>{trigger.purpose}</Td>
-      <Td>{scheduleLabel(trigger, t, (iso) => shortDateTime(iso, format))}</Td>
       <Td>
-        <Code color="text">{shortDateTime(trigger.until, format)}</Code>
+        {scheduleLabel(trigger, t, tFlows, (iso) => shortDateTime(iso, format))}
+        <br />
+        <span className="text-13 leading-[1.45] text-meta">
+          {t("table.until_at", { at: shortDateTime(trigger.until, format) })}
+        </span>
       </Td>
       <Td>
         {t("table.cost_of", {
@@ -339,17 +349,16 @@ export function TriggersScreen() {
                 <Table rowHeight={52} className="min-w-1000">
                   <thead>
                     <tr>
-                      <Th className="w-180">{t("table.agent")}</Th>
+                      <Th className="w-150">{t("table.agent")}</Th>
                       <Th>{t("table.purpose")}</Th>
-                      <Th className="w-200">{t("table.when")}</Th>
-                      <Th className="w-140">{t("table.until")}</Th>
-                      <Th className="w-140">{t("table.cost")}</Th>
-                      <Th className="w-180">{t("table.state")}</Th>
+                      <Th className="w-180">{t("table.when")}</Th>
+                      <Th className="w-130">{t("table.cost")}</Th>
+                      <Th className="w-150">{t("table.state")}</Th>
                       <Th className="w-200" />
                     </tr>
                   </thead>
                   <tbody>
-                    {!data && <TableSkeletonRows rows={3} columns={7} />}
+                    {!data && <TableSkeletonRows rows={3} columns={6} />}
                     {data?.triggers.map((trigger) => (
                       <TriggerRow
                         key={trigger.id}

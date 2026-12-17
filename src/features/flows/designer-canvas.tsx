@@ -162,7 +162,7 @@ function NodeCard({
           : description
       }
       className={cn(
-        "flex w-220 cursor-pointer flex-col gap-4 rounded-control px-12 py-10 text-left shadow-lit",
+        "flex w-220 cursor-pointer flex-col gap-4 rounded-control px-12 py-10 text-left shadow-lit transition-colors duration-150 ease-light hover:border-ink",
         selected || state === "current" || state === "waiting"
           ? "border-[1.5px] border-ink bg-lit"
           : state === "failed"

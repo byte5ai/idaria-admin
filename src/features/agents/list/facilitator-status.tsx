@@ -100,8 +100,11 @@ export function facilitatorHref(slug: string, tab?: string): string {
 /** Nothing while loading or when the engine is ready; otherwise what is wrong. */
 export function FacilitationEngineNotice({
   engine,
+  inUse = true,
 }: {
   engine: FacilitationEngineLoad;
+  /** False: nothing here needs the engine, so a missing one is no news. */
+  inUse?: boolean;
 }) {
   const t = useTranslations("agents_index");
   if (engine.phase === "loading") return null;
@@ -111,6 +114,7 @@ export function FacilitationEngineNotice({
   const { status } = engine;
   if (status.state === "ready") return null;
   if (status.state === "none") {
+    if (!inUse) return null;
     return (
       <InlineNotice
         tone="warn"
