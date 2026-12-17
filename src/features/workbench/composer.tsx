@@ -12,6 +12,7 @@ import {
 import { IconButton, InlineNotice } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { steerActiveTurn } from "@/lib/core/api";
+import type { DeletedPendingFiles } from "@/lib/core/chat-sessions";
 import {
   filesFromDataTransfer,
   type UploadedFile,
@@ -85,7 +86,7 @@ function PendingFilesNote({
   useEffect(() => {
     const timer = window.setTimeout(onDone, PARTIAL_NOTICE_MS);
     return () => window.clearTimeout(timer);
-  }, [count, onDone]);
+  }, [onDone]);
   return (
     <InlineNotice tone="warn" title={t("delete.pending_files_title")}>
       {t("delete.pending_files_body", { count })}
@@ -120,7 +121,7 @@ export function Composer({
   resetResult: ResetResult | null;
   onResetNoteDone: () => void;
   /** Generated files of a just deleted chat that are deleted later. */
-  pendingFiles?: number | null;
+  pendingFiles?: DeletedPendingFiles | null;
   onPendingFilesNoteDone?: () => void;
   /** False when the store refused the turn; text and files then stay. */
   onSend: (text: string, files: UploadedFile[]) => boolean;
@@ -222,7 +223,8 @@ export function Composer({
       )}
       {pendingFiles !== null && onPendingFilesNoteDone && (
         <PendingFilesNote
-          count={pendingFiles}
+          key={pendingFiles.id}
+          count={pendingFiles.count}
           onDone={onPendingFilesNoteDone}
         />
       )}
