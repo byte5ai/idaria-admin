@@ -137,6 +137,39 @@ describe("pinnedSlugOf", () => {
       pinnedSlugOf({ messages: [{ ...answer("dead"), startedAt: 5 }] }, 10),
     ).toBeUndefined();
   });
+  it("drops a snapshot kept from before a /agent switch", () => {
+    const switched = (code: string) => ({
+      id: code,
+      role: "assistant" as const,
+      content: "",
+      startedAt: 0,
+      speaker: { kind: "system" as const },
+      systemNotice: { code, text: "" },
+    });
+    const before = {
+      snapshot: { agentSlug: "old", capturedAt: 1 },
+      messages: [answer("old"), switched("agent_selected")],
+    };
+    expect(pinnedSlugOf(before)).toBeUndefined();
+    expect(
+      pinnedSlugOf({
+        ...before,
+        messages: [...before.messages, answer("new")],
+      }),
+    ).toBe("new");
+    expect(
+      pinnedSlugOf({
+        ...before,
+        messages: [answer("old"), switched("agent_selection_cleared")],
+      }),
+    ).toBeUndefined();
+    expect(
+      pinnedSlugOf({
+        ...before,
+        messages: [answer("old"), switched("agent_unknown")],
+      }),
+    ).toBe("old");
+  });
   it("never guesses when nothing is recorded", () => {
     expect(
       pinnedSlugOf({
