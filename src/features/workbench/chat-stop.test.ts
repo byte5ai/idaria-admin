@@ -58,4 +58,35 @@ describe("stopping a chat turn", () => {
     expect(outcome).toBe("aborted");
     expect(abort).toHaveBeenCalledWith("s-1", 42);
   });
+
+  it.each([
+    ["the stop request never answers", () => new Promise<Response>(() => {})],
+    [
+      "the stop answer's body never ends",
+      async () =>
+        new Response(
+          new ReadableStream({
+            start() {
+              // never enqueues and never closes
+            },
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+    ],
+  ])("cuts the connection after the deadline when %s", async (_label, impl) => {
+    const abort = vi.fn();
+    const fetchImpl = vi.fn(impl) as unknown as typeof fetch;
+    const outcome = await stopTurn("s-1", 42, abort, {
+      fetchImpl,
+      requestTimeoutMs: 10,
+      schedule: () => {
+        throw new Error("no grace without a confirmed stop");
+      },
+    });
+    expect(outcome).toBe("aborted");
+    expect(abort).toHaveBeenCalledWith("s-1", 42);
+    const [, init] = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0] as [string, RequestInit];
+    expect(init.signal?.aborted).toBe(true);
+  });
 });

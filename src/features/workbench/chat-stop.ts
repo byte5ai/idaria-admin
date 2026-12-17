@@ -2,8 +2,9 @@
  * Stop asks the kernel to end the running turn (`POST /bot-api/chat/stop`):
  * no further model or tool call runs, and the stream still ends with its
  * `done`, marked `stopped`, carrying the text written so far. Only when the
- * kernel cannot confirm the stop does the browser cut its own connection,
- * which leaves the turn running on the server as before.
+ * kernel cannot confirm the stop, or does not answer in time, does the
+ * browser cut its own connection, which leaves the turn running on the
+ * server as before.
  */
 
 type StopStatus = "stopped" | "stopping" | "not_running";
@@ -11,15 +12,31 @@ type StopStatus = "stopped" | "stopping" | "not_running";
 /** How long the stream may take to deliver its `done` after a confirmed stop. */
 export const STOPPED_DONE_GRACE_MS = 5_000;
 
+/**
+ * How long the kernel may take to answer the stop request, body included.
+ * Past it the stop counts as unconfirmed and the browser cuts its connection.
+ */
+export const STOP_REQUEST_TIMEOUT_MS = 5_000;
+
 export async function requestTurnStop(
   sessionId: string,
   fetchImpl: typeof fetch = fetch,
+  timeoutMs: number = STOP_REQUEST_TIMEOUT_MS,
 ): Promise<StopStatus | undefined> {
-  return fetchImpl("/bot-api/chat/stop", {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      resolve(undefined);
+    }, timeoutMs);
+  });
+  const answer = fetchImpl("/bot-api/chat/stop", {
     method: "POST",
     headers: { "content-type": "application/json" },
     credentials: "include",
     body: JSON.stringify({ sessionId }),
+    signal: controller.signal,
   })
     .then(async (res) => {
       if (!res.ok) return undefined;
@@ -34,6 +51,11 @@ export async function requestTurnStop(
         : undefined;
     })
     .catch(() => undefined);
+  try {
+    return await Promise.race([answer, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
@@ -48,11 +70,16 @@ export async function stopTurn(
   abort: (sessionId: string, startedAt?: number) => void,
   opts: {
     fetchImpl?: typeof fetch;
+    requestTimeoutMs?: number;
     graceMs?: number;
     schedule?: (run: () => void, ms: number) => void;
   } = {},
 ): Promise<"stopped" | "aborted"> {
-  const status = await requestTurnStop(sessionId, opts.fetchImpl);
+  const status = await requestTurnStop(
+    sessionId,
+    opts.fetchImpl,
+    opts.requestTimeoutMs,
+  );
   if (status !== "stopped") {
     abort(sessionId, startedAt);
     return "aborted";
