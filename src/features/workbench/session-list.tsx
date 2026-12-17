@@ -147,7 +147,9 @@ function RenameField({
   const finish = (save: boolean) => {
     if (settled.current) return;
     settled.current = true;
-    if (save) onCommit(draft);
+    // An untouched field saves nothing: committing the shown "New chat"
+    // would turn the default title into a name of its own.
+    if (save && draft.trim() !== title(session.title)) onCommit(draft);
     else onCancel();
   };
 
