@@ -6,6 +6,7 @@ import {
   classifyStreamRefusal,
   defaultNoticeKey,
   firstTurnSlug,
+  headerNoticeKey,
   messageUploadsOf,
   pinnedSlugOf,
   speakerAvatarUrl,
@@ -82,6 +83,14 @@ describe("agent picker helpers", () => {
   it("maps notice codes, unknown ones to generic", () => {
     expect(defaultNoticeKey("agent_disabled")).toBe("agent_disabled");
     expect(defaultNoticeKey("something_new")).toBe("generic");
+  });
+
+  it("names a missing default only where there is an agent to choose", () => {
+    expect(headerNoticeKey("no_agent", 2)).toBe("no_agent");
+    expect(headerNoticeKey("no_agent", 0)).toBeNull();
+    // A default that is off or gone explains why the list is empty.
+    expect(headerNoticeKey("agent_disabled", 0)).toBe("agent_disabled");
+    expect(headerNoticeKey(null, 0)).toBeNull();
   });
 
   it("binds the first turn to the choice, the default, or the only agent", () => {

@@ -11,7 +11,7 @@ import type {
 import type { Resource } from "@/lib/use-resource";
 
 import { AgentAvatar } from "./agent-avatar";
-import { defaultNoticeKey } from "./chat-send";
+import { headerNoticeKey } from "./chat-send";
 
 /** A pinned agent that left the directory is still shown, by its slug. */
 function entryFor(
@@ -106,9 +106,8 @@ function Picker({
   }
   // After the first turn the pick no longer applies; never show a guess.
   if (bound) return <Hint>{t("agent.pinned_unknown")}</Hint>;
-  const notice = agents.data.defaultNotice
-    ? t(`agent.notice.${defaultNoticeKey(agents.data.defaultNotice)}`)
-    : null;
+  const noticeKey = headerNoticeKey(agents.data.defaultNotice, list.length);
+  const notice = noticeKey ? t(`agent.notice.${noticeKey}`) : null;
   if (list.length === 0) {
     return (
       <span className="inline-flex flex-wrap items-center gap-8">

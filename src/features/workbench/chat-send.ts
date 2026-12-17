@@ -86,6 +86,19 @@ export function defaultNoticeKey(code: string): DefaultNoticeKey {
   return DEFAULT_NOTICE_CODES.find((known) => known === code) ?? "generic";
 }
 
+/**
+ * The notice the header shows beside `listed` agents, or `null`. `no_agent`
+ * only says that no default is set, so it says nothing when there is no
+ * agent to choose (#151).
+ */
+export function headerNoticeKey(
+  code: string | null | undefined,
+  listed: number,
+): DefaultNoticeKey | null {
+  if (!code || (code === "no_agent" && listed === 0)) return null;
+  return defaultNoticeKey(code);
+}
+
 /** Two letters for an agent without an avatar. */
 export function agentInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
