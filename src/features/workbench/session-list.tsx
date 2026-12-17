@@ -280,7 +280,7 @@ export function SessionList({
   const t = useTranslations("workbench");
   const sorted = [...sessions].sort((a, b) => b.updatedAt - a.updatedAt);
   return (
-    <aside className="flex flex-[0_0_240px] flex-col gap-4 overflow-y-auto border-r border-r-line px-10 py-16 max-md:flex-[1_1_100%] max-md:border-r-0 max-md:border-b max-md:border-b-line">
+    <aside className="flex flex-[0_0_240px] flex-col gap-4 overflow-y-auto border-r border-r-line px-10 py-16 max-md:max-h-[35dvh] max-md:flex-[1_1_100%] max-md:border-r-0 max-md:border-b max-md:border-b-line">
       <div className="flex items-center justify-between px-6 pt-0 pb-8">
         <span className="text-13 font-medium text-meta">
           {t("session.title")}
