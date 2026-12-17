@@ -49,8 +49,9 @@ export type DraftProblem =
 
 const BASE = "/bot-api/v1/admin/discretion/readerships";
 
-// The shapes the kernel accepts.
-const USER_ID = /^[A-Za-z0-9_.:@-]{1,128}$/;
+// The shapes the kernel accepts. A user id is any string of up to 200
+// characters there; the form only splits on whitespace and commas.
+const USER_ID = /^[^\s,]{1,200}$/;
 const SYSTEM_ID = /^[A-Za-z0-9@._:/-]{1,200}$/;
 const CLASSIFICATION = /^[a-z][a-z0-9_-]{0,63}$/;
 
@@ -268,4 +269,13 @@ export function widens(
   return (
     before.sensitivity === "restricted" && after.sensitivity === "internal"
   );
+}
+
+/**
+ * True when removing the declaration lets something reach other systems: a
+ * system with no declaration counts as internal, so what a restricted system
+ * returns then goes to every other integration.
+ */
+export function removalWidens(before: Declaration | null): boolean {
+  return before?.sensitivity === "restricted";
 }

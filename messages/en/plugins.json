@@ -1049,7 +1049,7 @@
     "title": "Readership",
     "description": "Who can read at this system what idaria sends there",
     "explain": "A tool of this plugin that writes, or says nothing about its effect, gets knowledge from another chat only when every person in the readership may read that chat too. Discretion does not check reading tools here.",
-    "explain_nobody": "Nobody means the system shows the data to no person. Only this choice lets knowledge from a person's own chats through, such as their Telegram chat.",
+    "explain_nobody": "Nobody means the system shows the data to no person. Only this choice lets knowledge from every person's own chats through, such as their Telegram chat. With specific people, only chats all of them may read get through, such as the own chats of the one person listed.",
     "status_undeclared": "not declared",
     "status_declared": "declared",
     "undeclared_help": "Without a readership the system gets nothing from a chat that not everyone may read, not even from another chat of the same person, and nothing restricted or classified.",
@@ -1087,7 +1087,10 @@
     "saved": "saved",
     "removed": "removed: the system counts as not declared again",
     "confirm_title": "Give more to this system?",
-    "confirm_body": "Afterwards knowledge from other chats or from restricted systems can reach this system that it did not get before. Discretion still checks every call.",
-    "confirm_button": "Save readership"
+    "confirm_body": "Afterwards knowledge from other chats, from restricted systems or with more field classes can reach this system, or what this system returns can reach other systems, where it could not before. Discretion still checks every call.",
+    "confirm_button": "Save readership",
+    "confirm_remove_title": "Remove a restricted readership?",
+    "confirm_remove_body": "Without a readership this system counts as internal: what it returns can then reach every other system, not only those that accept it. Knowledge from other chats reaches it less than before.",
+    "confirm_remove_button": "Remove readership"
   }
 }

@@ -10,6 +10,7 @@ import {
   draftOf,
   getReadership,
   putReadership,
+  removalWidens,
   widens,
 } from "./readership";
 
@@ -128,11 +129,12 @@ describe("the form", () => {
       ok: false,
       problem: { field: "people", kind: "missing" },
     });
+    const long = "u".repeat(201);
     expect(
-      declarationOf({ ...base, choice: "people", people: "u 1/x" }),
+      declarationOf({ ...base, choice: "people", people: `u ${long}` }),
     ).toEqual({
       ok: false,
-      problem: { field: "people", kind: "invalid", value: "1/x" },
+      problem: { field: "people", kind: "invalid", value: long },
     });
     expect(
       declarationOf({ ...base, acceptsClassifications: "Health" }),
@@ -192,5 +194,25 @@ describe("what asks first", () => {
     expect(
       widens(declaration(), declaration({ sensitivity: "restricted" })),
     ).toBe(false);
+  });
+
+  it("removing widens only a restricted declaration", () => {
+    expect(removalWidens(declaration({ sensitivity: "restricted" }))).toBe(
+      true,
+    );
+    expect(removalWidens(declaration())).toBe(false);
+    expect(removalWidens(null)).toBe(false);
+  });
+});
+
+describe("user ids", () => {
+  it("takes every id the kernel stores, up to 200 characters", () => {
+    const stored = declaration({
+      readers: { kind: "set", ids: ["a+b/c", "x".repeat(200)] },
+    });
+    expect(declarationOf(draftOf(stored))).toEqual({
+      ok: true,
+      declaration: stored,
+    });
   });
 });

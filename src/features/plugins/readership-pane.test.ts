@@ -122,6 +122,7 @@ describe("ReadershipPane", () => {
 
   it("declares nobody as readers after asking first", async () => {
     api.getReadership.mockResolvedValueOnce(null);
+    api.getReadership.mockResolvedValueOnce(null);
     api.putReadership.mockResolvedValue(undefined);
     api.getReadership.mockResolvedValueOnce(declared);
     await render();
@@ -164,12 +165,48 @@ describe("ReadershipPane", () => {
     expect(api.putReadership).not.toHaveBeenCalled();
   });
 
-  it("removes a declaration", async () => {
+  it("asks first when the stored readership changed since loading", async () => {
+    api.getReadership.mockResolvedValueOnce(declared);
+    api.getReadership.mockResolvedValueOnce({
+      ...declared,
+      readers: { kind: "everyone" },
+    });
+    api.putReadership.mockResolvedValue(undefined);
+    api.getReadership.mockResolvedValue(declared);
+    await render();
+    await click(button(plugins.readership.edit));
+    await click(radio("restricted"));
+    await click(button(plugins.readership.save));
+    expect(api.putReadership).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(plugins.readership.confirm_body);
+  });
+
+  it("removes an internal declaration without asking", async () => {
+    api.getReadership.mockResolvedValueOnce(declared);
     api.getReadership.mockResolvedValueOnce(declared);
     api.deleteReadership.mockResolvedValue(undefined);
     api.getReadership.mockResolvedValueOnce(null);
     await render();
     await click(button(plugins.readership.remove));
+    expect(api.deleteReadership).toHaveBeenCalledWith(PLUGIN);
+    expect(container.textContent).toContain(
+      plugins.readership.status_undeclared,
+    );
+  });
+
+  it("asks first before removing a restricted declaration", async () => {
+    const restricted = { ...declared, sensitivity: "restricted" };
+    api.getReadership.mockResolvedValueOnce(restricted);
+    api.getReadership.mockResolvedValueOnce(restricted);
+    api.deleteReadership.mockResolvedValue(undefined);
+    api.getReadership.mockResolvedValueOnce(null);
+    await render();
+    await click(button(plugins.readership.remove));
+    expect(api.deleteReadership).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(
+      plugins.readership.confirm_remove_body,
+    );
+    await click(button(plugins.readership.confirm_remove_button));
     expect(api.deleteReadership).toHaveBeenCalledWith(PLUGIN);
     expect(container.textContent).toContain(
       plugins.readership.status_undeclared,

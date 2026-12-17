@@ -1049,7 +1049,7 @@
     "title": "Leserkreis",
     "description": "Wer bei diesem System lesen kann, was idaria dorthin schickt",
     "explain": "Ein Werkzeug dieses Plugins, das schreibt oder nichts über seine Wirkung erklärt, bekommt Wissen aus einem anderen Chat nur, wenn jede Person im Leserkreis diesen Chat auch lesen darf. Lesende Werkzeuge prüft die Diskretion hier nicht.",
-    "explain_nobody": "Niemand heißt: das System zeigt die Daten keiner Person. Nur diese Wahl lässt Wissen aus den eigenen Chats einer Person durch, etwa aus ihrem Telegram-Chat.",
+    "explain_nobody": "Niemand heißt: das System zeigt die Daten keiner Person. Nur diese Wahl lässt Wissen aus den eigenen Chats jeder Person durch, etwa aus ihrem Telegram-Chat. Mit bestimmten Personen kommt nur durch, was alle von ihnen lesen dürfen, etwa die eigenen Chats der einen eingetragenen Person.",
     "status_undeclared": "nicht festgelegt",
     "status_declared": "festgelegt",
     "undeclared_help": "Ohne Leserkreis bekommt das System nichts aus einem Chat, den nicht alle lesen dürfen, auch nicht aus einem anderen Chat derselben Person, und nichts Vertrauliches oder Klassifiziertes.",
@@ -1087,7 +1087,10 @@
     "saved": "gespeichert",
     "removed": "entfernt: das System gilt wieder als nicht festgelegt",
     "confirm_title": "Mehr an dieses System geben?",
-    "confirm_body": "Danach kann Wissen aus anderen Chats oder aus vertraulichen Systemen dieses System erreichen, das es bisher nicht bekam. Die Diskretion prüft weiter bei jedem Aufruf.",
-    "confirm_button": "Leserkreis speichern"
+    "confirm_body": "Danach kann Wissen aus anderen Chats, aus vertraulichen Systemen oder mit weiteren Feldklassen dieses System erreichen, oder was dieses System liefert, kann andere Systeme erreichen, wo das bisher nicht ging. Die Diskretion prüft weiter bei jedem Aufruf.",
+    "confirm_button": "Leserkreis speichern",
+    "confirm_remove_title": "Vertraulichen Leserkreis entfernen?",
+    "confirm_remove_body": "Ohne Leserkreis gilt dieses System als intern: was es liefert, kann dann jedes andere System erreichen, nicht nur die, die es annehmen. Wissen aus anderen Chats erreicht es weniger als bisher.",
+    "confirm_remove_button": "Leserkreis entfernen"
   }
 }

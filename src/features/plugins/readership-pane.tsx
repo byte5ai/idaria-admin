@@ -36,6 +36,7 @@ import {
   readerChoice,
   type Readership,
   type ReadershipDraft,
+  removalWidens,
   type Sensitivity,
   widens,
 } from "./readership";
@@ -45,10 +46,16 @@ const SENSITIVITIES: readonly Sensitivity[] = ["internal", "restricted"];
 
 type Notice = "saved" | "removed" | null;
 
+/** A write that waits for the administrator to confirm it. */
+type Pending =
+  { action: "save"; declaration: Declaration } | { action: "remove" };
+
 /**
  * The discretion readership of this plugin as an integration: shows it,
  * declares it and removes it. Saving asks first when it lets more reach the
- * system; removing only narrows and does not ask.
+ * system or lets its results reach other systems; removing asks first when the
+ * declaration is restricted, because without one the system counts as
+ * internal. Both decide against a fresh read, not the row shown since loading.
  */
 export function ReadershipPane({ pluginId }: { pluginId: string }) {
   const t = useTranslations("plugins");
@@ -58,7 +65,7 @@ export function ReadershipPane({ pluginId }: { pluginId: string }) {
   const [readError, setReadError] = useState<unknown>(undefined);
   const [draft, setDraft] = useState<ReadershipDraft | null>(null);
   const [problem, setProblem] = useState<DraftProblem | null>(null);
-  const [pending, setPending] = useState<Declaration | null>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState<"saving" | "removing" | null>(null);
   const [writeError, setWriteError] = useState<unknown>(undefined);
   const [notice, setNotice] = useState<Notice>(null);
@@ -120,15 +127,49 @@ export function ReadershipPane({ pluginId }: { pluginId: string }) {
     await load();
   };
 
-  const save = () => {
+  /**
+   * The row as stored now, so that a change another administrator made since
+   * this pane loaded counts when deciding whether to ask. `undefined` when the
+   * read failed; the error is shown.
+   */
+  const fresh = async (
+    activity: "saving" | "removing",
+  ): Promise<Readership | null | undefined> => {
+    setBusy(activity);
+    setWriteError(undefined);
+    setNotice(null);
+    const row = await getReadership(pluginId).catch((cause: unknown) => {
+      setWriteError(cause);
+      return undefined;
+    });
+    setBusy(null);
+    if (row !== undefined) setCurrent(row);
+    return row;
+  };
+
+  const save = async () => {
     if (!draft) return;
     const result = declarationOf(draft);
     if (!result.ok) {
       setProblem(result.problem);
       return;
     }
-    if (widens(current, result.declaration)) setPending(result.declaration);
-    else void write(result.declaration);
+    const before = await fresh("saving");
+    if (before === undefined) return;
+    if (widens(before, result.declaration)) {
+      setPending({ action: "save", declaration: result.declaration });
+    } else await write(result.declaration);
+  };
+
+  const askRemove = async () => {
+    const before = await fresh("removing");
+    if (before === undefined) return;
+    if (before === null) {
+      setNotice("removed");
+      return;
+    }
+    if (removalWidens(before)) setPending({ action: "remove" });
+    else await remove();
   };
 
   const remove = async () => {
@@ -247,13 +288,31 @@ export function ReadershipPane({ pluginId }: { pluginId: string }) {
                   <Button
                     size={32}
                     loading={busy === "removing"}
-                    disabled={busy !== null}
-                    onClick={() => void remove()}
+                    disabled={busy !== null || pending !== null}
+                    onClick={() => void askRemove()}
                   >
                     {t("readership.remove")}
                   </Button>
                 )}
               </Row>
+              {pending?.action === "remove" && (
+                <ConfirmPanel
+                  standalone
+                  level={1}
+                  tone="warn"
+                  title={t("readership.confirm_remove_title")}
+                  confirmLabel={t("readership.confirm_remove_button")}
+                  confirmVariant="primary"
+                  busy={busy === "removing"}
+                  onConfirm={() => {
+                    setPending(null);
+                    void remove();
+                  }}
+                  onCancel={() => setPending(null)}
+                >
+                  {t("readership.confirm_remove_body")}
+                </ConfirmPanel>
+              )}
             </Stack>
           ) : (
             <Stack>
@@ -332,7 +391,7 @@ export function ReadershipPane({ pluginId }: { pluginId: string }) {
                   }
                 />
               </Field>
-              {pending ? (
+              {pending?.action === "save" ? (
                 <ConfirmPanel
                   standalone
                   level={1}
@@ -342,7 +401,7 @@ export function ReadershipPane({ pluginId }: { pluginId: string }) {
                   confirmVariant="primary"
                   busy={busy === "saving"}
                   onConfirm={() => {
-                    const next = pending;
+                    const next = pending.declaration;
                     setPending(null);
                     void write(next);
                   }}
@@ -357,7 +416,7 @@ export function ReadershipPane({ pluginId }: { pluginId: string }) {
                     size={32}
                     loading={busy === "saving"}
                     disabled={busy !== null}
-                    onClick={save}
+                    onClick={() => void save()}
                   >
                     {t("readership.save")}
                   </Button>
