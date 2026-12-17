@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { ApiError } from "@/lib/core/api";
+
 import {
   agentInitials,
   attachmentRefsOf,
@@ -7,6 +9,7 @@ import {
   defaultNoticeKey,
   firstTurnSlug,
   headerNoticeKey,
+  isNoAgentRuntime,
   messageUploadsOf,
   pinnedSlugOf,
   speakerAvatarUrl,
@@ -83,6 +86,20 @@ describe("agent picker helpers", () => {
   it("maps notice codes, unknown ones to generic", () => {
     expect(defaultNoticeKey("agent_disabled")).toBe("agent_disabled");
     expect(defaultNoticeKey("something_new")).toBe("generic");
+  });
+
+  it("tells a directory without an agent runtime from other failures", () => {
+    const body = (error: string) => JSON.stringify({ error, message: "x" });
+    expect(
+      isNoAgentRuntime(
+        new ApiError(503, "x", body("management_layer_unavailable")),
+      ),
+    ).toBe(true);
+    expect(isNoAgentRuntime(new ApiError(503, "x", ""))).toBe(false);
+    expect(
+      isNoAgentRuntime(new ApiError(500, "x", body("internal_error"))),
+    ).toBe(false);
+    expect(isNoAgentRuntime(new TypeError("Failed to fetch"))).toBe(false);
   });
 
   it("names a missing default only where there is an agent to choose", () => {

@@ -11,7 +11,7 @@ import type {
 import type { Resource } from "@/lib/use-resource";
 
 import { AgentAvatar } from "./agent-avatar";
-import { headerNoticeKey } from "./chat-send";
+import { headerNoticeKey, isNoAgentRuntime } from "./chat-send";
 
 /** A pinned agent that left the directory is still shown, by its slug. */
 function entryFor(
@@ -83,6 +83,14 @@ function Picker({
   onSelect: (slug: string) => void;
 }) {
   const t = useTranslations("workbench");
+  if (isNoAgentRuntime(agents.error)) {
+    return (
+      <span className="inline-flex flex-wrap items-center gap-8">
+        <Hint>{t("recovery.none_body")}</Hint>
+        <TextLink href="/system/llm">{t("recovery.open_llm")}</TextLink>
+      </span>
+    );
+  }
   if (agents.error) {
     return (
       <span className="inline-flex items-center gap-8">

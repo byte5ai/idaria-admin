@@ -1,3 +1,4 @@
+import { ApiError } from "@/lib/core/api";
 import type { ChatSession, MessageUpload } from "@/lib/core/chat-sessions";
 import type { ChatUploadError, UploadedFile } from "@/lib/core/chat-uploads";
 import type { StreamRecord } from "@/lib/core/stream-store";
@@ -97,6 +98,18 @@ export function headerNoticeKey(
 ): DefaultNoticeKey | null {
   if (!code || (code === "no_agent" && listed === 0)) return null;
   return defaultNoticeKey(code);
+}
+
+/**
+ * The directory's answer while no agent runtime runs: no provider key is
+ * stored. Reloading cannot change that, model access can (#152).
+ */
+export function isNoAgentRuntime(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.status === 503 &&
+    error.code === "management_layer_unavailable"
+  );
 }
 
 /** Two letters for an agent without an avatar. */
