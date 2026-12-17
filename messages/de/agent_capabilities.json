@@ -1,6 +1,6 @@
 {
   "section": {
-    "systems": "Systeme und Werkzeuge",
+    "systems": "Systeme und Tools",
     "built_in": "Eingebaut",
     "modules": "{count, plural, one {# Systemmodul} other {# Systemmodule}}",
     "credentials": "Freigegebene Zugangsdaten",

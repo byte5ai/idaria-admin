@@ -14,7 +14,7 @@
       "frequency_value": {
         "channel_default": "wie ausgeliefert",
         "per_answer": "bei jeder Antwort",
-        "per_conversation": "einmal pro Unterhaltung"
+        "per_chat": "einmal pro Chat"
       }
     }
   },
@@ -23,23 +23,23 @@
   },
   "error": {
     "agent_not_found": "Diesen Agenten gibt es nicht mehr. Lade die Seite neu.",
-    "channel_owned_by_provisioned_bot": "Dieser Schlüssel gehört dem eigenen Bot eines anderen Agenten. Dessen Identität entscheidet, eine Bindung würde nie greifen.",
-    "config_validation": "Der Server hat die Bindung abgelehnt.",
+    "channel_owned_by_provisioned_bot": "Dieser Schlüssel gehört dem eigenen Bot eines anderen Agenten. Dessen Identität entscheidet, eine Zuordnung würde nie greifen.",
+    "config_validation": "Der Server hat die Zuordnung abgelehnt.",
     "invalid_body": "Der Server hat die Anfrage abgelehnt.",
-    "multi_orchestrator_unavailable": "Die Agentenlaufzeit ist nicht verfügbar.",
+    "management_layer_unavailable": "Die Agentenlaufzeit ist nicht verfügbar.",
     "unknown": "Die Änderung ist fehlgeschlagen: {detail}"
   },
   "agent": {
-    "title": "Zugeordnete Gespräche",
-    "assign": "Gespräch zuordnen",
-    "fallback": "In Gesprächen ohne Zuordnung antwortet {fallback}.",
-    "empty": "{name} ist noch keinem Gespräch zugeordnet.",
+    "title": "Zugeordnete Chats",
+    "assign": "Chat zuordnen",
+    "fallback": "In Chats ohne Zuordnung antwortet {fallback}.",
+    "empty": "{name} ist noch keinem Chat zugeordnet.",
     "no_channels": "Es ist noch kein Kanal eingerichtet.",
     "to_setup": "Kanäle einrichten",
     "release": "Lösen",
     "release_aria": "Zuordnung von {channel} lösen",
     "stale": "Diesen Kanal gibt es nicht mehr.",
-    "unreported": "Der Kanal hat dieses Gespräch noch nicht gemeldet.",
+    "unreported": "Der Kanal hat diesen Chat noch nicht gemeldet.",
     "load_error": "Die Zuordnungen konnten nicht geladen werden"
   },
   "leftover": {

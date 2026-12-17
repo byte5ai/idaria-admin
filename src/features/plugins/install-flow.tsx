@@ -21,7 +21,7 @@ import {
   configureInstallJob,
   createInstallJob,
   getPluginGrants,
-  installFromRegistry,
+  installFromSource,
   type PluginGrantsView,
 } from "@/lib/core/api";
 import { pickLocalized } from "@/lib/core/localized";
@@ -54,6 +54,8 @@ import {
   useRefusalTitle,
 } from "./install-confirm-body";
 import { KEPT_DATA_CODE } from "./install-kept-data";
+import { mcpDependenciesOf } from "./mcp-dependencies";
+import { McpDependencies } from "./mcp-dependencies-view";
 import { hasExistingDataHint } from "./plugin-data/existing-data";
 import { pluginDataHref } from "./plugin-data/plugin-data-paths";
 import {
@@ -81,7 +83,7 @@ type Phase =
       kind: "confirm";
       refusal: InstallRefusal;
       busy: boolean;
-      /** What the operator confirmed before this refusal. */
+      /** What the administrator confirmed before this refusal. */
       given: InstallConfirmations;
       /** Configure found kept data (ADR 0441): keep the values entered. */
       resume: boolean;
@@ -167,7 +169,7 @@ export function InstallFlow({
   /** The confirmations the current job was created with. */
   const given = useRef<InstallConfirmations>({});
 
-  /** `resume` keeps what the operator entered for a re-created job. */
+  /** `resume` keeps what the administrator entered for a re-created job. */
   const openForm = (job: InstallJob, resume = false) => {
     if (!resume) {
       setDraft(initialDraft(installableFields(job.setup_schema?.fields)));
@@ -182,7 +184,7 @@ export function InstallFlow({
     started.current = true;
     const run = async () => {
       if (remote) {
-        const fetched = await installFromRegistry(plugin.id, plugin.version);
+        const fetched = await installFromSource(plugin.id, plugin.version);
         if (fetched.chain && fetched.chain.available_providers.length > 0) {
           setPhase({ kind: "wizard", resolution: fetched.chain });
           return;
@@ -236,7 +238,7 @@ export function InstallFlow({
   };
 
   /**
-   * The operator confirmed an archetype, a system module or adopting kept
+   * The administrator confirmed an blueprint, a system function or adopting kept
    * data: create the job for real, with every confirmation given so far. The
    * kernel asks one at a time, so a further refusal asks again.
    */
@@ -442,9 +444,9 @@ export function InstallFlow({
       }
       description={
         plugin.source
-          ? t("install.from_registry", {
+          ? t("install.from_source", {
               version: plugin.version,
-              registry: plugin.source.registry,
+              source: plugin.source.name,
             })
           : plugin.version
       }
@@ -531,6 +533,8 @@ export function InstallFlow({
               unavailable={unavailable}
             />
             <ConductorOnlyTools tools={plugin.conductor_only_tools} />
+            <McpDependencies dependencies={mcpDependenciesOf(plugin)} />
+            <Hint>{t("install.trust")}</Hint>
             {guide && (
               <Callout title={t("install.guide")}>
                 <PluginMarkdown source={guide} />

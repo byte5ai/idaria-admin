@@ -18,7 +18,7 @@ import {
   Th,
   Tr,
 } from "@/components/ui";
-import type { OperatorAgentDto } from "@/lib/core/agents";
+import type { AdminAgentDto } from "@/lib/core/agents";
 
 import { rowProps } from "../../privacy/row-props";
 import { AgentAvatar } from "../../workbench/agent-avatar";
@@ -43,7 +43,7 @@ function MemberPrograms({
   agent,
   programs,
 }: {
-  agent: OperatorAgentDto;
+  agent: AdminAgentDto;
   programs: Programs;
 }) {
   const t = useTranslations("agent_teams");
@@ -89,19 +89,19 @@ export function TeamPane({
   onAddCapability,
   onChanged,
 }: {
-  lead: OperatorAgentDto;
-  members: readonly OperatorAgentDto[];
+  lead: AdminAgentDto;
+  members: readonly AdminAgentDto[];
   programs: Programs;
   avatarOf: (slug: string) => string | null | undefined;
   onAddMember: () => void;
-  onAddCapability: (member: OperatorAgentDto) => void;
+  onAddCapability: (member: AdminAgentDto) => void;
   onChanged: () => Promise<void>;
 }) {
   const t = useTranslations("agent_teams");
   const tOrg = useTranslations("agent_org");
   const router = useRouter();
 
-  const remove = (member: OperatorAgentDto) =>
+  const remove = (member: AdminAgentDto) =>
     getAgentTeam(lead.slug)
       .then((team) => removeTeamMember(lead.slug, member.slug, team.revision))
       .then(() => onChanged());

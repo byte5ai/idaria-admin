@@ -3,7 +3,7 @@ import { slugFromName } from "@/lib/core/agent-create-flow";
 import type { AgentTemplatePrefillDto } from "@/lib/core/agent-templates";
 import type { PluginCatalogEntryDto } from "@/lib/core/agents";
 import { BUSINESS_CASES, normalizePluginId } from "@/lib/core/business-cases";
-import type { PersonaConfig } from "@/lib/core/persona-types";
+import type { PersonalityConfig } from "@/lib/core/personality-types";
 
 export const OTHER_AREA = "other";
 export const AREAS: readonly string[] = [
@@ -15,16 +15,16 @@ export const AREAS: readonly string[] = [
 export const TONES = ["casual", "friendly", "formal"] as const;
 export type Tone = (typeof TONES)[number] | "template";
 
-const TONE_AXES: Record<(typeof TONES)[number], PersonaConfig["axes"]> = {
+const TONE_AXES: Record<(typeof TONES)[number], PersonalityConfig["axes"]> = {
   casual: { formality: 20, warmth: 75, humor: 60 },
   friendly: { formality: 50, warmth: 70 },
   formal: { formality: 85, humor: 10 },
 };
 
-export function personaFor(
+export function personalityFor(
   tone: Tone,
-  template: PersonaConfig | null,
-): PersonaConfig | null {
+  template: PersonalityConfig | null,
+): PersonalityConfig | null {
   if (tone === "template") return template;
   return {
     ...template,
@@ -74,7 +74,7 @@ const PLAIN_TEXT: Readonly<Record<string, string>> = {
   "kernel:processMemory": "process_memory",
   "kernel:selfExtension": "self_extension",
   "@idaria/plugin-discussion": "discussion",
-  "@idaria/plugin-privacy-guard": "privacy_guard",
+  "@idaria/plugin-privacy-guard": "privacy_shield",
   "@idaria/plugin-quality-guard": "quality_guard",
   "@idaria/agent-seo-analyst": "seo",
 };
@@ -87,7 +87,7 @@ const FURTHER = new Set([
   "process_memory",
   "self_extension",
   "discussion",
-  "privacy_guard",
+  "privacy_shield",
   "quality_guard",
   "seo",
 ]);

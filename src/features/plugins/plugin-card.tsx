@@ -69,6 +69,11 @@ export function PluginCard({
                 {kindLabel(plugin.kind)}
               </span>
             )}
+            {plugin.source && (
+              <span className="text-12 text-meta">
+                {t("card.source", { source: plugin.source.name })}
+              </span>
+            )}
           </div>
         </div>
         <p className="m-0 line-clamp-3 text-13 leading-[1.5] text-text">

@@ -1,0 +1,72 @@
+{
+  "page": {
+    "title": "Plugin sources",
+    "description": "Sources idaria pulls plugins and MCP servers from.",
+    "plugins_hint": "Sources the store pulls plugins from. New instances start with <code>hub.idaria.ai</code>. Changes apply without a restart, an emptied list stays empty.",
+    "mcp_hint": "Sources the store searches for MCP servers. Servers you already imported stay when you remove a source."
+  },
+  "tab": {
+    "label": "Source type",
+    "plugins": "Plugins",
+    "mcp": "MCP servers"
+  },
+  "add": {
+    "pane": "Add source"
+  },
+  "list": {
+    "pane": "Sources",
+    "hint": "Tokens are write-only and never shown.",
+    "index": "Last index fetch",
+    "empty": "No sources configured.",
+    "empty_hint": "Without a source the store only shows local plugins."
+  },
+  "field": {
+    "name": "Name",
+    "url": "URL",
+    "token": "Token",
+    "optional": "optional",
+    "replace_token": "Replace token",
+    "token_hint": "only for private sources",
+    "token_unchanged": "unchanged",
+    "token_none": "none"
+  },
+  "token": {
+    "set": "set",
+    "public": "public"
+  },
+  "state": {
+    "unchecked": "not checked yet",
+    "reachable": "reachable · {count, plural, one {# plugin} other {# plugins}}",
+    "unreachable": "unreachable",
+    "detail": "Technical detail"
+  },
+  "reason": {
+    "timeout": "Timed out.",
+    "network": "Network error.",
+    "http": "HTTP error.",
+    "badIndex": "Invalid index.",
+    "tooLarge": "Index too large.",
+    "unknown": "Unknown error."
+  },
+  "button": {
+    "add": "Add",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "remove": "Remove source",
+    "remove_token": "Remove token",
+    "actions": "Actions for {name}"
+  },
+  "remove": {
+    "title": "Remove source {name}?",
+    "body": "Plugins from this source no longer show up in the store. Installed plugins stay."
+  },
+  "error": {
+    "duplicate": "A source with this name already exists.",
+    "invalid_url": "The URL is invalid, http(s) is required.",
+    "invalid_name": "The name may only contain letters, digits and . _ -.",
+    "missing_fields": "Name and URL are required.",
+    "not_found": "Source not found.",
+    "generic": "Error {status}."
+  }
+}

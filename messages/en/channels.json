@@ -4,7 +4,7 @@
     "disclosure": {
       "heading": "AI marking differs from the delivered state",
       "inert": "Configured but not yet in effect: {channels}. Turns on these channels do not report their channel type, so they use the global setting.",
-      "note": "This is your decision as the operator, nothing is blocked. Shown so a setting from a test setup does not go unnoticed.",
+      "note": "This is your decision as the administrator, nothing is blocked. Shown so a setting from a test setup does not go unnoticed.",
       "uses": {
         "standard": "uses full labelling",
         "concise": "uses short labelling",
@@ -14,7 +14,7 @@
       "frequency_value": {
         "channel_default": "as delivered",
         "per_answer": "on every answer",
-        "per_conversation": "once per conversation"
+        "per_chat": "once per chat"
       }
     }
   },
@@ -26,20 +26,20 @@
     "channel_owned_by_provisioned_bot": "This key belongs to another agent’s own bot. Its identity decides, a binding would never apply.",
     "config_validation": "The server rejected the binding.",
     "invalid_body": "The server rejected the request.",
-    "multi_orchestrator_unavailable": "The agent runtime is unavailable.",
+    "management_layer_unavailable": "The agent runtime is unavailable.",
     "unknown": "The change failed: {detail}"
   },
   "agent": {
-    "title": "Assigned conversations",
-    "assign": "Assign conversation",
-    "fallback": "In conversations without an assignment, {fallback} answers.",
-    "empty": "{name} is not assigned to any conversation yet.",
+    "title": "Assigned chats",
+    "assign": "Assign chat",
+    "fallback": "In chats without an assignment, {fallback} answers.",
+    "empty": "{name} is not assigned to any chat yet.",
     "no_channels": "No channel is set up yet.",
     "to_setup": "Set up channels",
     "release": "Release",
     "release_aria": "Release the assignment of {channel}",
     "stale": "This channel no longer exists.",
-    "unreported": "The channel has not reported this conversation yet.",
+    "unreported": "The channel has not reported this chat yet.",
     "load_error": "The assignments could not be loaded"
   },
   "leftover": {

@@ -128,8 +128,9 @@ export function removeOtherChatCaches(
  * #53 — once the shell knows who is signed in, the chat caches of every other
  * account go, also when the chat was never opened: a session that ended
  * without the sign-out button (expiry, revocation, a closed browser) left the
- * previous account's cache behind. The account is the last key segment, the
- * `users.id` that `/auth/me` and the chat list both name.
+ * previous account's cache behind. The account is the last key segment: the
+ * session's `sub`, which `/auth/me` returns as `user.id` and the kernel's
+ * chat routes key their sessions by. It is not the `users.id` (claim `uid`).
  */
 export function removeOtherAccountsChatCaches(
   storage: Storage,
@@ -139,7 +140,7 @@ export function removeOtherAccountsChatCaches(
   removeKeys(storage, (key) => key.endsWith(`:${accountId}`));
 }
 
-/** The workflow assistant's conversation (`features/flows/chat-screen`). */
+/** The workflow assistant's chat (`features/flows/chat-screen`). */
 export const FLOWS_CHAT_DRAFT_KEY = "idaria.flows.chat-draft";
 
 /**
@@ -151,7 +152,7 @@ export const CHAT_CACHE_RELEASE_EVENT = "idaria:chat-cache-release";
 /**
  * #53 — signing out leaves no chat in this browser: every keyed cache of
  * every account, the cache from before #2461 and the workflow assistant's
- * conversation go. A chat whose last write
+ * chat go. A chat whose last write
  * never reached the server is lost with it; the browser is about to be left
  * to whoever uses it next.
  */

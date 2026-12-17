@@ -4,13 +4,13 @@ import { useTranslations } from "next-intl";
 
 import { Status } from "@/components/ui";
 import { reachesAnybody } from "@/lib/core/agent-availability";
-import type { OperatorAgentDto } from "@/lib/core/agents";
+import type { AdminAgentDto } from "@/lib/core/agents";
 
 /** Who may use the agent, in words; a warning when that is nobody. */
 export function AgentAudience({
   agent,
 }: {
-  agent: Pick<OperatorAgentDto, "availability" | "status">;
+  agent: Pick<AdminAgentDto, "availability" | "status">;
 }) {
   const t = useTranslations("agents_index");
   const availability = agent.availability;
@@ -24,7 +24,7 @@ export function AgentAudience({
     );
   }
   const groups = availability.principals.filter((entry) =>
-    entry.startsWith("role:"),
+    entry.startsWith("group:"),
   ).length;
   const people = availability.principals.length - groups;
   const who = availability.everyone

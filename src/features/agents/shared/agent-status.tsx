@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { Status } from "@/components/ui";
-import type { OperatorAgentDto } from "@/lib/core/agents";
+import type { AdminAgentDto } from "@/lib/core/agents";
 
 /**
  * Running is the normal case and says nothing. `quiet` is for rows that are
@@ -13,7 +13,7 @@ export function AgentStatus({
   agent,
   quiet = false,
 }: {
-  agent: Pick<OperatorAgentDto, "status" | "active">;
+  agent: Pick<AdminAgentDto, "status" | "active">;
   quiet?: boolean;
 }) {
   const t = useTranslations("agents");

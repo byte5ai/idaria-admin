@@ -23,10 +23,10 @@ import {
   Th,
 } from "@/components/ui";
 import { holdsBaseModulesOnly } from "@/features/agents/shared/agent-reach-lines";
-import { listOperatorAgents } from "@/lib/core/agents";
+import { listAdminAgents } from "@/lib/core/agents";
 import { ApiError, getStorePlugin } from "@/lib/core/api";
 import { pickLocalized } from "@/lib/core/localized";
-import { PRIVACY_GUARD_ID } from "@/lib/core/privacy-guard";
+import { PRIVACY_SHIELD_ID } from "@/lib/core/privacy-shield";
 import { providerAdminLink } from "@/lib/core/provider-admin-link";
 import type {
   Plugin,
@@ -47,6 +47,7 @@ import {
 } from "./entity-system-overlap-notice";
 import { GrantsPane } from "./grants-pane";
 import { LegacyKindNotice } from "./legacy-kind-notice";
+import { mcpDependenciesOf } from "./mcp-dependencies";
 import { PluginHeader } from "./plugin-header";
 import {
   DeveloperSection,
@@ -281,6 +282,7 @@ function ManifestWithOverlap({ plugin }: { plugin: Plugin }) {
     <ManifestSection
       perms={plugin.permissions_summary}
       conductorOnlyTools={plugin.conductor_only_tools}
+      mcpDependencies={mcpDependenciesOf(plugin)}
       overlaps={
         <EntitySystemOverlapNotice
           overlaps={overlaps}
@@ -325,7 +327,7 @@ export function PluginDetailScreen({
   const agents = useResource(
     () =>
       plugin && isInstalled(plugin) && ATTACHABLE.has(plugin.kind)
-        ? listOperatorAgents()
+        ? listAdminAgents()
         : Promise.resolve(null),
     [plugin?.id, plugin?.install_state],
   );
@@ -335,6 +337,8 @@ export function PluginDetailScreen({
   // in one makes the other read its view again.
   const [grantSaves, setGrantSaves] = useState(0);
   const [accessSaves, setAccessSaves] = useState(0);
+  // An update is running: the manifest shown may be about to change.
+  const [updating, setUpdating] = useState(false);
 
   if (resource.error instanceof ApiError && resource.error.status === 404) {
     notFound();
@@ -395,6 +399,7 @@ export function PluginDetailScreen({
         adminOpen={adminOpen}
         onToggleAdmin={() => setAdminOpen((open) => !open)}
         onReload={resource.reload}
+        onUpdatingChange={setUpdating}
       />
       {connected === "ok" && <OkNotice title={t("oauth.connected")} />}
       {connected === "error" && (
@@ -413,7 +418,10 @@ export function PluginDetailScreen({
       ) : (
         <div className="grid grid-cols-1 items-start gap-20 min-[1080px]:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
           <div className="flex min-w-0 flex-col gap-20">
-            <LegacyKindNotice kind={plugin.kind} />
+            <LegacyKindNotice
+              kind={plugin.kind}
+              retiredKind={plugin.retired_kind}
+            />
             {!installed && <InstallInfo detail={detail} />}
             {installed && action && <ActionStatusNotice status={action} />}
             {installed && <NextSteps plugin={plugin} onReload={reload} />}
@@ -453,7 +461,13 @@ export function PluginDetailScreen({
               />
             )}
             {installed && plugin.permissions_summary.network_web_scanner && (
-              <AuditModePane pluginId={plugin.id} />
+              <AuditModePane
+                pluginId={plugin.id}
+                declaredDefault={
+                  plugin.permissions_summary.network_default_audit_mode
+                }
+                refreshing={updating || resource.loading}
+              />
             )}
             {installed && descriptionPane}
           </div>
@@ -475,7 +489,7 @@ export function PluginDetailScreen({
                 onChanged={reload}
               />
             )}
-            {installed && plugin.id === PRIVACY_GUARD_ID && (
+            {installed && plugin.id === PRIVACY_SHIELD_ID && (
               <NameDetectorSection />
             )}
             <MetaSection plugin={plugin} manifest={detail.manifest} />

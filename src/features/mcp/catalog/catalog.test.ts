@@ -24,7 +24,7 @@ import { testPassed } from "./test-step";
 
 const ENTRY = {
   catalogId: "pleo",
-  source: "catalog",
+  origin: "catalog",
   tools: { read: ["list_people", "count_expenses"], write: [] },
   testTools: ["list_people", "count_expenses"],
 } as unknown as CatalogEntry;
@@ -42,7 +42,9 @@ describe("catalog entry (ADR 0418)", () => {
   it("is verified only from the vouched catalog with a verified verdict", () => {
     expect(isCatalogVerified(ENTRY, "verified")).toBe(true);
     expect(isCatalogVerified(ENTRY, "mismatch")).toBe(false);
-    expect(isCatalogVerified({ source: "registry" }, "verified")).toBe(false);
+    expect(isCatalogVerified({ origin: "plugin_source" }, "verified")).toBe(
+      false,
+    );
   });
 });
 
@@ -82,9 +84,18 @@ describe("setting type mcp_server", () => {
       { id: "3", catalogId: "candis" },
     ] as CatalogServer[];
     expect(serversForField(field, servers).map((s) => s.id)).toEqual(["1"]);
-    expect(serversForField({ key: "y", type: "mcp_server" }, servers)).toEqual(
-      [],
-    );
+  });
+
+  it("offers every connected server when the field names no catalog entry", () => {
+    const servers = [
+      { id: "1", catalogId: "pleo" },
+      { id: "2", catalogId: null },
+    ] as CatalogServer[];
+    expect(
+      serversForField({ key: "y", type: "mcp_server" }, servers).map(
+        (s) => s.id,
+      ),
+    ).toEqual(["1", "2"]);
   });
 
   it("links into the wizard, optionally at the sign-in step", () => {

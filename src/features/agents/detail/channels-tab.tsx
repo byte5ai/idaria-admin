@@ -1,9 +1,9 @@
 "use client";
 
 import { Stack } from "@/components/ui";
-import { useHasCapability } from "@/lib/operator-capabilities-context";
+import { useHasCapability } from "@/lib/admin-capabilities-context";
 
-import { ChannelIdentitiesPane } from "./channel-identities-pane";
+import { BotsPane } from "./bots-pane";
 import { TeamsTab } from "./teams-tab";
 
 /**
@@ -16,14 +16,14 @@ export function ChannelsTab({
   standalone = false,
 }: {
   slug: string;
-  /** The tab holds nothing but this (a facilitator has no bindings). */
+  /** The tab holds nothing but this (a moderator has no bindings). */
   standalone?: boolean;
 }) {
   const teams = useHasCapability("teamsProvisioner");
   return (
     <Stack gap={24}>
       {teams && <TeamsTab slug={slug} />}
-      <ChannelIdentitiesPane slug={slug} standalone={standalone && !teams} />
+      <BotsPane slug={slug} standalone={standalone && !teams} />
     </Stack>
   );
 }

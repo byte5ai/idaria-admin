@@ -16,8 +16,8 @@ import {
 } from "@/components/ui";
 import { Disclosure } from "@/features/workbench/disclosure";
 import {
+  type AdminAgentDto,
   listAgentPluginCatalog,
-  type OperatorAgentDto,
   type PluginCatalogEntryDto,
   replaceAgentPlugins,
   toggleAgentPlugin,
@@ -43,7 +43,7 @@ function HeldPlugins({
   catalog,
   reloadAgent,
 }: {
-  agent: OperatorAgentDto;
+  agent: AdminAgentDto;
   catalog: readonly PluginCatalogEntryDto[];
   reloadAgent: () => Promise<void>;
 }) {
@@ -203,7 +203,7 @@ export function CapabilitiesTab({
   agent,
   reloadAgent,
 }: {
-  agent: OperatorAgentDto;
+  agent: AdminAgentDto;
   reloadAgent: () => Promise<void>;
 }) {
   const t = useTranslations("agent_capabilities");

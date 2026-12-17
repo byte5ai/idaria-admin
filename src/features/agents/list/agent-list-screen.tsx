@@ -25,13 +25,13 @@ import {
 } from "@/components/ui";
 import { Disclosure } from "@/features/workbench/disclosure";
 import {
+  type AdminAgentDto,
   type AgentChangeResult,
-  deleteOperatorAgent,
+  deleteAdminAgent,
+  listAdminAgents,
+  listAdminBlueprints,
   listAgentPluginCatalog,
-  listOperatorAgents,
-  listOperatorArchetypes,
-  type OperatorAgentDto,
-  patchOperatorAgent,
+  patchAdminAgent,
   triggerAgentReload,
 } from "@/lib/core/agents";
 import { getLastTurn } from "@/lib/core/api";
@@ -48,8 +48,8 @@ import { AgentStatus } from "../shared/agent-status";
 import { useBroadReachConfirm } from "../shared/broad-reach";
 import { AgentAudience } from "./agent-audience";
 import { RowActions } from "./agent-row";
-import { ArchetypePane, type PluginNavLink } from "./archetype-pane";
-import { archetypeSections, standardAgents } from "./archetype-sections";
+import { BlueprintPane, type PluginNavLink } from "./blueprint-pane";
+import { blueprintSections, standardAgents } from "./blueprint-sections";
 import { CreateAgentModal } from "./create-agent-modal";
 import { DefaultAgentsPane } from "./default-agents-pane";
 import {
@@ -62,22 +62,22 @@ import { ExecutionPane } from "./execution-pane";
 import { FirstAgentPane } from "./first-agent-pane";
 import { RoutingTestPane, StandardPane } from "./platform-panes";
 
-/** The archetype to create an agent of; standard agents have `/agents/new`. */
+/** The blueprint to create an agent of; standard agents have `/agents/new`. */
 type Creating = { id: string; name: string } | null;
 
 export function AgentListScreen({
   pluginNav = [],
 }: {
-  /** Plugin nav entries: the engine's facilitations view links from here. */
+  /** Plugin nav entries: the engine's moderations view links from here. */
   pluginNav?: readonly PluginNavLink[];
 }) {
   const t = useTranslations("agents");
   const tIndex = useTranslations("agents_index");
   const router = useRouter();
-  const agents = useResource(() => listOperatorAgents());
+  const agents = useResource(() => listAdminAgents());
   const catalog = useResource(() => listAgentPluginCatalog());
   // Never rejects: `null` = a middleware without the endpoint.
-  const archetypes = useResource(() => listOperatorArchetypes());
+  const blueprints = useResource(() => listAdminBlueprints());
   // Only colours the situation line, so its failure is not an error here.
   const lastTurn = useResource(() =>
     getLastTurn()
@@ -117,10 +117,10 @@ export function AgentListScreen({
   const sameName = useMemo(() => countBy(list, "name"), [list]);
   const sections = useMemo(
     () =>
-      archetypes.data === undefined
+      blueprints.data === undefined
         ? []
-        : archetypeSections(all, archetypes.data),
-    [all, archetypes.data],
+        : blueprintSections(all, blueprints.data),
+    [all, blueprints.data],
   );
   const defaultId = agents.data?.default_agent_id ?? null;
   const defaultSlug =
@@ -154,7 +154,7 @@ export function AgentListScreen({
 
   /** #2088: a disable or a delete answers with what ended with the agent. */
   function recordChange(
-    agent: OperatorAgentDto,
+    agent: AdminAgentDto,
     change: "disabled" | "deleted",
     result: AgentChangeResult | undefined,
   ) {
@@ -168,17 +168,17 @@ export function AgentListScreen({
     if (change === "deleted") setRevision((value) => value + 1);
   }
 
-  async function toggleAgent(agent: OperatorAgentDto) {
+  async function toggleAgent(agent: AdminAgentDto) {
     const disabling = agent.status === "enabled";
-    const result = await patchOperatorAgent(agent.slug, {
+    const result = await patchAdminAgent(agent.slug, {
       status: disabling ? "disabled" : "enabled",
     });
     if (disabling) recordChange(agent, "disabled", result);
     return result;
   }
 
-  async function deleteAgent(agent: OperatorAgentDto) {
-    const result = await deleteOperatorAgent(agent.slug);
+  async function deleteAgent(agent: AdminAgentDto) {
+    const result = await deleteAdminAgent(agent.slug);
     recordChange(agent, "deleted", result);
     await agents.reload();
     return result;
@@ -255,11 +255,11 @@ export function AgentListScreen({
 
   const rowCallbacks = {
     locked: busy,
-    onToggle: (agent: OperatorAgentDto) => run(() => toggleAgent(agent)),
-    onDelete: (agent: OperatorAgentDto) => deleteAgent(agent),
+    onToggle: (agent: AdminAgentDto) => run(() => toggleAgent(agent)),
+    onDelete: (agent: AdminAgentDto) => deleteAgent(agent),
   };
   const pane = (section: (typeof sections)[number]) => (
-    <ArchetypePane
+    <BlueprintPane
       key={section.id}
       section={section}
       pluginNav={pluginNav}
@@ -430,7 +430,7 @@ export function AgentListScreen({
       )}
       {creating !== null && (
         <CreateAgentModal
-          archetype={creating}
+          blueprint={creating}
           onClose={() => {
             setCreating(null);
             setRevision((value) => value + 1);

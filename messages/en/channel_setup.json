@@ -20,7 +20,7 @@
     "title": "Add channel",
     "none_installed": "No channel is installed yet.",
     "empty": "There is no further channel to add.",
-    "registry_down": "A registry is not responding. The list may be incomplete.",
+    "source_down": "A plugin source is not responding. The list may be incomplete.",
     "to_plugins": "To the plugins"
   },
   "load_failed": "Channels could not be loaded"

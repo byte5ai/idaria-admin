@@ -25,14 +25,14 @@ import { useResource } from "@/lib/use-resource";
 import { useErrorText } from "../shared/use-error-text";
 import { McpServerEditor } from "./mcp-server-editor";
 
-/** Top-level grants only: sub-agent rows stay read-only below. */
+/** Top-level grants only: helper rows stay read-only below. */
 function grantedByServer(grants: AgentGrantsDto | undefined) {
   const map = new Map<string, Set<string>>();
   for (const grant of grants?.tool_grants ?? []) {
     if (
       grant.tool_kind !== "mcp" ||
       grant.mcp_server_id === null ||
-      grant.sub_agent_id !== null
+      grant.helper_id !== null
     ) {
       continue;
     }
@@ -56,10 +56,10 @@ function ServerLink({
 }) {
   const t = useTranslations("agents");
   const disabled = server.status !== "enabled";
-  const delegation = t(
-    server.delegation === "per_user"
-      ? "mcp.delegation.mode_per_user"
-      : "mcp.delegation.mode_service",
+  const signInMode = t(
+    server.signInMode === "per_user"
+      ? "mcp.sign_in_mode.mode_per_user"
+      : "mcp.sign_in_mode.mode_service",
   );
   const line = disabled
     ? t("tool.server_disabled", { count: granted })
@@ -67,9 +67,9 @@ function ServerLink({
       ? t("tool.server_granted", {
           granted,
           total: server.discoveredTools.length,
-          delegation,
+          signInMode,
         })
-      : t("tool.server_unassigned", { delegation });
+      : t("tool.server_unassigned", { signInMode });
 
   return (
     <button

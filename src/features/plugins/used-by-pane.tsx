@@ -9,7 +9,7 @@ import {
   SkeletonLines,
   TextLink,
 } from "@/components/ui";
-import type { OperatorAgentDto } from "@/lib/core/agents";
+import type { AdminAgentDto } from "@/lib/core/agents";
 
 /** Read only: a plugin is added and removed at the agent. */
 export function UsedByPane({
@@ -18,7 +18,7 @@ export function UsedByPane({
   onRetry,
 }: {
   /** `undefined`: not read yet, or not readable. */
-  agents: readonly OperatorAgentDto[] | undefined;
+  agents: readonly AdminAgentDto[] | undefined;
   error: unknown;
   onRetry: () => void;
 }) {

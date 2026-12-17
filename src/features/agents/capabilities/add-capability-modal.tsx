@@ -16,8 +16,8 @@ import {
 } from "@/components/ui";
 import { uploadTypesText } from "@/features/plugins/turn-uploads";
 import {
+  type AdminAgentDto,
   listAgentPluginCatalog,
-  type OperatorAgentDto,
   toggleAgentPlugin,
 } from "@/lib/core/agents";
 import { listStorePlugins } from "@/lib/core/api";
@@ -49,7 +49,7 @@ export function AddCapabilityModal({
   onChanged,
   onClose,
 }: {
-  agent: OperatorAgentDto;
+  agent: AdminAgentDto;
   onChanged: () => Promise<void>;
   onClose: () => void;
 }) {

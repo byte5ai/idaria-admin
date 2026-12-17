@@ -4,10 +4,10 @@ import { useTranslations } from "next-intl";
 
 import { ConfirmAction, Menu } from "@/components/ui";
 import {
+  type AdminAgentDto,
   type AgentChangeResult,
   drainAgentSessions,
   killAgentSessions,
-  type OperatorAgentDto,
 } from "@/lib/core/agents";
 
 export function RowActions({
@@ -18,13 +18,13 @@ export function RowActions({
   onToggle,
   onDelete,
 }: {
-  agent: OperatorAgentDto;
+  agent: AdminAgentDto;
   locked: boolean;
   run: (op: () => Promise<unknown>) => Promise<boolean>;
   reload: () => Promise<void>;
-  onToggle: (agent: OperatorAgentDto) => Promise<AgentChangeResult>;
+  onToggle: (agent: AdminAgentDto) => Promise<AgentChangeResult>;
   /** Rejects on failure: the dialog keeps the error. */
-  onDelete: (agent: OperatorAgentDto) => Promise<AgentChangeResult>;
+  onDelete: (agent: AdminAgentDto) => Promise<AgentChangeResult>;
 }) {
   const t = useTranslations("agents");
   const enabled = agent.status === "enabled";

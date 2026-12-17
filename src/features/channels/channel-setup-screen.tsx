@@ -86,9 +86,7 @@ export function ChannelSetupScreen({
   const { installed, available } = splitChannelPlugins(store.data?.items ?? []);
   const loaded = store.data !== undefined;
   const none = loaded && installed.length === 0;
-  const registryDown = (store.data?.registries ?? []).some(
-    (registry) => !registry.ok,
-  );
+  const sourceDown = (store.data?.sources ?? []).some((source) => !source.ok);
 
   const rows = (plugins: readonly Plugin[], action: string) => (
     <ul className="m-0 flex list-none flex-col p-0">
@@ -157,9 +155,9 @@ export function ChannelSetupScreen({
           title={t("available.title")}
           description={none ? t("available.none_installed") : undefined}
         >
-          {registryDown && (
+          {sourceDown && (
             <div className="p-14">
-              <InlineNotice tone="warn" title={t("available.registry_down")} />
+              <InlineNotice tone="warn" title={t("available.source_down")} />
             </div>
           )}
           {available.length > 0 ? (

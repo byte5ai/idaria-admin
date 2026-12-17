@@ -1,6 +1,6 @@
 /**
  * ADR 0418 — setting type `mcp_server`: a plugin names the catalog entry it
- * needs (`catalog_id`), the operator picks one of the connected servers of
+ * needs (`catalog_id`), the administrator picks one of the connected servers of
  * that entry. Nobody types a server id.
  */
 import {
@@ -25,7 +25,10 @@ export function fieldCatalogId(field: SettingField): string | undefined {
   return typeof value === "string" && value ? value : undefined;
 }
 
-/** Connected servers that may fill the field: same catalog entry only. */
+/**
+ * Connected servers that may fill the field: the same catalog entry when the
+ * field names one, else any connected server, as the kernel accepts.
+ */
 export function serversForField(
   field: SettingField,
   servers: readonly CatalogServer[],
@@ -33,7 +36,7 @@ export function serversForField(
   const catalogId = fieldCatalogId(field);
   return catalogId
     ? servers.filter((server) => server.catalogId === catalogId)
-    : [];
+    : [...servers];
 }
 
 /** What filling the plugin's `mcp_server` settings with a server means. */
@@ -73,7 +76,7 @@ export async function planPluginServerSetting(
   return plan;
 }
 
-/** The keys a plan writes; replacements only with the operator's yes. */
+/** The keys a plan writes; replacements only with the administrator's yes. */
 export function settingKeysToWrite(
   plan: SettingPlan,
   replace: boolean,

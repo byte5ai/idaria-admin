@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { audienceGap, audienceMode, withMode } from "./audience";
 
 const NOBODY = { everyone: false, channels: null, principals: [] };
-const HR = { ...NOBODY, principals: ["role:hr"] };
+const HR = { ...NOBODY, principals: ["group:hr"] };
 
 describe("audience", () => {
   it("reads one answer from what is stored", () => {
@@ -13,12 +13,12 @@ describe("audience", () => {
   });
 
   it("stores people only for the answer that names them", () => {
-    expect(withMode(HR, "everyone", ["role:hr"])).toEqual({
+    expect(withMode(HR, "everyone", ["group:hr"])).toEqual({
       everyone: true,
       channels: null,
       principals: [],
     });
-    expect(withMode(NOBODY, "some", ["role:hr"])).toEqual(HR);
+    expect(withMode(NOBODY, "some", ["group:hr"])).toEqual(HR);
   });
 
   it("names what is missing, and nothing when nobody was chosen", () => {

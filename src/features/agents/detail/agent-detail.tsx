@@ -23,9 +23,9 @@ import {
 import { Disclosure } from "@/features/workbench/disclosure";
 import { reachesAnybody } from "@/lib/core/agent-availability";
 import {
-  isFacilitatorAgent,
-  listOperatorAgents,
-  type OperatorAgentDto,
+  type AdminAgentDto,
+  isModeratorAgent,
+  listAdminAgents,
 } from "@/lib/core/agents";
 import { runtimeUnavailableCause } from "@/lib/core/runtime-readiness";
 import { useResource } from "@/lib/use-resource";
@@ -46,11 +46,11 @@ import {
   type TabGroup,
   tabsFor,
 } from "./detail-tabs";
-import { FacilitatorBody } from "./facilitator-body";
 import { IdentityTab } from "./identity-tab";
 import { MemoryScopes } from "./memory-scopes";
 import { MemoryTab } from "./memory-tab";
 import { ModelTab } from "./model-tab";
+import { ModeratorBody } from "./moderator-body";
 import { PeersTab } from "./peers-tab";
 import { TemplateExportModal } from "./template-export-modal";
 import { UnsavedChangesContext, useUnsavedTracker } from "./unsaved-guard";
@@ -71,7 +71,7 @@ function StandardPanel({
   onOpenTab,
   reloadAgent,
 }: {
-  agent: OperatorAgentDto;
+  agent: AdminAgentDto;
   tab: DetailTab;
   onOpenTab: (tab: DetailTab) => void;
   reloadAgent: () => Promise<void>;
@@ -124,7 +124,7 @@ export function AgentDetail({
 }) {
   const t = useTranslations("agents");
   const tDetail = useTranslations("agent_detail");
-  const agents = useResource(() => listOperatorAgents(), []);
+  const agents = useResource(() => listAdminAgents(), []);
   const [tab, setTab] = useState(initialTab);
   const [renaming, setRenaming] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -173,11 +173,11 @@ export function AgentDetail({
   const agent = agents.data.agents.find((item) => item.slug === slug);
   if (!agent) notFound();
 
-  const facilitator = isFacilitatorAgent(agent);
-  const tabs = tabsFor(facilitator);
+  const moderator = isModeratorAgent(agent);
+  const tabs = tabsFor(moderator);
   const current = resolveTab(tab, tabs);
   const reachesNobody =
-    !facilitator &&
+    !moderator &&
     agent.availability !== undefined &&
     !reachesAnybody(agent.availability);
 
@@ -207,7 +207,7 @@ export function AgentDetail({
       : t(`detail_tab.${value}`);
   const group = groupOf(current);
 
-  const tabBar = facilitator ? (
+  const tabBar = moderator ? (
     <Tabs
       aria-label={t("detail_tab.aria")}
       value={current}
@@ -261,9 +261,9 @@ export function AgentDetail({
         />
         <div className="flex flex-wrap items-center gap-18">
           <AgentStatus agent={agent} />
-          {facilitator && (
+          {moderator && (
             <span className="text-13 text-meta">
-              {tDetail("facilitator.kind")}
+              {tDetail("moderator.kind")}
             </span>
           )}
           {reachesNobody && (
@@ -280,8 +280,8 @@ export function AgentDetail({
       </div>
       {actionError !== undefined && <ErrorBlock error={actionError} />}
       <UnsavedChangesContext.Provider value={unsaved.report}>
-        {facilitator ? (
-          <FacilitatorBody
+        {moderator ? (
+          <ModeratorBody
             agent={agent}
             tab={current}
             tabBar={tabBar}
@@ -300,7 +300,7 @@ export function AgentDetail({
           </>
         )}
       </UnsavedChangesContext.Provider>
-      {(facilitator || group.id === "advanced") && (
+      {(moderator || group.id === "advanced") && (
         <Disclosure label={tDetail("technical.title")}>
           <FactGrid columns={3}>
             <Fact label={tDetail("technical.slug")}>

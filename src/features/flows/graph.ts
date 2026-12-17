@@ -13,7 +13,7 @@ export type StepKind = "agent" | "action" | "human" | "timer";
 export type TriggerKind = "manual" | "event" | "cron" | "webhook" | "workflow";
 
 export type HumanDraft = {
-  principalKind: "user" | "role";
+  principalKind: "user" | "group";
   principalRef: string;
   channel: string;
   message: string;
@@ -21,6 +21,8 @@ export type HumanDraft = {
   deadline: string;
   quorum: "any" | "all";
   strictApproval: boolean;
+  /** `human` keys the step editor does not offer (`notifyOnOpen` …), kept on save. */
+  extra: Record<string, unknown>;
 };
 
 export type StepDraft = {
@@ -109,7 +111,7 @@ export function emptyStep(kind: StepKind, n: number): StepDraft {
     actionId: "",
     input: "",
     human: {
-      principalKind: "role",
+      principalKind: "group",
       principalRef: "",
       channel: "teams",
       message: "",
@@ -117,6 +119,7 @@ export function emptyStep(kind: StepKind, n: number): StepDraft {
       deadline: "",
       quorum: "any",
       strictApproval: false,
+      extra: {},
     },
     postcondition: "",
     fallbackTransitionId: "",
@@ -143,6 +146,17 @@ function hydrateStep(
   const kind = step["kind"] as StepKind;
   const human = (step["human"] ?? {}) as Record<string, unknown>;
   const principal = (human["principal"] ?? {}) as Record<string, unknown>;
+  const {
+    principal: _principal,
+    channel: _channel,
+    message: _message,
+    reminderInterval: _reminder,
+    deadline: _deadline,
+    quorum: _quorum,
+    strictApproval: _strict,
+    responseSchema: _schema,
+    ...humanExtra
+  } = human;
   const authored = step["position"] as { x?: unknown; y?: unknown } | undefined;
   const hasPosition =
     typeof authored?.x === "number" && typeof authored.y === "number";
@@ -176,7 +190,7 @@ function hydrateStep(
           ? ""
           : JSON.stringify(step["input"], null, 2),
       human: {
-        principalKind: principal["kind"] === "user" ? "user" : "role",
+        principalKind: principal["kind"] === "user" ? "user" : "group",
         principalRef: text(principal["ref"]),
         channel: text(human["channel"]) || "teams",
         message: text(human["message"]),
@@ -184,6 +198,7 @@ function hydrateStep(
         deadline: text(human["deadline"]),
         quorum: human["quorum"] === "all" ? "all" : "any",
         strictApproval: human["strictApproval"] === true,
+        extra: humanExtra,
       },
       postcondition:
         step["postcondition"] === undefined
@@ -312,6 +327,7 @@ function serializeStep(node: PositionedStep): Record<string, unknown> {
   if (data.kind === "human") {
     const { human } = data;
     step["human"] = {
+      ...human.extra,
       principal: { kind: human.principalKind, ref: human.principalRef },
       channel: human.channel,
       message: human.message,

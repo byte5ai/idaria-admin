@@ -20,7 +20,8 @@ import {
   Td,
   Th,
 } from "@/components/ui";
-import { getAgentChannelIdentities } from "@/lib/core/agent-channel-identities";
+import { useHasCapability } from "@/lib/admin-capabilities-context";
+import { getAgentBots } from "@/lib/core/agent-bots";
 import {
   getAgentPeerChannels,
   type PeerChatCandidateDto,
@@ -28,7 +29,6 @@ import {
   setAgentAgentToAgent,
   setAgentPeerChannel,
 } from "@/lib/core/agents";
-import { useHasCapability } from "@/lib/operator-capabilities-context";
 import { useResource } from "@/lib/use-resource";
 
 import { useErrorText } from "../shared/use-error-text";
@@ -73,7 +73,7 @@ function GroupChats({ slug, name, onOpenTab }: Props) {
   const errorText = useAgentErrorText();
   const [conflict, setConflict] = useState(false);
   const peers = useResource(() => getAgentPeerChannels(slug), [slug]);
-  const identities = useResource(() => getAgentChannelIdentities(slug), [slug]);
+  const bots = useResource(() => getAgentBots(slug), [slug]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [channelType, setChannelType] = useState("");
@@ -109,8 +109,8 @@ function GroupChats({ slug, name, onOpenTab }: Props) {
     // Not readable is not „impossible“: the section then stays.
     const botPossible =
       teamsIdentity ||
-      identities.error !== undefined ||
-      (identities.data?.channels.length ?? 0) > 0;
+      bots.error !== undefined ||
+      (bots.data?.channels.length ?? 0) > 0;
     if (!botPossible) return null;
     return (
       <Pane title={t("peer.heading")} pad={20} gap={12}>

@@ -4,7 +4,7 @@
     "none": "Reach: no connected system",
     "unavailable": "Reach cannot be determined right now",
     "broad": "{summary} · every connected system",
-    "base_only": "Reach: base modules only (instance default agent)",
+    "base_only": "Reach: base set only (instance default agent)",
     "inactive": "{count, plural, one {One assigned grant has no effect here} other {# assigned grants have no effect here}}",
     "with_capabilities": "{summary} · capabilities: {capabilities}"
   },
@@ -35,7 +35,11 @@
     "capabilities": "Plus kernel capabilities: {capabilities}",
     "system_reads": "{name} (reads)",
     "system_writes": "{name} (reads and writes)",
-    "system_access_unknown": "{name}"
+    "system_access_unknown": "{name}",
+    "default_target": "The confirmation binds this entry: {who}, {where}.",
+    "target_everyone": "everyone",
+    "target_channel": "in channel {channel}",
+    "target_every_channel": "in every channel"
   },
   "declined_rest": "Access to every connected system was not confirmed, so the remaining tools were not granted."
 }

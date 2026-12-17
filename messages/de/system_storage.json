@@ -11,7 +11,8 @@
     "set": "gesetzt",
     "not_set": "nicht gesetzt",
     "restart_title": "Neustart ausstehend",
-    "restart_body": "Ein Wechsel ist gespeichert, aber noch nicht aktiv."
+    "restart_body": "Ein Wechsel ist gespeichert, aber noch nicht aktiv.",
+    "restart_body_named": "Gespeichert: {desired}. Bis zum Neustart läuft: {current}."
   },
   "choice": {
     "pane": "Backend wählen",
@@ -23,6 +24,6 @@
   },
   "error": {
     "database_url": "Postgres erfordert DATABASE_URL. Setze sie und starte neu.",
-    "no_provider": "Kein Memory-Provider registriert, die Wahl lässt sich nicht speichern."
+    "no_provider": "Kein Gedächtnis-Provider registriert, die Wahl lässt sich nicht speichern."
   }
 }

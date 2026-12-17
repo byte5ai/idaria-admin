@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 
 import {
   Button,
@@ -33,10 +33,10 @@ import { TemplatePreview } from "./template-preview";
 import type { Catalogs } from "./use-catalogs";
 
 type SlotKind =
-  "roles" | "people" | "agents" | "actions" | "events" | "channels";
+  "groups" | "people" | "agents" | "actions" | "events" | "channels";
 
 const SLOT_KINDS: readonly SlotKind[] = [
-  "roles",
+  "groups",
   "people",
   "agents",
   "actions",
@@ -53,8 +53,8 @@ export type TemplateInstantiateProps = {
   initialMapping?: ConductorTemplateSlotMapping;
   onCreated: () => void;
   onCancel: () => void;
-  /** Leaves the dialog for the groups (roles) tab. */
-  onOpenRoles: () => void;
+  /** Leaves the dialog for the groups (groups) tab. */
+  onOpenGroups: () => void;
 };
 
 export function TemplateInstantiate({
@@ -64,13 +64,14 @@ export function TemplateInstantiate({
   initialMapping,
   onCreated,
   onCancel,
-  onOpenRoles,
+  onOpenGroups,
 }: TemplateInstantiateProps) {
   const t = useTranslations("workflows");
   const locale = useLocale();
   const router = useRouter();
   const text = (value: ConductorTemplate["name"]) =>
     resolveConductorText(value, locale);
+  const eventList = useId();
 
   const [slug, setSlug] = useState(template.defaultSlug);
   const [name, setName] = useState(() => text(template.name));
@@ -79,7 +80,7 @@ export function TemplateInstantiate({
     Record<SlotKind, Record<string, string>>
   >(() => {
     const seeded: Record<SlotKind, Record<string, string>> = {
-      roles: {},
+      groups: {},
       people: {},
       agents: {},
       actions: {},
@@ -231,10 +232,10 @@ export function TemplateInstantiate({
   };
 
   const catalogOptions = (kind: SlotKind) => {
-    if (kind === "roles") {
-      return catalogs.roles.map((role) => ({
-        value: role.key,
-        label: role.label ?? role.key,
+    if (kind === "groups") {
+      return catalogs.groups.map((group) => ({
+        value: group.key,
+        label: group.label ?? group.key,
       }));
     }
     if (kind === "agents") {
@@ -243,12 +244,7 @@ export function TemplateInstantiate({
         label: agent.name,
       }));
     }
-    const list =
-      kind === "actions"
-        ? catalogs.actions
-        : kind === "events"
-          ? catalogs.events
-          : CHANNELS;
+    const list = kind === "actions" ? catalogs.actions : CHANNELS;
     return list.map((value) => ({ value, label: value, mono: true }));
   };
 
@@ -280,6 +276,28 @@ export function TemplateInstantiate({
             invalid={slotEmpty("people", slot)}
             value={mapping.people[slot.key] ?? ""}
             onChange={(value) => setSlot("people", slot.key, value)}
+          />
+        </Field>
+      );
+    }
+    if (kind === "events") {
+      // Event ids belong to the sender (ADR 0042): the catalogue only suggests.
+      return (
+        <Field
+          key={slot.key}
+          label={text(slot.label)}
+          hint={slot.description ? text(slot.description) : undefined}
+          error={missing ? t("template.slot_missing") : undefined}
+        >
+          <TextInput
+            mono
+            list={eventList}
+            invalid={slotEmpty("events", slot)}
+            placeholder={t("template.slot_event")}
+            value={mapping.events[slot.key] ?? ""}
+            onChange={(event) =>
+              setSlot("events", slot.key, event.target.value)
+            }
           />
         </Field>
       );
@@ -384,11 +402,18 @@ export function TemplateInstantiate({
                 <div className={grid}>
                   {slots.map((slot) => renderSlot(kind, slot))}
                 </div>
-                {kind === "roles" && catalogs.roles.length === 0 && (
+                {kind === "events" && (
+                  <datalist id={eventList}>
+                    {catalogs.events.map((event) => (
+                      <option key={event} value={event} />
+                    ))}
+                  </datalist>
+                )}
+                {kind === "groups" && catalogs.groups.length === 0 && (
                   <Hint>
-                    {t("template.roles_empty")}{" "}
-                    <TextLink onClick={onOpenRoles}>
-                      {t("template.open_roles")}
+                    {t("template.groups_empty")}{" "}
+                    <TextLink onClick={onOpenGroups}>
+                      {t("template.open_groups")}
                     </TextLink>
                   </Hint>
                 )}

@@ -15,10 +15,7 @@ import {
   Status,
   TextLink,
 } from "@/components/ui";
-import type {
-  OperatorAgentDto,
-  PluginCatalogEntryDto,
-} from "@/lib/core/agents";
+import type { AdminAgentDto, PluginCatalogEntryDto } from "@/lib/core/agents";
 import type { ConsultationGrantDto } from "@/lib/core/consultation";
 import { useResource } from "@/lib/use-resource";
 
@@ -77,8 +74,11 @@ export type CanvasSelection =
 
 export type InspectorActions = {
   busy: boolean;
-  unbind: (channelType: string, channelKey: string) => void;
+  /** Settles when the write is done; rejects with its refusal. */
+  unbind: (channelType: string, channelKey: string) => Promise<unknown>;
   setGrant: (agentSlug: string, pluginId: string, enabled: boolean) => void;
+  /** Settles when the write is done; rejects with its refusal. */
+  grantOff: (agentSlug: string, pluginId: string) => Promise<unknown>;
   editConsultation: (grant: ConsultationGrantDto) => void;
   revokeConsultation: (from: string, to: string) => Promise<unknown>;
   /** Open the dialogs that link without a line, with what is known. */
@@ -94,7 +94,7 @@ export type InspectorActions = {
 
 type Lookup = {
   graph: CanvasGraph;
-  agents: readonly OperatorAgentDto[];
+  agents: readonly AdminAgentDto[];
   consultations: readonly ConsultationGrantDto[];
   teams: readonly TeamRelation[];
   identities: ReadonlyMap<string, CanvasIdentity>;
@@ -271,7 +271,7 @@ function ChannelDetails({
   actions: InspectorActions;
 }) {
   const t = useTranslations("agent_canvas");
-  const bound = data.conversations.filter((row) => row.boundSlug !== null);
+  const bound = data.chats.filter((row) => row.boundSlug !== null);
   return (
     <Pane
       pad={16}
@@ -286,16 +286,14 @@ function ChannelDetails({
         <KeyValueRow label={t("inspector.plugin")}>
           {data.pluginId ? <Mono size={13}>{data.pluginId}</Mono> : "–"}
         </KeyValueRow>
-        <KeyValueRow label={t("inspector.conversations")}>
-          <span className="tabular-nums">{data.conversations.length}</span>
+        <KeyValueRow label={t("inspector.chats")}>
+          <span className="tabular-nums">{data.chats.length}</span>
         </KeyValueRow>
         <KeyValueRow label={t("inspector.bound")}>
           <span className="tabular-nums">{bound.length}</span>
         </KeyValueRow>
       </Rows>
-      {data.conversations.length === 0 && (
-        <Hint>{t("inspector.channel_empty")}</Hint>
-      )}
+      {data.chats.length === 0 && <Hint>{t("inspector.channel_empty")}</Hint>}
       <LinkActions>
         <TextLink
           icon="plus"
@@ -312,6 +310,74 @@ function ChannelDetails({
         </TextLink>
       </LinkActions>
     </Pane>
+  );
+}
+
+/** WUI-14 — removing a channel binding is confirmed before it is written. */
+export function UnbindBinding({
+  chat,
+  agent,
+  busy,
+  onConfirm,
+}: {
+  chat: string;
+  agent: string;
+  busy: boolean;
+  onConfirm: () => Promise<unknown>;
+}) {
+  const t = useTranslations("agent_canvas");
+  return (
+    <ConfirmAction
+      level={1}
+      tone="warn"
+      title={t("confirm.unbind_title", { chat })}
+      confirmLabel={t("button.unbind")}
+      onConfirm={onConfirm}
+      trigger={({ start }) => (
+        <Button size={32} disabled={busy} onClick={start}>
+          {t("button.unbind")}
+        </Button>
+      )}
+    >
+      {t("confirm.unbind_body", { chat, agent })}
+    </ConfirmAction>
+  );
+}
+
+/** WUI-14 — switching a plugin grant off is confirmed before it is written. */
+export function GrantOff({
+  plugin,
+  agent,
+  busy,
+  inactive = false,
+  onConfirm,
+}: {
+  plugin: string;
+  agent: string;
+  busy: boolean;
+  /** Stored on the instance default, so it has no effect today. */
+  inactive?: boolean;
+  onConfirm: () => Promise<unknown>;
+}) {
+  const t = useTranslations("agent_canvas");
+  return (
+    <ConfirmAction
+      level={1}
+      tone="warn"
+      title={t("confirm.grant_off_title", { plugin })}
+      confirmLabel={t("button.grant_off")}
+      onConfirm={onConfirm}
+      trigger={({ start }) => (
+        <Button size={32} disabled={busy} onClick={start}>
+          {t("button.grant_off")}
+        </Button>
+      )}
+    >
+      {t(
+        inactive ? "confirm.grant_off_inactive_body" : "confirm.grant_off_body",
+        { plugin, agent },
+      )}
+    </ConfirmAction>
   );
 }
 
@@ -361,7 +427,7 @@ const ASKING_WITH_HINT: ReadonlySet<TeamAsking> = new Set<TeamAsking>([
   "default_lead",
   "lead_not_active",
   "member_not_active",
-  "archetype",
+  "blueprint",
 ]);
 
 /** One team line: who leads whom, and how the lead asks this member. */
@@ -555,7 +621,7 @@ function AgentDetails({
   actions,
 }: {
   data: AgentData;
-  agent: OperatorAgentDto | undefined;
+  agent: AdminAgentDto | undefined;
   lookup: Lookup;
   actions: InspectorActions;
 }) {
@@ -569,7 +635,7 @@ function AgentDetails({
       pad={16}
       gap={12}
       title={data.name}
-      description={t(data.facilitator ? "node.facilitator" : "node.agent")}
+      description={t(data.moderator ? "node.moderator" : "node.agent")}
     >
       <Rows>
         <KeyValueRow label={t("inspector.slug")}>
@@ -589,9 +655,9 @@ function AgentDetails({
       </Rows>
       {role && <span className="text-13 leading-20 text-text">{role}</span>}
       {data.isDefault && <Hint>{t("inspector.default_hint")}</Hint>}
-      {data.facilitator && <Hint>{t("inspector.facilitator_hint")}</Hint>}
+      {data.moderator && <Hint>{t("inspector.moderator_hint")}</Hint>}
       <AgentReachSummary reach={agent?.reach} />
-      {agent && !data.facilitator && (
+      {agent && !data.moderator && (
         <AgentAvailabilitySummary
           agent={agent}
           leads={leadsOf(data.slug, lookup.teams).flatMap(
@@ -606,11 +672,11 @@ function AgentDetails({
           roomLabelOf={roomLabelsOfGraph(lookup.graph)}
         />
       )}
-      {!data.facilitator && (
+      {!data.moderator && (
         <AgentTeam slug={data.slug} lookup={lookup} actions={actions} />
       )}
       <LinkActions>
-        {!data.facilitator && (
+        {!data.moderator && (
           <>
             <TextLink
               icon="plus"
@@ -754,8 +820,9 @@ function EdgeDetails({
   const { data } = edge;
   const nameOf = (slug: string) =>
     lookup.agents.find((agent) => agent.slug === slug)?.name ?? slug;
+  const agentName = nameOf(data.agentSlug);
   const agentRow = (
-    <KeyValueRow label={t("node.agent")}>{nameOf(data.agentSlug)}</KeyValueRow>
+    <KeyValueRow label={t("node.agent")}>{agentName}</KeyValueRow>
   );
 
   if (data.kind === "team") {
@@ -777,7 +844,7 @@ function EdgeDetails({
     );
     const row =
       channel?.type === "channel"
-        ? channel.data.conversations.find((c) => c.key === channelKey)
+        ? channel.data.chats.find((c) => c.key === channelKey)
         : undefined;
     return (
       <Pane pad={16} gap={12} title={t("inspector.binding_title")}>
@@ -785,7 +852,7 @@ function EdgeDetails({
           <KeyValueRow label={t("node.channel")}>
             {channelTypeLabel(channelType)}
           </KeyValueRow>
-          <KeyValueRow label={t("inspector.conversation")}>
+          <KeyValueRow label={t("inspector.chat")}>
             {row?.label ?? channelKey}
           </KeyValueRow>
           {agentRow}
@@ -795,13 +862,12 @@ function EdgeDetails({
         </Mono>
         <Hint>{t("inspector.binding_hint")}</Hint>
         <Row>
-          <Button
-            size={32}
-            disabled={actions.busy}
-            onClick={() => actions.unbind(channelType, channelKey)}
-          >
-            {t("button.unbind")}
-          </Button>
+          <UnbindBinding
+            chat={row?.label ?? channelKey}
+            agent={agentName}
+            busy={actions.busy}
+            onConfirm={() => actions.unbind(channelType, channelKey)}
+          />
         </Row>
       </Pane>
     );
@@ -816,7 +882,7 @@ function EdgeDetails({
           </KeyValueRow>
           {agentRow}
         </Rows>
-        {data.ownIdentity && <Hint>{t("inspector.own_identity_hint")}</Hint>}
+        {data.ownBot && <Hint>{t("inspector.own_bot_hint")}</Hint>}
         {data.isDefault && <Hint>{t("inspector.default_hint")}</Hint>}
         <TextLink href="/agents/all" icon="arrow-right">
           {t("inspector.open_agents")}
@@ -861,13 +927,23 @@ function EdgeDetails({
         </Rows>
         <Hint>{t(GRANT_HINT_KEY[state.status])}</Hint>
         <Row>
-          <Button
-            size={32}
-            disabled={actions.busy}
-            onClick={() => actions.setGrant(data.agentSlug, pluginId, !enabled)}
-          >
-            {t(enabled ? "button.grant_off" : "button.grant_on")}
-          </Button>
+          {enabled ? (
+            <GrantOff
+              plugin={pluginId}
+              agent={agentName}
+              busy={actions.busy}
+              inactive={state.status === "inactive"}
+              onConfirm={() => actions.grantOff(data.agentSlug, pluginId)}
+            />
+          ) : (
+            <Button
+              size={32}
+              disabled={actions.busy}
+              onClick={() => actions.setGrant(data.agentSlug, pluginId, true)}
+            >
+              {t("button.grant_on")}
+            </Button>
+          )}
         </Row>
         <TextLink
           href={agentHref(data.agentSlug, "plugins")}

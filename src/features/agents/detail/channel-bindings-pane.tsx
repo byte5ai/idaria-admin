@@ -13,20 +13,17 @@ import {
   Status,
   TextLink,
 } from "@/components/ui";
-import type { OperatorAgentDto } from "@/lib/core/agents";
+import type { AdminAgentDto } from "@/lib/core/agents";
 import {
+  type AdminChannelDto,
   clearChannelBinding,
-  listOperatorChannels,
-  type OperatorChannelDto,
+  listAdminChannels,
 } from "@/lib/core/channels";
 import { useResource } from "@/lib/use-resource";
 
 import { CanvasBindModal } from "../canvas/canvas-bind-modal";
-import {
-  isQuietConversation,
-  isStaleBinding,
-} from "../channels/conversation-state";
-import { bindConversation } from "../shared/room-access";
+import { isQuietChat, isStaleBinding } from "../channels/chat-state";
+import { bindChat } from "../shared/room-access";
 import {
   type RoomAccessFeedback,
   roomAccessFeedback,
@@ -43,13 +40,13 @@ export function ChannelBindingsPane({
   agent,
   onSaved,
 }: {
-  agent: OperatorAgentDto;
+  agent: AdminAgentDto;
   onSaved: () => Promise<void>;
 }) {
   const t = useTranslations("channels");
   const errorText = useErrorText("error", "channels");
   const { nameOf } = useChannelNames();
-  const channels = useResource(() => listOperatorChannels(), []);
+  const channels = useResource(() => listAdminChannels(), []);
   const [assigning, setAssigning] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -96,7 +93,7 @@ export function ChannelBindingsPane({
   async function assign(channelType: string, channelKey: string) {
     setNotice(null);
     setError(null);
-    const result = await bindConversation(channelType, channelKey, agent.slug);
+    const result = await bindChat(channelType, channelKey, agent.slug);
     const feedback = roomAccessFeedback(result);
     if (feedback) {
       const label =
@@ -123,12 +120,12 @@ export function ChannelBindingsPane({
     setBusy(null);
   }
 
-  const stateOf = (channel: OperatorChannelDto) =>
+  const stateOf = (channel: AdminChannelDto) =>
     isStaleBinding(channel, data) ? (
       <Status tone="warn" size={12}>
         {t("agent.stale")}
       </Status>
-    ) : isQuietConversation(channel, data) ? (
+    ) : isQuietChat(channel, data) ? (
       <Hint>{t("routing.quiet_note")}</Hint>
     ) : null;
 

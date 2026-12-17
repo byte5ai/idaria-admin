@@ -4,13 +4,13 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button, ErrorBlock, Pane } from "@/components/ui";
-import { isStaleBinding } from "@/features/agents/channels/conversation-state";
+import { isStaleBinding } from "@/features/agents/channels/chat-state";
 import { channelTypeLabel } from "@/features/agents/shared/agent-format";
 import { useErrorText } from "@/features/agents/shared/use-error-text";
 import {
+  type AdminChannelDto,
   clearChannelBinding,
-  listOperatorChannels,
-  type OperatorChannelDto,
+  listAdminChannels,
 } from "@/lib/core/channels";
 import { runtimeUnavailableCause } from "@/lib/core/runtime-readiness";
 import { useResource } from "@/lib/use-resource";
@@ -22,7 +22,7 @@ import { useResource } from "@/lib/use-resource";
 export function LeftoverBindingsPane() {
   const t = useTranslations("channels");
   const errorText = useErrorText("error", "channels");
-  const channels = useResource(() => listOperatorChannels(), []);
+  const channels = useResource(() => listAdminChannels(), []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const data = channels.data;
@@ -43,7 +43,7 @@ export function LeftoverBindingsPane() {
   );
   if (leftovers.length === 0) return null;
 
-  async function release(channel: OperatorChannelDto) {
+  async function release(channel: AdminChannelDto) {
     setBusy(true);
     setError(null);
     await clearChannelBinding(channel.channel_type, channel.channel_key)

@@ -11,11 +11,11 @@ import {
   Skeleton,
   Stack,
 } from "@/components/ui";
-import { ChatConversation } from "@/features/workbench/chat-conversation";
 import {
   RequireChatSessions,
   useChatActivation,
 } from "@/features/workbench/chat-runtime";
+import { ChatThread } from "@/features/workbench/chat-thread";
 import { fetchAvailableAgents } from "@/lib/core/available-agents";
 import { useResource } from "@/lib/use-resource";
 
@@ -44,7 +44,7 @@ function TestChat({ slug }: { slug: string }) {
   const sessionId = chats[0]?.sessionId ?? null;
   if (sessionId === null) return <Skeleton height={120} />;
   return (
-    <ChatConversation
+    <ChatThread
       key={sessionId}
       compact
       sessionId={sessionId}

@@ -26,9 +26,9 @@ import {
 } from "@/features/plugins/access-scopes";
 import { DirectoryPersonSearch } from "@/features/plugins/directory-people";
 import { listAllAdminUsers } from "@/features/shared/admin-users";
+import { useHasCapability } from "@/lib/admin-capabilities-context";
 import type { AgentAvailability } from "@/lib/core/agent-availability";
-import { listConductorRoles } from "@/lib/core/api";
-import { useHasCapability } from "@/lib/operator-capabilities-context";
+import { listConductorGroups } from "@/lib/core/api";
 import { useResource } from "@/lib/use-resource";
 
 import {
@@ -100,7 +100,7 @@ function People({
   const t = useTranslations("agents_index");
   const directory = useHasCapability("entraDirectory");
   const users = useResource(() => listAllAdminUsers(), []);
-  const roles = useResource(() => listConductorRoles(), []);
+  const groupList = useResource(() => listConductorGroups(), []);
   const [typing, setTyping] = useState(false);
 
   // The web chat knows a person by e-mail, and so does every channel that
@@ -112,9 +112,9 @@ function People({
       name: user.display_name || user.email,
       email: user.email,
     }));
-  const groups = (roles.data?.roles ?? []).map((role) => ({
-    principal: groupPrincipal(role.key),
-    name: role.label || role.key,
+  const groups = (groupList.data?.groups ?? []).map((group) => ({
+    principal: groupPrincipal(group.key),
+    name: group.label || group.key,
   }));
 
   const options = [
@@ -152,7 +152,7 @@ function People({
 
   // Nothing to pick from: the e-mail field is then the way in.
   const listed = directory || options.length > 0;
-  const failed = users.error !== undefined || roles.error !== undefined;
+  const failed = users.error !== undefined || groupList.error !== undefined;
 
   return (
     <Stack gap={12}>
@@ -215,7 +215,7 @@ function People({
         />
       )}
       {failed && <Hint>{t("availability.list_failed")}</Hint>}
-      {typing || (!listed && !users.loading && !roles.loading) ? (
+      {typing || (!listed && !users.loading && !groupList.loading) ? (
         <ByEmail disabled={disabled} onAdd={add} />
       ) : (
         listed && (

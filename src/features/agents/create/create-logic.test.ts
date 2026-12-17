@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { freeSlug, onlyFor, personaFor, programsFor } from "./create-logic";
+import { freeSlug, onlyFor, personalityFor, programsFor } from "./create-logic";
 
 describe("freeSlug", () => {
   it("derives the slug and counts up when it is taken", () => {
@@ -26,11 +26,11 @@ describe("onlyFor", () => {
   });
 });
 
-describe("personaFor", () => {
+describe("personalityFor", () => {
   it("keeps the template's character unless a tone is chosen", () => {
     const template = { axes: { directness: 80, humor: 90 } };
-    expect(personaFor("template", template)).toBe(template);
-    expect(personaFor("formal", template)?.axes).toEqual({
+    expect(personalityFor("template", template)).toBe(template);
+    expect(personalityFor("formal", template)?.axes).toEqual({
       directness: 80,
       humor: 10,
       formality: 85,

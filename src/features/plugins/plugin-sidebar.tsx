@@ -33,7 +33,9 @@ import { useResource } from "@/lib/use-resource";
 
 import { channelName } from "./channel-names";
 import { ConductorOnlyTools } from "./conductor-only";
-import { ackPluginVerdict } from "./plugins-api";
+import type { McpDependency } from "./mcp-dependencies";
+import { McpDependencies } from "./mcp-dependencies-view";
+import { acknowledgePluginVerdict } from "./plugins-api";
 import { uploadTypesText } from "./turn-uploads";
 
 function PermissionRow({
@@ -70,11 +72,14 @@ export function ManifestSection({
   perms,
   overlaps,
   conductorOnlyTools = [],
+  mcpDependencies = [],
 }: {
   perms: PluginPermissionsSummary;
   overlaps?: ReactNode;
   /** ADR-0423 — capabilities that run only as a workflow step. */
   conductorOnlyTools?: readonly string[];
+  /** ADR 0418 — the catalogue services and tools the plugin asks to call. */
+  mcpDependencies?: readonly McpDependency[];
 }) {
   const t = useTranslations("plugins");
   const format = useFormatter();
@@ -92,6 +97,7 @@ export function ManifestSection({
     !memory &&
     !graph &&
     perms.network_outbound.length === 0 &&
+    !perms.network_web_scanner &&
     budget === undefined &&
     !perms.secrets_runtime_write &&
     !perms.flows &&
@@ -104,7 +110,8 @@ export function ManifestSection({
     !resolvesDirectory &&
     !directMessages &&
     !turnUploads &&
-    conductorOnlyTools.length === 0;
+    conductorOnlyTools.length === 0 &&
+    mcpDependencies.length === 0;
   return (
     <SideSection title={t("permission.title")}>
       {empty ? (
@@ -139,6 +146,13 @@ export function ManifestSection({
               {t("permission.outbound", {
                 hosts: perms.network_outbound.join(", "),
               })}
+            </PermissionRow>
+          )}
+          {perms.network_web_scanner && (
+            <PermissionRow icon="external">
+              {perms.network_default_audit_mode === "public-web"
+                ? t("permission.web_scanner_public")
+                : t("permission.web_scanner")}
             </PermissionRow>
           )}
           {budget !== undefined && (
@@ -179,6 +193,7 @@ export function ManifestSection({
             </PermissionRow>
           )}
           <ConductorOnlyTools tools={conductorOnlyTools} />
+          <McpDependencies dependencies={mcpDependencies} />
           {directMessages && (
             <InlineNotice tone="warn" title={t("permission.direct_messages")}>
               <Stack gap={6}>
@@ -242,12 +257,12 @@ export function ScanSection({
   const format = useFormatter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(undefined);
-  const acknowledged = verdict.ack !== null;
+  const acknowledged = verdict.acknowledgement !== null;
 
   const acknowledge = async () => {
     setBusy(true);
     setError(undefined);
-    await ackPluginVerdict(pluginId)
+    await acknowledgePluginVerdict(pluginId)
       .then(onChanged)
       .catch((cause: unknown) => setError(cause));
     setBusy(false);
@@ -279,11 +294,11 @@ export function ScanSection({
             ))}
           </Stack>
         )}
-        {verdict.ack && (
+        {verdict.acknowledgement && (
           <Hint>
-            {t("scan.acked", {
-              by: verdict.ack.by,
-              at: format.dateTime(new Date(verdict.ack.at), {
+            {t("scan.acknowledged", {
+              by: verdict.acknowledgement.by,
+              at: format.dateTime(new Date(verdict.acknowledgement.at), {
                 dateStyle: "short",
                 timeStyle: "short",
               }),
@@ -358,7 +373,7 @@ export function MetaSection({
           </Fact>
         )}
         {plugin.source && (
-          <Fact label={t("meta.origin")}>{plugin.source.registry}</Fact>
+          <Fact label={t("meta.origin")}>{plugin.source.name}</Fact>
         )}
         {plugin.source && (
           <Fact label={t("meta.sha256")}>
@@ -441,7 +456,7 @@ function detectorText(
   return t("detector.active");
 }
 
-/** Only on the Privacy Guard. Silent while unknown. */
+/** Only on the Privacy Shield. Silent while unknown. */
 export function NameDetectorSection() {
   const t = useTranslations("plugins");
   const format = useFormatter();

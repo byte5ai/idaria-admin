@@ -25,12 +25,12 @@ import {
   listAgentTemplates,
 } from "@/lib/core/agent-templates";
 import {
-  createOperatorAgent,
+  createAdminAgent,
+  listAdminAgents,
   listAgentPluginCatalog,
-  listOperatorAgents,
-  patchOperatorAgent,
+  patchAdminAgent,
   replaceAgentPlugins,
-  STANDARD_ARCHETYPE,
+  STANDARD_BLUEPRINT,
 } from "@/lib/core/agents";
 import { runtimeUnavailableCause } from "@/lib/core/runtime-readiness";
 import { useResource } from "@/lib/use-resource";
@@ -51,7 +51,7 @@ import {
   freeSlug,
   onlyFor,
   OTHER_AREA,
-  personaFor,
+  personalityFor,
   programsFor,
   type Tone,
 } from "./create-logic";
@@ -85,7 +85,7 @@ export function CreateAgentScreen() {
   const { identity } = useSession();
   const email = identity.kind === "authed" ? identity.user.email : null;
 
-  const agents = useResource(() => listOperatorAgents());
+  const agents = useResource(() => listAdminAgents());
   const catalog = useResource(() => listAgentPluginCatalog());
   const templates = useResource(() => listAgentTemplates());
 
@@ -119,7 +119,7 @@ export function CreateAgentScreen() {
     (area !== null && area !== OTHER_AREA ? t(`area.${area}_task`) : "");
   const selected = templates.data?.find((item) => templateKey(item) === source);
   const templateBlocked =
-    source !== BLANK && (prefill === null || !selected?.archetype_available);
+    source !== BLANK && (prefill === null || !selected?.blueprint_available);
 
   async function chooseSource(key: string) {
     latestSource.current = key;
@@ -134,7 +134,7 @@ export function CreateAgentScreen() {
         if (latestSource.current !== key) return;
         setPrefill(loaded);
         setName((current) => current || loaded.agent.name);
-        if (loaded.identity.persona) setTone("template");
+        if (loaded.identity.personality) setTone("template");
       })
       .catch((cause: unknown) => {
         if (latestSource.current === key) setPrefillError(cause);
@@ -167,7 +167,7 @@ export function CreateAgentScreen() {
       cause = thrown;
       throw thrown;
     };
-    const list = await listOperatorAgents();
+    const list = await listAdminAgents();
     const outcome = await runAgentCreateFlow(
       {
         slug: freeSlug(
@@ -179,7 +179,7 @@ export function CreateAgentScreen() {
           ...(prefill?.agent.description
             ? { description: prefill.agent.description }
             : {}),
-          archetype: prefill?.agent.archetype ?? STANDARD_ARCHETYPE,
+          blueprint: prefill?.agent.blueprint ?? STANDARD_BLUEPRINT,
         },
         identity: {
           short_description: prefill?.identity.short_description ?? null,
@@ -191,21 +191,24 @@ export function CreateAgentScreen() {
           display_name: null,
           accent_color: null,
           instructions: taskText.trim(),
-          persona: personaFor(tone, prefill?.identity.persona ?? null),
+          personality: personalityFor(
+            tone,
+            prefill?.identity.personality ?? null,
+          ),
         },
         availability: onlyFor(creator),
         pluginIds: [...chosen],
         enable: true,
       },
       {
-        createDraft: (input) => createOperatorAgent(input).catch(remember),
+        createDraft: (input) => createAdminAgent(input).catch(remember),
         saveIdentity: (slug, value) =>
           saveAgentIdentity(slug, value).catch(remember),
         setAvailability: (slug, value) =>
           setAgentAvailability(slug, value).catch(remember),
         grant: (slug, ids) => grant(slug, ids).catch(remember),
         enable: (slug) =>
-          patchOperatorAgent(slug, { status: "enabled" }).catch(remember),
+          patchAdminAgent(slug, { status: "enabled" }).catch(remember),
       },
     );
     if (outcome.ok) {
@@ -228,10 +231,10 @@ export function CreateAgentScreen() {
       verbosity: saved.verbosity ?? null,
       quality: saved.quality,
       instructions: taskText.trim(),
-      persona: personaFor(tone, prefill?.identity.persona ?? null),
+      personality: personalityFor(tone, prefill?.identity.personality ?? null),
       expected_revision: saved.revision,
     });
-    await patchOperatorAgent(agent.slug, { name: agentName });
+    await patchAdminAgent(agent.slug, { name: agentName });
     if (!sameIds(chosen, agent.plugins)) {
       // Declined: nothing was granted, the choice stays open on this step.
       if (!(await grant(agent.slug, [...chosen]))) return;
@@ -368,7 +371,7 @@ export function CreateAgentScreen() {
           name={name}
           task={taskText}
           tone={tone}
-          hasTemplateTone={Boolean(prefill?.identity.persona)}
+          hasTemplateTone={Boolean(prefill?.identity.personality)}
           onName={setName}
           onTask={setTask}
           onTone={setTone}

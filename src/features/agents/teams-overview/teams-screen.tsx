@@ -13,9 +13,9 @@ import {
   SkeletonLines,
 } from "@/components/ui";
 import {
+  type AdminAgentDto,
+  listAdminAgents,
   listAgentPluginCatalog,
-  listOperatorAgents,
-  type OperatorAgentDto,
 } from "@/lib/core/agents";
 import { runtimeUnavailableCause } from "@/lib/core/runtime-readiness";
 import { useResource } from "@/lib/use-resource";
@@ -36,14 +36,14 @@ import { TeamPane } from "./team-pane";
 
 type Dialog =
   | { kind: "team"; lead?: string }
-  | { kind: "capability"; agent: OperatorAgentDto }
+  | { kind: "capability"; agent: AdminAgentDto }
   | null;
 
 /** Every team on one page: its lead, its members and what they can do. */
 export function TeamsScreen() {
   const t = useTranslations("agent_teams");
   const errorText = useErrorText();
-  const agents = useResource(() => listOperatorAgents());
+  const agents = useResource(() => listAdminAgents());
   const catalog = useResource(() => listAgentPluginCatalog());
   const [dialog, setDialog] = useState<Dialog>(null);
 

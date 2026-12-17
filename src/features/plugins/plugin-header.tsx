@@ -27,7 +27,7 @@ import {
   cloneBuilderDraftFromInstalled,
   deleteUploadedPackage,
   getPrivacyPosture,
-  installFromRegistry,
+  installFromSource,
   uninstallPlugin,
 } from "@/lib/core/api";
 import { deriveInitials } from "@/lib/core/plugin-initials";
@@ -95,7 +95,7 @@ function useUninstallLock(plugin: Plugin): boolean {
       .then((posture) => {
         if (current) {
           setLocked(
-            posture.force_guarded &&
+            posture.force_shielded &&
               posture.provider_ids.includes(plugin.id) &&
               posture.provider_ids.length === 1,
           );
@@ -117,12 +117,15 @@ export function PluginHeader({
   adminOpen,
   onToggleAdmin,
   onReload,
+  onUpdatingChange,
 }: {
   detail: StoreGetResponse;
   situation: PluginSituation | undefined;
   adminOpen: boolean;
   onToggleAdmin: () => void;
   onReload: () => Promise<void>;
+  /** An update starts or ends, reload of the plugin included. */
+  onUpdatingChange?: (updating: boolean) => void;
 }) {
   const t = useTranslations("plugins");
   const router = useRouter();
@@ -163,14 +166,15 @@ export function PluginHeader({
     setTesting(false);
   };
 
-  const update = async (confirmArchetype = false) => {
+  const update = async (confirmBlueprint = false) => {
     if (!plugin.available_version) return;
     setUpdating(true);
+    onUpdatingChange?.(true);
     setUpdateFailure(null);
-    await installFromRegistry(
+    await installFromSource(
       plugin.id,
       plugin.available_version,
-      confirmArchetype ? { confirmArchetype: true } : {},
+      confirmBlueprint ? { confirmBlueprint: true } : {},
     )
       .then((result) => {
         const activation = parseActivationResult(result.activation);
@@ -191,8 +195,8 @@ export function PluginHeader({
       })
       .catch((cause: unknown) => {
         // #2088: an update that changes what the plugin is to the instance
-        // is refused until the operator confirms it.
-        const reasons = confirmArchetype ? null : updateRefusalReasons(cause);
+        // is refused until the administrator confirms it.
+        const reasons = confirmBlueprint ? null : updateRefusalReasons(cause);
         if (reasons) {
           setUpdateReasons(reasons);
           setUpdateExtras(updateRefusalExtras(cause));
@@ -207,6 +211,7 @@ export function PluginHeader({
       });
     await onReload();
     setUpdating(false);
+    onUpdatingChange?.(false);
   };
 
   const clone = async () => {
