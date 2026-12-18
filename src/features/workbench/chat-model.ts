@@ -1,11 +1,12 @@
 import { agentForToolName, type AgentMeta } from "@/lib/core/agent-mapping";
-import type {
-  ChatSession,
-  HelperEvent,
-  Message,
-  PrivacyReceipt,
-  PromptMaskedSpanInfo,
-  ToolEvent,
+import {
+  type ChatSession,
+  type HelperEvent,
+  type Message,
+  type PrivacyReceipt,
+  type PromptMaskedSpanInfo,
+  stripStaleInteractives,
+  type ToolEvent,
 } from "@/lib/core/chat-sessions";
 
 /** Why a turn ended without an answer. Kept beside the folded error text. */
@@ -262,6 +263,29 @@ export function subRows(events: readonly HelperEvent[]): SubRow[] {
     }
   }
   return rows;
+}
+
+/**
+ * The history once the person sends the next message: answered cards lose
+ * their buttons and forms, but a choice card's question stays as answer text.
+ * The card is the only place the question lives, and the kernel stores a
+ * message's `content` and none of its card fields, so without this the answer
+ * that follows has no question above it (the session log keeps it the same
+ * way, as `[Rückfrage] …`).
+ */
+export function settleInteractives(messages: readonly Message[]): Message[] {
+  return stripStaleInteractives(
+    messages.map((message) => {
+      const question = message.pendingClarifyingQuestion?.question.trim();
+      if (!question) return message;
+      const answer = message.content.trimEnd();
+      if (answer.endsWith(question)) return message;
+      return {
+        ...message,
+        content: answer ? `${answer}\n\n${question}` : question,
+      };
+    }),
+  );
 }
 
 /** The nearest typed question above an answer, if it can be re-asked. */
