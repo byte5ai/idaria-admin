@@ -847,6 +847,7 @@
         "preset_no_financial": "No financial data",
         "preset_no_pii": "No personal data (PII)",
         "preset_no_medical": "No medical data",
+        "preset_no_individual_rankings": "No rankings of individual customers or people",
         "preset_no_legal": "No legal advice",
         "preset_own_domain": "Own domain only",
         "preset_no_code": "No code execution",
