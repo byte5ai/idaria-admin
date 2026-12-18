@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import type { ToolEvent } from "@/lib/core/chat-sessions";
+import type { Message, ToolEvent } from "@/lib/core/chat-sessions";
 
 import {
   formatMcpInputReply,
   isMcpInputReply,
   MCP_INPUT_REPLY_PREFIX,
   parseTaskStart,
+  settleInteractives,
   taskLabel,
   withReturnedSteer,
 } from "./chat-model";
@@ -112,5 +113,79 @@ describe("withReturnedSteer", () => {
     expect(withReturnedSteer("and shorter", "only five points")).toBe(
       "only five points\n\nand shorter",
     );
+  });
+});
+
+describe("settleInteractives", () => {
+  const CHOICE = {
+    question: "Bahn, Flug oder Auto?",
+    rationale: "Davon hängt die Rechnung ab.",
+    options: [
+      { label: "Bahn", value: "Bahn" },
+      { label: "Flug", value: "Flug" },
+    ],
+  };
+  const assistant = (extra: Partial<Message>): Message => ({
+    id: "a1",
+    role: "assistant",
+    content: "",
+    startedAt: 1,
+    finishedAt: 2,
+    ...extra,
+  });
+
+  it("keeps the question of an answered choice card as the answer text", () => {
+    const [settled] = settleInteractives([
+      assistant({ pendingClarifyingQuestion: CHOICE }),
+    ]);
+    expect(settled!.content).toBe("Bahn, Flug oder Auto?");
+    expect("pendingClarifyingQuestion" in settled!).toBe(false);
+  });
+
+  it("puts the question below text the turn already has", () => {
+    const [settled] = settleInteractives([
+      assistant({
+        content: "Diese Antwort wurde von einem KI-System erzeugt.\n",
+        pendingClarifyingQuestion: CHOICE,
+      }),
+    ]);
+    expect(settled!.content).toBe(
+      "Diese Antwort wurde von einem KI-System erzeugt.\n\nBahn, Flug oder Auto?",
+    );
+  });
+
+  it("does not repeat a question the text already ends with", () => {
+    const [settled] = settleInteractives([
+      assistant({
+        content: "Eine Frage vorab.\n\nBahn, Flug oder Auto?",
+        pendingClarifyingQuestion: CHOICE,
+      }),
+    ]);
+    expect(settled!.content).toBe("Eine Frage vorab.\n\nBahn, Flug oder Auto?");
+  });
+
+  it("still drops follow-ups and input forms without touching the text", () => {
+    const [settled] = settleInteractives([
+      assistant({
+        content: "Fertig.",
+        followUpOptions: [{ label: "Kürzer", prompt: "Bitte kürzer." }],
+        pendingMcpInput: {
+          correlationId: "c1",
+          serverName: "crm",
+          serverId: "s1",
+          toolName: "lookup",
+          prompt: "Token?",
+          fields: [{ name: "token" }],
+        },
+      }),
+    ]);
+    expect(settled!.content).toBe("Fertig.");
+    expect("followUpOptions" in settled!).toBe(false);
+    expect("pendingMcpInput" in settled!).toBe(false);
+  });
+
+  it("returns untouched messages by identity", () => {
+    const plain = assistant({ content: "Hallo." });
+    expect(settleInteractives([plain])[0]).toBe(plain);
   });
 });
