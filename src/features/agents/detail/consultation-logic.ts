@@ -161,7 +161,9 @@ export function teamPermitsAny(
 /**
  * What the pane knows about teams. `unsupported` needs an agent list that
  * arrived and reports no team; a list that failed says nothing about the
- * kernel, so it is `unavailable` like a failed team read.
+ * kernel, so it is `unavailable` like a failed team read. A team read that
+ * is under way is `loading` even with an earlier answer at hand: that answer
+ * may be older than the grants shown next to it.
  */
 export type TeamView = "loading" | "unavailable" | "unsupported" | "ready";
 
@@ -169,6 +171,7 @@ export function teamView(input: {
   agents: readonly AdminAgentDto[] | undefined;
   agentsFailed: boolean;
   teamsLoaded: boolean;
+  teamsLoading: boolean;
   teamsFailed: boolean;
 }): TeamView {
   if (input.agents === undefined) {
@@ -176,5 +179,5 @@ export function teamView(input: {
   }
   if (!supportsTeams(input.agents)) return "unsupported";
   if (input.teamsFailed) return "unavailable";
-  return input.teamsLoaded ? "ready" : "loading";
+  return input.teamsLoaded && !input.teamsLoading ? "ready" : "loading";
 }

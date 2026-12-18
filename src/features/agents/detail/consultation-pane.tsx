@@ -170,6 +170,7 @@ export function ConsultationPane({ slug }: { slug: string }) {
     agents: agents.data?.agents,
     agentsFailed: agents.error !== undefined,
     teamsLoaded: teams.data != null,
+    teamsLoading: teams.loading,
     teamsFailed: teams.error !== undefined,
   });
 

@@ -202,6 +202,7 @@ describe("consultations that come with a team", () => {
     const base = {
       agentsFailed: false,
       teamsLoaded: false,
+      teamsLoading: false,
       teamsFailed: false,
     };
     const withTeam = [
@@ -221,5 +222,21 @@ describe("consultations that come with a team", () => {
     expect(teamView({ ...base, agents: withTeam, teamsLoaded: true })).toBe(
       "ready",
     );
+  });
+
+  it("waits for a team read that is under way, cached answer or not", () => {
+    const agents = [
+      agent("a", [], {
+        team: { lead: null, members: [] },
+      } as Partial<AdminAgentDto>),
+    ];
+    const cached = {
+      agents,
+      agentsFailed: false,
+      teamsLoaded: true,
+      teamsFailed: false,
+    };
+    expect(teamView({ ...cached, teamsLoading: true })).toBe("loading");
+    expect(teamView({ ...cached, teamsLoading: false })).toBe("ready");
   });
 });
