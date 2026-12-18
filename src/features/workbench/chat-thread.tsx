@@ -306,7 +306,9 @@ export function ChatThread({
             streaming: true,
           },
         ],
-        updatedAt: now,
+        // Not older than the title's save: a server copy that is newer and
+        // holds no turns would replace this one on a reload during the turn.
+        updatedAt: Math.max(session.updatedAt, now),
       }));
       scrollToBottom();
       return true;
