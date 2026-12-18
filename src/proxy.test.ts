@@ -140,7 +140,7 @@ describe("proxy: OAuth callbacks reach the core without a session", () => {
     "/bot-api/v1/operator/mcp-oauth",
     "/bot-api/v1/operator/mcp-oauth/callback/x",
     "/bot-api/v1/operator/mcp-oauth/callbackx",
-    "/bot-api/v1/operator/mcp-servers",
+    "/bot-api/v1/admin/mcp-servers",
     "/api/v1/install/oauth/callback",
     "/x/bot-api/v1/install/oauth/callback",
   ])("near miss %s redirects to /login", (path) => {
