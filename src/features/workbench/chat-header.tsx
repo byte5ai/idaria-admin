@@ -112,7 +112,7 @@ function Picker({
       />
     );
   }
-  // After the first turn the pick no longer applies; never show a guess.
+  // Once a turn reached an agent the pick no longer applies; never show a guess.
   if (bound) return <Hint>{t("agent.pinned_unknown")}</Hint>;
   const noticeKey = headerNoticeKey(agents.data.defaultNotice, list.length);
   const notice = noticeKey ? t(`agent.notice.${noticeKey}`) : null;
@@ -174,7 +174,7 @@ export function ChatHeader({
   title: string;
   /** Set after the first turn: the session stays bound to this agent. */
   pinned: string | undefined;
-  /** The session has turns: its agent is fixed, known or not. */
+  /** A turn reached an agent: the chat's agent is fixed, known or not. */
   bound: boolean;
   /** The agents available to this person in the web chat (`channel=web`). */
   agents: Resource<AvailableAgents>;

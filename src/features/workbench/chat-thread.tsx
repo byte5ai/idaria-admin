@@ -39,6 +39,7 @@ import {
 import { useLiveChatSessions } from "./chat-runtime";
 import {
   attachmentRefsOf,
+  awaitsFirstAgent,
   firstTurnSlug,
   messageUploadsOf,
   pinnedSlugOf,
@@ -145,17 +146,20 @@ function ResetControl({
 
 /**
  * A chat with turns whose pin the browser does not know (a reload keeps the
- * local copy, which never carries the server's snapshot) reads it once.
+ * local copy, which never carries the server's snapshot) reads it once per
+ * `settled` state: a turn that ended without naming an agent asks again.
  */
 function usePinnedSnapshot(
   sessionId: string,
   enabled: boolean,
+  settled: number,
   mutateById: UseChatSessionsResult["mutateById"],
 ) {
   const asked = useRef(new Set<string>());
   useEffect(() => {
-    if (!enabled || !sessionId || asked.current.has(sessionId)) return;
-    asked.current.add(sessionId);
+    const key = `${sessionId}:${settled}`;
+    if (!enabled || !sessionId || asked.current.has(key)) return;
+    asked.current.add(key);
     void fetchSessionSnapshot(sessionId)
       .then((snapshot) => {
         if (!snapshot) return;
@@ -165,10 +169,10 @@ function usePinnedSnapshot(
       })
       .catch(() => {
         // The header keeps saying the pin is not known (that is the visible
-        // error state); the next answer names it, a later visit asks again.
-        asked.current.delete(sessionId);
+        // error state); the next answer names it, the next message asks again.
+        asked.current.delete(key);
       });
-  }, [enabled, sessionId, mutateById]);
+  }, [enabled, sessionId, settled, mutateById]);
 }
 
 /**
@@ -251,9 +255,16 @@ export function ChatThread({
     : pinnedSlugOf(activeSession, unpinnedAt[activeId]);
   usePinnedSnapshot(
     activeId,
-    !hydrating && !noTurns && !pinned && unpinnedAt[activeId] === undefined,
+    !hydrating &&
+      !sending &&
+      !noTurns &&
+      !pinned &&
+      unpinnedAt[activeId] === undefined,
+    messages.length,
     mutateById,
   );
+  // Until the server pinned the chat, the pick still applies (#132).
+  const open = noTurns || (!pinned && awaitsFirstAgent(messages));
 
   // A routine created from a chat delivers into it on the server.
   useEffect(() => {
@@ -271,7 +282,7 @@ export function ChatThread({
         sessionId: activeId,
         pendingMessageId: pendingId,
         message: text,
-        ...(noTurns && selected ? { agentSlug: selected } : {}),
+        ...(open && selected ? { agentSlug: selected } : {}),
         ...(options.answerVerbosity
           ? { answerVerbosity: options.answerVerbosity }
           : {}),
@@ -305,7 +316,7 @@ export function ChatThread({
       scrollToBottom();
       return true;
     },
-    [activeId, hydrating, mutateById, noTurns, scrollToBottom, selected, store],
+    [activeId, hydrating, mutateById, open, scrollToBottom, selected, store],
   );
 
   const stop = useCallback(
@@ -365,7 +376,7 @@ export function ChatThread({
     });
   };
 
-  const addressed = noTurns ? selected : pinned;
+  const addressed = open ? selected : pinned;
   const agentName =
     agents.data?.agents.find((agent) => agent.slug === addressed)?.name ??
     addressed ??
@@ -388,7 +399,7 @@ export function ChatThread({
           compact={compact}
           title={sessionTitle(activeSession.title)}
           pinned={pinned}
-          bound={!noTurns}
+          bound={!open}
           agents={agents}
           selected={selected}
           onSelect={setSelectedSlug}
