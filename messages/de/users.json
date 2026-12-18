@@ -61,7 +61,8 @@
   },
   "saved": {
     "profile": "Gespeichert",
-    "password": "Passwort gesetzt, alle Anmeldungen beendet"
+    "password": "Passwort gesetzt, alle Anmeldungen beendet",
+    "changed_elsewhere": "Jemand hat das Konto inzwischen geändert. Hier steht jetzt der aktuelle Stand."
   },
   "delete": {
     "title": "Konto löschen",
