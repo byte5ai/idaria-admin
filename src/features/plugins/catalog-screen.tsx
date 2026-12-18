@@ -46,27 +46,13 @@ import { PluginCard } from "./plugin-card";
 import { PLUGIN_DATA_PATH } from "./plugin-data/plugin-data-paths";
 import { usePluginSituation } from "./plugin-situation";
 import { TechnicalDetail } from "./plugin-text";
+import {
+  readProfilesDismissed,
+  storeProfileApplied,
+  storeProfilesDismissed,
+} from "./profile-dismissal";
 import { ProfileModal } from "./profile-modal";
 import { UploadModal } from "./upload-modal";
-
-const DISMISSED_KEY = "plugins-profiles-dismissed";
-
-function readDismissed(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    return window.sessionStorage.getItem(DISMISSED_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function storeDismissed(): void {
-  try {
-    window.sessionStorage.setItem(DISMISSED_KEY, "1");
-  } catch {
-    // Without storage the dialog simply returns on the next visit.
-  }
-}
 
 function catalogHref(
   pathname: string,
@@ -177,7 +163,7 @@ export function CatalogScreen({
     if (text.trim() !== query) setText(query);
   }
   const [uploading, setUploading] = useState(false);
-  const [dismissed, setDismissed] = useState(readDismissed);
+  const [dismissed, setDismissed] = useState(readProfilesDismissed);
   const [profileRun, setProfileRun] = useState(false);
   const scrolled = useRef(false);
 
@@ -474,9 +460,10 @@ export function CatalogScreen({
           profiles={profiles.data ?? []}
           onClose={() => {
             setDismissed(true);
-            storeDismissed();
+            storeProfilesDismissed();
           }}
-          onApplied={() => {
+          onApplied={(outcome) => {
+            storeProfileApplied(outcome);
             setProfileRun(true);
             reload();
           }}
