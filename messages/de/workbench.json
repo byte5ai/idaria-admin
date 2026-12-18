@@ -24,7 +24,7 @@
     "rename": "Umbenennen",
     "delete": "Chat löschen",
     "delete_title": "Chat löschen?",
-    "delete_body": "„{title}“ wird in diesem Browser und auf dem Server gelöscht. Das lässt sich nicht rückgängig machen. Gedächtnis und Wissensgraph bleiben.",
+    "delete_body": "„{title}“ wird in diesem Browser und auf dem Server gelöscht, mit seinen Transkripten und seinem Verlauf im Wissensgraphen. Das lässt sich nicht rückgängig machen. Gespeicherte Erinnerungen bleiben.",
     "ready": "bereit",
     "failed": "fehlgeschlagen",
     "announce_ready": "{title}: Antwort bereit",
@@ -42,7 +42,7 @@
     "none": "Hier steht dir kein Agent zur Verfügung.",
     "open_list": "Agenten öffnen",
     "notice": {
-      "no_agent": "Hier ist dir kein Agent zugeordnet. Bitte einen Administrator, einen freizugeben.",
+      "no_agent": "Es ist kein Standard-Ansprechpartner festgelegt. Wähle einen Agenten, um zu starten.",
       "agent_not_available": "Der Standard-Ansprechpartner steht dir hier nicht zur Verfügung.",
       "agent_disabled": "Der Standard-Ansprechpartner ist ausgeschaltet.",
       "agent_deleted": "Der Standard-Ansprechpartner existiert nicht mehr.",
@@ -77,8 +77,9 @@
   },
   "steer": {
     "hint": "Tippen lenkt diesen Turn, die Nachricht greift beim nächsten Schritt. Oder stoppen.",
-    "sent": "Gesendet, greift beim nächsten Schritt.",
-    "ended": "Der Turn ist gerade beendet, bitte senden.",
+    "sent": "Angewendet, der Turn folgt der Lenkung.",
+    "waiting": "Die Lenkung wartet auf den nächsten Schritt.",
+    "ended": "Nicht angewendet, der Text steht wieder im Feld. Bitte erneut senden.",
     "too_long": "Eine Lenkung fasst höchstens 4000 Zeichen.",
     "trace": "Gelenkt:"
   },
@@ -90,6 +91,10 @@
     "empty": "Hier gibt es nichts zu leeren.",
     "partial_title": "Nur in diesem Browser geleert",
     "partial_body": "Der Server war nicht erreichbar und kann diesen Chat noch enthalten, zumindest seine Routinen-Nachrichten, die hier wiederkommen können. Setze den Chat später noch einmal zurück."
+  },
+  "delete": {
+    "pending_files_title": "Chat gelöscht",
+    "pending_files_body": "Erzeugte Dateien, die noch nicht gelöscht sind: {count}. idaria löscht sie später von selbst."
   },
   "error": {
     "title": "Antwort fehlgeschlagen",
@@ -120,7 +125,7 @@
     },
     "provider_fallback": "Fallback-Modell {model}, Primär-Provider ausgefallen",
     "provider_fallback_hint": "Das primäre Modell war nicht verfügbar — diese Antwort kam vom Fallback des Agenten ({model} bei {provider}).",
-    "plan": "Plan {done}/{total}",
+    "plan": "Plan {done}/{total}{failed, plural, =0 {} other { · # fehlgeschlagen}}{skipped, plural, =0 {} other { · # übersprungen}}",
     "routine": "geplante Routine · {name}",
     "routine_plain": "geplante Routine",
     "dropped_attachments": "{count, plural, one {# Anhang wurde} other {# Anhänge wurden}} in der Web-Zustellung weggelassen.",
@@ -165,7 +170,7 @@
   },
   "plan": {
     "title": "Plan",
-    "counts": "{done} von {total} erledigt",
+    "counts": "{done} von {total} erledigt{failed, plural, =0 {} other {, # fehlgeschlagen}}{skipped, plural, =0 {} other {, # übersprungen}}",
     "empty": "Noch kein Plan in diesem Chat",
     "reused": "Aus gespeichertem Prozess {title} wiederverwendet",
     "status": {
@@ -246,6 +251,10 @@
     "body_no_tools": "Beim Abbruch waren bereits Aktionen gelaufen, danach konnte keine Antwort entstehen. Deine Frage ist weiterhin offen. Seiteneffekte nicht blind wiederholen.",
     "tools": "Ausgeführt:"
   },
+  "stopped": {
+    "note": "Du hast diese Antwort gestoppt. Danach startete nichts Neues, eine schon laufende Aktion kann aber noch fertig geworden sein.",
+    "note_empty": "Du hast diese Antwort gestoppt, bevor Text entstand. Danach startete nichts Neues, eine schon laufende Aktion kann aber noch fertig geworden sein."
+  },
   "blocked": {
     "title": "Antwort von der Faktenprüfung zurückgehalten",
     "body": "Die Faktenprüfung konnte diese Antwort nicht bestätigen, deshalb wird sie nicht angezeigt. Stelle die Frage erneut oder prüfe die Angaben direkt im Quellsystem.",
@@ -300,6 +309,7 @@
       "renewing": "Dieser Link ist abgelaufen und wird erneuert.",
       "too_old": "Dieser Datei-Link ist zu alt, um ihn zu erneuern. Fordere die Datei neu an.",
       "unavailable": "Diese Datei lässt sich hier nicht mehr erneuern, das Plugin, das sie erzeugt hat, ist nicht aktiv. Fordere die Datei neu an.",
+      "not_granted": "Diese Datei lässt sich nicht herunterladen, weil der Download-Pfad des Plugins nicht freigegeben ist. Ein Admin kann ihn auf der Seite des Plugins unter „Freigaben“ freigeben.",
       "failed": "Der Datei-Link ließ sich nicht erneuern. Lade den Chat neu oder fordere die Datei neu an."
     }
   },

@@ -1,14 +1,19 @@
 import { describe, expect, it } from "vitest";
 
+import { ApiError } from "@/lib/core/api";
+
 import {
   agentInitials,
   attachmentRefsOf,
   classifyStreamRefusal,
   defaultNoticeKey,
   firstTurnSlug,
+  headerNoticeKey,
+  isNoAgentRuntime,
   messageUploadsOf,
   pinnedSlugOf,
   speakerAvatarUrl,
+  titleAfterSend,
   titleSource,
 } from "./chat-send";
 
@@ -38,6 +43,36 @@ describe("turn files", () => {
       "report.pdf, b.csv",
     );
     expect(titleSource("Frage", [FILE])).toBe("Frage");
+  });
+});
+
+describe("titleAfterSend", () => {
+  const turn = [
+    { id: "u1", role: "user" as const, content: "Hallo", startedAt: 1 },
+    { id: "a1", role: "assistant" as const, content: "Hi", startedAt: 2 },
+  ];
+  const text = "Bitte schreibe einen Satz: Wir kündigen das Lagerhaus.";
+
+  it("names a chat nobody named yet after its first message", () => {
+    expect(
+      titleAfterSend({ title: "Neuer Chat", messages: [] }, text, []),
+    ).toBe(text);
+    expect(
+      titleAfterSend({ title: "Neuer Chat", messages: [] }, "", [FILE]),
+    ).toBe("report.pdf");
+  });
+
+  it("keeps a name given before the first message or kept through a reset", () => {
+    // A reset empties the messages and keeps the title: the same state.
+    expect(
+      titleAfterSend({ title: "Lagerhaus-Kündigung", messages: [] }, text, []),
+    ).toBe("Lagerhaus-Kündigung");
+  });
+
+  it("leaves the title alone once the chat has a turn", () => {
+    expect(
+      titleAfterSend({ title: "Neuer Chat", messages: turn }, text, []),
+    ).toBe("Neuer Chat");
   });
 });
 
@@ -82,6 +117,28 @@ describe("agent picker helpers", () => {
   it("maps notice codes, unknown ones to generic", () => {
     expect(defaultNoticeKey("agent_disabled")).toBe("agent_disabled");
     expect(defaultNoticeKey("something_new")).toBe("generic");
+  });
+
+  it("tells a directory without an agent runtime from other failures", () => {
+    const body = (error: string) => JSON.stringify({ error, message: "x" });
+    expect(
+      isNoAgentRuntime(
+        new ApiError(503, "x", body("management_layer_unavailable")),
+      ),
+    ).toBe(true);
+    expect(isNoAgentRuntime(new ApiError(503, "x", ""))).toBe(false);
+    expect(
+      isNoAgentRuntime(new ApiError(500, "x", body("internal_error"))),
+    ).toBe(false);
+    expect(isNoAgentRuntime(new TypeError("Failed to fetch"))).toBe(false);
+  });
+
+  it("names a missing default only where there is an agent to choose", () => {
+    expect(headerNoticeKey("no_agent", 2)).toBe("no_agent");
+    expect(headerNoticeKey("no_agent", 0)).toBeNull();
+    // A default that is off or gone explains why the list is empty.
+    expect(headerNoticeKey("agent_disabled", 0)).toBe("agent_disabled");
+    expect(headerNoticeKey(null, 0)).toBeNull();
   });
 
   it("binds the first turn to the choice, the default, or the only agent", () => {
@@ -136,6 +193,39 @@ describe("pinnedSlugOf", () => {
     expect(
       pinnedSlugOf({ messages: [{ ...answer("dead"), startedAt: 5 }] }, 10),
     ).toBeUndefined();
+  });
+  it("drops a snapshot kept from before a /agent switch", () => {
+    const switched = (code: string) => ({
+      id: code,
+      role: "assistant" as const,
+      content: "",
+      startedAt: 0,
+      speaker: { kind: "system" as const },
+      systemNotice: { code, text: "" },
+    });
+    const before = {
+      snapshot: { agentSlug: "old", capturedAt: 1 },
+      messages: [answer("old"), switched("agent_selected")],
+    };
+    expect(pinnedSlugOf(before)).toBeUndefined();
+    expect(
+      pinnedSlugOf({
+        ...before,
+        messages: [...before.messages, answer("new")],
+      }),
+    ).toBe("new");
+    expect(
+      pinnedSlugOf({
+        ...before,
+        messages: [answer("old"), switched("agent_selection_cleared")],
+      }),
+    ).toBeUndefined();
+    expect(
+      pinnedSlugOf({
+        ...before,
+        messages: [answer("old"), switched("agent_unknown")],
+      }),
+    ).toBe("old");
   });
   it("never guesses when nothing is recorded", () => {
     expect(

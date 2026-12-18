@@ -1,6 +1,14 @@
-import type { ChatSession, MessageUpload } from "@/lib/core/chat-sessions";
+import { ApiError } from "@/lib/core/api";
+import { hasNoTurns } from "@/lib/core/chat-proactive-merge";
+import {
+  type ChatSession,
+  deriveTitle,
+  type MessageUpload,
+} from "@/lib/core/chat-sessions";
 import type { ChatUploadError, UploadedFile } from "@/lib/core/chat-uploads";
 import type { StreamRecord } from "@/lib/core/stream-store";
+
+import { DEFAULT_TITLE } from "./chat-model";
 
 /** What a sent user message keeps of its files: display data, no storage key. */
 export function messageUploadsOf(
@@ -26,6 +34,21 @@ export function titleSource(
   files: readonly UploadedFile[],
 ): string {
   return text || files.map((file) => file.fileName).join(", ");
+}
+
+/**
+ * The chat's title once a message is sent. Only a chat nobody named yet
+ * (default title, no turn) is named after its first message; a name given
+ * before the first message, or kept through a reset, stays.
+ */
+export function titleAfterSend(
+  session: Pick<ChatSession, "title" | "messages">,
+  text: string,
+  files: readonly UploadedFile[],
+): string {
+  return session.title === DEFAULT_TITLE && hasNoTurns(session.messages)
+    ? deriveTitle(titleSource(text, files))
+    : session.title;
 }
 
 type UnavailableReason = NonNullable<StreamRecord["agentUnavailableReason"]>;
@@ -86,6 +109,31 @@ export function defaultNoticeKey(code: string): DefaultNoticeKey {
   return DEFAULT_NOTICE_CODES.find((known) => known === code) ?? "generic";
 }
 
+/**
+ * The notice the header shows beside `listed` agents, or `null`. `no_agent`
+ * only says that no default is set, so it says nothing when there is no
+ * agent to choose (#151).
+ */
+export function headerNoticeKey(
+  code: string | null | undefined,
+  listed: number,
+): DefaultNoticeKey | null {
+  if (!code || (code === "no_agent" && listed === 0)) return null;
+  return defaultNoticeKey(code);
+}
+
+/**
+ * The directory's answer while no agent runtime runs: no provider key is
+ * stored. Reloading cannot change that, model access can (#152).
+ */
+export function isNoAgentRuntime(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.status === 503 &&
+    error.code === "management_layer_unavailable"
+  );
+}
+
 /** Two letters for an agent without an avatar. */
 export function agentInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -111,24 +159,37 @@ export function firstTurnSlug(
   );
 }
 
+/** Notices of a `/agent` command; the server drops the chat's pin with them (#2055). */
+const PIN_RELEASE_CODES: ReadonlySet<string> = new Set([
+  "agent_selected",
+  "agent_selection_cleared",
+]);
+
 /**
  * The agent a chat is pinned to, from what the server recorded: the session
  * snapshot, else the speaker the server stamped on the latest agent answer
- * (`agent_bound` stamps it on a live turn too). `undefined` when neither is
- * known; the first-turn pick is never shown as the pin.
+ * (`agent_bound` stamps it on a live turn too). After a `/agent` notice only
+ * the answers after it count: a snapshot this browser kept from before is
+ * stale. `undefined` when nothing is known; the first-turn pick is never
+ * shown as the pin.
  */
 export function pinnedSlugOf(
   session: Pick<ChatSession, "snapshot" | "messages">,
   /** Ignore answers before this time (the pin was dropped then). */
   since = -Infinity,
 ): string | undefined {
-  if (session.snapshot?.agentSlug) return session.snapshot.agentSlug;
+  let latestSpeaker: string | undefined;
   for (let i = session.messages.length - 1; i >= 0; i -= 1) {
     const message = session.messages[i];
     if (!message || message.startedAt < since) break;
-    if (message.speaker?.kind === "agent") return message.speaker.slug;
+    if (PIN_RELEASE_CODES.has(message.systemNotice?.code ?? "")) {
+      return latestSpeaker;
+    }
+    if (latestSpeaker === undefined && message.speaker?.kind === "agent") {
+      latestSpeaker = message.speaker.slug;
+    }
   }
-  return undefined;
+  return session.snapshot?.agentSlug ?? latestSpeaker;
 }
 
 /** i18n key segment (`upload.error.<key>`) for a refused upload. */

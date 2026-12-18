@@ -60,6 +60,7 @@ import { detailSituation } from "./plugin-situation";
 import { ActivationNotice, OkNotice, PluginMarkdown } from "./plugin-text";
 import { adminUiSrc } from "./plugins-api";
 import { PrivacyModePane } from "./privacy-mode-pane";
+import { ReadershipPane } from "./readership-pane";
 import { SelfExtensionPane } from "./self-extension-pane";
 import { SetupFieldsPane } from "./setup-fields-pane";
 import { UsedByPane } from "./used-by-pane";
@@ -460,6 +461,7 @@ export function PluginDetailScreen({
                 onSaved={() => setAccessSaves((count) => count + 1)}
               />
             )}
+            {installed && <ReadershipPane pluginId={plugin.id} />}
             {installed && plugin.permissions_summary.network_web_scanner && (
               <AuditModePane
                 pluginId={plugin.id}

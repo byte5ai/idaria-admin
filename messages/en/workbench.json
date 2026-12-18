@@ -24,7 +24,7 @@
     "rename": "Rename",
     "delete": "Delete chat",
     "delete_title": "Delete chat?",
-    "delete_body": "“{title}” is deleted in this browser and on the server. This cannot be undone. Memory and knowledge graph stay.",
+    "delete_body": "“{title}” is deleted in this browser and on the server, with its transcripts and its history in the knowledge graph. This cannot be undone. Saved memory entries stay.",
     "ready": "ready",
     "failed": "failed",
     "announce_ready": "{title}: answer ready",
@@ -42,7 +42,7 @@
     "none": "No agent is available to you here.",
     "open_list": "Open agents",
     "notice": {
-      "no_agent": "No agent is set up for you here. Ask an administrator to make one available.",
+      "no_agent": "No default agent is set. Choose an agent to start.",
       "agent_not_available": "The default agent is not available to you here.",
       "agent_disabled": "The default agent is switched off.",
       "agent_deleted": "The default agent no longer exists.",
@@ -77,8 +77,9 @@
   },
   "steer": {
     "hint": "Typing steers this turn, the message applies at the next step. Or stop it.",
-    "sent": "Sent, applies at the next step.",
-    "ended": "The turn just ended, please send it.",
+    "sent": "Applied, the turn follows it.",
+    "waiting": "The steer waits for the next step.",
+    "ended": "Not applied, the text is back in the field. Please send it again.",
     "too_long": "A steer holds at most 4000 characters.",
     "trace": "Steered:"
   },
@@ -90,6 +91,10 @@
     "empty": "There is nothing to clear here.",
     "partial_title": "Cleared in this browser only",
     "partial_body": "The server was not reachable and may still hold this chat, at least its routine messages, which can come back here. Reset the chat again later."
+  },
+  "delete": {
+    "pending_files_title": "Chat deleted",
+    "pending_files_body": "Generated files not deleted yet: {count}. idaria deletes them later on its own."
   },
   "error": {
     "title": "Answer failed",
@@ -120,7 +125,7 @@
     },
     "provider_fallback": "Fallback model {model}, primary provider down",
     "provider_fallback_hint": "The primary model was unavailable — this answer came from the agent's fallback ({model} on {provider}).",
-    "plan": "Plan {done}/{total}",
+    "plan": "Plan {done}/{total}{failed, plural, =0 {} other { · # failed}}{skipped, plural, =0 {} other { · # skipped}}",
     "routine": "scheduled routine · {name}",
     "routine_plain": "scheduled routine",
     "dropped_attachments": "{count, plural, one {# attachment was} other {# attachments were}} left out of the web delivery.",
@@ -165,7 +170,7 @@
   },
   "plan": {
     "title": "Plan",
-    "counts": "{done} of {total} done",
+    "counts": "{done} of {total} done{failed, plural, =0 {} other {, # failed}}{skipped, plural, =0 {} other {, # skipped}}",
     "empty": "No plan in this chat yet",
     "reused": "Reused from stored process {title}",
     "status": {
@@ -246,6 +251,10 @@
     "body_no_tools": "Actions had already run when the turn stopped, and no answer could follow. Your question is still open. Do not repeat side effects blindly.",
     "tools": "Ran:"
   },
+  "stopped": {
+    "note": "You stopped this answer. Nothing new started after that, but an action already running may still have finished.",
+    "note_empty": "You stopped this answer before any text was written. Nothing new started after that, but an action already running may still have finished."
+  },
   "blocked": {
     "title": "Answer withheld by the fact check",
     "body": "The fact check could not confirm this answer, so it is not shown. Ask the question again, or check the details directly in the source system.",
@@ -300,6 +309,7 @@
       "renewing": "This link has expired and is being renewed.",
       "too_old": "This file link is too old to renew. Ask for the file again.",
       "unavailable": "This file can no longer be renewed here, the plugin that made it is not active. Ask for the file again.",
+      "not_granted": "This file cannot be downloaded because the plugin's download path has not been granted. An admin can grant it on the plugin's page under \"Grants\".",
       "failed": "The file link could not be renewed. Reload the chat or ask for the file again."
     }
   },
