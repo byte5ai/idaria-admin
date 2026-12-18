@@ -5,6 +5,7 @@ import { ApiError } from "@/lib/core/api";
 import {
   agentInitials,
   attachmentRefsOf,
+  awaitsFirstAgent,
   classifyStreamRefusal,
   defaultNoticeKey,
   firstMessageTitle,
@@ -257,5 +258,51 @@ describe("pinnedSlugOf", () => {
         ],
       }),
     ).toBeUndefined();
+  });
+});
+
+describe("awaitsFirstAgent", () => {
+  const user = { id: "u", role: "user" as const, content: "hi", startedAt: 0 };
+  const assistant = { id: "a", role: "assistant" as const, startedAt: 1 };
+  const failed = { ...assistant, content: "HTTP 502", error: true };
+  const notice = (code: string) => ({
+    ...assistant,
+    content: "",
+    speaker: { kind: "system" as const },
+    systemNotice: { code, text: "" },
+  });
+  const agent = {
+    kind: "agent" as const,
+    agentId: "a",
+    slug: "hr",
+    displayName: "HR",
+  };
+
+  it("holds for an empty chat and for routine deliveries", () => {
+    expect(awaitsFirstAgent([])).toBe(true);
+    expect(
+      awaitsFirstAgent([
+        { ...assistant, content: "report", proactive: { deliveredAt: 1 } },
+      ]),
+    ).toBe(true);
+  });
+  it("holds after a first message that never reached the kernel", () => {
+    expect(awaitsFirstAgent([user, failed])).toBe(true);
+  });
+  it("holds after a notice that nobody was addressed", () => {
+    expect(awaitsFirstAgent([user, notice("no_agent")])).toBe(true);
+    expect(awaitsFirstAgent([user, notice("agent_disabled")])).toBe(true);
+  });
+  it("ends with an answer, a running turn or a failure of a bound agent", () => {
+    expect(awaitsFirstAgent([user, { ...assistant, content: "ok" }])).toBe(
+      false,
+    );
+    expect(
+      awaitsFirstAgent([user, { ...assistant, content: "", streaming: true }]),
+    ).toBe(false);
+    expect(awaitsFirstAgent([user, { ...failed, speaker: agent }])).toBe(false);
+  });
+  it("ends with a /agent selection, which the server routes by", () => {
+    expect(awaitsFirstAgent([user, notice("agent_selected")])).toBe(false);
   });
 });
