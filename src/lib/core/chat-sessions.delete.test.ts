@@ -211,6 +211,50 @@ describe("deleteSession", () => {
     },
   );
 
+  // A background turn ends while the DELETE is on its way.
+  async function persistDuringDelete(): Promise<number> {
+    const server = globalThis.fetch;
+    let release = (): void => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const puts: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string, init?: RequestInit) => {
+        if (init?.method === "DELETE") await gate;
+        if (init?.method === "PUT") puts.push(String(input));
+        return server(input, init);
+      }),
+    );
+    let deleted: Promise<boolean> = Promise.resolve(false);
+    await act(async () => {
+      deleted = current().deleteSession("a");
+    });
+    await act(async () => {
+      current().persistById("a");
+    });
+    release();
+    await act(async () => {
+      await deleted;
+    });
+    return puts.filter((url) => url === "/bot-api/chat/sessions/a").length;
+  }
+
+  it("holds a PUT back while the server deletes the chat", async () => {
+    installServer({ delete: "ok" });
+    await hydrate();
+    expect(await persistDuringDelete()).toBe(0);
+    expect(ids()).toEqual(["b"]);
+  });
+
+  it("sends the held PUT once the server refused the delete", async () => {
+    installServer({ delete: "error" });
+    await hydrate();
+    expect(await persistDuringDelete()).toBe(1);
+    expect(ids()).toContain("a");
+  });
+
   it("keeps the chat without a notice when asked to stay silent", async () => {
     installServer({ delete: "unreachable" });
     await hydrate();

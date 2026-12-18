@@ -1819,11 +1819,24 @@ export function useChatSessions(): UseChatSessionsResult {
     null,
   );
   const dismissDeleteFailure = useCallback(() => setDeleteFailure(null), []);
+  // Chats the server is deleting right now. Their PUTs wait for the answer:
+  // one that lands after the DELETE would store the chat again.
+  const [deleting, setDeleting] = useState<ReadonlySet<string>>(new Set());
+  const setDeletingId = useCallback((id: string, on: boolean): void => {
+    setDeleting((prev) => {
+      if (prev.has(id) === on) return prev;
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
 
   // The server deletes first. A chat it could not delete stays in the list:
   // dropped here alone, the next hydration would bring it back.
   const deleteSession = useCallback(
     async (id: string, options?: { silent?: boolean }): Promise<boolean> => {
+      setDeletingId(id, true);
       const pending = await deleteRemoteSession(id).catch((err: unknown) => {
         console.warn(
           "[chat-sessions] delete backend failed:",
@@ -1831,6 +1844,7 @@ export function useChatSessions(): UseChatSessionsResult {
         );
         return null;
       });
+      setDeletingId(id, false);
       if (pending === null) {
         if (options?.silent !== true) {
           deletionNoticeSeq.current += 1;
@@ -1865,7 +1879,7 @@ export function useChatSessions(): UseChatSessionsResult {
       }
       return true;
     },
-    [putChat],
+    [putChat, setDeletingId],
   );
 
   // #1071 — re-read / fold / clear-epoch / visibility logic for routine
@@ -2057,6 +2071,12 @@ export function useChatSessions(): UseChatSessionsResult {
     const queued = [...persistQueueRef.current];
     persistQueueRef.current.clear();
     for (const id of queued) {
+      // Held until the server answered the delete: gone then, or sent after
+      // all when the chat stays.
+      if (deleting.has(id)) {
+        persistQueueRef.current.add(id);
+        continue;
+      }
       const snapshot = sessions.find((s) => s.id === id);
       // Deleted or cleared while the turn was still in flight. Dropping the
       // PUT is what keeps a late background turn from resurrecting a session
@@ -2080,6 +2100,7 @@ export function useChatSessions(): UseChatSessionsResult {
   }, [
     persistTick,
     sessions,
+    deleting,
     foldProactive,
     clearEpochOf,
     settleTitle,
