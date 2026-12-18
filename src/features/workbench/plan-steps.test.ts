@@ -5,7 +5,7 @@ import type { PlanSnapshot } from "@/lib/core/chat-sessions";
 
 import de from "../../../messages/de/workbench.json";
 import en from "../../../messages/en/workbench.json";
-import { planCounts } from "./plan-steps";
+import { planCounts, shownStepStatus } from "./plan-steps";
 
 function plan(...statuses: string[]): PlanSnapshot {
   return {
@@ -78,5 +78,26 @@ describe("planCounts", () => {
     expect(translators.de("plan.counts", counts)).toBe("1 von 3 erledigt");
     expect(translators.en("meta.plan", counts)).toBe("Plan 1/3");
     expect(translators.en("plan.counts", counts)).toBe("1 of 3 done");
+  });
+});
+
+describe("shownStepStatus", () => {
+  it("shows the current step as running while the turn runs", () => {
+    expect(shownStepStatus("in_progress", true)).toBe("in_progress");
+  });
+
+  it("shows no step as running once the turn has ended or was stopped", () => {
+    expect(shownStepStatus("in_progress", false)).toBe("pending");
+  });
+
+  it("keeps every other status, whatever the turn does", () => {
+    for (const status of ["pending", "done", "failed", "skipped"]) {
+      expect(shownStepStatus(status, true)).toBe(status);
+      expect(shownStepStatus(status, false)).toBe(status);
+    }
+  });
+
+  it("reads an unknown status as open", () => {
+    expect(shownStepStatus("paused", true)).toBe("pending");
   });
 });

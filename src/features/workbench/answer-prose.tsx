@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { Pre } from "@/components/ui";
+import { imagesAsLinks } from "@/features/shared/markdown-images";
 import { stripCitationMarkers } from "@/lib/core/citations";
 
 type Plugins = ComponentProps<typeof ReactMarkdown>["rehypePlugins"];
@@ -22,11 +23,11 @@ const MASKED =
   "border-b border-dashed border-b-status-warning text-status-warning";
 
 /** Wraps every masked value. Longest first, so a longer term wins the scan. */
-function maskedPlugin(terms: readonly string[]): Plugins {
+function maskedPlugin(terms: readonly string[]): NonNullable<Plugins> {
   const sorted = [...new Set(terms)]
     .filter((term) => term.trim().length > 0)
     .sort((a, b) => b.length - a.length);
-  if (sorted.length === 0) return undefined;
+  if (sorted.length === 0) return [];
 
   const split = (value: string): HastNode[] => {
     const parts: HastNode[] = [];
@@ -147,7 +148,7 @@ export function AnswerProse({
   maskedValues?: readonly string[];
 }) {
   const plugins = useMemo(
-    () => (maskedValues?.length ? maskedPlugin(maskedValues) : undefined),
+    () => [imagesAsLinks, ...maskedPlugin(maskedValues ?? [])],
     [maskedValues],
   );
   const text = useMemo(() => stripCitationMarkers(source), [source]);
