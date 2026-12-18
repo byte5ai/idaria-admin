@@ -1,8 +1,9 @@
 import { ApiError } from "@/lib/core/api";
-import { hasNoTurns } from "@/lib/core/chat-proactive-merge";
+import { hasNoTurns, isRoutineDelivery } from "@/lib/core/chat-proactive-merge";
 import {
   type ChatSession,
   deriveTitle,
+  type Message,
   type MessageUpload,
 } from "@/lib/core/chat-sessions";
 import type { ChatUploadError, UploadedFile } from "@/lib/core/chat-uploads";
@@ -37,18 +38,36 @@ export function titleSource(
 }
 
 /**
- * The chat's title once a message is sent. Only a chat nobody named yet
- * (default title, no turn) is named after its first message; a name given
- * before the first message, or kept through a reset, stays.
+ * The name a first message gives its chat, or `undefined` when the chat keeps
+ * its title. Only a chat nobody named yet (default title, no turn) is named
+ * after its first message; a name given before the first message, or kept
+ * through a reset, stays.
  */
+export function firstMessageTitle(
+  title: string,
+  noTurns: boolean,
+  text: string,
+  files: readonly UploadedFile[],
+): string | undefined {
+  if (title !== DEFAULT_TITLE || !noTurns) return undefined;
+  const named = deriveTitle(titleSource(text, files));
+  return named === title ? undefined : named;
+}
+
+/** The chat's title once a message is sent. */
 export function titleAfterSend(
   session: Pick<ChatSession, "title" | "messages">,
   text: string,
   files: readonly UploadedFile[],
 ): string {
-  return session.title === DEFAULT_TITLE && hasNoTurns(session.messages)
-    ? deriveTitle(titleSource(text, files))
-    : session.title;
+  return (
+    firstMessageTitle(
+      session.title,
+      hasNoTurns(session.messages),
+      text,
+      files,
+    ) ?? session.title
+  );
 }
 
 type UnavailableReason = NonNullable<StreamRecord["agentUnavailableReason"]>;
@@ -190,6 +209,36 @@ export function pinnedSlugOf(
     }
   }
   return session.snapshot?.agentSlug ?? latestSpeaker;
+}
+
+/** Routing notices after which nobody is addressed and nothing is pinned. */
+const UNADDRESSED_CODES: ReadonlySet<string> = new Set([
+  "no_agent",
+  "agent_unknown",
+  "agent_not_available",
+  "agent_disabled",
+  "agent_deleted",
+]);
+
+/** The message shows that the server gave the chat to an agent, or may have. */
+function reachedAgent(message: Message): boolean {
+  if (message.role === "user" || isRoutineDelivery(message)) return false;
+  if (message.speaker?.kind === "agent") return true;
+  if (message.systemNotice) {
+    return !UNADDRESSED_CODES.has(message.systemNotice.code);
+  }
+  // A failure before `agent_bound` (kernel down, refused request) reached nobody.
+  return message.error !== true;
+}
+
+/**
+ * No turn of this chat has reached an agent yet, so the server holds no pin
+ * (it captures one when a turn starts with an agent): the next message still
+ * carries the picked agent. A failed first message and a "no agent addressed"
+ * notice leave a chat in this state (#132).
+ */
+export function awaitsFirstAgent(messages: readonly Message[]): boolean {
+  return !messages.some(reachedAgent);
 }
 
 /** i18n key segment (`upload.error.<key>`) for a refused upload. */

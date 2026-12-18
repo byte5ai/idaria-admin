@@ -18,7 +18,6 @@ import { hasNoTurns } from "@/lib/core/chat-proactive-merge";
 import {
   type Message,
   newSessionId,
-  stripStaleInteractives,
   type UseChatSessionsResult,
 } from "@/lib/core/chat-sessions";
 import type { UploadedFile } from "@/lib/core/chat-uploads";
@@ -35,10 +34,13 @@ import {
   type ChatMessage,
   isMcpInputReply,
   resizableQuestionFor,
+  settleInteractives,
 } from "./chat-model";
 import { useLiveChatSessions } from "./chat-runtime";
 import {
   attachmentRefsOf,
+  awaitsFirstAgent,
+  firstMessageTitle,
   firstTurnSlug,
   messageUploadsOf,
   pinnedSlugOf,
@@ -48,6 +50,7 @@ import { stopTurn } from "./chat-stop";
 import { ColleagueMessage } from "./colleague-message";
 import { Composer, type ResetResult } from "./composer";
 import { SentUploads } from "./composer-uploads";
+import { useNewChatRequests } from "./new-chat";
 import { useSessionTitle } from "./session-list";
 import { ResetSessionBody } from "./session-routines";
 
@@ -145,17 +148,20 @@ function ResetControl({
 
 /**
  * A chat with turns whose pin the browser does not know (a reload keeps the
- * local copy, which never carries the server's snapshot) reads it once.
+ * local copy, which never carries the server's snapshot) reads it once per
+ * `settled` state: a turn that ended without naming an agent asks again.
  */
 function usePinnedSnapshot(
   sessionId: string,
   enabled: boolean,
+  settled: number,
   mutateById: UseChatSessionsResult["mutateById"],
 ) {
   const asked = useRef(new Set<string>());
   useEffect(() => {
-    if (!enabled || !sessionId || asked.current.has(sessionId)) return;
-    asked.current.add(sessionId);
+    const key = `${sessionId}:${settled}`;
+    if (!enabled || !sessionId || asked.current.has(key)) return;
+    asked.current.add(key);
     void fetchSessionSnapshot(sessionId)
       .then((snapshot) => {
         if (!snapshot) return;
@@ -165,10 +171,10 @@ function usePinnedSnapshot(
       })
       .catch(() => {
         // The header keeps saying the pin is not known (that is the visible
-        // error state); the next answer names it, a later visit asks again.
-        asked.current.delete(sessionId);
+        // error state); the next answer names it, the next message asks again.
+        asked.current.delete(key);
       });
-  }, [enabled, sessionId, mutateById]);
+  }, [enabled, sessionId, settled, mutateById]);
 }
 
 /**
@@ -192,16 +198,21 @@ export function ChatThread({
   const sessionTitle = useSessionTitle();
   const chat = useLiveChatSessions();
   const store = useStreamStore();
-  const agents = useResource(
-    () => fetchAvailableAgents({ channel: "web" }),
-    [],
-  );
+  const newChats = useNewChatRequests();
   const fixed = sessionId !== undefined;
   const fixedSession = fixed
     ? chat.sessions.find((session) => session.id === sessionId)
     : undefined;
   const activeSession = fixedSession ?? chat.activeSession;
   const activeId = activeSession.id;
+  // Read again for every chat and every "New chat": who is the default agent,
+  // and whether it is switched on, changes while this stays mounted. Not while
+  // hydrating: the placeholder chat has a new id with every render.
+  const directoryKey = fixed ? sessionId : chat.hydrating ? "" : activeId;
+  const agents = useResource(
+    () => fetchAvailableAgents({ channel: "web" }),
+    [directoryKey, fixed ? 0 : newChats],
+  );
   const {
     hydrating,
     deleteSession,
@@ -211,6 +222,7 @@ export function ChatThread({
     dismissDeletedPendingFiles,
     clearMessages,
     mutateById,
+    renameSession,
     refreshProactive,
   } = chat;
   // `?agent=` names who a fresh chat addresses (a test chat from the canvas).
@@ -233,7 +245,7 @@ export function ChatThread({
   const uploads = useComposerUploads(activeId);
   const [resetResult, setResetResult] = useState<ResetResult | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { messages } = activeSession;
+  const { messages, title } = activeSession;
   const { isAtBottom, scrollToBottom } = useStickToBottom(scrollRef, [
     messages,
   ]);
@@ -253,9 +265,16 @@ export function ChatThread({
     : pinnedSlugOf(activeSession, unpinnedAt[activeId]);
   usePinnedSnapshot(
     activeId,
-    !hydrating && !noTurns && !pinned && unpinnedAt[activeId] === undefined,
+    !hydrating &&
+      !sending &&
+      !noTurns &&
+      !pinned &&
+      unpinnedAt[activeId] === undefined,
+    messages.length,
     mutateById,
   );
+  // Until the server pinned the chat, the pick still applies (#132).
+  const open = noTurns || (!pinned && awaitsFirstAgent(messages));
 
   // A routine created from a chat delivers into it on the server.
   useEffect(() => {
@@ -273,18 +292,22 @@ export function ChatThread({
         sessionId: activeId,
         pendingMessageId: pendingId,
         message: text,
-        ...(noTurns && selected ? { agentSlug: selected } : {}),
+        ...(open && selected ? { agentSlug: selected } : {}),
         ...(options.answerVerbosity
           ? { answerVerbosity: options.answerVerbosity }
           : {}),
         ...(files.length > 0 ? { attachments: attachmentRefsOf(files) } : {}),
       });
       if (!started) return false;
+      // The kernel finishes a turn whose tab closed and stores it under the
+      // title it holds, so a first message's title is saved before the answer.
+      const named = firstMessageTitle(title, noTurns, shown, files);
+      if (named !== undefined) void renameSession(activeId, named);
       mutateById(activeId, (session) => ({
         ...session,
         title: titleAfterSend(session, shown, files),
         messages: [
-          ...stripStaleInteractives(session.messages),
+          ...settleInteractives(session.messages),
           {
             id: newSessionId(),
             role: "user",
@@ -302,12 +325,25 @@ export function ChatThread({
             streaming: true,
           },
         ],
-        updatedAt: now,
+        // Not older than the title's save: a server copy that is newer and
+        // holds no turns would replace this one on a reload during the turn.
+        updatedAt: Math.max(session.updatedAt, now),
       }));
       scrollToBottom();
       return true;
     },
-    [activeId, hydrating, mutateById, noTurns, scrollToBottom, selected, store],
+    [
+      activeId,
+      hydrating,
+      mutateById,
+      noTurns,
+      open,
+      renameSession,
+      scrollToBottom,
+      selected,
+      store,
+      title,
+    ],
   );
 
   const stop = useCallback(
@@ -369,7 +405,7 @@ export function ChatThread({
     });
   };
 
-  const addressed = noTurns ? selected : pinned;
+  const addressed = open ? selected : pinned;
   const agentName =
     agents.data?.agents.find((agent) => agent.slug === addressed)?.name ??
     addressed ??
@@ -392,7 +428,7 @@ export function ChatThread({
           compact={compact}
           title={sessionTitle(activeSession.title)}
           pinned={pinned}
-          bound={!noTurns}
+          bound={!open}
           agents={agents}
           selected={selected}
           onSelect={setSelectedSlug}

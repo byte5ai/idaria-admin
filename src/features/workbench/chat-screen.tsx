@@ -12,6 +12,7 @@ import {
 import { RequireChatSessions, useLiveChatSessions } from "./chat-runtime";
 import { ChatThread } from "./chat-thread";
 import { InsightPanel } from "./insight-panel";
+import { useNewChat } from "./new-chat";
 import { SessionList } from "./session-list";
 
 const BOTTOM_GAP = 12;
@@ -70,7 +71,6 @@ function LiveChatScreen() {
     activeId,
     activeSession,
     hydrating,
-    createSession,
     deleteSession,
     renameSession,
     setActive,
@@ -84,10 +84,7 @@ function LiveChatScreen() {
     setActive(id);
   };
 
-  const create = () => {
-    dismissSeenTurns(store, activeId);
-    createSession();
-  };
+  const create = useNewChat();
 
   const remove = (id: string) => {
     // The stream marker goes with the chat; a chat that stays keeps it.

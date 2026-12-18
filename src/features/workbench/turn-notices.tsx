@@ -88,13 +88,16 @@ export function TurnFailed({
   text: string;
 }) {
   const t = useTranslations("workbench");
+  const tGlobal = useTranslations("global");
   if (error?.kind === "aborted") {
     return <span className="text-13 text-meta">{error.text}</span>;
   }
+  // The core finishes a turn whose connection dropped, so it is no failure.
+  const lost = error?.kind === "connection_lost";
   return (
     <InlineNotice
-      tone="down"
-      title={t("error.title")}
+      tone={lost ? "warn" : "down"}
+      title={t(lost ? "error.connection_lost_title" : "error.title")}
       actions={
         error?.kind === "auth" || error?.kind === "model" ? (
           <TextLink href="/system/llm" icon="arrow-right">
@@ -113,6 +116,18 @@ export function TurnFailed({
             {error.supportId}
           </Code>
         </span>
+      )}
+      {error?.detail && (
+        <details className="mt-6 block">
+          <summary className="cursor-pointer text-13 text-meta">
+            {tGlobal("error.support_details")}
+          </summary>
+          <span className="mt-4 block">
+            <Code size={12} color="meta">
+              {error.detail}
+            </Code>
+          </span>
+        </details>
       )}
     </InlineNotice>
   );
