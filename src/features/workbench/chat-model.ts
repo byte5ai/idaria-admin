@@ -12,9 +12,19 @@ import {
 /** Why a turn ended without an answer. Kept beside the folded error text. */
 export type TurnError = {
   /** `model`: the provider call failed, cause unknown to the UI (core stage). */
-  kind: "aborted" | "auth" | "model" | "rate_limit" | "overloaded" | "generic";
+  kind:
+    | "aborted"
+    | "auth"
+    | "model"
+    | "rate_limit"
+    | "overloaded"
+    | "generic"
+    /** The stream broke after the core took the turn; the core finishes it. */
+    | "connection_lost";
   /** The text the fold appended to `content`, without the partial answer. */
   text: string;
+  /** Raw technical text (the browser's transport error), shown on demand. */
+  detail?: string;
   supportId?: string;
 };
 
