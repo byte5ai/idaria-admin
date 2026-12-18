@@ -22,6 +22,8 @@ type Translate = (key: string) => string;
 export type ResolvedTurnFailure = {
   readonly text: string;
   readonly kind: TurnError["kind"];
+  /** Raw technical text that belongs behind the details toggle. */
+  readonly detail?: string;
 };
 
 const PROVIDER_KEYS: Record<string, string> = {
@@ -78,6 +80,26 @@ export function resolveRawFailure(
       t(PROVIDER_KEYS[key] ?? "error.provider_generic"),
     ),
     kind: classifyProviderError(raw),
+  };
+}
+
+/**
+ * A transport error of the browser (`fetch` or the stream read rejected). Its
+ * message is the browser's own wording, English and different per engine, so
+ * it is only the detail. Once the core has accepted the turn it finishes and
+ * stores it without the client (`/chat/stream` keeps draining), so the text
+ * says the answer comes with a reload instead of calling the turn failed.
+ */
+export function resolveTransportFailure(
+  raw: string,
+  accepted: boolean,
+  t: Translate,
+): ResolvedTurnFailure {
+  const detail = raw.trim();
+  return {
+    text: t(accepted ? "error.connection_lost" : "error.unreachable"),
+    kind: accepted ? "connection_lost" : "generic",
+    ...(detail ? { detail } : {}),
   };
 }
 

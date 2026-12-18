@@ -8,6 +8,7 @@ import {
   awaitsFirstAgent,
   classifyStreamRefusal,
   defaultNoticeKey,
+  firstMessageTitle,
   firstTurnSlug,
   headerNoticeKey,
   isNoAgentRuntime,
@@ -74,6 +75,26 @@ describe("titleAfterSend", () => {
     expect(
       titleAfterSend({ title: "Neuer Chat", messages: turn }, text, []),
     ).toBe("Neuer Chat");
+  });
+});
+
+describe("firstMessageTitle", () => {
+  const text = "Was ändert sich 2026 beim Mindestlohn?";
+
+  it("names what the first message of an unnamed chat saves", () => {
+    expect(firstMessageTitle("Neuer Chat", true, text, [])).toBe(text);
+    expect(firstMessageTitle("Neuer Chat", true, "", [FILE])).toBe(
+      "report.pdf",
+    );
+  });
+
+  it("saves nothing for a named chat or a later message", () => {
+    expect(firstMessageTitle("Mindestlohn", true, text, [])).toBeUndefined();
+    expect(firstMessageTitle("Neuer Chat", false, text, [])).toBeUndefined();
+  });
+
+  it("saves nothing when the message yields no name", () => {
+    expect(firstMessageTitle("Neuer Chat", true, "   ", [])).toBeUndefined();
   });
 });
 

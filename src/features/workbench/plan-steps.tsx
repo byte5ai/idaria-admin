@@ -38,6 +38,16 @@ export function planCounts(plan: PlanSnapshot): {
   };
 }
 
+/**
+ * The status a step is shown with. `in_progress` only holds while the turn
+ * runs in this tab: after Stop or a cut connection no further snapshot
+ * arrives, so the step is open again. Unknown statuses read as open too.
+ */
+export function shownStepStatus(status: string, running: boolean): string {
+  if (status === "in_progress" && !running) return "pending";
+  return TONE[status] ? status : "pending";
+}
+
 function activeStep(plan: PlanSnapshot, running: boolean): number {
   const steps = sortedSteps(plan);
   const open = steps.findIndex(
@@ -62,25 +72,28 @@ export function PlanSteps({
       <AgentRail
         active={activeStep(plan, running)}
         thinking={running}
-        rows={steps.map((step, index) => (
-          <div
-            key={step.stepExternalId}
-            className="flex flex-col gap-1 py-4 text-13"
-          >
-            <span
-              className={
-                step.status === "skipped"
-                  ? "text-meta line-through"
-                  : "text-ink"
-              }
+        rows={steps.map((step, index) => {
+          const status = shownStepStatus(step.status, running);
+          return (
+            <div
+              key={step.stepExternalId}
+              className="flex flex-col gap-1 py-4 text-13"
             >
-              {index + 1}. {step.goal}
-            </span>
-            <Status tone={TONE[step.status] ?? "rest"} size={12}>
-              {t(`plan.status.${TONE[step.status] ? step.status : "pending"}`)}
-            </Status>
-          </div>
-        ))}
+              <span
+                className={
+                  step.status === "skipped"
+                    ? "text-meta line-through"
+                    : "text-ink"
+                }
+              >
+                {index + 1}. {step.goal}
+              </span>
+              <Status tone={TONE[status]} size={12}>
+                {t(`plan.status.${status}`)}
+              </Status>
+            </div>
+          );
+        })}
       />
       {plan.reusedProcessTitle && (
         <span className="text-12 text-meta">

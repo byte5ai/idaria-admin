@@ -24,6 +24,13 @@ export const AUTH_FALLBACK_CODE = "auth.callback_failed";
 export const AUTH_STATE_MISSING_CODE = "auth.state_missing";
 
 /** The pre-multi-provider callback path, pinned to Entra by the middleware. */
+/**
+ * The MCP server OAuth callback answers a failure with the core's own
+ * localized page. It is public (see `src/proxy.ts`), so its visitor may have
+ * no session, and `/request-failed` would bounce them to the login form.
+ */
+const OWN_FAILURE_PAGE_PATH = "/bot-api/v1/operator/mcp-oauth/callback";
+
 const LEGACY_CALLBACK_PATH = "/bot-api/v1/auth/callback";
 const LEGACY_CALLBACK_PROVIDER = "entra";
 
@@ -173,6 +180,13 @@ export async function catchNavigationFailure(
   // No exception for `text/html`: Express labels `res.send(string)` as HTML,
   // which is exactly how the middleware answers a failed sign-in callback.
   if (res.status < 400 || !isDocumentNavigation(req)) return res;
+
+  if (
+    req.nextUrl.pathname === OWN_FAILURE_PAGE_PATH &&
+    (res.headers.get("content-type")?.startsWith("text/html") ?? false)
+  ) {
+    return res;
+  }
 
   const body = await res
     .text()

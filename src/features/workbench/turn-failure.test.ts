@@ -6,6 +6,7 @@ import {
   failureRecordText,
   resolveRawFailure,
   resolveStreamFailure,
+  resolveTransportFailure,
   turnFailureStage,
 } from "./turn-failure";
 
@@ -112,6 +113,45 @@ describe("resolveRawFailure", () => {
     expect(resolveRawFailure("529 overloaded_error", t)).toEqual({
       text: de.error.provider_overloaded,
       kind: "overloaded",
+    });
+  });
+});
+
+/**
+ * idaria-admin#133: a dropped connection used to show the browser's own
+ * message ("network error" in Chrome) as the failure text.
+ */
+describe("resolveTransportFailure", () => {
+  it("says the answer comes with a reload once the core took the turn", () => {
+    expect(resolveTransportFailure("network error", true, t)).toEqual({
+      text: de.error.connection_lost,
+      kind: "connection_lost",
+      detail: "network error",
+    });
+  });
+
+  it("keeps the browser's wording out of the text in every language", () => {
+    const english = resolveTransportFailure(
+      "Load failed",
+      true,
+      translator(en),
+    );
+    expect(english.text).toBe(en.error.connection_lost);
+    expect(english.text).not.toContain("Load failed");
+  });
+
+  it("CONTROL: a request that never got an answer is not called running", () => {
+    expect(resolveTransportFailure("Failed to fetch", false, t)).toEqual({
+      text: de.error.unreachable,
+      kind: "generic",
+      detail: "Failed to fetch",
+    });
+  });
+
+  it("has no detail when the browser gave no message", () => {
+    expect(resolveTransportFailure(" ", true, t)).toEqual({
+      text: de.error.connection_lost,
+      kind: "connection_lost",
     });
   });
 });
