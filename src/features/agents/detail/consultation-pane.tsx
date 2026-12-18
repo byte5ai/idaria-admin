@@ -71,6 +71,10 @@ function useConsultationErrorText() {
   );
 }
 
+/** The kernel wrote this grant with the team and nobody edited it since. */
+const viaTeam = (grant: ConsultationGrantDto): boolean =>
+  (grant as { viaTeam?: unknown }).viaTeam === true;
+
 /** The agent's own team and the team of each of its leads. */
 async function loadTeams(slug: string): Promise<{
   own: AgentTeamDto;
@@ -278,8 +282,12 @@ export function ConsultationPane({ slug }: { slug: string }) {
                   <Td>
                     <div className="flex flex-col gap-2 text-13">
                       <span>{summary(grant)}</span>
-                      {memberSlugs.has(grant.to) && (
-                        <Hint>{t("consultation.team_own_grant")}</Hint>
+                      {viaTeam(grant) ? (
+                        <Hint>{t("consultation.team_grant")}</Hint>
+                      ) : (
+                        memberSlugs.has(grant.to) && (
+                          <Hint>{t("consultation.team_own_grant")}</Hint>
+                        )
                       )}
                       {grant.allowedCapabilities.length > 0 && (
                         <Mono size={11} color="meta">
@@ -362,6 +370,7 @@ export function ConsultationPane({ slug }: { slug: string }) {
                   </Mono>
                 </span>
                 <Hint>{summary(grant)}</Hint>
+                {viaTeam(grant) && <Hint>{t("consultation.team_grant")}</Hint>}
               </div>
             ))}
       </div>
