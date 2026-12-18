@@ -6,6 +6,7 @@ import type {
 
 import {
   type AgentTeamDto,
+  supportsTeams,
   type TeamAsking,
   teamAsking,
 } from "../canvas/canvas-team-api";
@@ -118,10 +119,7 @@ export function teamLeads(
  */
 export function teamConsultedBy(
   self: string,
-  leadTeams: ReadonlyArray<{
-    lead: { slug: string; name: string; isDefault: boolean };
-    team: AgentTeamDto | null;
-  }>,
+  leadTeams: readonly LeadTeam[],
   consultedBy: readonly ConsultationGrantDto[],
 ): TeamConsult[] {
   const granted = new Set(consultedBy.map((grant) => grant.from));
@@ -132,4 +130,51 @@ export function teamConsultedBy(
       name: lead.name,
       asking: teamAsking(team, self, lead.isDefault),
     }));
+}
+
+/** A lead of this agent with its own team; `null` where it could not be read. */
+export type LeadTeam = {
+  lead: { slug: string; name: string; isDefault: boolean };
+  team: AgentTeamDto | null;
+};
+
+/**
+ * Whether a team verdict lets this agent ask a member, or a lead ask it,
+ * over the team. Grant rows count too: the assignment permits there as well.
+ */
+export function teamPermitsAny(
+  self: string,
+  own: AgentTeamDto | null | undefined,
+  selfIsDefault: boolean,
+  leadTeams: readonly LeadTeam[],
+): boolean {
+  return (
+    (own?.members ?? []).some(
+      (member) => teamAsking(own, member.slug, selfIsDefault) === "team",
+    ) ||
+    leadTeams.some(
+      ({ lead, team }) => teamAsking(team, self, lead.isDefault) === "team",
+    )
+  );
+}
+
+/**
+ * What the pane knows about teams. `unsupported` needs an agent list that
+ * arrived and reports no team; a list that failed says nothing about the
+ * kernel, so it is `unavailable` like a failed team read.
+ */
+export type TeamView = "loading" | "unavailable" | "unsupported" | "ready";
+
+export function teamView(input: {
+  agents: readonly AdminAgentDto[] | undefined;
+  agentsFailed: boolean;
+  teamsLoaded: boolean;
+  teamsFailed: boolean;
+}): TeamView {
+  if (input.agents === undefined) {
+    return input.agentsFailed ? "unavailable" : "loading";
+  }
+  if (!supportsTeams(input.agents)) return "unsupported";
+  if (input.teamsFailed) return "unavailable";
+  return input.teamsLoaded ? "ready" : "loading";
 }

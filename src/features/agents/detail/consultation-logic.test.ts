@@ -12,6 +12,8 @@ import {
   teamConsultedBy,
   teamConsults,
   teamLeads,
+  teamPermitsAny,
+  teamView,
 } from "./consultation-logic";
 
 function agent(
@@ -150,5 +152,74 @@ describe("consultations that come with a team", () => {
         [grant("lea", "karen")],
       ),
     ).toEqual([]);
+  });
+
+  it("names the default agent as lead for a kernel that sends no reason", () => {
+    const old = team({
+      members: [
+        {
+          slug: "karen",
+          name: "Karen",
+          consultation: { ready: true, by: "team" },
+        },
+      ],
+    });
+    expect(teamConsults(old, [], true)).toEqual([
+      { slug: "karen", name: "Karen", asking: "default_lead" },
+    ]);
+    expect(teamConsults(old, [], false)[0]?.asking).toBe("team");
+  });
+
+  it("claims the team's permission only where a verdict gives it", () => {
+    const lea = { slug: "lea", name: "Lea", isDefault: false };
+    const allowed = team({
+      members: [{ slug: "karen", name: "Karen", consultation: viaTeam }],
+    });
+    const denied = team({
+      members: [
+        {
+          slug: "karen",
+          name: "Karen",
+          consultation: {
+            ready: true,
+            by: "grant",
+            reason: "lead_is_default_agent",
+          },
+        },
+      ],
+    });
+    expect(teamPermitsAny("lea", allowed, false, [])).toBe(true);
+    expect(teamPermitsAny("lea", denied, true, [])).toBe(false);
+    expect(
+      teamPermitsAny("karen", team({}), false, [{ lead: lea, team: allowed }]),
+    ).toBe(true);
+    expect(
+      teamPermitsAny("karen", team({}), false, [{ lead: lea, team: null }]),
+    ).toBe(false);
+  });
+
+  it("calls teams unsupported only once the agent list said so", () => {
+    const base = {
+      agentsFailed: false,
+      teamsLoaded: false,
+      teamsFailed: false,
+    };
+    const withTeam = [
+      agent("a", [], {
+        team: { lead: null, members: [] },
+      } as Partial<AdminAgentDto>),
+    ];
+    expect(teamView({ ...base, agents: undefined })).toBe("loading");
+    expect(teamView({ ...base, agents: undefined, agentsFailed: true })).toBe(
+      "unavailable",
+    );
+    expect(teamView({ ...base, agents: [agent("a", [])] })).toBe("unsupported");
+    expect(teamView({ ...base, agents: withTeam })).toBe("loading");
+    expect(teamView({ ...base, agents: withTeam, teamsFailed: true })).toBe(
+      "unavailable",
+    );
+    expect(teamView({ ...base, agents: withTeam, teamsLoaded: true })).toBe(
+      "ready",
+    );
   });
 });

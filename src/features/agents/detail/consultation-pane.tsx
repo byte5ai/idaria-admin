@@ -35,6 +35,7 @@ import {
   type AgentTeamDto,
   getAgentTeam,
   supportsTeams,
+  teamAsking,
 } from "../canvas/canvas-team-api";
 import { ConsultationGrantForm } from "./consultation-grant-form";
 import {
@@ -46,6 +47,8 @@ import {
   teamConsultedBy,
   teamConsults,
   teamLeads,
+  teamPermitsAny,
+  teamView,
 } from "./consultation-logic";
 
 type FormState =
@@ -123,6 +126,7 @@ export function ConsultationPane({ slug }: { slug: string }) {
   const consultation = useResource(() => getAgentConsultation(slug), [slug]);
   const agents = useResource(() => listAdminAgents(), []);
   // A kernel that predates teams has no team routes; nothing is asked there.
+  // Only a list that arrived can say so.
   const hasTeams = supportsTeams(agents.data?.agents ?? []);
   const teams = useResource(
     () => (hasTeams ? loadTeams(slug) : Promise.resolve(null)),
@@ -149,22 +153,28 @@ export function ConsultationPane({ slug }: { slug: string }) {
   const self = list.find((agent) => agent.slug === slug);
   const nameOf = (other: string) =>
     list.find((agent) => agent.slug === other)?.name ?? other;
-  // The kernel names the reason itself when the default agent leads.
-  const teamMembers = teamConsults(teams.data?.own, state.consults, false);
-  const teamLeadRows = teamConsultedBy(
-    slug,
-    (teams.data?.leads ?? []).map(({ team, ...lead }) => ({
-      lead: { ...lead, isDefault: false },
-      team,
-    })),
-    state.consultedBy,
-  );
-  const inTeam =
-    (teams.data?.own.members.length ?? 0) > 0 ||
-    (teams.data?.leads.length ?? 0) > 0;
-  const memberSlugs = new Set(
-    (teams.data?.own.members ?? []).map((member) => member.slug),
-  );
+  // A kernel that sends no reason leaves the default agent as lead to us.
+  const defaultId = agents.data?.default_agent_id ?? null;
+  const isDefault = (other: string) =>
+    defaultId !== null &&
+    list.find((agent) => agent.slug === other)?.id === defaultId;
+  const own = teams.data?.own;
+  const leadTeams = (teams.data?.leads ?? []).map(({ team, ...lead }) => ({
+    lead: { ...lead, isDefault: isDefault(lead.slug) },
+    team,
+  }));
+  const teamMembers = teamConsults(own, state.consults, isDefault(slug));
+  const teamLeadRows = teamConsultedBy(slug, leadTeams, state.consultedBy);
+  const teamPermits = teamPermitsAny(slug, own, isDefault(slug), leadTeams);
+  const view = teamView({
+    agents: agents.data?.agents,
+    agentsFailed: agents.error !== undefined,
+    teamsLoaded: teams.data != null,
+    teamsFailed: teams.error !== undefined,
+  });
+
+  // A grant changes the team's verdict for its pair, so both are read again.
+  const refresh = () => Promise.all([consultation.reload(), teams.reload()]);
 
   async function run(op: () => Promise<unknown>) {
     setBusy(true);
@@ -180,7 +190,7 @@ export function ConsultationPane({ slug }: { slug: string }) {
     await putConsultationGrant(slug, to, input)
       .then(async () => {
         setForm({ kind: "closed" });
-        await consultation.reload();
+        await refresh();
       })
       .catch((cause: unknown) => setFormError(errorText(cause)));
   }
@@ -228,16 +238,22 @@ export function ConsultationPane({ slug }: { slug: string }) {
             }
           />
         ))}
-        {inTeam && <Hint>{t("consultation.team_note")}</Hint>}
-        {hasTeams && teams.error !== undefined && (
+        {teamPermits && <Hint>{t("consultation.team_note")}</Hint>}
+        {view === "unavailable" && (
           <Hint>{t("consultation.team_unavailable")}</Hint>
         )}
         {error && <ErrorBlock what={error} />}
       </div>
       {state.consults.length === 0 && teamMembers.length === 0 ? (
-        <div className="border-t border-line px-18 py-14">
-          <Hint>{t("consultation.consults_empty")}</Hint>
-        </div>
+        view !== "unavailable" && (
+          <div className="border-t border-line px-18 py-14">
+            {view === "loading" ? (
+              <Skeleton height={14} width="50%" />
+            ) : (
+              <Hint>{t("consultation.consults_empty")}</Hint>
+            )}
+          </div>
+        )
       ) : (
         <TableScroll>
           <Table rowHeight={52}>
@@ -285,7 +301,8 @@ export function ConsultationPane({ slug }: { slug: string }) {
                       {viaTeam(grant) ? (
                         <Hint>{t("consultation.team_grant")}</Hint>
                       ) : (
-                        memberSlugs.has(grant.to) && (
+                        teamAsking(own, grant.to, isDefault(slug)) ===
+                          "team" && (
                           <Hint>{t("consultation.team_own_grant")}</Hint>
                         )
                       )}
@@ -317,9 +334,7 @@ export function ConsultationPane({ slug }: { slug: string }) {
                         })}
                         confirmLabel={t("consultation.revoke")}
                         onConfirm={() =>
-                          deleteConsultationGrant(slug, grant.to).then(() =>
-                            consultation.reload(),
-                          )
+                          deleteConsultationGrant(slug, grant.to).then(refresh)
                         }
                         trigger={({ start }) => (
                           <Button
@@ -358,9 +373,14 @@ export function ConsultationPane({ slug }: { slug: string }) {
           </div>
         ))}
         {state.consultedBy.length === 0
-          ? teamLeadRows.length === 0 && (
-              <Hint>{t("consultation.consulted_by_empty")}</Hint>
-            )
+          ? teamLeadRows.length === 0 &&
+            (view === "loading" ? (
+              <Skeleton height={14} width="50%" />
+            ) : (
+              view !== "unavailable" && (
+                <Hint>{t("consultation.consulted_by_empty")}</Hint>
+              )
+            ))
           : state.consultedBy.map((grant) => (
               <div key={grant.from} className="flex flex-col gap-2 text-13">
                 <span className="text-ink">
