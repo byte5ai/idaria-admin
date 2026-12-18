@@ -252,9 +252,12 @@ export function InsightPanel({
   const [walkOn, setWalkOn] = useStoredSwitch("idaria.kgWalkEnabled", true);
   const [planOn, setPlanOn] = useStoredSwitch("idaria.planDagEnabled", true);
   const walk = latestMessageWith(session.messages, (message) => message.kgWalk);
-  const plan = latestMessageWith(session.messages, (message) =>
-    message.plan?.steps.length ? message.plan : undefined,
+  const planMessage = latestMessageWith(session.messages, (message) =>
+    message.plan?.steps.length ? message : undefined,
   );
+  const plan = planMessage?.plan;
+  // A plan left over from an earlier turn is not what the running turn works on.
+  const planRunning = running && planMessage?.streaming === true;
   const capture = latestMessageWith(
     session.messages,
     (message) => message.captureDisclosure,
@@ -291,7 +294,11 @@ export function InsightPanel({
         }
       />
       {planOn && plan && (
-        <PlanSteps key={plan.planExternalId} plan={plan} running={running} />
+        <PlanSteps
+          key={plan.planExternalId}
+          plan={plan}
+          running={planRunning}
+        />
       )}
       <Divider />
       <span className="text-13 font-medium text-meta">

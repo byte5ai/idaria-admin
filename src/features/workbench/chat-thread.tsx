@@ -18,7 +18,6 @@ import { hasNoTurns } from "@/lib/core/chat-proactive-merge";
 import {
   type Message,
   newSessionId,
-  stripStaleInteractives,
   type UseChatSessionsResult,
 } from "@/lib/core/chat-sessions";
 import type { UploadedFile } from "@/lib/core/chat-uploads";
@@ -35,10 +34,12 @@ import {
   type ChatMessage,
   isMcpInputReply,
   resizableQuestionFor,
+  settleInteractives,
 } from "./chat-model";
 import { useLiveChatSessions } from "./chat-runtime";
 import {
   attachmentRefsOf,
+  firstMessageTitle,
   firstTurnSlug,
   messageUploadsOf,
   pinnedSlugOf,
@@ -209,6 +210,7 @@ export function ChatThread({
     dismissDeletedPendingFiles,
     clearMessages,
     mutateById,
+    renameSession,
     refreshProactive,
   } = chat;
   // `?agent=` names who a fresh chat addresses (a test chat from the canvas).
@@ -231,7 +233,7 @@ export function ChatThread({
   const uploads = useComposerUploads(activeId);
   const [resetResult, setResetResult] = useState<ResetResult | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { messages } = activeSession;
+  const { messages, title } = activeSession;
   const { isAtBottom, scrollToBottom } = useStickToBottom(scrollRef, [
     messages,
   ]);
@@ -278,11 +280,15 @@ export function ChatThread({
         ...(files.length > 0 ? { attachments: attachmentRefsOf(files) } : {}),
       });
       if (!started) return false;
+      // The kernel finishes a turn whose tab closed and stores it under the
+      // title it holds, so a first message's title is saved before the answer.
+      const named = firstMessageTitle(title, noTurns, shown, files);
+      if (named !== undefined) void renameSession(activeId, named);
       mutateById(activeId, (session) => ({
         ...session,
         title: titleAfterSend(session, shown, files),
         messages: [
-          ...stripStaleInteractives(session.messages),
+          ...settleInteractives(session.messages),
           {
             id: newSessionId(),
             role: "user",
@@ -300,12 +306,24 @@ export function ChatThread({
             streaming: true,
           },
         ],
-        updatedAt: now,
+        // Not older than the title's save: a server copy that is newer and
+        // holds no turns would replace this one on a reload during the turn.
+        updatedAt: Math.max(session.updatedAt, now),
       }));
       scrollToBottom();
       return true;
     },
-    [activeId, hydrating, mutateById, noTurns, scrollToBottom, selected, store],
+    [
+      activeId,
+      hydrating,
+      mutateById,
+      noTurns,
+      renameSession,
+      scrollToBottom,
+      selected,
+      store,
+      title,
+    ],
   );
 
   const stop = useCallback(

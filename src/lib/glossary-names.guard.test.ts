@@ -55,6 +55,8 @@ const KEPT: readonly RegExp[] = [
   /@idaria\/agent-facilitator\b/g,
   // The retired plugin kinds, named in prose where a refusal is explained.
   /`(extension|system-module|archetype)`/g,
+  // The MCP sign-in callback kept its address: providers have it registered.
+  /\/v1\/operator\/mcp-oauth(\/[\w/]*)?(?![\w-])/g,
 ];
 
 function sourceFiles(dir: string): string[] {
