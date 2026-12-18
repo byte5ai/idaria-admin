@@ -61,7 +61,8 @@
   },
   "saved": {
     "profile": "Saved",
-    "password": "Password set, all sign-ins ended"
+    "password": "Password set, all sign-ins ended",
+    "changed_elsewhere": "Someone changed the account in the meantime. This now shows its current state."
   },
   "delete": {
     "title": "Delete account",

@@ -22,6 +22,7 @@ import {
   type ResolvedTurnFailure,
   resolveRawFailure,
   resolveStreamFailure,
+  resolveTransportFailure,
 } from "./turn-failure";
 
 type Deps = {
@@ -127,6 +128,7 @@ function applyError(
     kind: failure.kind,
     text,
     ...(supportId ? { supportId } : {}),
+    ...(failure.detail ? { detail: failure.detail } : {}),
   });
   return clean;
 }
@@ -267,6 +269,9 @@ async function runTurn(claim: ClaimedRequest, deps: DepsRef): Promise<void> {
   const { sessionId, pendingMessageId: messageId } = request;
   let inbandError: string | null = null;
   let stoppedDone = false;
+  // The core answered with the stream: it runs the turn to its end from here.
+  let accepted = false;
+  let doneSeen = false;
   let tokensIn = 0;
   let tokensOut = 0;
   let cacheTokens = 0;
@@ -286,6 +291,7 @@ async function runTurn(claim: ClaimedRequest, deps: DepsRef): Promise<void> {
     applyStreamEvent(current.sessions, sessionId, messageId, event);
     if (event.type === "done") {
       foldDoneExtras(current, sessionId, messageId, event);
+      doneSeen = true;
       if (event.stopped === true) stoppedDone = true;
     }
     if (event.type === "iteration_usage") {
@@ -327,6 +333,7 @@ async function runTurn(claim: ClaimedRequest, deps: DepsRef): Promise<void> {
         deps.current.store.finish(sessionId, "error", clean);
         return;
       }
+      accepted = true;
       await readEvents(
         res as Response & { body: ReadableStream<Uint8Array> },
         onEvent,
@@ -355,12 +362,21 @@ async function runTurn(claim: ClaimedRequest, deps: DepsRef): Promise<void> {
         current.store.finish(sessionId, "aborted");
         return;
       }
+      // The turn already has its result; the broken connection adds nothing.
+      if (inbandError !== null) {
+        current.store.finish(sessionId, "error", inbandError);
+        return;
+      }
+      if (doneSeen) {
+        current.store.finish(sessionId, "done");
+        return;
+      }
       const raw = error instanceof Error ? error.message : String(error);
       const clean = applyError(
         current,
         sessionId,
         messageId,
-        resolveRawFailure(raw, current.t),
+        resolveTransportFailure(raw, accepted, current.t),
         undefined,
       );
       current.store.finish(sessionId, "error", clean);

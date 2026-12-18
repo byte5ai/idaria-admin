@@ -112,7 +112,7 @@ export function ProfileModal({
 }: {
   profiles: readonly ProfileSummary[];
   onClose: () => void;
-  onApplied: () => void;
+  onApplied: (outcome: ProfileApplyOutcome) => void;
 }) {
   const t = useTranslations("plugins");
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -124,7 +124,7 @@ export function ProfileModal({
     await applyProfile(id)
       .then((outcome) => {
         setPhase({ kind: "done", outcome });
-        onApplied();
+        onApplied(outcome);
         return outcome;
       })
       .catch((cause: unknown) => setPhase({ kind: "error", id, error: cause }));

@@ -37,18 +37,36 @@ export function titleSource(
 }
 
 /**
- * The chat's title once a message is sent. Only a chat nobody named yet
- * (default title, no turn) is named after its first message; a name given
- * before the first message, or kept through a reset, stays.
+ * The name a first message gives its chat, or `undefined` when the chat keeps
+ * its title. Only a chat nobody named yet (default title, no turn) is named
+ * after its first message; a name given before the first message, or kept
+ * through a reset, stays.
  */
+export function firstMessageTitle(
+  title: string,
+  noTurns: boolean,
+  text: string,
+  files: readonly UploadedFile[],
+): string | undefined {
+  if (title !== DEFAULT_TITLE || !noTurns) return undefined;
+  const named = deriveTitle(titleSource(text, files));
+  return named === title ? undefined : named;
+}
+
+/** The chat's title once a message is sent. */
 export function titleAfterSend(
   session: Pick<ChatSession, "title" | "messages">,
   text: string,
   files: readonly UploadedFile[],
 ): string {
-  return session.title === DEFAULT_TITLE && hasNoTurns(session.messages)
-    ? deriveTitle(titleSource(text, files))
-    : session.title;
+  return (
+    firstMessageTitle(
+      session.title,
+      hasNoTurns(session.messages),
+      text,
+      files,
+    ) ?? session.title
+  );
 }
 
 type UnavailableReason = NonNullable<StreamRecord["agentUnavailableReason"]>;
