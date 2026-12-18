@@ -6,11 +6,7 @@ import { useState } from "react";
 
 import { AgentDot, Icon, IconButton } from "@/components/ui";
 import { useExitPresence } from "@/components/ui/use-exit-presence";
-import {
-  dismissSeenTurns,
-  isStreamActive,
-  useStreamStore,
-} from "@/lib/core/stream-store";
+import { isStreamActive, useStreamStore } from "@/lib/core/stream-store";
 
 import {
   CHAT_PATH,
@@ -20,6 +16,7 @@ import {
   useLiveChatSessions,
 } from "./chat-runtime";
 import { ChatThread } from "./chat-thread";
+import { useNewChat } from "./new-chat";
 /** Keep in step with `.chat-popover` in globals.css. */
 const EXIT_MS = 180;
 
@@ -102,17 +99,14 @@ export function ChatBubble() {
 
 function NewSessionButton() {
   const t = useTranslations("workbench");
-  const store = useStreamStore();
-  const { activeId, hydrating, createSession } = useLiveChatSessions();
+  const { hydrating } = useLiveChatSessions();
+  const create = useNewChat();
   return (
     <IconButton
       icon="plus"
       label={t("session.new")}
       disabled={hydrating}
-      onClick={() => {
-        dismissSeenTurns(store, activeId);
-        createSession();
-      }}
+      onClick={create}
     />
   );
 }
