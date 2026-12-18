@@ -18,7 +18,6 @@ import { hasNoTurns } from "@/lib/core/chat-proactive-merge";
 import {
   type Message,
   newSessionId,
-  stripStaleInteractives,
   type UseChatSessionsResult,
 } from "@/lib/core/chat-sessions";
 import type { UploadedFile } from "@/lib/core/chat-uploads";
@@ -35,6 +34,7 @@ import {
   type ChatMessage,
   isMcpInputReply,
   resizableQuestionFor,
+  settleInteractives,
 } from "./chat-model";
 import { useLiveChatSessions } from "./chat-runtime";
 import {
@@ -288,7 +288,7 @@ export function ChatThread({
         ...session,
         title: titleAfterSend(session, shown, files),
         messages: [
-          ...stripStaleInteractives(session.messages),
+          ...settleInteractives(session.messages),
           {
             id: newSessionId(),
             role: "user",

@@ -41,6 +41,7 @@ import {
   passwordRejectionOf,
 } from "../../shared/password-policy";
 import { USERS_PATH } from "../paths";
+import { changedElsewhere, profilePatch } from "./profile-patch";
 import { providerLabel } from "./user-text";
 
 function ProfileForm({
@@ -53,24 +54,31 @@ function ProfileForm({
   onSaved: (user: AdminUser) => void;
 }) {
   const t = useTranslations("users");
+  // The account as the fields below were filled from it. A save sends only
+  // what differs from this, never a field the admin left alone (#106).
+  const [loaded, setLoaded] = useState(user);
   const [displayName, setDisplayName] = useState(user.display_name);
   const [active, setActive] = useState(user.status === "active");
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [outdated, setOutdated] = useState(false);
   const [error, setError] = useState<unknown>(undefined);
   const [lockout, setLockout] = useState(false);
 
   const save = async () => {
     setBusy(true);
     setSaved(false);
+    setOutdated(false);
     setLockout(false);
     setError(undefined);
-    await updateAdminUser(user.id, {
-      display_name: displayName,
-      status: active ? "active" : "disabled",
-    })
+    const patch = profilePatch(loaded, { displayName, active });
+    await updateAdminUser(user.id, patch)
       .then((result) => {
         setSaved(true);
+        setOutdated(changedElsewhere(loaded, patch, result.user));
+        setLoaded(result.user);
+        setDisplayName(result.user.display_name);
+        setActive(result.user.status === "active");
         onSaved(result.user);
         return result;
       })
@@ -122,6 +130,7 @@ function ProfileForm({
         {saved && <Status tone="ok">{t("saved.profile")}</Status>}
         {lockout && <Status tone="down">{t("self.no_disable")}</Status>}
       </Row>
+      {outdated && <Status tone="warn">{t("saved.changed_elsewhere")}</Status>}
       {error != null && <ErrorBlock error={error} />}
     </>
   );

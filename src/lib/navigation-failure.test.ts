@@ -210,6 +210,27 @@ describe("catchNavigationFailure", () => {
     ]);
   });
 
+  it("leaves the MCP OAuth callback's own failure page alone", async () => {
+    const url =
+      "http://admin.test/bot-api/v1/operator/mcp-oauth/callback?code=x&state=y";
+    const page = new Response("<!doctype html><h2>Failed</h2>", {
+      status: 400,
+      headers: { "content-type": "text/html; charset=utf-8" },
+    });
+    expect(await catchNavigationFailure(request(url), page)).toBe(page);
+
+    // A relay failure on the same path has no page of its own.
+    const relay = new Response('{"code":"proxy.upstream_failed"}', {
+      status: 502,
+      headers: { "content-type": "application/json" },
+    });
+    const res = await catchNavigationFailure(request(url), relay);
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe(
+      "/request-failed?status=502&code=proxy.upstream_failed",
+    );
+  });
+
   it("passes successes, redirects and fetch calls through", async () => {
     const ok = new Response("{}", { status: 200 });
     expect(await catchNavigationFailure(request(CALLBACK), ok)).toBe(ok);

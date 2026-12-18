@@ -19,6 +19,10 @@ import { isFreshSessionToken, SESSION_COOKIE } from "@/lib/core/session-token";
  * Public without a session (exactly this list, nothing else):
  *   - `/login`, `/setup` (exact).
  *   - `/bot-api/v1/auth/` prefix: login, logout and callback endpoints.
+ *   - `/bot-api/v1/install/oauth/callback` and
+ *     `/bot-api/v1/operator/mcp-oauth/callback` (exact): the OAuth callbacks
+ *     an identity provider redirects the browser to. The core checks their
+ *     signed, single-use `state` itself.
  *   - `/_next/` prefix: Next's own assets and HMR.
  *   - `/health` (exact): liveness target, answers before any login.
  *   - `/favicon.ico` and `/icon.svg` (exact).
@@ -71,6 +75,20 @@ function gateRequest(req: NextRequest): NextResponse {
   return response;
 }
 
+/**
+ * OAuth callbacks the core hands to identity providers on this origin (plugin
+ * OAuth broker, MCP server OAuth). The core exempts both from its session
+ * check (`STATIC_PUBLIC_PATHS` in its `auth/publicPaths.ts`), because the
+ * session may lapse during the consent round-trip and a directory person
+ * connecting from Teams never has one. Each handler authenticates the request
+ * by its `state` token. Exact match only: `/oauth/start` and every other
+ * `/bot-api` path stay gated.
+ */
+const OAUTH_CALLBACK_PATHS: ReadonlySet<string> = new Set([
+  "/bot-api/v1/install/oauth/callback",
+  "/bot-api/v1/operator/mcp-oauth/callback",
+]);
+
 /** `/fonts/<file>`, never a path that could climb out of the prefix. */
 function isFontPath(pathname: string): boolean {
   return (
@@ -84,6 +102,9 @@ function isPublicPath(pathname: string): boolean {
   if (pathname === "/login") return true;
   if (pathname === "/setup") return true;
   if (pathname.startsWith("/bot-api/v1/auth/")) return true;
+  // Bouncing these to /login would put the authorization code and `state`
+  // into the login URL and keep the request from the handler that checks it.
+  if (OAUTH_CALLBACK_PATHS.has(pathname)) return true;
   if (pathname.startsWith("/_next/")) return true;
   // Fly.io health-check target — must be un-gated so a cold machine can
   // answer 200 before the first user has logged in.
