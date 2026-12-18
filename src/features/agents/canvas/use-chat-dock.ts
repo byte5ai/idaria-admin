@@ -56,7 +56,7 @@ export function useDockSessions(
     const session = now.live.sessions.find((entry) => entry.id === sessionId);
     if (!session || !hasNoTurns(session.messages)) return;
     now.store.dismiss(sessionId);
-    void now.live.deleteSession(sessionId);
+    void now.live.deleteSession(sessionId, { silent: true });
   }, []);
 
   // A window without a chat gets one once the sessions are there.

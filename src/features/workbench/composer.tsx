@@ -12,7 +12,10 @@ import {
 import { IconButton, InlineNotice } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { steerActiveTurn } from "@/lib/core/api";
-import type { DeletedPendingFiles } from "@/lib/core/chat-sessions";
+import type {
+  DeletedPendingFiles,
+  DeleteFailure,
+} from "@/lib/core/chat-sessions";
 import {
   filesFromDataTransfer,
   type UploadedFile,
@@ -94,6 +97,20 @@ function PendingFilesNote({
   );
 }
 
+/** The server did not delete the chat; it is still in the list. */
+function DeleteFailedNote({ onDone }: { onDone: () => void }) {
+  const t = useTranslations("workbench");
+  useEffect(() => {
+    const timer = window.setTimeout(onDone, PARTIAL_NOTICE_MS);
+    return () => window.clearTimeout(timer);
+  }, [onDone]);
+  return (
+    <InlineNotice tone="warn" title={t("delete.failed_title")}>
+      {t("delete.failed_body")}
+    </InlineNotice>
+  );
+}
+
 function hasFiles(event: { dataTransfer: DataTransfer }): boolean {
   return event.dataTransfer.types.includes("Files");
 }
@@ -108,6 +125,8 @@ export function Composer({
   onResetNoteDone,
   pendingFiles = null,
   onPendingFilesNoteDone,
+  deleteFailure = null,
+  onDeleteFailureNoteDone,
   onSend,
   onStop,
   resetControl,
@@ -123,6 +142,9 @@ export function Composer({
   /** Generated files of a just deleted chat that are deleted later. */
   pendingFiles?: DeletedPendingFiles | null;
   onPendingFilesNoteDone?: () => void;
+  /** A chat the server did not delete just now. */
+  deleteFailure?: DeleteFailure | null;
+  onDeleteFailureNoteDone?: () => void;
   /** False when the store refused the turn; text and files then stay. */
   onSend: (text: string, files: UploadedFile[]) => boolean;
   onStop: () => void;
@@ -246,6 +268,12 @@ export function Composer({
           key={pendingFiles.id}
           count={pendingFiles.count}
           onDone={onPendingFilesNoteDone}
+        />
+      )}
+      {deleteFailure !== null && onDeleteFailureNoteDone && (
+        <DeleteFailedNote
+          key={deleteFailure.id}
+          onDone={onDeleteFailureNoteDone}
         />
       )}
       <div

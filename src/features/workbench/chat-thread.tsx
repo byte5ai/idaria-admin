@@ -205,6 +205,8 @@ export function ChatThread({
   const {
     hydrating,
     deleteSession,
+    deleteFailure,
+    dismissDeleteFailure,
     deletedPendingFiles,
     dismissDeletedPendingFiles,
     clearMessages,
@@ -473,6 +475,8 @@ export function ChatThread({
         onResetNoteDone={clearResetResult}
         pendingFiles={fixed ? null : deletedPendingFiles}
         onPendingFilesNoteDone={dismissDeletedPendingFiles}
+        deleteFailure={fixed ? null : deleteFailure}
+        onDeleteFailureNoteDone={dismissDeleteFailure}
         onSend={sendTyped}
         onStop={stop}
         resetControl={

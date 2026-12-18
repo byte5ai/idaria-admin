@@ -1403,13 +1403,25 @@ export interface DeletedPendingFiles {
   id: number;
 }
 
+export interface DeleteFailure {
+  id: number;
+}
+
 export interface UseChatSessionsResult {
   sessions: ChatSession[];
   activeId: string;
   activeSession: ChatSession;
   hydrating: boolean;
   createSession(): ChatSession;
-  deleteSession(id: string): Promise<void>;
+  /**
+   * Deletes the chat on the server, then here. False when the server did not
+   * delete it: the chat then stays, and `deleteFailure` says so unless
+   * `silent` is set.
+   */
+  deleteSession(id: string, options?: { silent?: boolean }): Promise<boolean>;
+  /** The last deletion the server did not carry out; `id` is new each time. */
+  deleteFailure: DeleteFailure | null;
+  dismissDeleteFailure(): void;
   /**
    * Generated files of the last deleted chat that the server deletes later;
    * `null` when there is nothing to tell. The chat page shows it once; `id`
@@ -1803,10 +1815,33 @@ export function useChatSessions(): UseChatSessionsResult {
     [],
   );
 
+  const [deleteFailure, setDeleteFailure] = useState<DeleteFailure | null>(
+    null,
+  );
+  const dismissDeleteFailure = useCallback(() => setDeleteFailure(null), []);
+
+  // The server deletes first. A chat it could not delete stays in the list:
+  // dropped here alone, the next hydration would bring it back.
   const deleteSession = useCallback(
-    async (id: string): Promise<void> => {
+    async (id: string, options?: { silent?: boolean }): Promise<boolean> => {
+      const pending = await deleteRemoteSession(id).catch((err: unknown) => {
+        console.warn(
+          "[chat-sessions] delete backend failed:",
+          err instanceof Error ? err.message : err,
+        );
+        return null;
+      });
+      if (pending === null) {
+        if (options?.silent !== true) {
+          deletionNoticeSeq.current += 1;
+          setDeleteFailure({ id: deletionNoticeSeq.current });
+        }
+        return false;
+      }
+      setDeleteFailure(null);
       setSessions((prev) => {
         const next = prev.filter((s) => s.id !== id);
+        if (next.length === prev.length) return prev;
         if (next.length === 0) {
           const fresh = emptySession();
           setActiveId(fresh.id);
@@ -1821,21 +1856,14 @@ export function useChatSessions(): UseChatSessionsResult {
         });
         return next;
       });
-      try {
-        const pending = await deleteRemoteSession(id);
-        if (pending > 0) {
-          deletionNoticeSeq.current += 1;
-          setDeletedPendingFiles({
-            count: pending,
-            id: deletionNoticeSeq.current,
-          });
-        }
-      } catch (err) {
-        console.warn(
-          "[chat-sessions] delete backend failed:",
-          err instanceof Error ? err.message : err,
-        );
+      if (pending > 0) {
+        deletionNoticeSeq.current += 1;
+        setDeletedPendingFiles({
+          count: pending,
+          id: deletionNoticeSeq.current,
+        });
       }
+      return true;
     },
     [putChat],
   );
@@ -2072,6 +2100,8 @@ export function useChatSessions(): UseChatSessionsResult {
     hydrating,
     createSession,
     deleteSession,
+    deleteFailure,
+    dismissDeleteFailure,
     deletedPendingFiles,
     dismissDeletedPendingFiles,
     renameSession,
