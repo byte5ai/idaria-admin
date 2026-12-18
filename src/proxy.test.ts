@@ -58,6 +58,8 @@ describe("proxy: public allowlist", () => {
     "/login",
     "/setup",
     "/bot-api/v1/auth/providers",
+    "/bot-api/v1/install/oauth/callback?code=x&state=y",
+    "/bot-api/v1/operator/mcp-oauth/callback?code=x&state=y",
     "/_next/webpack-hmr",
     "/health",
     "/favicon.ico",
@@ -103,6 +105,45 @@ describe("proxy: public allowlist", () => {
     "/.well-known/idaria-uix",
     "/.well-known/other",
   ])("pairing path %s is exact-match only", (path) => {
+    expectLoginRedirect(proxy(request(path)));
+  });
+});
+
+describe("proxy: OAuth callbacks reach the core without a session", () => {
+  const CALLBACKS = [
+    "/bot-api/v1/install/oauth/callback?code=x&state=y",
+    "/bot-api/v1/operator/mcp-oauth/callback?code=x&state=y",
+  ];
+
+  it.each(CALLBACKS)(
+    "%s with an expired cookie passes and keeps the cookie",
+    (path) => {
+      const res = proxy(request(path, sessionToken(-60)));
+      expectPassThrough(res);
+      expect(res.headers.get("set-cookie")).toBeNull();
+    },
+  );
+
+  it.each(CALLBACKS)("%s with a malformed cookie passes", (path) => {
+    const res = proxy(request(path, "not-a-jwt"));
+    expectPassThrough(res);
+    expect(res.headers.get("set-cookie")).toBeNull();
+  });
+
+  it.each([
+    "/bot-api/v1/install/oauth/start",
+    "/bot-api/v1/install/oauth",
+    "/bot-api/v1/install/oauth/callback/x",
+    "/bot-api/v1/install/oauth/callbackx",
+    "/bot-api/v1/install/oauth/callback%2Fx",
+    "/bot-api/v1/operator/mcp-oauth/start",
+    "/bot-api/v1/operator/mcp-oauth",
+    "/bot-api/v1/operator/mcp-oauth/callback/x",
+    "/bot-api/v1/operator/mcp-oauth/callbackx",
+    "/bot-api/v1/operator/mcp-servers",
+    "/api/v1/install/oauth/callback",
+    "/x/bot-api/v1/install/oauth/callback",
+  ])("near miss %s redirects to /login", (path) => {
     expectLoginRedirect(proxy(request(path)));
   });
 });
