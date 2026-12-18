@@ -115,19 +115,32 @@ function TeamConsultLine({ row }: { row: TeamConsult }) {
   );
 }
 
-/** What the team says about a member whose terms an own grant sets. */
-function GrantRowTeamHint({ asking }: { asking: TeamAsking | null }) {
+/**
+ * What the team says about the member of a grant row. A grant the team wrote
+ * says where it comes from; a refusal by the team shows on either kind.
+ */
+function GrantRowTeamHint({
+  asking,
+  written,
+}: {
+  asking: TeamAsking | null;
+  written: boolean;
+}) {
   const t = useTranslations("agent_detail");
   const to = useTranslations("agent_org");
-  if (asking === null) return null;
   return (
-    <Hint>
+    <>
+      {written && <Hint>{t("consultation.team_grant")}</Hint>}
       {asking === "team"
-        ? t("consultation.team_own_grant")
-        : t("consultation.team_member_verdict", {
-            verdict: to(`team.asking_${asking}`),
-          })}
-    </Hint>
+        ? !written && <Hint>{t("consultation.team_own_grant")}</Hint>
+        : asking !== null && (
+            <Hint>
+              {t("consultation.team_member_verdict", {
+                verdict: to(`team.asking_${asking}`),
+              })}
+            </Hint>
+          )}
+    </>
   );
 }
 
@@ -316,17 +329,14 @@ export function ConsultationPane({ slug }: { slug: string }) {
                   <Td>
                     <div className="flex flex-col gap-2 text-13">
                       <span>{summary(grant)}</span>
-                      {viaTeam(grant) ? (
-                        <Hint>{t("consultation.team_grant")}</Hint>
-                      ) : (
-                        <GrantRowTeamHint
-                          asking={grantRowTeamAsking(
-                            own,
-                            grant.to,
-                            isDefault(slug),
-                          )}
-                        />
-                      )}
+                      <GrantRowTeamHint
+                        written={viaTeam(grant)}
+                        asking={grantRowTeamAsking(
+                          own,
+                          grant.to,
+                          isDefault(slug),
+                        )}
+                      />
                       {grant.allowedCapabilities.length > 0 && (
                         <Mono size={11} color="meta">
                           {grant.allowedCapabilities.join(", ")}
