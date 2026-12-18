@@ -181,3 +181,17 @@ export function teamView(input: {
   if (input.teamsFailed) return "unavailable";
   return input.teamsLoaded && !input.teamsLoading ? "ready" : "loading";
 }
+
+/**
+ * What the team says about a member that has a grant row: `null` for an
+ * agent outside the team and where the kernel reported nothing.
+ */
+export function grantRowTeamAsking(
+  team: AgentTeamDto | null | undefined,
+  member: string,
+  leadIsDefault: boolean,
+): TeamAsking | null {
+  if (!team?.members.some((entry) => entry.slug === member)) return null;
+  const asking = teamAsking(team, member, leadIsDefault);
+  return asking === "unknown" ? null : asking;
+}

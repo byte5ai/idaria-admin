@@ -35,13 +35,14 @@ import {
   type AgentTeamDto,
   getAgentTeam,
   supportsTeams,
-  teamAsking,
+  type TeamAsking,
 } from "../canvas/canvas-team-api";
 import { ConsultationGrantForm } from "./consultation-grant-form";
 import {
   DEFAULT_CALLS_PER_DAY,
   DEFAULT_CALLS_PER_TURN,
   effectiveLevel,
+  grantRowTeamAsking,
   grantTargets,
   type TeamConsult,
   teamConsultedBy,
@@ -111,6 +112,22 @@ function TeamConsultLine({ row }: { row: TeamConsult }) {
         </Hint>
       )}
     </div>
+  );
+}
+
+/** What the team says about a member whose terms an own grant sets. */
+function GrantRowTeamHint({ asking }: { asking: TeamAsking | null }) {
+  const t = useTranslations("agent_detail");
+  const to = useTranslations("agent_org");
+  if (asking === null) return null;
+  return (
+    <Hint>
+      {asking === "team"
+        ? t("consultation.team_own_grant")
+        : t("consultation.team_member_verdict", {
+            verdict: to(`team.asking_${asking}`),
+          })}
+    </Hint>
   );
 }
 
@@ -302,10 +319,13 @@ export function ConsultationPane({ slug }: { slug: string }) {
                       {viaTeam(grant) ? (
                         <Hint>{t("consultation.team_grant")}</Hint>
                       ) : (
-                        teamAsking(own, grant.to, isDefault(slug)) ===
-                          "team" && (
-                          <Hint>{t("consultation.team_own_grant")}</Hint>
-                        )
+                        <GrantRowTeamHint
+                          asking={grantRowTeamAsking(
+                            own,
+                            grant.to,
+                            isDefault(slug),
+                          )}
+                        />
                       )}
                       {grant.allowedCapabilities.length > 0 && (
                         <Mono size={11} color="meta">

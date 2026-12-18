@@ -7,6 +7,7 @@ import type { AgentTeamDto } from "../canvas/canvas-team-api";
 import {
   clampCalls,
   effectiveLevel,
+  grantRowTeamAsking,
   grantTargets,
   offeredCapabilities,
   teamConsultedBy,
@@ -238,5 +239,25 @@ describe("consultations that come with a team", () => {
     };
     expect(teamView({ ...cached, teamsLoading: true })).toBe("loading");
     expect(teamView({ ...cached, teamsLoading: false })).toBe("ready");
+  });
+
+  it("tells a grant row what the team says about its member", () => {
+    const own = team({
+      members: [
+        { slug: "karen", name: "Karen", consultation: viaTeam },
+        {
+          slug: "off",
+          name: "Off",
+          consultation: { ready: false, by: null, reason: "member_not_active" },
+        },
+        { slug: "new", name: "New" },
+      ],
+    });
+    expect(grantRowTeamAsking(own, "karen", false)).toBe("team");
+    expect(grantRowTeamAsking(own, "off", false)).toBe("member_not_active");
+    expect(grantRowTeamAsking(own, "new", false)).toBeNull();
+    // Not a member: the default agent's own grants say nothing about a team.
+    expect(grantRowTeamAsking(own, "else", true)).toBeNull();
+    expect(grantRowTeamAsking(null, "karen", false)).toBeNull();
   });
 });
