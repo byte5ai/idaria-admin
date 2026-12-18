@@ -12,6 +12,7 @@ import {
 import { IconButton, InlineNotice } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { steerActiveTurn } from "@/lib/core/api";
+import type { DeletedPendingFiles } from "@/lib/core/chat-sessions";
 import {
   filesFromDataTransfer,
   type UploadedFile,
@@ -19,7 +20,7 @@ import {
 import { isSendKey } from "@/lib/core/composer-keys";
 import type { ComposerUploads } from "@/lib/core/use-composer-uploads";
 
-import { STEER_MAX_LENGTH } from "./chat-model";
+import { STEER_MAX_LENGTH, withReturnedSteer } from "./chat-model";
 import { AttachButton, ComposerUploadList } from "./composer-uploads";
 
 const NOTICE_MS = 4000;
@@ -73,6 +74,26 @@ function ResetNote({
   );
 }
 
+/** A deleted chat left generated files the server deletes later. */
+function PendingFilesNote({
+  count,
+  onDone,
+}: {
+  count: number;
+  onDone: () => void;
+}) {
+  const t = useTranslations("workbench");
+  useEffect(() => {
+    const timer = window.setTimeout(onDone, PARTIAL_NOTICE_MS);
+    return () => window.clearTimeout(timer);
+  }, [onDone]);
+  return (
+    <InlineNotice tone="warn" title={t("delete.pending_files_title")}>
+      {t("delete.pending_files_body", { count })}
+    </InlineNotice>
+  );
+}
+
 function hasFiles(event: { dataTransfer: DataTransfer }): boolean {
   return event.dataTransfer.types.includes("Files");
 }
@@ -85,6 +106,8 @@ export function Composer({
   uploads,
   resetResult,
   onResetNoteDone,
+  pendingFiles = null,
+  onPendingFilesNoteDone,
   onSend,
   onStop,
   resetControl,
@@ -97,6 +120,9 @@ export function Composer({
   uploads: ComposerUploads;
   resetResult: ResetResult | null;
   onResetNoteDone: () => void;
+  /** Generated files of a just deleted chat that are deleted later. */
+  pendingFiles?: DeletedPendingFiles | null;
+  onPendingFilesNoteDone?: () => void;
   /** False when the store refused the turn; text and files then stay. */
   onSend: (text: string, files: UploadedFile[]) => boolean;
   onStop: () => void;
@@ -104,7 +130,11 @@ export function Composer({
 }) {
   const t = useTranslations("workbench");
   const [text, setText] = useState("");
-  const [steering, setSteering] = useState(false);
+  const [waitingSteers, setWaitingSteers] = useState(0);
+  const sessionRef = useRef(sessionId);
+  useEffect(() => {
+    sessionRef.current = sessionId;
+  }, [sessionId]);
   const [notice, setNotice] = useExpiring<SteerNotice>(NOTICE_MS);
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -129,23 +159,33 @@ export function Composer({
     inputRef.current?.focus();
   };
 
+  // The core answers a steer only once the turn applied it or can no longer
+  // apply it, which can take a whole model call. The field is free for the
+  // next steer meanwhile; a steer that was not applied comes back into it.
   const steer = async () => {
-    if (!trimmed || steering) return;
+    if (!trimmed) return;
     if (trimmed.length > STEER_MAX_LENGTH) {
       setNotice("too_long");
       return;
     }
-    setSteering(true);
+    const message = trimmed;
+    const steeredSession = sessionId;
+    setText("");
+    setWaitingSteers((n) => n + 1);
     setNotice(null);
-    await steerActiveTurn(sessionId, trimmed)
-      .then((outcome) => {
-        if (outcome === "applied") setText("");
-        setNotice(outcome === "applied" ? "sent" : "ended");
-        return outcome;
-      })
-      .catch(() => setNotice("ended"));
-    setSteering(false);
     inputRef.current?.focus();
+    const outcome = await steerActiveTurn(steeredSession, message).catch(
+      () => "no_active_turn" as const,
+    );
+    setWaitingSteers((n) => n - 1);
+    if (outcome === "applied") {
+      setNotice("sent");
+      return;
+    }
+    if (sessionRef.current === steeredSession) {
+      setText((current) => withReturnedSteer(current, message));
+    }
+    setNotice("ended");
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -189,11 +229,24 @@ export function Composer({
       <ComposerUploadList uploads={uploads.uploads} onRemove={uploads.remove} />
       {sending && (
         <span role="status" className="text-12 text-meta">
-          {t(notice ? `steer.${notice}` : "steer.hint")}
+          {t(
+            notice
+              ? `steer.${notice}`
+              : waitingSteers > 0
+                ? "steer.waiting"
+                : "steer.hint",
+          )}
         </span>
       )}
       {resetResult && (
         <ResetNote result={resetResult} onDone={onResetNoteDone} />
+      )}
+      {pendingFiles !== null && onPendingFilesNoteDone && (
+        <PendingFilesNote
+          key={pendingFiles.id}
+          count={pendingFiles.count}
+          onDone={onPendingFilesNoteDone}
+        />
       )}
       <div
         className={cn(
@@ -223,17 +276,19 @@ export function Composer({
           />
         </div>
         {sending ? (
+          // Steer takes the place of Send, so the second click of a double
+          // click on Send lands on a button the cleared field disables.
           <>
-            <IconButton
-              icon="arrow-right"
-              label={t("composer.steer")}
-              disabled={!trimmed || steering}
-              onClick={() => void steer()}
-            />
             <IconButton
               icon="pause"
               label={t("button.stop")}
               onClick={onStop}
+            />
+            <IconButton
+              icon="arrow-right"
+              label={t("composer.steer")}
+              disabled={!trimmed}
+              onClick={() => void steer()}
             />
           </>
         ) : (

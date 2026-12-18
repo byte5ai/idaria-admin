@@ -16,7 +16,6 @@ import type { AnswerVerbosity } from "@/lib/core/agent-identity";
 import { fetchAvailableAgents } from "@/lib/core/available-agents";
 import { hasNoTurns } from "@/lib/core/chat-proactive-merge";
 import {
-  deriveTitle,
   type Message,
   newSessionId,
   stripStaleInteractives,
@@ -43,8 +42,9 @@ import {
   firstTurnSlug,
   messageUploadsOf,
   pinnedSlugOf,
-  titleSource,
+  titleAfterSend,
 } from "./chat-send";
+import { stopTurn } from "./chat-stop";
 import { ColleagueMessage } from "./colleague-message";
 import { Composer, type ResetResult } from "./composer";
 import { SentUploads } from "./composer-uploads";
@@ -205,6 +205,8 @@ export function ChatThread({
   const {
     hydrating,
     deleteSession,
+    deletedPendingFiles,
+    dismissDeletedPendingFiles,
     clearMessages,
     mutateById,
     refreshProactive,
@@ -278,9 +280,7 @@ export function ChatThread({
       if (!started) return false;
       mutateById(activeId, (session) => ({
         ...session,
-        title: hasNoTurns(session.messages)
-          ? deriveTitle(titleSource(shown, files))
-          : session.title,
+        title: titleAfterSend(session, shown, files),
         messages: [
           ...stripStaleInteractives(session.messages),
           {
@@ -308,7 +308,10 @@ export function ChatThread({
     [activeId, hydrating, mutateById, noTurns, scrollToBottom, selected, store],
   );
 
-  const stop = useCallback(() => store.abort(activeId), [activeId, store]);
+  const stop = useCallback(
+    () => void stopTurn(activeId, store.get(activeId)?.startedAt, store.abort),
+    [activeId, store],
+  );
   const choose = useCallback(
     (value: string, displayText?: string) =>
       void send(value, displayText === undefined ? {} : { displayText }),
@@ -468,6 +471,8 @@ export function ChatThread({
         uploads={uploads}
         resetResult={resetResult}
         onResetNoteDone={clearResetResult}
+        pendingFiles={fixed ? null : deletedPendingFiles}
+        onPendingFilesNoteDone={dismissDeletedPendingFiles}
         onSend={sendTyped}
         onStop={stop}
         resetControl={
