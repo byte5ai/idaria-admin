@@ -87,8 +87,10 @@ function LiveChatScreen() {
   const create = useNewChat();
 
   const remove = (id: string) => {
-    store.dismiss(id);
-    void deleteSession(id);
+    // The stream marker goes with the chat; a chat that stays keeps it.
+    void deleteSession(id).then((deleted) => {
+      if (deleted) store.dismiss(id);
+    });
   };
 
   return (

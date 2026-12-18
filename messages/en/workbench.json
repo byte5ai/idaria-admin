@@ -93,6 +93,8 @@
     "partial_body": "The server was not reachable and may still hold this chat, at least its routine messages, which can come back here. Reset the chat again later."
   },
   "delete": {
+    "failed_title": "Chat not deleted",
+    "failed_body": "The server did not confirm the deletion. Try again later.",
     "pending_files_title": "Chat deleted",
     "pending_files_body": "Generated files not deleted yet: {count}. idaria deletes them later on its own."
   },
