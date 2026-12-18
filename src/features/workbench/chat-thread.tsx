@@ -48,6 +48,7 @@ import { stopTurn } from "./chat-stop";
 import { ColleagueMessage } from "./colleague-message";
 import { Composer, type ResetResult } from "./composer";
 import { SentUploads } from "./composer-uploads";
+import { useNewChatRequests } from "./new-chat";
 import { useSessionTitle } from "./session-list";
 import { ResetSessionBody } from "./session-routines";
 
@@ -192,16 +193,21 @@ export function ChatThread({
   const sessionTitle = useSessionTitle();
   const chat = useLiveChatSessions();
   const store = useStreamStore();
-  const agents = useResource(
-    () => fetchAvailableAgents({ channel: "web" }),
-    [],
-  );
+  const newChats = useNewChatRequests();
   const fixed = sessionId !== undefined;
   const fixedSession = fixed
     ? chat.sessions.find((session) => session.id === sessionId)
     : undefined;
   const activeSession = fixedSession ?? chat.activeSession;
   const activeId = activeSession.id;
+  // Read again for every chat and every "New chat": who is the default agent,
+  // and whether it is switched on, changes while this stays mounted. Not while
+  // hydrating: the placeholder chat has a new id with every render.
+  const directoryKey = fixed ? sessionId : chat.hydrating ? "" : activeId;
+  const agents = useResource(
+    () => fetchAvailableAgents({ channel: "web" }),
+    [directoryKey, fixed ? 0 : newChats],
+  );
   const {
     hydrating,
     deleteSession,
