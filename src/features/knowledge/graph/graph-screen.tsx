@@ -138,7 +138,7 @@ export function GraphScreen() {
 
   useEffect(() => {
     if (layers.plans && single) ensurePlans(selected);
-  }, [layers.plans, single, selected, ensurePlans]);
+  }, [layers.plans, single, selected, ensurePlans, plans.entries]);
 
   const allViews = useMemo(
     () =>
