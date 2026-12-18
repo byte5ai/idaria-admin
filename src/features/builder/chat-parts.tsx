@@ -14,6 +14,7 @@ import {
   TextInput,
   TextLink,
 } from "@/components/ui";
+import { imagesAsLinks } from "@/features/shared/markdown-images";
 import { stripCitationMarkers } from "@/lib/core/citations";
 import { isSendKey } from "@/lib/core/composer-keys";
 
@@ -33,6 +34,7 @@ export function AgentVoice({ text }: { text: string }) {
     <div className="flex max-w-[62ch] flex-col gap-10 text-16 leading-[1.6] font-light text-ink">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
+        rehypePlugins={[imagesAsLinks]}
         components={{
           p: ({ children }) => <p className="m-0">{children}</p>,
           strong: ({ children }) => (
