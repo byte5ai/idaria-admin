@@ -2,7 +2,7 @@
   "page": {
     "title": "Plugin sources",
     "description": "Sources idaria pulls plugins and MCP servers from.",
-    "plugins_hint": "Sources the store pulls plugins from. New instances start with <code>hub.idaria.ai</code>. Changes apply without a restart, an emptied list stays empty.",
+    "plugins_hint": "Sources the store pulls plugins from. New instances start with <code>registry.idaria.ai</code>. Changes apply without a restart, an emptied list stays empty.",
     "mcp_hint": "Sources the store searches for MCP servers. Servers you already imported stay when you remove a source."
   },
   "tab": {
@@ -37,7 +37,7 @@
   "state": {
     "unchecked": "not checked yet",
     "reachable": "reachable · {count, plural, one {# plugin} other {# plugins}}",
-    "unreachable": "unreachable",
+    "unreadable": "could not be read",
     "detail": "Technical detail"
   },
   "reason": {

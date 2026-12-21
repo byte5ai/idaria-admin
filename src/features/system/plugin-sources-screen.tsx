@@ -81,7 +81,7 @@ function SourceState({ source }: { source: StoredPluginSource }) {
   }
   return (
     <Stack gap={2}>
-      <Status tone="down">{t("state.unreachable")}</Status>
+      <Status tone="down">{t("state.unreadable")}</Status>
       <Hint>{t(`reason.${pluginSourceErrorKey(status.error?.code)}`)}</Hint>
       {status.error && (
         <details>
@@ -308,22 +308,34 @@ function PluginSources() {
               <TextInput
                 mono
                 value={name}
-                onChange={(event) => setName(event.target.value)}
+                disabled={adding}
+                onChange={(event) => {
+                  setAddError(undefined);
+                  setName(event.target.value);
+                }}
               />
             </Field>
             <Field label={t("field.url")} required>
               <TextInput
                 mono
                 value={url}
-                placeholder="https://hub.idaria.ai"
-                onChange={(event) => setUrl(event.target.value)}
+                placeholder="https://registry.idaria.ai"
+                disabled={adding}
+                onChange={(event) => {
+                  setAddError(undefined);
+                  setUrl(event.target.value);
+                }}
               />
             </Field>
             <Field label={t("field.token")} qualifier={t("field.optional")}>
               <SecretInput
                 value={token}
                 placeholder={t("field.token_hint")}
-                onChange={(event) => setToken(event.target.value)}
+                disabled={adding}
+                onChange={(event) => {
+                  setAddError(undefined);
+                  setToken(event.target.value);
+                }}
               />
             </Field>
             <Button
@@ -380,7 +392,10 @@ function PluginSources() {
                     key={source.name}
                     source={source}
                     editing={editing === source.name}
-                    onEdit={setEditing}
+                    onEdit={(name) => {
+                      setAddError(undefined);
+                      setEditing(name);
+                    }}
                     onReload={resource.reload}
                     onError={setRowError}
                   />
