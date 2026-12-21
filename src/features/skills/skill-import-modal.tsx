@@ -41,6 +41,9 @@ function Preview({ preview }: { preview: SkillImportResult }) {
         <Fact label={t("import.outcome")}>
           {t(`import.outcome_${preview.outcome}`)}
         </Fact>
+        <Fact label={t("field.slug")}>
+          <Code>{preview.skill.slug}</Code>
+        </Fact>
         <Fact label={t("field.description")}>
           {preview.skill.description ?? t("import.no_description")}
         </Fact>
@@ -211,7 +214,7 @@ export function SkillImportModal({
           onFile={(file) => void readFile(file)}
         />
         {fileProblem && <Hint>{fileProblem}</Hint>}
-        <Field label={t("import.paste_label")}>
+        <Field label={t("import.paste_label")} hint={t("import.paste_hint")}>
           <TextArea
             mono
             rows={8}

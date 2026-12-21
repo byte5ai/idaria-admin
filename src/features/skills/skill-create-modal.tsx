@@ -12,6 +12,7 @@ import {
   TextInput,
 } from "@/components/ui";
 import { createSkill } from "@/lib/core/agent-builder";
+import { ApiError } from "@/lib/core/api";
 
 import { SkillError } from "./skill-error";
 
@@ -24,10 +25,6 @@ function slugOf(name: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-/**
- * The create route upserts by slug, so it would overwrite an existing skill
- * without a word. Taken slugs are refused here.
- */
 export function SkillCreateModal({
   takenSlugs,
   onClose,
@@ -45,9 +42,10 @@ export function SkillCreateModal({
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<unknown>(undefined);
+  const [conflicts, setConflicts] = useState<string[]>([]);
 
   const slug = typedSlug ?? slugOf(name);
-  const taken = takenSlugs.includes(slug);
+  const taken = takenSlugs.includes(slug) || conflicts.includes(slug);
   const ready =
     name.trim().length > 0 && slugOf(slug) === slug && slug !== "" && !taken;
 
@@ -61,7 +59,17 @@ export function SkillCreateModal({
       body,
     })
       .then((skill) => onCreated(skill.id))
-      .catch((cause: unknown) => setFailure(cause));
+      .catch((cause: unknown) => {
+        if (
+          cause instanceof ApiError &&
+          cause.status === 409 &&
+          cause.code === "skill_slug_taken"
+        ) {
+          setConflicts((previous) => [...previous, slug]);
+          return;
+        }
+        setFailure(cause);
+      });
     setBusy(false);
   };
 
