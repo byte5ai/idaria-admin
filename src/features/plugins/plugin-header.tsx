@@ -30,6 +30,7 @@ import {
   installFromSource,
   uninstallPlugin,
 } from "@/lib/core/api";
+import { isInstalled } from "@/lib/core/plugin-counts";
 import { deriveInitials } from "@/lib/core/plugin-initials";
 import type { Plugin, StoreGetResponse } from "@/lib/core/store-types";
 
@@ -83,6 +84,9 @@ const VERDICT_TONE = {
   rejected: "down",
   inconclusive: "neutral",
   no_probe: "neutral",
+  not_installed: "warn",
+  not_active: "warn",
+  failed: "down",
 } as const;
 
 function useUninstallLock(plugin: Plugin): boolean {
@@ -132,9 +136,7 @@ export function PluginHeader({
   const statusOf = usePluginStatus();
   const storeError = useStoreErrorText();
   const { plugin } = detail;
-  const installed =
-    plugin.install_state === "installed" ||
-    plugin.install_state === "update-available";
+  const installed = isInstalled(plugin);
   const status = statusOf(plugin);
   const shield = plugin.provides?.includes(PRIVACY_REDACT) ?? false;
   const locked = useUninstallLock(plugin);
@@ -159,10 +161,30 @@ export function PluginHeader({
   const [armUpdate, setArmUpdate] = useState(false);
   const [alsoDelete, setAlsoDelete] = useState(false);
 
+  // A response belongs to the installation that started the check.
+  const [wasInstalled, setWasInstalled] = useState(installed);
+  if (wasInstalled !== installed) {
+    setWasInstalled(installed);
+    setTesting(false);
+    // Keep only the explanation for a removal in another session.
+    if (installed || connection?.verdict !== "not_installed")
+      setConnection(null);
+  }
+  const check = useRef(0);
+  useEffect(
+    () => () => {
+      check.current++;
+    },
+    [plugin.id, installed],
+  );
   const test = async () => {
+    const run = ++check.current;
     setTesting(true);
     setConnection(null);
-    setConnection(await verifyPluginConnection(plugin.id));
+    const result = await verifyPluginConnection(plugin.id);
+    if (run !== check.current) return;
+    setConnection(result);
+    await onReload();
     setTesting(false);
   };
 
@@ -241,6 +263,9 @@ export function PluginHeader({
 
   const uninstall = async () => {
     await uninstallPlugin(plugin.id);
+    check.current++;
+    setTesting(false);
+    setConnection(null);
     if (alsoDelete) {
       const deleted = await deleteUploadedPackage(plugin.id)
         .then(() => true)
@@ -333,11 +358,13 @@ export function PluginHeader({
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-8">
-            {installed && (
-              <Button loading={testing} onClick={() => void test()}>
-                {t("connection.test")}
-              </Button>
-            )}
+            {installed &&
+              plugin.readiness?.state !== "errored" &&
+              connection?.verdict !== "not_installed" && (
+                <Button loading={testing} onClick={() => void test()}>
+                  {t("connection.test")}
+                </Button>
+              )}
             {plugin.install_state === "update-available" &&
               plugin.available_version && (
                 <Button

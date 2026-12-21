@@ -24,7 +24,11 @@ import {
 } from "@/components/ui";
 import { holdsBaseModulesOnly } from "@/features/agents/shared/agent-reach-lines";
 import { listAdminAgents } from "@/lib/core/agents";
-import { ApiError, getStorePlugin } from "@/lib/core/api";
+import {
+  ApiError,
+  getEmbeddingProviderStatus,
+  getStorePlugin,
+} from "@/lib/core/api";
 import { pickLocalized } from "@/lib/core/localized";
 import { PRIVACY_SHIELD_ID } from "@/lib/core/privacy-shield";
 import { providerAdminLink } from "@/lib/core/provider-admin-link";
@@ -45,6 +49,7 @@ import {
   EntitySystemOverlapNotice,
   useEntitySystemOverlaps,
 } from "./entity-system-overlap-notice";
+import { embeddingProblem } from "./embedding-status";
 import { GrantToAgents } from "./grant-to-agents";
 import { GrantsPane } from "./grants-pane";
 import { LegacyKindNotice } from "./legacy-kind-notice";
@@ -94,28 +99,6 @@ function isRunning(plugin: Plugin): boolean {
   );
 }
 
-/** Polls the plugin's own report. Starts with the server value. */
-function useActionStatus(
-  pluginId: string,
-  initial: PluginActionStatus | undefined,
-): PluginActionStatus | undefined {
-  const [polled, setPolled] = useState<{
-    status: PluginActionStatus | undefined;
-  } | null>(null);
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      void getStorePlugin(pluginId)
-        .then((detail) => {
-          setPolled({ status: detail.plugin.action_status });
-          return detail;
-        })
-        .catch(() => undefined);
-    }, 15_000);
-    return () => window.clearInterval(timer);
-  }, [pluginId]);
-  return polled ? polled.status : initial;
-}
-
 function ActionStatusNotice({ status }: { status: PluginActionStatus }) {
   const t = useTranslations("plugins");
   const format = useFormatter();
@@ -139,6 +122,14 @@ function ActionStatusNotice({ status }: { status: PluginActionStatus }) {
       title={status.title ?? t(error ? "action.error" : "action.needs_action")}
     >
       {status.detail}
+      {status.checked_at && (
+        <Hint>
+          {format.dateTime(new Date(status.checked_at), {
+            dateStyle: "short",
+            timeStyle: "short",
+          })}
+        </Hint>
+      )}
     </InlineNotice>
   );
 }
@@ -180,7 +171,24 @@ function NextSteps({
       />
     );
   }
-  if (state === "connection_failed") return null;
+  if (state === "connection_failed") {
+    const hasCredentials = plugin.setup_fields.some(
+      (field) => field.type === "secret" || field.type === "oauth",
+    );
+    return (
+      <InlineNotice
+        tone="warn"
+        title={t("next.retry_credentials")}
+        actions={
+          hasCredentials ? (
+            <TextLink href="#setup-fields" icon="arrow-right">
+              {t("setup.title")}
+            </TextLink>
+          ) : undefined
+        }
+      />
+    );
+  }
   if (state === "config_required") {
     return (
       <InlineNotice
@@ -374,7 +382,24 @@ export function PluginDetailScreen({
         : Promise.resolve(null),
     [plugin?.id, plugin?.install_state],
   );
-  const action = useActionStatus(pluginId, plugin?.action_status);
+  // Poll the same snapshot a manual check refreshes. An older response
+  // cannot override the new readiness or the check timestamp.
+  const refresh = resource.reload;
+  useEffect(() => {
+    const timer = window.setInterval(() => void refresh(), 15_000);
+    return () => window.clearInterval(timer);
+  }, [refresh]);
+  const action = plugin?.action_status;
+  const providerId =
+    plugin &&
+    isInstalled(plugin) &&
+    plugin.provides?.includes("embeddingClient@1")
+      ? plugin.id
+      : null;
+  const embeddings = useResource(
+    () => (providerId ? getEmbeddingProviderStatus() : Promise.resolve(null)),
+    [providerId, detail],
+  );
   const [adminOpen, setAdminOpen] = useState(false);
   // Both halves of the consent surface share one revision (ADR 0424): a save
   // in one makes the other read its view again.
@@ -420,14 +445,26 @@ export function PluginDetailScreen({
           )
           .map((agent) => agent.name);
   const attachable = installed && ATTACHABLE.has(plugin.kind);
-  const situation = detailSituation(t, {
-    plugin: { ...plugin, action_status: action },
-    attachable,
-    attached:
-      attachable && attachedTo && agents.data ? attachedTo.length : undefined,
-    installBlocked:
-      !detail.install_available || Boolean(detail.blocked_by_active_provider),
-  });
+  const embeddingIssue =
+    providerId && isRunning(plugin)
+      ? embeddingProblem(providerId, embeddings.error ? null : embeddings.data)
+      : null;
+  const situation = embeddingIssue
+    ? {
+        context: t("situation.installed"),
+        attention: t(`next.${embeddingIssue}`),
+      }
+    : detailSituation(t, {
+        plugin,
+        attachable,
+        attached:
+          attachable && attachedTo && agents.data
+            ? attachedTo.length
+            : undefined,
+        installBlocked:
+          !detail.install_available ||
+          Boolean(detail.blocked_by_active_provider),
+      });
 
   const descriptionPane = (
     <Pane title={t("detail.description")} pad={20} gap={16}>
@@ -445,6 +482,7 @@ export function PluginDetailScreen({
   return (
     <Page>
       <PluginHeader
+        key={plugin.id}
         detail={detail}
         situation={situation}
         adminOpen={adminOpen}
@@ -475,12 +513,24 @@ export function PluginDetailScreen({
             />
             {!installed && <InstallInfo detail={detail} />}
             {installed && action && <ActionStatusNotice status={action} />}
-            {installed && (
-              <NextSteps
-                plugin={plugin}
-                attachedTo={attachedTo}
-                onReload={reload}
+            {embeddingIssue ? (
+              <InlineNotice
+                tone="warn"
+                title={t("next.embedding_setup")}
+                actions={
+                  <TextLink href="/system/embeddings" icon="arrow-right">
+                    {t("install.configure_embedding")}
+                  </TextLink>
+                }
               />
+            ) : (
+              installed && (
+                <NextSteps
+                  plugin={plugin}
+                  attachedTo={attachedTo}
+                  onReload={reload}
+                />
+              )
             )}
             {installed && isRunning(plugin) && (
               <GrantToAgents

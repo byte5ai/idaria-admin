@@ -54,7 +54,13 @@ export async function acknowledgePluginVerdict(id: string): Promise<void> {
 }
 
 export type ConnectionVerdict =
-  "connected" | "rejected" | "inconclusive" | "no_probe";
+  | "connected"
+  | "rejected"
+  | "inconclusive"
+  | "no_probe"
+  | "not_installed"
+  | "not_active"
+  | "failed";
 
 export type ConnectionResult = {
   verdict: ConnectionVerdict;
@@ -65,8 +71,8 @@ export type ConnectionResult = {
 export async function verifyPluginConnection(
   id: string,
 ): Promise<ConnectionResult> {
-  const inconclusive: ConnectionResult = {
-    verdict: "inconclusive",
+  const failed: ConnectionResult = {
+    verdict: "failed",
     detail: null,
   };
   const response = await fetch(
@@ -79,15 +85,25 @@ export async function verifyPluginConnection(
   )
     .then((value) => value)
     .catch(() => null);
-  if (!response?.ok) return inconclusive;
+  if (!response) return failed;
   const body = await response
     .json()
     .then((value) => value as Record<string, unknown>)
     .catch(() => null);
-  if (!body) return inconclusive;
+  if (!body) return failed;
+  if (!response.ok) {
+    if (response.status === 404 && body["code"] === "runtime.not_installed") {
+      return { verdict: "not_installed", detail: null };
+    }
+    if (response.status === 409 && body["code"] === "runtime.not_active") {
+      return { verdict: "not_active", detail: null };
+    }
+    return failed;
+  }
   const detail = typeof body["detail"] === "string" ? body["detail"] : null;
   if (body["status"] === "connected") return { verdict: "connected", detail };
   if (body["status"] === "rejected") return { verdict: "rejected", detail };
+  if (body["status"] !== "inconclusive") return failed;
   return {
     verdict: body["reason"] === "no_probe" ? "no_probe" : "inconclusive",
     detail,

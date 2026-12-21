@@ -251,10 +251,13 @@
     "update_from": "Update {from} → {to}"
   },
   "connection": {
+    "not_active": "The plugin is not running. Check the activation error and start the plugin before testing the connection.",
+    "not_installed": "The plugin has been uninstalled. Refresh the page.",
+    "failed": "The connection check failed. Try again.",
     "connected": "Connection works",
     "inconclusive": "The connection could not be checked",
     "no_probe": "This plugin does not support a connection check",
-    "rejected": "The secrets were refused by the target system",
+    "rejected": "The target system rejected the credentials",
     "test": "Test connection"
   },
   "detail": {
@@ -482,6 +485,11 @@
     "version": "Current version"
   },
   "next": {
+    "retry_credentials": "Check the credentials and test the connection again.",
+    "embedding_disabled": "Embeddings are disabled.",
+    "embedding_unknown": "Embedding status is unknown.",
+    "embedding_inactive": "This embedding provider is inactive.",
+    "embedding_setup": "Check the settings and configure or activate an embedding provider.",
     "attach": "“{name}” is running. Attach it to an agent so it gets used.",
     "attached": "Active on {agents}.",
     "attached_title": "Running and attached",
@@ -721,7 +729,7 @@
     "attached": "{count, plural, =0 {Not attached to any agent.} one {Attached to # agent.} other {Attached to # agents.}}",
     "awaiting_llm": "{count, plural, one {{name} is waiting for model access.} other {# plugins are waiting for model access.}}",
     "config_required": "{count, plural, one {{name} still needs setup.} other {# plugins still need setup.}}",
-    "connection_failed": "{count, plural, one {{name} cannot reach its target.} other {# plugins cannot reach their target.}}",
+    "connection_failed": "{count, plural, one {The connection failed for {name}.} other {The connection failed for # plugins.}}",
     "count": "{installed, plural, other {# installed}}, {ready, plural, other {# ready}}.",
     "errored": "{count, plural, one {{name} does not start.} other {# plugins do not start.}}",
     "install_blocked": "Installation blocked.",
