@@ -12,6 +12,7 @@ import type { Plugin } from "@/lib/core/store-types";
 
 import { activationCopyCode, personDataProblems } from "./activation-codes";
 import { parseErrorBody, stringParams } from "./plugins-api";
+import { uploadFailureText } from "./upload-failure";
 
 /** Success counterpart of `InlineNotice`, as on the detail board. */
 export function OkNotice({
@@ -252,7 +253,10 @@ export function useStoreErrorText(): (error: unknown) => string | undefined {
   const t = useTranslations("plugins");
   return (error) => {
     const body = parseErrorBody(error);
-    const code = body?.code;
+    if (!body) return undefined;
+    const failure = uploadFailureText(body, t);
+    if (failure) return failure;
+    const code = body.code;
     if (!code) return undefined;
     if (code === "source_install.source_unavailable") {
       const sources = body.params?.["sources"];

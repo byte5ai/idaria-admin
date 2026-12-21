@@ -864,6 +864,14 @@
     "trust": "Ein Plugin läuft im Prozess des Kernels mit dessen Rechten. Der Kernel kann ein fremdes Paket nicht von einem Paket von byte5 unterscheiden: Installiere nur Pakete, deren Herausgeber du wie dem Kernel selbst vertraust."
   },
   "upload_error": {
+    "json_invalid": "Die package.json ist ungültig. Prüfe die JSON-Syntax und packe das ZIP neu.",
+    "json_position": "Fehler in package.json in Zeile {line}, Spalte {column}. Korrigiere die JSON-Syntax und packe das ZIP neu.",
+    "unscannable": "Der Kernel kann „{entry}“ nicht prüfen. Lege die Startdatei außerhalb von node_modules und versteckten Ordnern ab und passe lifecycle.entry an.",
+    "tailwind": "Ersetze freie Tailwind-Werte durch Klassen aus dem UI-Katalog von idaria.",
+    "markup": "Entferne Inline-Stile und eigene Seitentitel aus der Plugin-Oberfläche. idaria gibt Stile und Titel vor.",
+    "migration_failed": "Die Migration des Plugins ist fehlgeschlagen. Prüfe den Fehler in den Supportdetails und korrigiere onMigrate vor dem nächsten Upload.",
+    "invalid_range": "Ungültiger Versionsbereich in manifest.yaml. Gib compat.core als SemVer-Bereich an, zum Beispiel „>=2.0 <3.0“.",
+    "invalid_range_value": "„{range}“ ist kein gültiger Versionsbereich für compat.core in manifest.yaml. Trenne die Bedingungen durch Leerzeichen, zum Beispiel „>=2.0 <3.0“.",
     "blueprint_confirmation_required": "Version {toVersion} von {pluginId} ändert mehr als die Version der installierten {fromVersion}. Bestätige das Update ausdrücklich.",
     "downgrade_blocked": "Version {toVersion} von {pluginId} ist älter als die installierte Version {fromVersion}. Ein Downgrade tauscht das laufende Plugin aus – es muss ausdrücklich bestätigt werden.",
     "duplicate_version": "Version {version} von {pluginId} ist bereits hochgeladen. Hebe die Version an oder entferne zuerst das hochgeladene Paket auf seiner Plugin-Seite.",
