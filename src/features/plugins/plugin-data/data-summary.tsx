@@ -11,7 +11,9 @@ import type { DataSummary } from "./plugin-data-model";
 function useSummaryParts(summary: DataSummary): ReactNode[] {
   const t = useTranslations("plugin_data");
   const parts: ReactNode[] = [];
-  if (summary.tables > 0) {
+  if (summary.tables > 0 && summary.rows === null) {
+    parts.push(t("summary.tables_unknown", { count: summary.tables }));
+  } else if (summary.tables > 0 && summary.rows !== null) {
     const rows = t(
       summary.estimated ? "summary.rows_estimated" : "summary.rows",
       {

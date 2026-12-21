@@ -7,11 +7,12 @@
 import { createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { PluginGrantsView } from "@/lib/core/api";
+import { ApiError, type PluginGrantsView } from "@/lib/core/api";
 
 import de from "../../../../messages/de/plugin_data.json";
 import pluginsDe from "../../../../messages/de/plugins.json";
 import { GrantStep } from "../grant-step";
+import { ExistingDataNotice, GrantSaveError } from "./existing-data-notice";
 import { inventory } from "./test-inventory";
 import {
   button,
@@ -56,7 +57,25 @@ function adoptBox(scope: HTMLElement): HTMLInputElement | undefined {
 
 afterEach(unmount);
 
-describe("GrantStep over data of an earlier installation", () => {
+describe("GrantStep over existing data", () => {
+  it("shows unknown totals in the adoption notice", async () => {
+    const view = await mount(
+      createElement(ExistingDataNotice, {
+        summary: {
+          ...EXISTING,
+          relations: [
+            { name: "items", kind: "table", rows: null, estimated: true },
+          ],
+        },
+        adopt: false,
+        disabled: false,
+        onAdopt: () => undefined,
+      }),
+    );
+    expect(view.textContent).toContain("1 Tabelle, Zeilenzahl unbekannt");
+    expect(adoptBox(view)?.checked).toBe(false);
+  });
+
   it("asks before adopting and resends with the flag only when ticked", async () => {
     const puts = installKernel((call) => {
       const body = call.body as Record<string, unknown>;
@@ -139,3 +158,24 @@ describe("UninstallDataSummary", () => {
     expect(view.textContent).toBe(de.summary.neutral);
   });
 });
+
+it.each([
+  [
+    "'/api/v1/admin/status' overlaps the core-reserved root '/api/v1/admin' — core routes are never grantable",
+    "„/api/v1/admin“",
+  ],
+  ["'/test' is too broad", "'/test' is too broad"],
+])(
+  "explains the grant refusal %s outside support details",
+  async (message, reason) => {
+    const error = new ApiError(
+      400,
+      "x",
+      JSON.stringify({ code: "runtime.invalid_public_path", message }),
+    );
+    const view = await mount(createElement(GrantSaveError, { error }));
+    const alert = view.querySelector('[role="alert"]')?.textContent;
+    expect(alert).toContain(reason);
+    expect(alert).toContain("Manifest");
+  },
+);

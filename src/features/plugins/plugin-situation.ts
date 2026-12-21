@@ -83,9 +83,10 @@ export function detailSituation(
       ...(installBlocked ? { attention: t("situation.install_blocked") } : {}),
     };
   }
-  if (attachable && attached === undefined) return undefined;
   const trouble = troubleOf(plugin);
-  const context = attachable
+  const showAgents = attachable && trouble !== "errored";
+  if (showAgents && attached === undefined) return undefined;
+  const context = showAgents
     ? t(trouble ? "situation.attached" : "situation.runs_at", {
         count: attached ?? 0,
       })

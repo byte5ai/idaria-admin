@@ -454,7 +454,7 @@ export function GrantsPane({
                         {t("grant.no_longer_requested")}
                       </Status>
                     </Td>
-                    <Td>{t("grant.drift_cleared_by_apply")}</Td>
+                    <Td>{t("grant.orphan_removed_by_apply")}</Td>
                   </tr>
                 )}
                 {view.orphaned_public_paths.map((path) => (

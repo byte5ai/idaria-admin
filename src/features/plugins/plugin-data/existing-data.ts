@@ -1,6 +1,5 @@
 /**
- * #2574 (ADR 0425, D4) — a first SQL grant over data an earlier installation
- * left is refused with 409 `runtime.sql_existing_data` and a summary (names
+ * #2574 (ADR 0425, D4) — a SQL grant over existing plugin data is refused with 409 `runtime.sql_existing_data` and a summary (names
  * and counts, never row data). The administrator adopts the data explicitly.
  *
  * Mirrors `sqlDataSummary` in `middleware/src/platform/pluginDataInventory.ts`.
@@ -10,7 +9,7 @@ import { ApiError } from "@/lib/core/api";
 import type { InstallMissingGrant } from "@/lib/core/store-types";
 
 import type { RelationKind } from "./plugin-data-api";
-import type { DataSummary } from "./plugin-data-model";
+import { type DataSummary, sumRows } from "./plugin-data-model";
 
 export const EXISTING_DATA_CODE = "runtime.sql_existing_data";
 export const EXISTING_DATA_UNREADABLE_CODE =
@@ -91,8 +90,7 @@ export function summarizeExistingData(
   );
   return {
     tables: tables.length,
-    rows: tables.reduce((sum, r) => sum + (r.rows ?? 0), 0),
-    estimated: tables.some((r) => r.estimated || r.rows === null),
+    ...sumRows(tables),
     blueprintSchema: summary.blueprint_schema,
     kernelTables: kernel.length,
     memoryTrees: 0,

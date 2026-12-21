@@ -14,6 +14,7 @@ import {
   isEmptyGrantsPayload,
   isGrantsRevisionConflict,
   isRevisionReadable,
+  saveGate,
   toggled,
   withExpectedRevision,
 } from "./grants-selection";
@@ -338,4 +339,19 @@ describe("stale grants view (#51)", () => {
     ).toBe(false);
     expect(isGrantsRevisionConflict(new Error("x"))).toBe(false);
   });
+});
+
+it("can apply an obsolete ledger on its own or alongside paths", () => {
+  for (const paths of [[], ["/p/status"]]) {
+    const current = view({
+      declared: { public_paths: paths },
+      granted: { sql_ledger: "old", public_paths: paths },
+    });
+    const selection = grantsSelectionOf(current);
+    expect(saveGate(current, selection)).toEqual({ kind: "save" });
+    expect(grantsPayload(current, selection)).toEqual({
+      sql: false,
+      ...(paths.length ? { public_paths: paths } : {}),
+    });
+  }
 });

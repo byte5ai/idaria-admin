@@ -47,6 +47,24 @@ describe("existingDataOf", () => {
     });
   });
 
+  it("does not present a partial total as an estimate and keeps a known zero", () => {
+    const summarize = (rows: number | null) =>
+      summarizeExistingData({
+        ...SUMMARY,
+        relations: [
+          {
+            name: "a",
+            kind: "table",
+            rows: rows === null ? 4 : 0,
+            estimated: false,
+          },
+          { name: "b", kind: "partitioned_table", rows, estimated: true },
+        ],
+      });
+    expect(summarize(null).rows).toBeNull();
+    expect(summarize(0).rows).toBe(0);
+  });
+
   it("ignores every other refusal", () => {
     expect(
       existingDataOf(refusal(409, "runtime.ledger_already_owned")),
