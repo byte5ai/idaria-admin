@@ -323,7 +323,7 @@ function ManifestWithOverlap({ plugin }: { plugin: Plugin }) {
   const { overlaps, unavailable } = useEntitySystemOverlaps(plugin);
   return (
     <ManifestSection
-      perms={plugin.permissions_summary}
+      plugin={plugin}
       conductorOnlyTools={plugin.conductor_only_tools}
       mcpDependencies={mcpDependenciesOf(plugin)}
       overlaps={
