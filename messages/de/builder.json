@@ -492,6 +492,7 @@
       "outbound": "Ausgehende Hosts",
       "outbound_placeholder": "api.example.com",
       "manifest_title": "Manifest-Vorschau",
+      "manifest_failed": "Die Manifest-Vorschau konnte nicht erzeugt werden.",
       "manifest_loading": "Manifest wird erzeugt …"
     },
     "setup": {

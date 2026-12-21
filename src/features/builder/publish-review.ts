@@ -22,7 +22,28 @@ export type ManifestRow = {
   change?: ManifestChange;
 };
 
-/** Leaf values of a manifest keyed by dotted path; lists of objects by index. */
+/** Use one unambiguous identity for the whole list. Never collapse duplicates. */
+function listKeys(items: unknown[]): string[] | undefined {
+  for (const key of ["id", "key"]) {
+    const keys = items.map((item) =>
+      item && typeof item === "object"
+        ? (item as Record<string, unknown>)[key]
+        : undefined,
+    );
+    if (
+      keys.every(
+        (value): value is string =>
+          typeof value === "string" && value.length > 0,
+      ) &&
+      new Set(keys).size === items.length
+    ) {
+      return keys;
+    }
+  }
+  return undefined;
+}
+
+/** Leaf values keyed by dotted path. Anonymous list entries keep their index. */
 export function flattenManifest(
   manifest: Record<string, unknown>,
 ): Map<string, string> {
@@ -31,7 +52,10 @@ export function flattenManifest(
     if (value && typeof value === "object") {
       if (Array.isArray(value)) {
         if (value.some((item) => item && typeof item === "object")) {
-          value.forEach((item, index) => add(`${path}[${index}]`, item));
+          const keys = listKeys(value);
+          value.forEach((item, index) =>
+            add(`${path}[${keys?.[index] ?? index}]`, item),
+          );
           return;
         }
       } else {
@@ -79,6 +103,18 @@ export function manifestRows(review: BuilderInstallManifest): ManifestRow[] {
           : "changed";
     return row;
   });
+}
+
+/** Confirmation covers both sides of the comparison sent to the server. */
+export function sameReview(
+  a: BuilderInstallManifest,
+  b: BuilderInstallManifest,
+): boolean {
+  return (
+    a.fingerprint === b.fingerprint &&
+    a.installedVersion === b.installedVersion &&
+    a.installedManifestFingerprint === b.installedManifestFingerprint
+  );
 }
 
 /** What the publish request says the administrator reviewed. */

@@ -492,6 +492,7 @@
       "outbound": "Outbound hosts",
       "outbound_placeholder": "api.example.com",
       "manifest_title": "Manifest preview",
+      "manifest_failed": "Could not generate the manifest preview.",
       "manifest_loading": "Generating manifest …"
     },
     "setup": {

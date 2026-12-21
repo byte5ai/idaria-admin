@@ -35,6 +35,7 @@ import {
   isReviewStale,
   type PublishFailure,
   reviewOptions,
+  sameReview,
 } from "./publish-review";
 import { useWorkspace } from "./workspace-context";
 
@@ -248,7 +249,9 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
   const { draft, patchSpec } = useWorkspace();
   const { spec } = draft;
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
-  const [acknowledged, setAcknowledged] = useState(false);
+  const [confirmed, setConfirmed] = useState<
+    BuilderInstallManifest | "stale" | null
+  >(null);
   const [attempt, setAttempt] = useState(0);
   // A new draft revision means a new review: the server refuses a publish
   // whose fingerprint no longer matches (`builder.install_review_stale`).
@@ -258,6 +261,17 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
   );
   const reviewed: BuilderInstallManifest | null =
     review.loading || review.error !== undefined ? null : (review.data ?? null);
+  const acknowledged =
+    reviewed !== null &&
+    confirmed !== null &&
+    confirmed !== "stale" &&
+    sameReview(confirmed, reviewed);
+  // A later revert must not revive an earlier confirmation.
+  if (reviewed && confirmed && confirmed !== "stale" && !acknowledged) {
+    setConfirmed("stale");
+    if (phase.kind === "failed") setPhase({ kind: "idle" });
+  }
+
   const busy = phase.kind === "publishing";
   const version = reviewed?.version ?? spec.version;
   const blocked =
@@ -266,13 +280,14 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
 
   const reviewAgain = () => {
     setPhase({ kind: "idle" });
+    setConfirmed(null);
     setAttempt((count) => count + 1);
   };
 
   const publish = async (
     downgrade?: BuilderInstallOptions["downgradeConfirmation"],
   ) => {
-    if (!reviewed) return;
+    if (!reviewed || !acknowledged) return;
     setPhase({ kind: "publishing" });
     await installBuilderDraft(draft.id, reviewOptions(reviewed, downgrade))
       .then((result) => {
@@ -353,7 +368,7 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
             busy={busy}
             onReview={reviewAgain}
             onBump={(next) => void bump(next)}
-            {...(reviewed
+            {...(acknowledged
               ? { onDowngrade: (confirmation) => void publish(confirmation) }
               : {})}
           />
@@ -384,11 +399,16 @@ function PublishDialog({ onClose }: { onClose: () => void }) {
         ) : (
           <ManifestReview review={reviewed} />
         )}
+        {confirmed === "stale" && reviewed && phase.kind === "idle" && (
+          <InlineNotice tone="warn" title={t("publish.review_stale")} />
+        )}
         <Checkbox
           label={t("publish.acknowledge")}
           checked={acknowledged}
-          disabled={busy || phase.kind === "published"}
-          onChange={(event) => setAcknowledged(event.target.checked)}
+          disabled={!reviewed || busy || phase.kind === "published"}
+          onChange={(event) =>
+            setConfirmed(event.target.checked ? reviewed : null)
+          }
         />
       </Stack>
     </Modal>

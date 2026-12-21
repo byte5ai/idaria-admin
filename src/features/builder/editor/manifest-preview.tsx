@@ -1,40 +1,24 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 
-import { Hint, Pre, Stack, TextLink } from "@/components/ui";
+import { ErrorBlock, Hint, Pre, Stack, TextLink } from "@/components/ui";
 import { fetchBuilderManifestPreview } from "@/lib/core/api";
+import { useResource } from "@/lib/use-resource";
 
 import { useWorkspace } from "../workspace-context";
-import { Disclosure, errorText } from "./shared";
+import { Disclosure } from "./shared";
 
 /** Collapsed by default; follows spec changes while it is open. */
 export function ManifestPreview() {
   const t = useTranslations("builder.editor");
   const { draft, specRevision } = useWorkspace();
   const [open, setOpen] = useState(false);
-  const [manifest, setManifest] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const draftId = draft.id;
-
-  const refresh = useCallback(async () => {
-    setBusy(true);
-    await fetchBuilderManifestPreview(draftId)
-      .then((response) => {
-        setManifest(response.manifest);
-        setError(null);
-        return response;
-      })
-      .catch((err: unknown) => setError(errorText(err)));
-    setBusy(false);
-  }, [draftId]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on open and on spec change
-    if (open) void refresh();
-  }, [open, refresh, specRevision]);
+  const preview = useResource(
+    async () => (open ? fetchBuilderManifestPreview(draft.id) : null),
+    [open, draft.id, specRevision],
+  );
 
   return (
     <Disclosure
@@ -45,8 +29,8 @@ export function ManifestPreview() {
         open ? (
           <TextLink
             icon="refresh"
-            disabled={busy}
-            onClick={() => void refresh()}
+            disabled={preview.loading}
+            onClick={() => void preview.reload()}
           >
             {t("button.refresh")}
           </TextLink>
@@ -54,16 +38,15 @@ export function ManifestPreview() {
       }
     >
       <Stack gap={8}>
-        {error && (
-          <span role="alert" className="text-13 text-status-danger">
-            {error}
-          </span>
-        )}
-        {manifest ? (
-          <Pre className="max-h-420 overflow-y-auto">{manifest}</Pre>
-        ) : (
+        {preview.loading ? (
           <Hint>{t("spec.manifest_loading")}</Hint>
-        )}
+        ) : preview.error !== undefined ? (
+          <ErrorBlock error={preview.error} what={t("spec.manifest_failed")} />
+        ) : preview.data ? (
+          <Pre className="max-h-420 overflow-y-auto">
+            {preview.data.manifest}
+          </Pre>
+        ) : null}
       </Stack>
     </Disclosure>
   );
