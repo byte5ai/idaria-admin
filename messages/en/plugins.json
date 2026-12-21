@@ -864,6 +864,14 @@
     "trust": "A plugin runs in the kernel process with the kernel's rights. The kernel cannot tell a foreign package from one by byte5: install only packages whose publisher you trust like the kernel itself."
   },
   "upload_error": {
+    "json_invalid": "Invalid package.json. Check the JSON syntax and rebuild the ZIP.",
+    "json_position": "Error in package.json at line {line}, column {column}. Correct the JSON syntax and rebuild the ZIP.",
+    "unscannable": "The kernel cannot scan “{entry}”. Move the entry file outside node_modules and hidden directories and update lifecycle.entry.",
+    "tailwind": "Replace arbitrary Tailwind values with classes from the idaria UI vocabulary.",
+    "markup": "Remove inline styles and page titles from the plugin UI. idaria provides the styles and title.",
+    "migration_failed": "Plugin migration failed. Check the support details and fix onMigrate before uploading again.",
+    "invalid_range": "Invalid version range in manifest.yaml. Set compat.core to a SemVer range such as “>=2.0 <3.0”.",
+    "invalid_range_value": "“{range}” is not a valid compat.core range in manifest.yaml. Separate conditions with spaces, for example “>=2.0 <3.0”.",
     "blueprint_confirmation_required": "Version {toVersion} of {pluginId} changes more than the version of the installed {fromVersion}. Confirm the update explicitly.",
     "downgrade_blocked": "Version {toVersion} of {pluginId} is older than the installed version {fromVersion}. A downgrade swaps out the running plugin – confirm it explicitly.",
     "duplicate_version": "Version {version} of {pluginId} is already uploaded. Bump the version, or remove the uploaded package on its Plugin page first.",

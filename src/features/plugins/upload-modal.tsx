@@ -25,15 +25,10 @@ import type {
 } from "@/lib/core/store-types";
 
 import { rawActivationCode } from "./activation-codes";
-import {
-  type UpdateReason,
-  type UpdateRefusalExtras,
-  updateRefusalExtras,
-  updateRefusalReasons,
-} from "./install-confirm";
 import { UpdateReasonList } from "./install-confirm-body";
 import { ActivationNotice, OkNotice, useStoreErrorText } from "./plugin-text";
 import { parseErrorBody } from "./plugins-api";
+import { type UploadFlags, uploadRetry } from "./upload-failure";
 
 type Failure = { code: unknown; detail: string | null };
 
@@ -50,14 +45,7 @@ type State =
       kind: "error";
       error?: unknown;
       what?: string;
-      code?: string;
-      retry?: File;
-      /** #2088: the upload changes what the plugin is to the instance. */
-      confirm?: {
-        file: File;
-        reasons: UpdateReason[];
-        extras: UpdateRefusalExtras;
-      };
+      retry?: { file: File } & NonNullable<ReturnType<typeof uploadRetry>>;
     };
 
 function humanBytes(bytes: number): string {
@@ -93,10 +81,7 @@ export function UploadModal({
 
   useEffect(() => () => abort.current?.abort(), []);
 
-  const send = async (
-    file: File,
-    flags: { allowDowngrade?: boolean; confirmBlueprint?: boolean } = {},
-  ) => {
+  const send = async (file: File, flags: UploadFlags = {}) => {
     if (!file.name.toLowerCase().endsWith(".zip")) {
       setState({
         kind: "error",
@@ -137,9 +122,7 @@ export function UploadModal({
           return;
         }
         const code = parseErrorBody(cause)?.code;
-        const reasons = flags.confirmBlueprint
-          ? null
-          : updateRefusalReasons(cause);
+        const retry = uploadRetry(cause, flags);
         setState({
           kind: "error",
           error: cause,
@@ -148,21 +131,12 @@ export function UploadModal({
             (cause instanceof ApiError && !code
               ? t("upload.failed")
               : undefined),
-          ...(code ? { code } : {}),
-          ...(code === "package.downgrade_blocked" ? { retry: file } : {}),
-          ...(reasons
-            ? {
-                confirm: {
-                  file,
-                  reasons,
-                  extras: updateRefusalExtras(cause),
-                },
-              }
-            : {}),
+          ...(retry ? { retry: { file, ...retry } } : {}),
         });
       });
   };
 
+  const retry = state.kind === "error" ? state.retry : undefined;
   const uploading = state.kind === "uploading";
   const percent =
     state.kind === "uploading" && state.total > 0
@@ -259,42 +233,20 @@ export function UploadModal({
         )}
         {state.kind === "error" && (
           <Stack>
-            <ErrorBlock
-              error={state.error}
-              what={state.what}
-              details={state.code}
-            />
-            {state.confirm && (
-              <>
-                <UpdateReasonList
-                  reasons={state.confirm.reasons}
-                  extras={state.confirm.extras}
-                />
-                <Row>
-                  <Button
-                    variant="danger"
-                    size={32}
-                    onClick={() =>
-                      void send(state.confirm?.file as File, {
-                        confirmBlueprint: true,
-                      })
-                    }
-                  >
-                    {t("upload.confirm_blueprint")}
-                  </Button>
-                </Row>
-              </>
+            <ErrorBlock error={state.error} what={state.what} />
+            {retry?.kind === "update" && (
+              <UpdateReasonList reasons={retry.reasons} extras={retry.extras} />
             )}
-            {state.retry && (
+            {retry && (
               <Row>
                 <Button
                   variant="danger"
                   size={32}
-                  onClick={() =>
-                    void send(state.retry as File, { allowDowngrade: true })
-                  }
+                  onClick={() => void send(retry.file, retry.flags)}
                 >
-                  {t("upload.confirm_downgrade")}
+                  {retry.kind === "update"
+                    ? t("upload.confirm_blueprint")
+                    : t("upload.confirm_downgrade")}
                 </Button>
               </Row>
             )}
