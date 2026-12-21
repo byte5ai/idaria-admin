@@ -25,6 +25,7 @@ import { getPrivacyPosture } from "@/lib/core/api";
 import { UNKNOWN_VERSION } from "@/lib/core/app-version";
 import { supportDetail } from "@/lib/core/scan-failure";
 import type {
+  OAuthProviderDescriptor,
   Plugin,
   PluginPermissionsSummary,
   PluginVerdict,
@@ -68,13 +69,47 @@ function access(
   return null;
 }
 
+// These declarations are optional on responses from older kernels.
+type ManifestPlugin = {
+  permissions_summary: PluginPermissionsSummary & {
+    llm_models_allowed?: string[];
+    mcp?: boolean;
+    mcp_servers_hint?: string[];
+    events_emit?: boolean;
+  };
+  optional_requires?: string[];
+  oauth_providers?: Pick<OAuthProviderDescriptor, "id" | "token_url">[];
+};
+
+function TokenHost({
+  provider,
+  endpoint,
+}: {
+  provider: string;
+  endpoint: string;
+}) {
+  const t = useTranslations("plugins");
+  // Never fall back to displaying a raw URL, even for malformed templates.
+  const url = URL.canParse(endpoint) ? new URL(endpoint) : null;
+  const host =
+    url && ["https:", "http:"].includes(url.protocol) ? url.host : "";
+  const placeholder = /\{[a-zA-Z0-9_]+\}/;
+  if (placeholder.test(host) || (!host && placeholder.test(endpoint))) {
+    return t("permission.oauth_dynamic", { provider });
+  }
+  if (!host) return t("permission.oauth_unknown", { provider });
+  return placeholder.test(endpoint)
+    ? t("permission.oauth_template", { provider, host })
+    : t("permission.oauth_host", { provider, host });
+}
+
 export function ManifestSection({
-  perms,
+  plugin,
   overlaps,
   conductorOnlyTools = [],
   mcpDependencies = [],
 }: {
-  perms: PluginPermissionsSummary;
+  plugin: ManifestPlugin;
   overlaps?: ReactNode;
   /** ADR-0423 — capabilities that run only as a workflow step. */
   conductorOnlyTools?: readonly string[];
@@ -83,6 +118,13 @@ export function ManifestSection({
 }) {
   const t = useTranslations("plugins");
   const format = useFormatter();
+  const {
+    permissions_summary: perms,
+    optional_requires: optional = [],
+    oauth_providers: providers = [],
+  } = plugin;
+  const models = perms.llm_models_allowed ?? [];
+  const hints = perms.mcp_servers_hint ?? [];
   const memory = access(t, perms.memory_reads, perms.memory_writes);
   const graph = access(t, perms.graph_reads, perms.graph_writes);
   const paths = perms.public_paths ?? [];
@@ -101,6 +143,11 @@ export function ManifestSection({
     budget === undefined &&
     !perms.secrets_runtime_write &&
     !perms.flows &&
+    models.length === 0 &&
+    !perms.mcp &&
+    !perms.events_emit &&
+    optional.length === 0 &&
+    providers.length === 0 &&
     !perms.acquires_oauth &&
     !perms.sql &&
     memoryTrees.length === 0 &&
@@ -119,6 +166,24 @@ export function ManifestSection({
       ) : (
         <Stack gap={10}>
           {overlaps}
+          {models.length > 0 && (
+            <PermissionRow icon="brain">
+              {t("permission.models", { models: models.join(", ") })}
+            </PermissionRow>
+          )}
+          {perms.mcp && (
+            <PermissionRow icon="plug">
+              {t("permission.mcp")}
+              {hints.length > 0 && (
+                <> {t("permission.mcp_hints", { servers: hints.join(", ") })}</>
+              )}
+            </PermissionRow>
+          )}
+          {perms.events_emit && (
+            <PermissionRow icon="route">
+              {t("permission.events_emit")}
+            </PermissionRow>
+          )}
           {memory && (
             <PermissionRow icon="brain">
               {t("permission.memory", { access: memory })}
@@ -171,6 +236,11 @@ export function ManifestSection({
           {perms.acquires_oauth && (
             <PermissionRow icon="plug">{t("permission.oauth")}</PermissionRow>
           )}
+          {providers.map(({ id, token_url }) => (
+            <PermissionRow key={id} icon="key">
+              <TokenHost provider={id} endpoint={token_url} />
+            </PermissionRow>
+          ))}
           {perms.sql && (
             <PermissionRow icon="box">
               {t("permission.sql", { ledger: perms.sql.ledger })}
@@ -190,6 +260,16 @@ export function ManifestSection({
                   maximumFractionDigits: 1,
                 }),
               })}
+            </PermissionRow>
+          )}
+          {optional.length > 0 && (
+            <PermissionRow icon="puzzle">
+              <Stack gap={4}>
+                <span>{t("grant.optional_requires")}</span>
+                {optional.map((ref) => (
+                  <Code key={ref}>{ref}</Code>
+                ))}
+              </Stack>
             </PermissionRow>
           )}
           <ConductorOnlyTools tools={conductorOnlyTools} />
