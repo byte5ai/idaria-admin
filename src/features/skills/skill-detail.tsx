@@ -143,11 +143,16 @@ export function SkillDetail({
       .catch((cause: unknown) => setExportError(cause));
   };
 
-  const direct = loaded?.usedByCount ?? 0;
-  const personality = loaded?.usedByAgentsCount ?? 0;
-  const used = direct + personality;
-  // Without the usage figures nobody can promise that the skill is unused.
-  const confirmDelete = loaded === undefined || used > 0;
+  // Helpers and agents using working modes are different populations.
+  const helpers = loaded?.usedByCount ?? 0;
+  const modes = loaded?.usedByAgentsCount ?? 0;
+  const unused = loaded !== undefined && helpers === 0 && modes === 0;
+  const usage = [
+    helpers > 0 && t("meta.helpers", { count: helpers }),
+    modes > 0 && t("meta.working_modes", { count: modes }),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const names = (resources.data ?? []).map((resource) => resource.name);
 
   return (
@@ -170,12 +175,7 @@ export function SkillDetail({
                 {t("meta.forked_from")} <Code color="text">{origin.slug}</Code>
               </Hint>
             )}
-            {loaded && <Hint>{t("meta.used_by", { count: direct })}</Hint>}
-            {personality > 0 && (
-              <Hint>
-                {t("meta.used_as_personality", { count: personality })}
-              </Hint>
-            )}
+            {loaded && <Hint>{usage || t("meta.unused")}</Hint>}
           </span>
           {names.length > 0 && (
             <Hint>
@@ -196,7 +196,7 @@ export function SkillDetail({
             {t("button.export")}
           </Button>
           <ConfirmAction
-            level={confirmDelete ? 2 : 0}
+            level={unused ? 1 : 2}
             tone="down"
             title={t("confirm.delete_title", { name: skill.name })}
             confirmLabel={t("button.delete")}
@@ -209,9 +209,11 @@ export function SkillDetail({
             )}
           >
             <Hint>
-              {loaded
-                ? t("confirm.delete_used", { count: used })
-                : t("confirm.delete_unknown")}
+              {!loaded
+                ? t("confirm.delete_unknown")
+                : usage
+                  ? t("confirm.delete_used", { usage })
+                  : t("confirm.delete_unused")}
             </Hint>
           </ConfirmAction>
         </div>

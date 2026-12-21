@@ -52,8 +52,9 @@
   "meta": {
     "imported_from": "imported from",
     "forked_from": "copy of",
-    "used_by": "used by {count, plural, one {# agent} other {# agents}}",
-    "used_as_personality": "direct-answer working mode of {count, plural, one {# agent} other {# agents}}",
+    "helpers": "Used by {count, plural, one {# helper} other {# helpers}}",
+    "working_modes": "Used as a working mode by {count, plural, one {# agent} other {# agents}}",
+    "unused": "Not in use",
     "resources": "{count, plural, one {# bundled resource:} other {# bundled resources:}}"
   },
   "verdict": {
@@ -92,7 +93,8 @@
   },
   "confirm": {
     "delete_title": "Delete {name}?",
-    "delete_used": "{count, plural, =0 {This skill is not in use. Deleting cannot be undone.} one {Used by # agent, which will lose it. Deleting cannot be undone.} other {Used by # agents, which will lose it. Deleting cannot be undone.}}",
+    "delete_unused": "This skill is not in use. Deleting cannot be undone.",
+    "delete_used": "{usage}. Deleting removes these assignments and cannot be undone.",
     "delete_unknown": "Usage could not be determined. Agents may lose this skill. Deleting cannot be undone.",
     "delete_acknowledge": "I understand the skill will be gone for good.",
     "acknowledge_title": "Acknowledge verdict?",

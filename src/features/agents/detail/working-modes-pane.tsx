@@ -109,6 +109,7 @@ export function WorkingModesPane({
     setBusy(true);
     setError(null);
     setIssues([]);
+    setLastRisks([]);
     await op()
       .then(async () => {
         setChoice("");
@@ -125,7 +126,6 @@ export function WorkingModesPane({
 
   const attach = () =>
     run(async () => {
-      setLastRisks([]);
       const link = await addWorkingMode(slug, choice);
       setLastRisks(link.risks);
     });
