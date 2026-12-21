@@ -286,8 +286,11 @@ function DeclaredFields({ plugin }: { plugin: Plugin }) {
 
 function InstallInfo({ detail }: { detail: StoreGetResponse }) {
   const t = useTranslations("plugins");
-  const reasons = detail.blocking_reasons ?? [];
   const provider = detail.blocked_by_active_provider;
+  // With a structured collision the kernel also sends an English fallback.
+  const reasons = provider
+    ? (detail.plugin.incompatibility_reasons ?? [])
+    : (detail.blocking_reasons ?? []);
   if (detail.install_available && !provider) return null;
   const link = provider ? providerAdminLink(provider.capability) : null;
   return (

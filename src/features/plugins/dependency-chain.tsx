@@ -16,6 +16,7 @@ import {
   Row,
   Stack,
   Status,
+  TextLink,
 } from "@/components/ui";
 import {
   cancelInstallJob,
@@ -48,6 +49,7 @@ import { useKeptDataErrorText } from "./kept-data-confirm-body";
 import { usePluginKindLabel } from "./kind-label";
 import { pluginDataHref } from "./plugin-data/plugin-data-paths";
 import { OkNotice } from "./plugin-text";
+import { pluginHref } from "./plugins-api";
 import {
   extractValues,
   initialDraft,
@@ -67,6 +69,7 @@ type Selection = {
 type ChainStep = {
   pluginId: string;
   label: string;
+  capability?: string;
   fromSource?: { version: string; update: boolean };
 };
 
@@ -87,17 +90,49 @@ type Phase =
   | { kind: "success"; notRunning: string[] }
   | { kind: "error"; message: string };
 
-function defaultProvider(entry: UnresolvedCapabilityEntry): string | null {
-  if (entry.providers.length === 0) return null;
-  if (entry.providers.length === 1) return entry.providers[0]?.id ?? null;
-  const installed = entry.providers.find((item) => item.already_installed);
-  return installed?.id ?? entry.providers[0]?.id ?? null;
+function providerAction(provider: CapabilityProviderRef) {
+  if (provider.origin === "plugin_source" && provider.update_from !== undefined)
+    return "update";
+  if (!provider.already_installed) return "install";
+  return provider.active ? "ready" : "inactive";
 }
+
+function defaultProvider({
+  providers,
+}: UnresolvedCapabilityEntry): string | null {
+  return (
+    providers.find((item) => providerAction(item) === "ready")?.id ??
+    providers.find((item) => providerAction(item) !== "inactive")?.id ??
+    null
+  );
+}
+
+function selectedProvider(selection: Selection) {
+  return selection.candidates.find((item) => item.id === selection.providerId);
+}
+
+class StepCancelled extends Error {}
 
 function describe(error: unknown): string {
   return (
     serverErrorMessage(error) ??
     (error instanceof Error ? error.message : String(error))
+  );
+}
+
+function InactiveProvider({ selection }: { selection: Selection }) {
+  const t = useTranslations("plugins");
+  const provider = selectedProvider(selection) ?? selection.candidates[0];
+  if (!provider || providerAction(provider) !== "inactive") return null;
+  return (
+    <Stack gap={4}>
+      <Status tone="warn" className="whitespace-normal">
+        {t("chain.inactive_help", { name: provider.name })}
+      </Status>
+      <TextLink href={pluginHref(provider.id)} icon="arrow-right">
+        {t("chain.open_provider", { name: provider.name })}
+      </TextLink>
+    </Stack>
   );
 }
 
@@ -111,7 +146,9 @@ function ProviderNote({
   const t = useTranslations("plugins");
   const kindLabel = usePluginKindLabel();
   const notes = [
-    only ? t("chain.recommended") : null,
+    only && providerAction(candidate) !== "inactive"
+      ? t("chain.recommended")
+      : null,
     candidate.update_from !== undefined
       ? t("chain.update_from", {
           from: candidate.update_from,
@@ -160,35 +197,39 @@ export function DependencyChain({
   const [phase, setPhase] = useState<Phase>({ kind: "review" });
   const [draft, setDraft] = useState<SetupDraft>({});
   const [errors, setErrors] = useState<SetupErrors>({});
-  const resolver = useRef<((values: Record<string, unknown>) => void) | null>(
-    null,
-  );
+  const resolver = useRef<
+    ((values: Record<string, unknown> | null) => void) | null
+  >(null);
   const confirmResolver = useRef<((confirmed: boolean) => void) | null>(null);
   const refusalTitle = useRefusalTitle();
   const refusalConfirmLabel = useRefusalConfirmLabel();
   const keptDataError = useKeptDataErrorText();
 
-  const allChosen = selections.every((entry) => entry.providerId !== null);
-
-  const planSteps = (): ChainStep[] => {
-    const steps: ChainStep[] = selections.map((selection) => {
-      const id = selection.providerId as string;
-      const candidate = selection.candidates.find((item) => item.id === id);
-      return {
-        pluginId: id,
-        label: `${candidate?.name ?? id} (${selection.capability})`,
-        ...(candidate?.origin === "plugin_source"
+  const planSteps = (): ChainStep[] | null => {
+    const steps: ChainStep[] = [];
+    for (const selection of selections) {
+      const candidate = selectedProvider(selection);
+      if (!candidate) return null;
+      const action = providerAction(candidate);
+      if (action === "inactive") return null;
+      if (action === "ready") continue;
+      steps.push({
+        pluginId: candidate.id,
+        label: candidate.name,
+        capability: selection.capability,
+        ...(candidate.origin === "plugin_source"
           ? {
               fromSource: {
                 version: candidate.version,
-                update: candidate.update_from !== undefined,
+                update: action === "update",
               },
             }
           : {}),
-      };
-    });
+      });
+    }
     return [...steps, { pluginId: targetId, label: targetName }];
   };
+  const plan = planSteps();
 
   /** Asks the administrator; the confirmations to retry with, or throws. */
   const askConfirm = async (
@@ -203,7 +244,9 @@ export function DependencyChain({
       setPhase({ kind: "confirm", steps, index, refusal });
     });
     if (!confirmed) {
-      throw new Error(t("chain.step_not_confirmed", { label: step.label }));
+      throw new StepCancelled(
+        t("chain.step_not_confirmed", { label: step.label }),
+      );
     }
     setPhase({ kind: "installing", steps, index, form: null });
     return confirmInstallRefusal(refusal, given);
@@ -294,10 +337,17 @@ export function DependencyChain({
       setDraft(initialDraft(fields));
       setErrors({});
       setPhase({ kind: "installing", steps, index, form: fields });
-      values = await new Promise<Record<string, unknown>>((resolve) => {
-        resolver.current = resolve;
-      });
+      const input = await new Promise<Record<string, unknown> | null>(
+        (resolve) => {
+          resolver.current = resolve;
+        },
+      );
       setPhase({ kind: "installing", steps, index, form: null });
+      if (input === null) {
+        await cancelInstallJob(job.id);
+        return t("chain.step_not_confirmed", { label: step.label });
+      }
+      values = input;
     }
     const configured = await configureStepJob(steps, index, created, values);
     return settleStep(configured, step, notRunning);
@@ -326,15 +376,17 @@ export function DependencyChain({
   };
 
   const run = async () => {
-    const steps = planSteps();
+    if (!plan) return;
+    const steps = plan;
     const notRunning: string[] = [];
     for (let index = 0; index < steps.length; index += 1) {
       const step = steps[index] as ChainStep;
       const failure = await runStep(steps, index, notRunning)
         .then((message) => message)
-        .catch(
-          (cause: unknown) =>
-            `${step.label}: ${keptDataError(cause) ?? describe(cause)}`,
+        .catch((cause: unknown) =>
+          cause instanceof StepCancelled
+            ? cause.message
+            : `${step.label}: ${keptDataError(cause) ?? describe(cause)}`,
         );
       if (failure) {
         setPhase({ kind: "error", message: failure });
@@ -344,20 +396,26 @@ export function DependencyChain({
     setPhase({ kind: "success", notRunning });
   };
 
+  const finishForm = (values: Record<string, unknown> | null) => {
+    const resolve = resolver.current;
+    resolver.current = null;
+    resolve?.(values);
+  };
+
   const confirmStep = (fields: InstallSetupField[]) => {
     const invalid = validateDraft(fields, draft, {});
     setErrors(invalid);
     if (Object.keys(invalid).length > 0) return;
-    const resolve = resolver.current;
-    resolver.current = null;
-    resolve?.(extractValues(fields, draft));
+    finishForm(extractValues(fields, draft));
   };
 
   const installing = phase.kind === "installing" || phase.kind === "confirm";
   const chainSteps: ProcessStep[] =
     phase.kind === "installing" || phase.kind === "confirm"
       ? phase.steps.map((step, index) => ({
-          label: step.label,
+          label: step.capability
+            ? `${step.label} (${step.capability})`
+            : step.label,
           state:
             index < phase.index
               ? ("done" as const)
@@ -384,7 +442,13 @@ export function DependencyChain({
             })
           : t("chain.intro")
       }
-      onClose={installing ? undefined : onClose}
+      onClose={
+        phase.kind === "installing" && phase.form
+          ? () => finishForm(null)
+          : installing
+            ? undefined
+            : onClose
+      }
       footer={
         phase.kind === "review" ? (
           <>
@@ -393,7 +457,7 @@ export function DependencyChain({
             </Button>
             <Button
               variant="primary"
-              disabled={!allChosen}
+              disabled={!plan}
               onClick={() => void run()}
             >
               {t("chain.install_all")}
@@ -420,12 +484,17 @@ export function DependencyChain({
           </>
         ) : phase.kind === "installing" ? (
           phase.form ? (
-            <Button
-              variant="primary"
-              onClick={() => confirmStep(phase.form as InstallSetupField[])}
-            >
-              {t("chain.confirm_step")}
-            </Button>
+            <>
+              <Button variant="ghost" onClick={() => finishForm(null)}>
+                {t("button.cancel")}
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => confirmStep(phase.form as InstallSetupField[])}
+              >
+                {t("chain.confirm_step")}
+              </Button>
+            </>
           ) : undefined
         ) : (
           <Button
@@ -476,6 +545,7 @@ export function DependencyChain({
                   ))}
                 </RadioGroup>
               )}
+              <InactiveProvider selection={selection} />
             </Stack>
           ))}
           <Row gap={8}>
