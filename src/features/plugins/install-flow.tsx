@@ -12,7 +12,6 @@ import {
   Modal,
   ProgressBeam,
   Stack,
-  type StepItem,
   WizardSteps,
 } from "@/components/ui";
 import {
@@ -54,6 +53,7 @@ import {
   useRefusalTitle,
 } from "./install-confirm-body";
 import { KEPT_DATA_CODE } from "./install-kept-data";
+import { installProgress, type PackageState } from "./install-progress";
 import { mcpDependenciesOf } from "./mcp-dependencies";
 import { McpDependencies } from "./mcp-dependencies-view";
 import { hasExistingDataHint } from "./plugin-data/existing-data";
@@ -97,7 +97,6 @@ type Phase =
       kind: "error";
       job: InstallJob | null;
       error?: unknown;
-      download?: boolean;
       what?: string;
       activation?: { code: unknown; detail: string | null };
     }
@@ -157,7 +156,9 @@ export function InstallFlow({
   const { overlaps, unavailable } = useEntitySystemOverlaps(plugin);
   const refusalTitle = useRefusalTitle();
   const refusalConfirmLabel = useRefusalConfirmLabel();
-  const remote = Boolean(plugin.source);
+  const [packageState, setPackageState] = useState<PackageState>(
+    plugin.source ? "unverified" : "local",
+  );
   const locale = useLocale();
   const guide = pickLocalized(plugin.setup_guide, locale);
   const [phase, setPhase] = useState<Phase>({ kind: "creating" });
@@ -184,11 +185,10 @@ export function InstallFlow({
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    let downloading = remote;
     const run = async () => {
-      if (remote) {
+      if (plugin.source) {
         const fetched = await installFromSource(plugin.id, plugin.version);
-        downloading = false;
+        setPackageState("verified");
         if (fetched.chain && fetched.chain.available_providers.length > 0) {
           setPhase({ kind: "wizard", resolution: fetched.chain });
           return;
@@ -221,8 +221,7 @@ export function InstallFlow({
                   kind: "error",
                   job: null,
                   error: cause,
-                  download: downloading,
-                  what: downloading ? undefined : storeError(cause),
+                  what: storeError(cause),
                 },
         );
       });
@@ -405,40 +404,10 @@ export function InstallFlow({
         : null;
   const fields = installableFields(job?.setup_schema?.fields);
   const failed = phase.kind === "error";
-  const position =
-    phase.kind === "creating" ||
-    phase.kind === "confirm" ||
-    (phase.kind === "error" && phase.download)
-      ? 0
-      : phase.kind === "form"
-        ? 1
-        : phase.kind === "submitting"
-          ? 2
-          : phase.kind === "error"
-            ? phase.activation
-              ? 3
-              : 1
-            : phase.kind === "permissions"
-              ? 4
-              : 5;
-  const names = ["fetch", "configure", "validate", "activate", "grant"];
-  const steps: StepItem[] = names.flatMap((name, index) => {
-    if (name === "fetch" && !remote) return [];
-    const offset = !remote && position === 0 ? 1 : position;
-    return [
-      {
-        label: t(`install.step_${name}`),
-        state:
-          index < offset
-            ? ("done" as const)
-            : index === offset
-              ? failed
-                ? ("failed" as const)
-                : ("current" as const)
-              : ("pending" as const),
-      },
-    ];
-  });
+  const steps = installProgress(packageState, phase).map(({ name, state }) => ({
+    label: t(`install.step_${name}`),
+    state,
+  }));
 
   return (
     <Modal
@@ -451,10 +420,15 @@ export function InstallFlow({
       }
       description={
         plugin.source
-          ? t("install.from_source", {
-              version: plugin.version,
-              source: plugin.source.name,
-            })
+          ? t(
+              packageState === "verified"
+                ? "install.from_source_verified"
+                : "install.from_source",
+              {
+                version: plugin.version,
+                source: plugin.source.name,
+              },
+            )
           : plugin.version
       }
       onClose={
@@ -527,7 +501,11 @@ export function InstallFlow({
         )}
         {phase.kind === "creating" && (
           <ProgressBeam
-            label={t(remote ? "install.fetching" : "install.creating_job")}
+            label={t(
+              packageState === "unverified"
+                ? "install.fetching"
+                : "install.creating_job",
+            )}
           />
         )}
         {phase.kind === "submitting" && (
@@ -562,12 +540,16 @@ export function InstallFlow({
             )}
             <Hint>
               {t.rich("install.job_line", {
-                id: job.id.slice(0, 10),
+                id: job.id,
                 step:
                   job.step_code && KNOWN_STEPS.has(job.step_code)
                     ? t(`install.job_step_${job.step_code}`)
                     : job.current_step,
-                code: (chunks) => <Code color="text">{chunks}</Code>,
+                code: (chunks) => (
+                  <Code color="text" className="break-all select-all">
+                    {chunks}
+                  </Code>
+                ),
               })}
             </Hint>
             <Hint>{t("install.secrets_note")}</Hint>
@@ -588,7 +570,7 @@ export function InstallFlow({
               code={phase.activation.code}
               detail={phase.activation.detail}
             />
-          ) : phase.download ? (
+          ) : packageState === "unverified" ? (
             <SourceErrorBlock error={phase.error} />
           ) : (
             <ErrorBlock error={phase.error} what={phase.what} />
