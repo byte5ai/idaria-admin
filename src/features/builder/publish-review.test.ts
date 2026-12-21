@@ -11,6 +11,7 @@ import {
   manifestRows,
   type PublishFailure,
   reviewOptions,
+  sameReview,
 } from "./publish-review";
 
 const FINGERPRINT = "a".repeat(64);
@@ -49,15 +50,72 @@ describe("flattenManifest", () => {
     expect(Object.fromEntries(flat)).toEqual({
       "identity.id": "p",
       "identity.version": "1.0.0",
-      "tools[0].id": "a",
-      "tools[1].id": "b",
+      "tools[a].id": "a",
+      "tools[b].id": "b",
       "network.outbound": '["x.example","y.example"]',
       empty: "{}",
     });
   });
 });
 
+describe("sameReview", () => {
+  it("binds confirmation to the draft and the installed baseline", () => {
+    expect(sameReview(review(), review())).toBe(true);
+    for (const change of [
+      { fingerprint: "b" },
+      { installedVersion: "1.1.0" },
+      { installedManifestFingerprint: "c" },
+    ]) {
+      expect(sameReview(review(), review(change))).toBe(false);
+    }
+  });
+});
+
 describe("manifestRows", () => {
+  it("keeps inserted, reordered and changed capabilities distinct", () => {
+    const read = { id: "list", side_effects: "read" };
+    const write = { id: "book", side_effects: "write" };
+    const rows = manifestRows(
+      review({
+        installedManifest: {
+          capabilities: [read, write],
+          setup: { fields: [{ key: "a" }, { key: "b" }] },
+        },
+        manifest: {
+          capabilities: [
+            { id: "new" },
+            write,
+            { ...read, side_effects: "write" },
+          ],
+          setup: { fields: [{ key: "b" }, { key: "a" }] },
+        },
+      }),
+    );
+    expect(rows.filter((row) => row.change)).toEqual([
+      {
+        path: "capabilities[list].side_effects",
+        previous: "read",
+        next: "write",
+        change: "changed",
+      },
+      { path: "capabilities[new].id", next: "new", change: "added" },
+    ]);
+  });
+
+  it("preserves every entry when identifiers are missing or duplicated", () => {
+    const flat = flattenManifest({
+      entries: [
+        { id: "x", value: 1 },
+        { id: "x", value: 2 },
+      ],
+      mixed: [{ id: "x" }, { key: "x" }],
+    });
+    expect(flat.get("entries[0].value")).toBe("1");
+    expect(flat.get("entries[1].value")).toBe("2");
+    expect(flat.get("mixed[0].id")).toBe("x");
+    expect(flat.get("mixed[1].key")).toBe("x");
+  });
+
   it("lists the draft manifest without changes when nothing is installed", () => {
     expect(manifestRows(review())).toEqual([
       { path: "identity.id", next: "de.byte5.demo" },
