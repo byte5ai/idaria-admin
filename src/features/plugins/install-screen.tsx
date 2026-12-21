@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
 import {
-  ErrorBlock,
   Page,
   PageHeader,
   Pane,
@@ -17,6 +16,7 @@ import { useResource } from "@/lib/use-resource";
 
 import { InstallFlow } from "./install-flow";
 import { usePluginSituation } from "./plugin-situation";
+import { SourceErrorBlock } from "./plugin-text";
 import { pluginHref } from "./plugins-api";
 
 /** The dialog over a dimmed catalog, as on the board. */
@@ -55,7 +55,7 @@ export function InstallScreen({ pluginId }: { pluginId: string }) {
         situation={situation}
       />
       {resource.error !== undefined && !detail ? (
-        <ErrorBlock
+        <SourceErrorBlock
           title={t("detail.load_failed")}
           error={resource.error}
           onRetry={() => void resource.reload()}

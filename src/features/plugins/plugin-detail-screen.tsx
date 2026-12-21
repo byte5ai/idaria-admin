@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import {
   Callout,
   Code,
-  ErrorBlock,
   Hint,
   InlineNotice,
   Page,
@@ -58,7 +57,12 @@ import {
   ScanSection,
 } from "./plugin-sidebar";
 import { detailSituation } from "./plugin-situation";
-import { ActivationNotice, OkNotice, PluginMarkdown } from "./plugin-text";
+import {
+  ActivationNotice,
+  OkNotice,
+  PluginMarkdown,
+  SourceErrorBlock,
+} from "./plugin-text";
 import { adminUiSrc } from "./plugins-api";
 import { PrivacyModePane } from "./privacy-mode-pane";
 import { ReadershipPane } from "./readership-pane";
@@ -390,7 +394,7 @@ export function PluginDetailScreen({
     if (resource.error !== undefined) {
       return (
         <Page>
-          <ErrorBlock
+          <SourceErrorBlock
             title={t("detail.load_failed")}
             error={resource.error}
             onRetry={() => void resource.reload()}

@@ -45,8 +45,8 @@ import { UninstallDataSummary } from "./plugin-data/uninstall-data-summary";
 import type { PluginSituation } from "./plugin-situation";
 import {
   ActivationNotice,
+  SourceErrorBlock,
   usePluginStatus,
-  useStoreErrorText,
 } from "./plugin-text";
 import {
   type ConnectionResult,
@@ -76,7 +76,7 @@ function ArmOn({
 
 export type UpdateFailure =
   | { kind: "activation"; code: unknown; detail: string | null }
-  | { kind: "error"; error: unknown; what?: string };
+  | { kind: "error"; error: unknown };
 
 const VERDICT_TONE = {
   connected: "ok",
@@ -130,7 +130,6 @@ export function PluginHeader({
   const t = useTranslations("plugins");
   const router = useRouter();
   const statusOf = usePluginStatus();
-  const storeError = useStoreErrorText();
   const { plugin } = detail;
   const installed =
     plugin.install_state === "installed" ||
@@ -206,7 +205,6 @@ export function PluginHeader({
         setUpdateFailure({
           kind: "error",
           error: cause,
-          ...(storeError(cause) ? { what: storeError(cause) } : {}),
         });
       });
     await onReload();
@@ -387,7 +385,7 @@ export function PluginHeader({
         />
       )}
       {updateFailure?.kind === "error" && (
-        <ErrorBlock error={updateFailure.error} what={updateFailure.what} />
+        <SourceErrorBlock error={updateFailure.error} />
       )}
       {cloneError && (
         <ErrorBlock what={cloneError.what} todo={cloneError.todo} />
