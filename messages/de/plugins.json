@@ -231,6 +231,8 @@
     "error_todo": "Die Kette ist beendet. Bereits installierte Plugins bleiben installiert.",
     "from_source": "aus Quelle",
     "install_all": "Alle installieren",
+    "inactive_help": "{name} ist installiert, aber nicht aktiv. Prüfe den Startfehler auf der Plugin-Seite.",
+    "open_provider": "{name} öffnen",
     "installed_inactive": "installiert, inaktiv",
     "intro": "Die tiefste Voraussetzung kommt zuerst, das Plugin selbst zuletzt.",
     "no_provider": "Kein Plugin im Store liefert das. Lade zuerst eines hoch.",
@@ -378,7 +380,7 @@
   },
   "install": {
     "activation_failed_lead": "Installiert, aber das Plugin ist nicht gestartet.",
-    "already_provided": "Diese Fähigkeit wird bereits von {owner} geliefert. Ein zweites Plugin, das sie liefert, lässt sich nicht installieren – konfiguriere stattdessen das vorhandene.",
+    "already_provided": "{owner} stellt diese Fähigkeit bereits bereit. Um den Anbieter zu wechseln, deinstalliere zuerst {owner} und installiere dann dieses Plugin.",
     "blocked": "Installation blockiert",
     "configure_embedding": "Embedding-Provider öffnen",
     "configure_provider": "Provider konfigurieren",

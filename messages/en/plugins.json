@@ -231,6 +231,8 @@
     "error_todo": "The chain has ended. Plugins already installed stay installed.",
     "from_source": "from source",
     "install_all": "Install all",
+    "inactive_help": "{name} is installed but inactive. Open the plugin page to check why it failed to start.",
+    "open_provider": "Open {name}",
     "installed_inactive": "installed, inactive",
     "intro": "The deepest prerequisite comes first, the plugin itself last.",
     "no_provider": "No plugin in the store delivers this. Upload one first.",
@@ -378,7 +380,7 @@
   },
   "install": {
     "activation_failed_lead": "Installed, but the plugin did not start.",
-    "already_provided": "This capability is already delivered by {owner}. A second plugin that delivers it cannot be installed – configure the existing one instead.",
+    "already_provided": "This capability is already provided by {owner}. To switch providers, uninstall {owner} first, then install this plugin.",
     "blocked": "Installation blocked",
     "configure_embedding": "Open embedding provider",
     "configure_provider": "Configure provider",
