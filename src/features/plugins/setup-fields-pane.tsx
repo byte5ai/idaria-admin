@@ -40,7 +40,8 @@ import {
 } from "./activation-codes";
 import { OptionsField } from "./options-field";
 import { ActivationNotice } from "./plugin-text";
-import { oauthStartUrl, parseErrorBody } from "./plugins-api";
+import { oauthStartUrl, parseErrorBody, stringParams } from "./plugins-api";
+import { fieldErrorText } from "./setup-form";
 
 type FieldState = { draft: string; dirty: boolean; pendingDelete: boolean };
 
@@ -72,6 +73,7 @@ export function SetupFieldsPane({
 }) {
   const t = useTranslations("plugins");
   const locale = useLocale();
+  const tError = useTranslations("plugins.setup_error");
   const visible = useMemo(
     () => fields.filter((field) => field.type !== "json_file"),
     [fields],
@@ -83,7 +85,7 @@ export function SetupFieldsPane({
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<unknown>(undefined);
   const [fieldError, setFieldError] = useState<{
-    key: string | undefined;
+    key: string;
     text: string;
   } | null>(null);
   const [activation, setActivation] = useState<FeatureActivationResult | null>(
@@ -114,6 +116,7 @@ export function SetupFieldsPane({
   const stateOf = (key: string) => states[key] ?? CLEAN;
   const setState = (key: string, next: FieldState) => {
     setSaved(false);
+    if (fieldError?.key === key) setFieldError(null);
     setStates((current) => ({ ...current, [key]: next }));
   };
 
@@ -171,12 +174,36 @@ export function SetupFieldsPane({
       })
       .catch((cause: unknown) => {
         const body = parseErrorBody(cause);
-        const hint =
-          body?.code === "runtime.setup_field_invalid"
-            ? resolveSetupFieldHint([...fields], body.field, body.hint, locale)
-            : undefined;
-        if (hint) setFieldError({ key: body?.field, text: hint });
-        else setError(cause);
+        const field = visible.find((item) => item.key === body?.field);
+        if (
+          body?.code !== "runtime.setup_field_invalid" ||
+          !field ||
+          isOptionsField(field) ||
+          field.type === "oauth"
+        ) {
+          setError(cause);
+          return;
+        }
+        const hint = resolveSetupFieldHint(
+          fields,
+          field.key,
+          body.hint,
+          locale,
+        );
+        setFieldError({
+          key: field.key,
+          text: fieldErrorText(
+            {
+              code: body.reason,
+              params: stringParams(body.params),
+              message: hint ?? t("setup.pattern_mismatch"),
+            },
+            field,
+            pickLocalized(field.label, locale) ?? field.key,
+            hint,
+            tError,
+          ),
+        });
       });
     setSaving(false);
   };
@@ -264,12 +291,19 @@ export function SetupFieldsPane({
       invalid.has(field.key) ? null : hint,
       help,
     ].filter(Boolean);
+    const defaultOption = field.enum?.find(
+      (option) => option.value === field.default,
+    );
     const status =
       field.type === "enum" && !state.pendingDelete
         ? isStored
           ? t("setup.stored")
           : field.default
-            ? t("setup.not_set_default", { default: String(field.default) })
+            ? t("setup.not_set_default", {
+                default: defaultOption
+                  ? enumOptionLabel(defaultOption, locale)
+                  : String(field.default),
+              })
             : t("setup.not_set")
         : !secret &&
             field.type !== "boolean" &&
@@ -315,6 +349,7 @@ export function SetupFieldsPane({
           key={field.key}
           label={label}
           aside={aside}
+          error={errorText}
           hint={
             explicit === undefined && fallback !== undefined
               ? t("setup.default_not_saved")
@@ -342,7 +377,13 @@ export function SetupFieldsPane({
 
     if (isMcpServerField(field)) {
       return (
-        <Field key={field.key} label={label} aside={aside} hint={hintNode}>
+        <Field
+          key={field.key}
+          label={label}
+          aside={aside}
+          hint={hintNode}
+          error={errorText}
+        >
           <McpServerSelect
             field={field}
             label={label}
@@ -356,7 +397,13 @@ export function SetupFieldsPane({
 
     if (field.type === "enum" && field.enum && field.enum.length > 0) {
       return (
-        <Field key={field.key} label={label} aside={aside} hint={hintNode}>
+        <Field
+          key={field.key}
+          label={label}
+          aside={aside}
+          hint={hintNode}
+          error={errorText}
+        >
           <Select
             value={state.dirty ? state.draft : (storedValue ?? "")}
             disabled={state.pendingDelete || saving}
@@ -457,9 +504,6 @@ export function SetupFieldsPane({
                 code={activation.error_code}
                 detail={activation.error}
               />
-            )}
-            {fieldError && !fieldError.key && (
-              <Status tone="down">{fieldError.text}</Status>
             )}
             {error !== undefined && (
               <ErrorBlock error={error} onRetry={undefined} />

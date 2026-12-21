@@ -77,9 +77,9 @@ function paramText(error: SetupFieldError, t: Translate): string | undefined {
   return undefined;
 }
 
-function fieldErrorText(
+export function fieldErrorText(
   error: SetupFieldError,
-  field: InstallSetupField,
+  field: Pick<InstallSetupField, "type" | "enum">,
   label: string,
   hint: string | undefined,
   t: Translate,
@@ -91,6 +91,9 @@ function fieldErrorText(
   }
   const labelOnly = LABEL_ONLY[code];
   if (labelOnly) return t(labelOnly, { label });
+  if (code === "below_min" && error.params?.min !== undefined) {
+    return t("below_min", { label, min: error.params.min });
+  }
   if (code === "wrong_type") {
     const key = WRONG_TYPE[field.type];
     return key ? t(key, { label }) : error.message;

@@ -138,7 +138,10 @@ export function OptionsField({
             mono
             value={freeText}
             placeholder="id-1, id-2"
-            onChange={(event) => setFreeText(event.target.value)}
+            onChange={(event) => {
+              setSaved(false);
+              setFreeText(event.target.value);
+            }}
           />
         </Field>
       )}
@@ -157,13 +160,14 @@ export function OptionsField({
                     key={option.value}
                     checked={selected.includes(option.value)}
                     label={option.label}
-                    onChange={() =>
+                    onChange={() => {
+                      setSaved(false);
                       setSelected((current) =>
                         current.includes(option.value)
                           ? current.filter((item) => item !== option.value)
                           : [...current, option.value],
-                      )
-                    }
+                      );
+                    }}
                   />
                 ))}
               </Stack>
@@ -178,18 +182,16 @@ export function OptionsField({
               ? t("setup.save_selection_count", { count: selected.length })
               : t("setup.save_selection")}
           </Button>
-          {status === "loaded" && (
-            <TextLink
-              icon="refresh"
-              onClick={() => {
-                setStatus("loading");
-                void load();
-              }}
-            >
-              {t("setup.refresh_list")}
-            </TextLink>
-          )}
-          {saved && <Hint>{t("setup.saved")}</Hint>}
+          <TextLink
+            icon="refresh"
+            onClick={() => {
+              setStatus("loading");
+              void load();
+            }}
+          >
+            {t("setup.refresh_list")}
+          </TextLink>
+          <Hint>{saved ? t("setup.saved") : t("setup.restart_note")}</Hint>
         </Row>
       )}
       {error !== undefined && <ErrorBlock error={error} />}
