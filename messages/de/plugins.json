@@ -251,10 +251,13 @@
     "update_from": "Update {from} → {to}"
   },
   "connection": {
+    "not_active": "Das Plugin läuft nicht. Prüfe den Aktivierungsfehler und starte das Plugin vor dem Verbindungstest.",
+    "not_installed": "Das Plugin wurde deinstalliert. Lade die Seite neu.",
+    "failed": "Die Verbindungsprüfung ist fehlgeschlagen. Versuche es erneut.",
     "connected": "Verbindung funktioniert",
     "inconclusive": "Die Verbindung konnte nicht geprüft werden",
     "no_probe": "Dieses Plugin unterstützt keine Verbindungsprüfung",
-    "rejected": "Das Zielsystem hat die Secrets abgelehnt",
+    "rejected": "Das Zielsystem hat die Zugangsdaten abgelehnt",
     "test": "Verbindung testen"
   },
   "detail": {
@@ -482,6 +485,11 @@
     "version": "Aktuelle Version"
   },
   "next": {
+    "retry_credentials": "Prüfe die Zugangsdaten und teste die Verbindung erneut.",
+    "embedding_disabled": "Embeddings sind deaktiviert.",
+    "embedding_unknown": "Der Status der Embeddings ist unbekannt.",
+    "embedding_inactive": "Dieser Embedding-Anbieter ist nicht aktiv.",
+    "embedding_setup": "Prüfe die Einstellungen und richte einen Embedding-Anbieter ein oder aktiviere ihn.",
     "attach": "„{name}“ läuft. Häng es an einen Agenten an, damit es genutzt wird.",
     "attached": "An {agents} aktiv.",
     "attached_title": "Läuft und ist angehängt",
@@ -721,7 +729,7 @@
     "attached": "{count, plural, =0 {An keinem Agenten angehängt.} one {An # Agenten angehängt.} other {An # Agenten angehängt.}}",
     "awaiting_llm": "{count, plural, one {{name} wartet auf Modell-Zugang.} other {# Plugins warten auf Modell-Zugang.}}",
     "config_required": "{count, plural, one {{name} braucht noch Setup.} other {# Plugins brauchen noch Setup.}}",
-    "connection_failed": "{count, plural, one {{name} erreicht sein Ziel nicht.} other {# Plugins erreichen ihr Ziel nicht.}}",
+    "connection_failed": "{count, plural, one {Die Verbindung von {name} ist fehlgeschlagen.} other {Bei # Plugins ist die Verbindung fehlgeschlagen.}}",
     "count": "{installed, plural, other {# installiert}}, {ready, plural, other {# bereit}}.",
     "errored": "{count, plural, one {{name} startet nicht.} other {# Plugins starten nicht.}}",
     "install_blocked": "Installation blockiert.",

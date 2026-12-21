@@ -30,6 +30,9 @@
     "secrets_note": "Secrets gehen nur in den Vault der Instanz. Sie stehen in keinem Plan und erreichen kein Modell."
   },
   "check": {
+    "not_active": "Das Plugin läuft nicht. Prüfe den Aktivierungsfehler und starte das Plugin vor dem Verbindungstest.",
+    "not_installed": "Das Plugin wurde deinstalliert. Lade die Seite neu.",
+    "failed": "Die Verbindungsprüfung ist fehlgeschlagen. Versuche es erneut.",
     "button": "Verbindung prüfen",
     "running": "Prüfe …",
     "connected": "Die Verbindung steht.",

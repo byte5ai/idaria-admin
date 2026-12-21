@@ -47,22 +47,42 @@ const VERDICT_TONE = {
   rejected: "down",
   inconclusive: "warn",
   no_probe: "info",
+  failed: "down",
+  not_active: "warn",
+  not_installed: "warn",
 } as const;
 
 /** The check a plugin offers itself; the answer is the plugin's, not ours. */
-function ConnectionCheck({ pluginId }: { pluginId: string }) {
+function ConnectionCheck({
+  pluginId,
+  onChecked,
+}: {
+  pluginId: string;
+  onChecked: () => void;
+}) {
   const t = useTranslations("agent_connect");
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<ConnectionResult | null>(null);
   const check = async () => {
     setChecking(true);
-    setResult(await verifyPluginConnection(pluginId));
+    setResult(null);
+    const answer = await verifyPluginConnection(pluginId);
+    setResult(answer);
+    if (answer.verdict === "connected" || answer.verdict === "rejected")
+      onChecked();
     setChecking(false);
   };
   return (
     <Stack gap={8}>
       <div>
-        <Button disabled={checking} onClick={() => void check()}>
+        <Button
+          disabled={
+            checking ||
+            result?.verdict === "not_installed" ||
+            result?.verdict === "not_active"
+          }
+          onClick={() => void check()}
+        >
           {t(checking ? "check.running" : "check.button")}
         </Button>
       </div>
@@ -389,7 +409,6 @@ export function ConnectSystemModal({
               />
             )}
             <Hint>{t("setup.secrets_note")}</Hint>
-            <ConnectionCheck pluginId={plugin.id} />
           </Stack>
         )}
 
@@ -399,7 +418,6 @@ export function ConnectSystemModal({
               {t("connected.title")}
             </span>
             <ConnectedWith plugin={plugin} parents={parents} />
-            <ConnectionCheck pluginId={plugin.id} />
             {plugin.setup_fields.length > 0 &&
               (editing ? (
                 <>
@@ -421,6 +439,16 @@ export function ConnectSystemModal({
               ))}
           </Stack>
         )}
+
+        {plugin &&
+          stage !== "install" &&
+          plugin.readiness?.state !== "errored" && (
+            <ConnectionCheck
+              key={plugin.id}
+              pluginId={plugin.id}
+              onChecked={changed}
+            />
+          )}
 
         {plugin && (
           <AgentAccess

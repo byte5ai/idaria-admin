@@ -30,6 +30,9 @@
     "secrets_note": "Secrets go to the instance's vault only. They are in no plan and reach no model."
   },
   "check": {
+    "not_active": "The plugin is not running. Check the activation error and start the plugin before testing the connection.",
+    "not_installed": "The plugin has been uninstalled. Refresh the page.",
+    "failed": "The connection check failed. Try again.",
     "button": "Check connection",
     "running": "Checking …",
     "connected": "The connection works.",
