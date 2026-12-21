@@ -2,7 +2,7 @@
   "page": {
     "title": "Plugin-Quellen",
     "description": "Quellen, aus denen idaria Plugins und MCP-Server bezieht.",
-    "plugins_hint": "Quellen, aus denen der Store Plugins bezieht. Neue Instanzen starten mit <code>hub.idaria.ai</code>. Änderungen wirken ohne Neustart, eine geleerte Liste bleibt leer.",
+    "plugins_hint": "Quellen, aus denen der Store Plugins bezieht. Neue Instanzen starten mit <code>registry.idaria.ai</code>. Änderungen wirken ohne Neustart, eine geleerte Liste bleibt leer.",
     "mcp_hint": "Quellen, die der Store nach MCP-Servern durchsucht. Bereits importierte Server bleiben bestehen, wenn du eine Quelle entfernst."
   },
   "tab": {
@@ -37,7 +37,7 @@
   "state": {
     "unchecked": "noch nicht geprüft",
     "reachable": "erreichbar · {count, plural, one {# Plugin} other {# Plugins}}",
-    "unreachable": "nicht erreichbar",
+    "unreadable": "konnte nicht gelesen werden",
     "detail": "Technisches Detail"
   },
   "reason": {

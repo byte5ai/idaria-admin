@@ -216,7 +216,7 @@
     "source_error_timeout": "Zeitüberschreitung.",
     "source_error_tooLarge": "Der Index der Quelle ist zu groß.",
     "source_error_unknown": "Unbekannter Fehler.",
-    "source_failed": "Quelle „{name}“ nicht erreichbar",
+    "source_failed": "Quelle „{name}“ konnte nicht gelesen werden",
     "source_rest_complete": "Plugins aus {names} sind vollständig.",
     "search": "Name, ID oder Beschreibung",
     "search_clear": "Suche leeren",

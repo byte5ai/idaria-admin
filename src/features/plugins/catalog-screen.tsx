@@ -233,10 +233,10 @@ export function CatalogScreen({
 
   const showProfiles =
     !dismissed &&
-    Boolean(catalog.data) &&
-    catalog.error === undefined &&
+    all.data !== undefined &&
+    all.error === undefined &&
     (profiles.data ?? []).length > 0 &&
-    (profileRun || !plugins.some(isAdminInstalled));
+    (profileRun || !all.data.items.some(isAdminInstalled));
 
   const sourcesEmpty = (): ReactNode => {
     if (sources.length === 0) {

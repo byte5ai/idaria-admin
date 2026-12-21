@@ -216,7 +216,7 @@
     "source_error_timeout": "Timed out.",
     "source_error_tooLarge": "The source index is too large.",
     "source_error_unknown": "Unknown error.",
-    "source_failed": "Source “{name}” not reachable",
+    "source_failed": "Source “{name}” could not be read",
     "source_rest_complete": "Plugins from {names} are complete.",
     "search": "Name, ID or description",
     "search_clear": "Clear search",
