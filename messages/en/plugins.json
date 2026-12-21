@@ -68,7 +68,7 @@
       "what": "The plugin is not allowed to reach the address it needs."
     },
     "permission_not_granted": {
-      "next": "Grant it in the “Permissions” section of the plugin's plugin page; the plugin is restarted afterwards.",
+      "next": "Grant access under “Grants” on the plugin page. The plugin then restarts.",
       "what": "A permission the plugin needs has not been granted."
     },
     "provider_conflict": {
@@ -310,7 +310,7 @@
   },
   "grant": {
     "adopt": "Adopt the existing data",
-    "adopt_hint": "The plugin then works on with its old data. Unticked, it gets no database access; the old data can be deleted after an uninstall under “Data of uninstalled plugins”.",
+    "adopt_hint": "Without your confirmation the plugin has no database access. The data stays in place.",
     "apply": "Apply",
     "apply_hint": "Writes the complete consent set. Drift is removed.",
     "column_declared": "Declared",
@@ -318,11 +318,10 @@
     "column_permission": "Permission",
     "conflict_body": "Someone saved the permissions of this plugin since you opened them, so your change was not saved. The current state is shown above; make your change again on it.",
     "conflict_title": "Changed elsewhere",
-    "drift_cleared_by_apply": "no longer in effect",
-    "existing_body": "The plugin was installed here before. The database still holds:",
-    "existing_hint": "Data from an earlier installation is still in the database. When you grant access, idaria asks whether the plugin adopts it.",
-    "existing_title": "Data from an earlier installation",
-    "existing_unreadable": "idaria could not check whether an earlier installation left data. Nothing was granted.",
+    "existing_body": "The database already contains data for this plugin.",
+    "existing_hint": "This plugin already has data in the database. When granting access, choose whether the plugin may use it.",
+    "existing_title": "Existing plugin data",
+    "existing_unreadable": "idaria could not check for existing plugin data. Nothing was granted.",
     "existing_unreadable_todo": "Try again in a moment.",
     "grant_and_activate": "Grant and activate",
     "granted": "granted",
@@ -343,6 +342,9 @@
     "refresh_failed_title": "State not updated",
     "reload": "Load current state",
     "restart_pending": "Saved. The change takes effect at the next restart of the instance. Until then the running plugin still uses the previous state.",
+    "reserved_path": "The path overlaps “{root}”. This prefix is reserved for the kernel and cannot be granted.",
+    "invalid_path": "The public path is invalid.",
+    "change_path": "Ask the plugin author to change the public path in the manifest.",
     "save_failed": "Grants not saved.",
     "saved": "saved",
     "server_message": "Server message: {message}",
@@ -533,7 +535,7 @@
     "read_write": "read and write",
     "secrets_runtime": "May write its own secrets",
     "sql": "SQL ledger: {ledger}",
-    "sql_not_granted": "Requested, not granted until you consent.",
+    "sql_consent": "Manage SQL access under “Grants”.",
     "title": "Declared by the manifest",
     "web_scanner": "Web scanner: can be opened to any public host under Audit egress",
     "web_scanner_public": "Web scanner: reaches any public host unless another mode is chosen under Audit egress",

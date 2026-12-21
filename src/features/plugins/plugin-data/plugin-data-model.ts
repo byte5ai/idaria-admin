@@ -127,7 +127,7 @@ type Counted = Pick<IncludableRelation, "rows" | "estimated"> & {
 /** One short sum of what a plugin keeps or would lose. */
 export interface DataSummary {
   tables: number;
-  rows: number;
+  rows: number | null;
   /** At least one count is the planner's estimate or unknown. */
   estimated: boolean;
   blueprintSchema: string | null;
@@ -137,17 +137,16 @@ export interface DataSummary {
   objectFiles: boolean;
 }
 
-function sumRows(relations: readonly Counted[]): {
-  rows: number;
-  estimated: boolean;
-} {
-  return relations.reduce<{ rows: number; estimated: boolean }>(
-    (acc, r) => ({
-      rows: acc.rows + (r.rows ?? 0),
-      estimated: acc.estimated || r.estimated || r.rows === null,
-    }),
-    { rows: 0, estimated: false },
-  );
+export function sumRows(
+  relations: readonly Counted[],
+): Pick<DataSummary, "rows" | "estimated"> {
+  let total = 0;
+  for (const relation of relations) {
+    if (typeof relation.rows !== "number")
+      return { rows: null, estimated: true };
+    total += relation.rows;
+  }
+  return { rows: total, estimated: relations.some((r) => r.estimated) };
 }
 
 function holdsRows(table: Pick<KernelTableInventory, "rows">): boolean {

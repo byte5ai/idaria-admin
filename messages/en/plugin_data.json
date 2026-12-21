@@ -57,6 +57,7 @@
     "pointer": "You can delete it after the uninstall under Capabilities › Plugins › “Data of uninstalled plugins”.",
     "rows": "{count, plural, one {# row} other {# rows}}",
     "rows_estimated": "about {count, plural, one {# row} other {# rows}}",
+    "tables_unknown": "{count, plural, one {# table} other {# tables}}, row count unknown",
     "tables": "{count, plural, one {# table} other {# tables}} with {rows}"
   },
   "detail": {

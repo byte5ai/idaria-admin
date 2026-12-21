@@ -44,8 +44,10 @@ export type GrantsPayload = {
 
 export function grantsSelectionOf(view: PluginGrantsView): GrantsSelection {
   const dm = directMessagesOf(view);
+  // An omitted SQL key would leave the old ledger available to a later version.
+  const hasSql = view.declared.sql !== null || view.granted.sql_ledger !== null;
   return {
-    ...(view.declared.sql ? { sql: view.granted.sql } : {}),
+    ...(hasSql ? { sql: view.declared.sql !== null && view.granted.sql } : {}),
     paths: [...view.granted.public_paths],
     tls: tlsTrustSelectionOf(view),
     capabilities: [...kernelCapabilityGrants(view).granted],

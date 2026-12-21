@@ -57,6 +57,7 @@
     "pointer": "Löschen lässt sich das nach der Deinstallation unter Fähigkeiten › Plugins › „Daten deinstallierter Plugins“.",
     "rows": "{count, plural, one {# Zeile} other {# Zeilen}}",
     "rows_estimated": "etwa {count, plural, one {# Zeile} other {# Zeilen}}",
+    "tables_unknown": "{count, plural, one {# Tabelle} other {# Tabellen}}, Zeilenzahl unbekannt",
     "tables": "{count, plural, one {# Tabelle} other {# Tabellen}} mit {rows}"
   },
   "detail": {

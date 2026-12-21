@@ -176,7 +176,7 @@ export function ManifestSection({
               {t("permission.sql", { ledger: perms.sql.ledger })}
             </PermissionRow>
           )}
-          {perms.sql && <Hint>{t("permission.sql_not_granted")}</Hint>}
+          {perms.sql && <Hint>{t("permission.sql_consent")}</Hint>}
           {resolvesDirectory && (
             <PermissionRow icon="users">
               {t("permission.directory")}
