@@ -52,8 +52,9 @@
   "meta": {
     "imported_from": "importiert aus",
     "forked_from": "Kopie von",
-    "used_by": "genutzt von {count, plural, one {# Agent} other {# Agenten}}",
-    "used_as_personality": "Direktantwort-Arbeitsmodus von {count, plural, one {# Agent} other {# Agenten}}",
+    "helpers": "Genutzt von {count, plural, one {# Helfer} other {# Helfern}}",
+    "working_modes": "Als Arbeitsmodus von {count, plural, one {# Agent} other {# Agenten}} genutzt",
+    "unused": "Nicht in Verwendung",
     "resources": "{count, plural, one {# gebündelte Ressource:} other {# gebündelte Ressourcen:}}"
   },
   "verdict": {
@@ -92,7 +93,8 @@
   },
   "confirm": {
     "delete_title": "{name} löschen?",
-    "delete_used": "{count, plural, =0 {Dieser Skill wird nicht genutzt. Das Löschen lässt sich nicht rückgängig machen.} one {Von # Agent genutzt, er verliert ihn. Das Löschen lässt sich nicht rückgängig machen.} other {Von # Agenten genutzt, sie verlieren ihn. Das Löschen lässt sich nicht rückgängig machen.}}",
+    "delete_unused": "Dieser Skill wird nicht genutzt. Das Löschen lässt sich nicht rückgängig machen.",
+    "delete_used": "{usage}. Diese Zuordnungen gehen verloren. Das Löschen lässt sich nicht rückgängig machen.",
     "delete_unknown": "Die Nutzung ließ sich nicht ermitteln. Agenten könnten den Skill verlieren. Das Löschen lässt sich nicht rückgängig machen.",
     "delete_acknowledge": "Ich verstehe, dass der Skill endgültig weg ist.",
     "acknowledge_title": "Urteil bestätigen?",
