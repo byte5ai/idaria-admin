@@ -1,11 +1,11 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import { Icon, InlineNotice, Stack } from "@/components/ui";
+import { ErrorBlock, Icon, InlineNotice, Stack } from "@/components/ui";
 import { pickLocalized } from "@/lib/core/localized";
 import { packageErrorText, UPLOAD_ERRORS } from "@/lib/core/package-error-text";
 import type { Plugin } from "@/lib/core/store-types";
@@ -245,7 +245,7 @@ export function usePluginStatus(): (plugin: Plugin) => StatusView {
 }
 
 /**
- * Package and source failures carry their own catalog text. Everything else
+ * Package failures carry their own catalog text. Everything else
  * returns `undefined`, and `ErrorBlock` resolves the code itself.
  */
 export function useStoreErrorText(): (error: unknown) => string | undefined {
@@ -254,12 +254,6 @@ export function useStoreErrorText(): (error: unknown) => string | undefined {
     const body = parseErrorBody(error);
     const code = body?.code;
     if (!code) return undefined;
-    if (code === "source_install.source_unavailable") {
-      const sources = body.params?.["sources"];
-      return t("install.source_unavailable", {
-        sources: typeof sources === "string" ? sources : "",
-      });
-    }
     if (!UPLOAD_ERRORS[code]) return undefined;
     return packageErrorText(
       code,
@@ -272,4 +266,63 @@ export function useStoreErrorText(): (error: unknown) => string | undefined {
       },
     );
   };
+}
+
+/** A source download and a local upload can both return 413 package.too_large. */
+export function SourceErrorBlock(props: ComponentProps<typeof ErrorBlock>) {
+  const t = useTranslations("plugins");
+  const format = useFormatter();
+  const storeError = useStoreErrorText();
+  const body = parseErrorBody(props.error);
+  const code =
+    typeof body?.code === "string"
+      ? body.code.replace(/^registry\./, "plugin_source.")
+      : undefined;
+  const params = body?.params;
+  let what;
+  let todo;
+  switch (code) {
+    case "store.source_unavailable":
+    case "source_install.source_unavailable":
+    case "registry_install.registry_unavailable": {
+      const sources = params?.sources ?? params?.registries;
+      what =
+        typeof sources === "string" && sources.trim()
+          ? t("install.source_unavailable", { sources })
+          : t("install.source_unreadable");
+      todo = t("install.check_source");
+      break;
+    }
+    case "plugin_source.sha256_mismatch":
+      what = t("install.checksum_failed");
+      todo = t("install.contact_source");
+      break;
+    case "plugin_source.timeout":
+    case "plugin_source.network":
+    case "plugin_source.artifact_http":
+      what = t("install.download_failed");
+      todo = t("install.check_source");
+      break;
+    case "plugin_source.too_large":
+    case "package.too_large": {
+      const bytes = Number(params?.maxBytes);
+      what =
+        Number.isSafeInteger(bytes) && bytes > 0
+          ? t("install.package_limit", {
+              limit: format.number(bytes / (1024 * 1024), {
+                maximumSignificantDigits: 4,
+              }),
+            })
+          : t("install.package_too_large");
+      todo = t("install.check_limit");
+      break;
+    }
+  }
+  return (
+    <ErrorBlock
+      {...props}
+      what={what ?? props.what ?? storeError(props.error)}
+      todo={todo}
+    />
+  );
 }

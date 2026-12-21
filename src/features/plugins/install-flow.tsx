@@ -62,6 +62,7 @@ import {
   ActivationNotice,
   OkNotice,
   PluginMarkdown,
+  SourceErrorBlock,
   useStoreErrorText,
 } from "./plugin-text";
 import { parseErrorBody, stringParams } from "./plugins-api";
@@ -96,6 +97,7 @@ type Phase =
       kind: "error";
       job: InstallJob | null;
       error?: unknown;
+      download?: boolean;
       what?: string;
       activation?: { code: unknown; detail: string | null };
     }
@@ -182,9 +184,11 @@ export function InstallFlow({
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    let downloading = remote;
     const run = async () => {
       if (remote) {
         const fetched = await installFromSource(plugin.id, plugin.version);
+        downloading = false;
         if (fetched.chain && fetched.chain.available_providers.length > 0) {
           setPhase({ kind: "wizard", resolution: fetched.chain });
           return;
@@ -217,7 +221,8 @@ export function InstallFlow({
                   kind: "error",
                   job: null,
                   error: cause,
-                  what: storeError(cause),
+                  download: downloading,
+                  what: downloading ? undefined : storeError(cause),
                 },
         );
       });
@@ -401,7 +406,9 @@ export function InstallFlow({
   const fields = installableFields(job?.setup_schema?.fields);
   const failed = phase.kind === "error";
   const position =
-    phase.kind === "creating" || phase.kind === "confirm"
+    phase.kind === "creating" ||
+    phase.kind === "confirm" ||
+    (phase.kind === "error" && phase.download)
       ? 0
       : phase.kind === "form"
         ? 1
@@ -581,6 +588,8 @@ export function InstallFlow({
               code={phase.activation.code}
               detail={phase.activation.detail}
             />
+          ) : phase.download ? (
+            <SourceErrorBlock error={phase.error} />
           ) : (
             <ErrorBlock error={phase.error} what={phase.what} />
           ))}
