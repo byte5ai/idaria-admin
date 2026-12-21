@@ -387,7 +387,7 @@
       },
       "options_provider_failed": {
         "what": "The plugin could not deliver the options for this field.",
-        "next": "Check the secrets this plugin needs, then load the list again."
+        "next": "Check the technical details for service or credential errors, then reload the list."
       },
       "options_provider_timeout": {
         "what": "The plugin took too long to deliver the options.",

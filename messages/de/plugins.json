@@ -712,6 +712,7 @@
     "upload_unexpected_value": "Das sieht nicht nach der erwarteten Datei aus: {key} ist {actual}, erwartet wurde {expected}.",
     "wrong_type_boolean": "„{label}“ muss true oder false sein.",
     "wrong_type_host_list": "„{label}“ muss eine Liste von Hostnamen sein.",
+    "below_min": "„{label}“ muss mindestens {min} sein.",
     "wrong_type_integer": "„{label}“ muss eine ganze Zahl sein.",
     "wrong_type_text": "„{label}“ muss Text sein.",
     "wrong_type_url": "„{label}“ muss eine URL sein."

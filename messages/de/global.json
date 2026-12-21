@@ -387,7 +387,7 @@
       },
       "options_provider_failed": {
         "what": "Das Plugin konnte die Optionen für dieses Feld nicht liefern.",
-        "next": "Prüfe die Secrets, die dieses Plugin braucht, und lade die Liste erneut."
+        "next": "Prüfe in den technischen Details, ob der Dienst erreichbar ist und die Zugangsdaten stimmen. Lade die Liste dann erneut."
       },
       "options_provider_timeout": {
         "what": "Das Plugin hat für die Optionen zu lange gebraucht.",

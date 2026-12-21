@@ -8,6 +8,7 @@ export type ErrorBody = {
   details?: unknown;
   params?: Record<string, unknown>;
   field?: string;
+  reason?: string;
   hint?: string;
 };
 
