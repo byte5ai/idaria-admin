@@ -372,6 +372,9 @@
     "load_failed_hint": "It is granted to no agent until you grant it on an agent's page.",
     "no_agents": "There is no agent yet. Create one on the Agents page, then grant it from there.",
     "submit": "Grant to selected agents",
+    "readership": "Some tools may need a readership",
+    "readership_body": "Tools that write data or do not declare their effect may be blocked when the agent recalls knowledge from another chat. The plugin's readership determines which knowledge it may receive.",
+    "to_readership": "Go to readership",
     "title": "Grant to agents",
     "reads_uploads": "Reads files people send this agent",
     "reads_uploads_body": "Whoever you give the plugin to, it can take files from their chats that people send the agent ({types}). There is no separate grant for this."

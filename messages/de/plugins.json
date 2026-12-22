@@ -372,6 +372,9 @@
     "load_failed_hint": "Es ist keinem Agenten freigegeben, bis du es auf der Seite eines Agenten freigibst.",
     "no_agents": "Es gibt noch keinen Agenten. Lege einen auf der Seite „Agenten“ an und gib es dort frei.",
     "submit": "Für ausgewählte Agenten freigeben",
+    "readership": "Manche Werkzeuge brauchen einen Leserkreis",
+    "readership_body": "Werkzeuge, die Daten schreiben oder nichts über ihre Wirkung erklären, können gesperrt sein, wenn der Agent Wissen aus einem anderen Chat nutzt. Der Leserkreis des Plugins legt fest, welches Wissen es bekommen darf.",
+    "to_readership": "Zum Leserkreis",
     "title": "Agenten freigeben",
     "reads_uploads": "Liest Dateien, die Personen diesem Agenten schicken",
     "reads_uploads_body": "Wem du das Plugin gibst, dessen Chats kann es Dateien entnehmen, die Personen dem Agenten schicken ({types}). Eine eigene Freigabe gibt es dafür nicht."
