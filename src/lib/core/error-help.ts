@@ -86,6 +86,9 @@ export const ERROR_HELP_CODES = [
   "auth.setup_password_contains_identifier",
   "auth.setup_password_too_long",
   "auth.setup_password_too_short",
+  // builderPreview.ts — the draft failed while its preview started
+  // (idaria#3456).
+  "builder.preview_activation_failed",
   // install.ts — the four it emits as literals, plus the eleven its handleError
   // re-emits from an InstallError thrown in plugins/installService.ts.
   "install.already_installed",

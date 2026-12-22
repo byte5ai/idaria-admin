@@ -73,6 +73,12 @@
         "next": "Choose a longer password. No account was created."
       }
     },
+    "builder": {
+      "preview_activation_failed": {
+        "what": "The preview did not start: the plugin failed while activating.",
+        "next": "Check the test access and the services the plugin calls. The details or the server log say what went wrong."
+      }
+    },
     "install": {
       "already_installed": {
         "what": "This plugin is already installed on this server.",

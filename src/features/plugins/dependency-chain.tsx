@@ -288,9 +288,9 @@ export function DependencyChain({
     }
     const created = await createStepJob(steps, index);
     const { job } = created;
-    const fields = installableFields(job.setup_schema?.fields);
+    const fields = job.setup_schema?.fields ?? [];
     let values: Record<string, unknown> = {};
-    if (fields.some((field) => field.required)) {
+    if (installableFields(fields).some((field) => field.required)) {
       setDraft(initialDraft(fields));
       setErrors({});
       setPhase({ kind: "installing", steps, index, form: fields });

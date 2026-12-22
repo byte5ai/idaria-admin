@@ -41,6 +41,7 @@ import {
   parseQuery,
   SOURCES,
 } from "./catalog-params";
+import { type OAuthResult, OAuthResultNotice } from "./oauth-result-notice";
 import { PackagelessEntries } from "./packageless-entries";
 import { PluginCard } from "./plugin-card";
 import { PLUGIN_DATA_PATH } from "./plugin-data/plugin-data-paths";
@@ -127,12 +128,14 @@ export function CatalogScreen({
   kind,
   query,
   highlight,
+  connected,
+  reason,
 }: {
   source: StoreTab | undefined;
   kind: KindFilter;
   query: string;
   highlight: string | undefined;
-}) {
+} & OAuthResult) {
   const t = useTranslations("plugins");
   const appVersion = useAppVersion();
   const router = useRouter();
@@ -368,6 +371,7 @@ export function CatalogScreen({
           </>
         }
       />
+      <OAuthResultNotice connected={connected} reason={reason} />
       <Row gap={14}>
         <Segmented
           aria-label={t("catalog.source_label")}
