@@ -32,7 +32,7 @@ import {
   getGraphTopics,
 } from "../knowledge-api";
 import { KnowledgePage, useKnowledgeCrumbs } from "../shared/page-shell";
-import { SourceFailure } from "../shared/source-failure";
+import { isLoopbackOnly, SourceFailure } from "../shared/source-failure";
 import { useKnowledgeFormat } from "../shared/use-knowledge-format";
 import { GraphList } from "./graph-list";
 import {
@@ -283,7 +283,11 @@ export function GraphScreen() {
         <SourceFailure
           error={failure}
           title={t("title.page")}
-          unavailable={t("error.dev_endpoints")}
+          unavailable={t(
+            isLoopbackOnly(failure)
+              ? "error.dev_loopback_only"
+              : "error.dev_endpoints",
+          )}
           onRetry={reload}
         />
       ) : (

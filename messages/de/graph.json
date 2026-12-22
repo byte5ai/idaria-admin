@@ -109,7 +109,8 @@
     "no_sessions_hint": "Frag im Chat etwas, dann erscheint hier die erste Session."
   },
   "error": {
-    "dev_endpoints": "Der Wissensgraph hängt an den Entwickler-Endpunkten. Setze DEV_ENDPOINTS_ENABLED=true im Kernel."
+    "dev_endpoints": "Der Wissensgraph hängt an den Entwickler-Endpunkten. Setze DEV_ENDPOINTS_ENABLED=true im Kernel.",
+    "dev_loopback_only": "Der Wissensgraph braucht die Entwickler-Endpunkte. In dieser Umgebung nehmen sie nur Verbindungen über die Loopback-Schnittstelle des Kernels an, idaria Admin erreicht sie deshalb nicht."
   },
   "type": {
     "Session": "Session",

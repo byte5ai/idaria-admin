@@ -109,7 +109,8 @@
     "no_sessions_hint": "Ask something in the chat and the first session appears here."
   },
   "error": {
-    "dev_endpoints": "The knowledge graph depends on the developer endpoints. Set DEV_ENDPOINTS_ENABLED=true in the kernel."
+    "dev_endpoints": "The knowledge graph depends on the developer endpoints. Set DEV_ENDPOINTS_ENABLED=true in the kernel.",
+    "dev_loopback_only": "The knowledge graph requires access to the developer endpoints. On this deployment, these endpoints only accept connections from the kernel’s own loopback interface. idaria Admin cannot reach them."
   },
   "type": {
     "Session": "Session",
