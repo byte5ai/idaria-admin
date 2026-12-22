@@ -85,7 +85,8 @@
     "empty": "No plugin has registered a background job.",
     "batch": "{purpose}: at most every {minutes} min per agent",
     "ok": "last ran {at}",
-    "failing": "failing ({failures} in a row), next attempt {next}"
+    "failing": "failing ({failures} in a row), next attempt {next}",
+    "failing_on_schedule": "failing ({failures} in a row), will retry on the next scheduled run"
   },
   "empty": {
     "none": "No agent is watching or expecting anything right now."

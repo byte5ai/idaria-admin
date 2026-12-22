@@ -1,4 +1,4 @@
-import type { TriggerDto } from "@/lib/core/triggers";
+import type { PluginJobDto, TriggerDto } from "@/lib/core/triggers";
 
 /** The engine's step codes (`check:new_activity`, `deliver`, …) → `step.*` keys. */
 const STEP_KEYS: Readonly<Record<string, string>> = {
@@ -54,4 +54,28 @@ export function scheduleOf(
   if (trigger.at)
     return { key: "schedule.at", values: { at: formatAt(trigger.at) } };
   return null;
+}
+
+export type JobText =
+  | { key: "jobs.ok"; values: { at: string } }
+  | { key: "jobs.failing"; values: { failures: number; next: string } }
+  | { key: "jobs.failing_on_schedule"; values: { failures: number } };
+
+/**
+ * What a plugin job's line says. A failing job without a probe time has not
+ * backed off yet: it runs again on its schedule.
+ */
+export function jobTextOf(
+  job: PluginJobDto,
+  formatAt: (iso: string | null) => string,
+): JobText {
+  const failures = job.consecutiveFailures;
+  if (failures === 0)
+    return { key: "jobs.ok", values: { at: formatAt(job.lastRunAt) } };
+  if (job.nextProbeAt === null)
+    return { key: "jobs.failing_on_schedule", values: { failures } };
+  return {
+    key: "jobs.failing",
+    values: { failures, next: formatAt(job.nextProbeAt) },
+  };
 }

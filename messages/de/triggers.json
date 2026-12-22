@@ -85,7 +85,8 @@
     "empty": "Kein Plugin hat eine Hintergrundaufgabe registriert.",
     "batch": "{purpose}: höchstens alle {minutes} Min. pro Agent",
     "ok": "zuletzt gelaufen {at}",
-    "failing": "schlägt fehl ({failures} in Folge), nächster Versuch {next}"
+    "failing": "schlägt fehl ({failures} in Folge), nächster Versuch {next}",
+    "failing_on_schedule": "schlägt fehl ({failures} in Folge), nächster Versuch beim nächsten planmäßigen Lauf"
   },
   "empty": {
     "none": "Gerade beobachtet oder erwartet kein Agent etwas."
