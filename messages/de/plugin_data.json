@@ -64,6 +64,7 @@
     "installed_title": "Dieses Plugin ist installiert",
     "load_failed": "Die Daten des Plugins ließen sich nicht lesen.",
     "nothing": "Von diesem Plugin ist nichts mehr da.",
+    "nothing_stored": "Dieses Plugin hat keine Daten gespeichert.",
     "package_missing_body": "Ohne Paket kann idaria nicht belegen, welche Tabellen zum Plugin gehören. Tabellen mit seinem Präfix stehen unten ohne Nachweis und lassen sich einzeln auswählen. Tabellen ohne dieses Präfix findet idaria ohne Paket nicht.",
     "package_missing_title": "Das Paket ist nicht mehr im Store",
     "prefix": "Präfix",

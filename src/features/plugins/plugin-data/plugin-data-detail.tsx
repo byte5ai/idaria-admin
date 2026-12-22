@@ -55,8 +55,15 @@ function Inventory({
 }) {
   const t = useTranslations("plugin_data");
   const selectable = !inventory.installed && !busy;
-  if (!hasAnyData(inventory))
-    return <EmptyState message={t("detail.nothing")} />;
+  if (!hasAnyData(inventory)) {
+    return (
+      <EmptyState
+        message={t(
+          inventory.installed ? "detail.nothing_stored" : "detail.nothing",
+        )}
+      />
+    );
+  }
   return (
     <Stack gap={16}>
       <RelationsSection relations={inventory.relations} />
