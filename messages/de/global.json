@@ -73,6 +73,12 @@
         "next": "Wähle ein längeres Passwort. Es wurde kein Konto angelegt."
       }
     },
+    "builder": {
+      "preview_activation_failed": {
+        "what": "Die Vorschau ist nicht gestartet: Das Plugin ist beim Aktivieren fehlgeschlagen.",
+        "next": "Prüf die Test-Zugänge und die Dienste, die das Plugin aufruft. Was schiefging, steht in den Details oder im Server-Log."
+      }
+    },
     "install": {
       "already_installed": {
         "what": "Dieses Plugin ist auf diesem Server bereits installiert.",
