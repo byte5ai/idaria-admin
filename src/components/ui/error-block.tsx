@@ -38,6 +38,8 @@ export type ErrorBlockProps = {
   /** Raw detail for support. Defaults to code, status and server message. */
   details?: string;
   supportId?: string;
+  /** The body was over the proxy's limit, although `error` does not say so. */
+  tooLarge?: boolean;
   className?: string;
 };
 
@@ -76,20 +78,22 @@ export function ErrorBlock({
   helpHref,
   details,
   supportId,
+  tooLarge: knownTooLarge = false,
   className,
 }: ErrorBlockProps) {
   const t = useTranslations("global");
 
   const code = error instanceof ApiError ? error.code : null;
   // The helper asks for keys rooted at `errorHelp`; ours live in `global`.
-  const help = resolveErrorHelp(code, (key) =>
+  const help = resolveErrorHelp(knownTooLarge ? null : code, (key) =>
     t(key.replace(/^errorHelp\./, "error_help.")),
   );
   // A body over the proxy's limit never reaches the middleware: the admin UI
   // answers 413 `upload.too_large` itself (`middleware-proxy.ts`).
   const tooLarge =
-    error instanceof ApiError &&
-    (error.code === "upload.too_large" || error.status === 413);
+    knownTooLarge ||
+    (error instanceof ApiError &&
+      (error.code === "upload.too_large" || error.status === 413));
   const fallback = tooLarge
     ? t("error.too_large", {
         size: Math.floor(PROXY_MAX_BODY_BYTES / (1024 * 1024)),

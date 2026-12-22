@@ -9,6 +9,7 @@ import {
   Button,
   ConfirmAction,
   ErrorBlock,
+  Field,
   Hint,
   Menu,
   Mono,
@@ -70,6 +71,7 @@ export function DraftRow({
   const exporter = useDraftExport(draft.id);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(draft.name);
+  const [nameMissing, setNameMissing] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>(undefined);
   const href = `/capabilities/builder/${encodeURIComponent(draft.id)}`;
@@ -77,11 +79,16 @@ export function DraftRow({
   const cancelRename = () => {
     setEditing(false);
     setName(draft.name);
+    setNameMissing(false);
   };
 
   const rename = async () => {
     const next = name.trim();
-    if (!next || next === draft.name) {
+    if (!next) {
+      setNameMissing(true);
+      return;
+    }
+    if (next === draft.name) {
       cancelRename();
       return;
     }
@@ -120,18 +127,23 @@ export function DraftRow({
               void rename();
             }}
           >
-            <TextInput
-              aria-label={t("button.rename")}
-              autoFocus
-              value={name}
-              maxLength={200}
-              disabled={pending}
-              onChange={(event) => setName(event.target.value)}
-              onBlur={() => void rename()}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") cancelRename();
-              }}
-            />
+            <Field error={nameMissing ? t("list.name_required") : undefined}>
+              <TextInput
+                aria-label={t("button.rename")}
+                autoFocus
+                value={name}
+                maxLength={200}
+                disabled={pending}
+                onChange={(event) => {
+                  setName(event.target.value);
+                  setNameMissing(false);
+                }}
+                onBlur={() => void rename()}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") cancelRename();
+                }}
+              />
+            </Field>
           </form>
         ) : (
           <div className="flex min-w-0 flex-col gap-2">

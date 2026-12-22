@@ -83,7 +83,10 @@ export function SettingsModal({
       value: item.id,
       label: item.id,
       mono: true,
-      description: item.description,
+      // The server's descriptions are English and written for developers.
+      description: t.has(`settings.template_description.${item.id}`)
+        ? t(`settings.template_description.${item.id}`)
+        : item.description,
     })),
   ];
 

@@ -14,8 +14,11 @@ import {
   Mono,
   Stack,
 } from "@/components/ui";
+import { useStoreErrorText } from "@/features/plugins/plugin-text";
+import { parseErrorBody } from "@/features/plugins/plugins-api";
 import { ApiError, importProfileBundle } from "@/lib/core/api";
 import type { ImportBundleSuccess } from "@/lib/core/profile-types";
+import { PROXY_MAX_BODY_BYTES } from "@/lib/core/proxy-body-limit";
 
 function conflictAssets(error: unknown): string[] | null {
   if (!(error instanceof ApiError) || error.code !== "bundle.import_conflict") {
@@ -23,6 +26,25 @@ function conflictAssets(error: unknown): string[] | null {
   }
   const body = JSON.parse(error.body) as { diverged_assets?: string[] };
   return body.diverged_assets ?? [];
+}
+
+/** The plugin in the export that the kernel refused to install. */
+function refusedPlugin(error: unknown): string | null {
+  const body = parseErrorBody(error) as {
+    bundle_pin?: { id: string; version: string };
+  } | null;
+  const pin = body?.bundle_pin;
+  return pin ? `${pin.id} ${pin.version}` : null;
+}
+
+/** The proxy cuts off a body over its limit, and the kernel sees a broken form. */
+function wasCutOff(error: unknown, file: File | null): boolean {
+  return (
+    error instanceof ApiError &&
+    error.code === "bundle.upload_multipart" &&
+    file !== null &&
+    file.size >= PROXY_MAX_BODY_BYTES
+  );
 }
 
 export function ImportBundleModal({
@@ -35,6 +57,7 @@ export function ImportBundleModal({
   onImported: (result: ImportBundleSuccess) => void;
 }) {
   const t = useTranslations("builder");
+  const storeErrorText = useStoreErrorText();
   const [file, setFile] = useState<File | null>(null);
   const [notZip, setNotZip] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -72,6 +95,7 @@ export function ImportBundleModal({
   };
 
   const conflict = conflictAssets(error);
+  const plugin = refusedPlugin(error);
 
   return (
     <Modal
@@ -133,7 +157,14 @@ export function ImportBundleModal({
             <Hint>{t("import.overwrite_hint")}</Hint>
           </>
         ) : (
-          Boolean(error) && <ErrorBlock error={error} />
+          Boolean(error) && (
+            <ErrorBlock
+              error={error}
+              tooLarge={wasCutOff(error, file)}
+              what={storeErrorText(error)}
+              todo={plugin ? t("import.plugin_refused", { plugin }) : undefined}
+            />
+          )
         )}
       </Stack>
     </Modal>

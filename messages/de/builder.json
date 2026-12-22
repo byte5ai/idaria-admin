@@ -12,7 +12,9 @@
     "description": "Eigene Agenten und Plugins ohne Code bauen. Entwürfe bleiben in deinem Arbeitsbereich, bis du sie veröffentlichst.",
     "scope_label": "Sicht",
     "quota_blocked": "Entwurfs-Kontingent erschöpft. Lösche einen Entwurf, bevor du einen neuen anlegst.",
-    "footer": "Sortiert wie vom Server geliefert · Kein endgültiges Löschen",
+    "default_name": "Neues Plugin",
+    "name_required": "Der Name darf nicht leer sein.",
+    "footer": "Sortiert wie vom Server geliefert",
     "empty_draft_title": "Noch keine Entwürfe.",
     "empty_draft_hint": "Leg mit „Neuer Agent“ deinen ersten Entwurf an.",
     "empty_published_title": "Noch nichts veröffentlicht.",
@@ -90,14 +92,15 @@
   },
   "import": {
     "title": "Export importieren",
-    "description": "Export-ZIP aus „Versionen“ eines anderen Entwurfs oder einer anderen Instanz. Daraus entsteht ein neuer Entwurf.",
+    "description": "Export-ZIP eines Entwurfs (aus „Versionen“) oder eines Startpakets. Ein Entwurf wird als neuer Entwurf angelegt. Ein Startpaket-Export ändert das Startpaket direkt im Live-Stand.",
     "drop": "Export-ZIP ablegen",
     "drop_hint": "oder Datei wählen",
     "size": "{size} KB",
     "not_zip": "Das muss eine .zip-Datei sein.",
     "conflict_title": "Diese Inhalte weichen vom Live-Stand ab",
     "overwrite": "Abweichende Inhalte überschreiben",
-    "overwrite_hint": "Danach erneut importieren."
+    "overwrite_hint": "Danach erneut importieren.",
+    "plugin_refused": "Das betrifft das Plugin {plugin} im Export. Exportiere erneut mit einer Fassung, die dieser Server annimmt."
   },
   "error": {
     "create_failed": "Entwurf nicht angelegt",
@@ -170,6 +173,10 @@
     "title": "Modelle und Template",
     "template": "Template",
     "template_hint": "Der Wechsel verliert nichts. Nur Slots, Tools und Abhängigkeiten sind vom Template abhängig.",
+    "template_description": {
+      "integration": "Bindet ein externes System über seine API an. Die Zugangsdaten kommen aus eigenen Setup-Feldern oder von einem Integrations-Plugin.",
+      "tool": "Rechnet mit eigener Logik, ohne externes System und ohne Zugangsdaten, zum Beispiel Umrechnungen, Formatprüfungen oder Textstatistik."
+    },
     "template_unknown": "unbekanntes Template",
     "codegen_model": "Codegen-Modell",
     "preview_model": "Vorschau-Modell",
@@ -812,7 +819,7 @@
   },
   "purge": {
     "title": "„{name}“ endgültig löschen?",
-    "body": "Spec, Slot-Code und Test-Zugänge des Entwurfs werden entfernt.",
+    "body": "Spec, Slot-Code und Test-Zugänge werden aus dem Builder entfernt. Bereits gespeicherte Profilinhalte (Name, Beschreibung, Wissensdateien) und Snapshots mit Spec und Slot-Code bleiben erhalten. Andere Administratoren, die die Entwurfs-ID kennen, können danach darauf zugreifen.",
     "confirm": "Endgültig löschen",
     "acknowledge": "Ich verstehe: Das lässt sich nicht rückgängig machen."
   }
