@@ -499,7 +499,9 @@
   "oauth": {
     "connected": "Verbindung hergestellt.",
     "failed": "Verbindung fehlgeschlagen. Versuch es erneut.",
-    "failed_reason": "Grund: {reason}"
+    "failed_reason": "Grund: {reason}",
+    "link_spent": "Dieser Verbindungslink ist abgelaufen oder wurde schon verwendet.",
+    "link_spent_hint": "Ob das Plugin verbunden ist, steht in seinen Setup-Feldern. Starte die Verbindung nur neu, wenn sie dort fehlt."
   },
   "packageless": {
     "badge": "Paket fehlt",

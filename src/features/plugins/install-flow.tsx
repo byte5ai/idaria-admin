@@ -172,7 +172,7 @@ export function InstallFlow({
   /** `resume` keeps what the administrator entered for a re-created job. */
   const openForm = (job: InstallJob, resume = false) => {
     if (!resume) {
-      setDraft(initialDraft(installableFields(job.setup_schema?.fields)));
+      setDraft(initialDraft(job.setup_schema?.fields ?? []));
       setFiles({});
     }
     setErrors({});
@@ -316,7 +316,7 @@ export function InstallFlow({
   };
 
   const submit = async (job: InstallJob) => {
-    const fields = installableFields(job.setup_schema?.fields);
+    const fields = job.setup_schema?.fields ?? [];
     const invalid = validateDraft(fields, draft, files);
     setErrors(invalid);
     if (Object.keys(invalid).length > 0) return;
@@ -398,7 +398,6 @@ export function InstallFlow({
       : phase.kind === "error"
         ? phase.job
         : null;
-  const fields = installableFields(job?.setup_schema?.fields);
   const failed = phase.kind === "error";
   const position =
     phase.kind === "creating" || phase.kind === "confirm"
@@ -540,19 +539,18 @@ export function InstallFlow({
                 <PluginMarkdown source={guide} />
               </Callout>
             )}
-            {fields.length === 0 ? (
+            {installableFields(job.setup_schema?.fields).length === 0 && (
               <Hint>{t("install.no_config")}</Hint>
-            ) : (
-              <SetupForm
-                fields={fields}
-                draft={draft}
-                files={files}
-                errors={errors}
-                disabled={phase.kind === "submitting"}
-                onDraft={setDraft}
-                onFiles={setFiles}
-              />
             )}
+            <SetupForm
+              fields={job.setup_schema?.fields ?? []}
+              draft={draft}
+              files={files}
+              errors={errors}
+              disabled={phase.kind === "submitting"}
+              onDraft={setDraft}
+              onFiles={setFiles}
+            />
             <Hint>
               {t.rich("install.job_line", {
                 id: job.id.slice(0, 10),

@@ -499,7 +499,9 @@
   "oauth": {
     "connected": "Connection established.",
     "failed": "Connection failed. Try again.",
-    "failed_reason": "Reason: {reason}"
+    "failed_reason": "Reason: {reason}",
+    "link_spent": "This connection link has expired or was already used.",
+    "link_spent_hint": "The setup fields of the plugin show whether it is connected. Only connect again if it is not."
   },
   "packageless": {
     "badge": "Package missing",

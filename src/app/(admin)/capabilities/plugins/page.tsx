@@ -22,7 +22,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PluginsPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<"source" | "kind" | "q" | "highlight", Param>>;
+  searchParams: Promise<
+    Record<
+      "source" | "kind" | "q" | "highlight" | "connected" | "reason",
+      Param
+    >
+  >;
 }) {
   const params = await searchParams;
   return (
@@ -31,6 +36,8 @@ export default async function PluginsPage({
       kind={parseKind(single(params.kind))}
       query={parseQuery(single(params.q))}
       highlight={single(params.highlight)}
+      connected={single(params.connected)}
+      reason={single(params.reason)}
     />
   );
 }

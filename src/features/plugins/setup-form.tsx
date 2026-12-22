@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import {
   DropZone,
@@ -104,6 +104,10 @@ function fieldErrorText(
   return upload ? t(upload) : error.message;
 }
 
+/**
+ * The fields asked during the installation. The functions and the form below
+ * take the whole schema and leave the hidden fields out themselves.
+ */
 export function installableFields(
   fields: readonly InstallSetupField[] | undefined,
 ): InstallSetupField[] {
@@ -122,7 +126,7 @@ function uploadCovered(fields: readonly InstallSetupField[]): Set<string> {
 
 export function initialDraft(fields: readonly InstallSetupField[]): SetupDraft {
   const draft: SetupDraft = {};
-  for (const field of fields) {
+  for (const field of installableFields(fields)) {
     if (field.type === "boolean") {
       draft[field.key] = field.default === true || field.default === "true";
     } else if (Array.isArray(field.default)) {
@@ -152,7 +156,7 @@ export function extractValues(
   draft: SetupDraft,
 ): Record<string, unknown> {
   const values: Record<string, unknown> = {};
-  for (const field of fields) {
+  for (const field of installableFields(fields)) {
     if (field.type === "json_file" || field.type === "oauth") continue;
     const raw = draft[field.key];
     if (field.type === "boolean") {
@@ -192,7 +196,7 @@ export function validateDraft(
   const covered = uploadCovered(fields);
   const anyFile = Object.keys(files).length > 0;
   const errors: SetupErrors = {};
-  for (const field of fields) {
+  for (const field of installableFields(fields)) {
     if (field.type === "oauth" || field.type === "boolean") continue;
     if (field.type === "json_file") {
       if (field.required && !files[field.key]) {
@@ -311,14 +315,6 @@ function SetupFieldInput({
     );
   }
 
-  if (field.type === "oauth") {
-    return (
-      <Field label={label} qualifier={t("setup.qualifier_secret")}>
-        <Hint>{t("setup.oauth_after_install")}</Hint>
-      </Field>
-    );
-  }
-
   return (
     <Field
       label={label}
@@ -399,6 +395,30 @@ function SetupFieldInput({
   );
 }
 
+/**
+ * Says once that the plugin still has to be connected, also when the manifest
+ * hides the OAuth field during the installation.
+ */
+function OAuthAfterInstall({
+  fields,
+}: {
+  fields: readonly InstallSetupField[];
+}) {
+  const t = useTranslations("plugins");
+  const locale = useLocale();
+  const format = useFormatter();
+  const hint = <Hint>{t("setup.oauth_after_install")}</Hint>;
+  const labels = installableFields(fields).map(
+    (field) => pickLocalized(field.label, locale) ?? field.key,
+  );
+  if (labels.length === 0) return hint;
+  return (
+    <Field label={format.list(labels)} qualifier={t("setup.qualifier_secret")}>
+      {hint}
+    </Field>
+  );
+}
+
 /** Controlled setup fields of an install job, also used inside the chain. */
 export function SetupForm({
   fields,
@@ -417,10 +437,14 @@ export function SetupForm({
   onDraft: (next: SetupDraft) => void;
   onFiles: (next: SetupFiles) => void;
 }) {
+  const oauthFields = fields.filter((field) => field.type === "oauth");
+  const inputs = installableFields(fields).filter(
+    (field) => field.type !== "oauth",
+  );
   const rows: InstallSetupField[][] = [];
-  for (let index = 0; index < fields.length; index += 1) {
-    const field = fields[index] as InstallSetupField;
-    const next = fields[index + 1];
+  for (let index = 0; index < inputs.length; index += 1) {
+    const field = inputs[index] as InstallSetupField;
+    const next = inputs[index + 1];
     if (isShort(field) && isShort(next)) {
       rows.push([field, next as InstallSetupField]);
       index += 1;
@@ -442,6 +466,7 @@ export function SetupForm({
     />
   );
 
+  if (rows.length === 0 && oauthFields.length === 0) return null;
   return (
     <Stack gap={16}>
       {rows.map((row) =>
@@ -456,6 +481,7 @@ export function SetupForm({
           input(row[0] as InstallSetupField)
         ),
       )}
+      {oauthFields.length > 0 && <OAuthAfterInstall fields={oauthFields} />}
     </Stack>
   );
 }

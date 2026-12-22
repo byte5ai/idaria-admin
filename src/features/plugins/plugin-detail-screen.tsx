@@ -49,6 +49,7 @@ import { GrantToAgents } from "./grant-to-agents";
 import { GrantsPane } from "./grants-pane";
 import { LegacyKindNotice } from "./legacy-kind-notice";
 import { mcpDependenciesOf } from "./mcp-dependencies";
+import { type OAuthResult, OAuthResultNotice } from "./oauth-result-notice";
 import { PluginHeader } from "./plugin-header";
 import {
   DeveloperSection,
@@ -357,11 +358,7 @@ export function PluginDetailScreen({
   pluginId,
   connected,
   reason,
-}: {
-  pluginId: string;
-  connected?: string;
-  reason?: string;
-}) {
+}: { pluginId: string } & OAuthResult) {
   const t = useTranslations("plugins");
   const locale = useLocale();
   const resource = useResource(() => getStorePlugin(pluginId), [pluginId]);
@@ -402,6 +399,7 @@ export function PluginDetailScreen({
   }
 
   const installed = isInstalled(plugin);
+  const hasSetup = installed && plugin.setup_fields.length > 0;
   const reload = () => void resource.reload();
   const description =
     pickLocalized(plugin.description_localized, locale) ?? plugin.description;
@@ -452,12 +450,17 @@ export function PluginDetailScreen({
         onReload={resource.reload}
         onUpdatingChange={setUpdating}
       />
-      {connected === "ok" && <OkNotice title={t("oauth.connected")} />}
-      {connected === "error" && (
-        <InlineNotice tone="down" title={t("oauth.failed")}>
-          {reason ? t("oauth.failed_reason", { reason }) : undefined}
-        </InlineNotice>
-      )}
+      <OAuthResultNotice
+        connected={connected}
+        reason={reason}
+        toSettings={
+          hasSetup ? (
+            <TextLink href="#setup-fields" icon="arrow-right">
+              {t("setup.title")}
+            </TextLink>
+          ) : undefined
+        }
+      />
       {adminOpen && plugin.admin_ui_path ? (
         <Pane flush title={t("admin_ui.title", { plugin: plugin.name })}>
           <iframe
@@ -493,7 +496,7 @@ export function PluginDetailScreen({
             )}
             {!installed && descriptionPane}
             {!installed && <DeclaredFields plugin={plugin} />}
-            {installed && plugin.setup_fields.length > 0 && (
+            {hasSetup && (
               <SetupFieldsPane
                 pluginId={plugin.id}
                 fields={plugin.setup_fields}
