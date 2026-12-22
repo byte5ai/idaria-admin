@@ -58,6 +58,9 @@ export const ERROR_HELP_CODES = [
   // adminSources.ts, sourceInstall.ts
   "source_config.internal",
   "source_install.internal",
+  // selfExtension.ts
+  "self_ext.illegal_transition",
+  "self_ext.invalid_proposal",
   // adminTranscriptionProvider.ts
   "transcriptionProvider.read_failed",
   // adminUpdate.ts. Not `audit_write_failed`: the update, memory purge and

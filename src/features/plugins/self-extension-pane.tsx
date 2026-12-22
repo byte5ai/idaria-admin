@@ -72,6 +72,10 @@ function ProposeModal({
       const parsed: unknown = JSON.parse(mode === "spec" ? patches : params);
       if (mode === "spec") {
         if (!Array.isArray(parsed)) throw new Error("array");
+        if (parsed.length === 0) {
+          setInvalid(t("self.no_patches"));
+          return null;
+        }
         return { rationale, patches: parsed as JsonPatch[] };
       }
       if (
@@ -190,32 +194,47 @@ function ProposeModal({
 function ProposalRow({
   proposal,
   templates,
+  error,
+  stale,
+  onError,
   onReload,
-  onInstalled,
+  onChanged,
 }: {
   proposal: SelfExtensionProposalView;
   templates: readonly SelfExtensionTemplateView[];
+  /** Why the last action on this proposal was refused. */
+  error: unknown;
+  /** The list could not be read again, so the status shown may be outdated. */
+  stale: boolean;
+  onError: (error: unknown) => void;
   onReload: () => Promise<void>;
-  onInstalled: () => void;
+  onChanged: () => void;
 }) {
   const t = useTranslations("plugins");
   const [denying, setDenying] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(undefined);
 
-  const run = async (action: () => Promise<unknown>, after?: () => void) => {
+  // A failed action can change the proposal too: the kernel keeps a failed
+  // installation on it, or another administrator was faster.
+  const run = async (action: () => Promise<unknown>) => {
     setBusy(true);
-    setError(undefined);
-    await action()
-      .then(async (result) => {
-        await onReload();
-        after?.();
-        return result;
-      })
-      .catch((cause: unknown) => setError(cause));
+    onError(undefined);
+    const failure = await action()
+      .then(() => undefined)
+      .catch((cause: unknown) => cause);
+    await onReload();
+    onError(failure);
     setBusy(false);
   };
+
+  // A failed installation may have replaced the package already: the page
+  // reads the plugin again either way.
+  const install = () =>
+    run(() => installSelfExtensionProposal(proposal.id)).then(onChanged);
+
+  const closed =
+    proposal.status === "installed" || proposal.status === "install_failed";
 
   const template = templates.find((entry) => entry.id === proposal.templateId);
   const title =
@@ -242,7 +261,10 @@ function ProposalRow({
           ) : null}
           „{proposal.rationale}“
         </span>
-        <Hint>{t(`self.decision_${proposal.decision}`)}</Hint>
+        {(proposal.decision !== "needs_approval" ||
+          proposal.status === "pending") && (
+          <Hint>{t(`self.decision_${proposal.decision}`)}</Hint>
+        )}
       </Stack>
       {proposal.escalations.length > 0 && (
         <Stack gap={4}>
@@ -259,7 +281,9 @@ function ProposalRow({
         </Stack>
       )}
       {proposal.invalidReason && (
-        <Status tone="down">{proposal.invalidReason}</Status>
+        <Status tone="down" className="whitespace-normal!">
+          {proposal.invalidReason}
+        </Status>
       )}
       {proposal.denialReason &&
         proposal.escalations.length === 0 &&
@@ -267,7 +291,7 @@ function ProposalRow({
           <Hint>{t("self.denied", { reason: proposal.denialReason })}</Hint>
         )}
       {proposal.installFailureReason && (
-        <Status tone="down">
+        <Status tone="down" className="wrap-anywhere whitespace-normal!">
           {t("self.install_failed", { reason: proposal.installFailureReason })}
         </Status>
       )}
@@ -285,7 +309,7 @@ function ProposalRow({
                 variant="danger"
                 size={32}
                 loading={busy}
-                disabled={reason.trim().length === 0}
+                disabled={stale || reason.trim().length === 0}
                 onClick={() =>
                   void run(() => denySelfExtensionProposal(proposal.id, reason))
                 }
@@ -306,6 +330,7 @@ function ProposalRow({
             <Button
               size={32}
               loading={busy}
+              disabled={stale}
               onClick={() =>
                 void run(() => approveSelfExtensionProposal(proposal.id))
               }
@@ -321,17 +346,13 @@ function ProposalRow({
         <Button
           size={32}
           loading={busy}
-          onClick={() =>
-            void run(
-              () => installSelfExtensionProposal(proposal.id),
-              onInstalled,
-            )
-          }
+          disabled={stale}
+          onClick={() => void install()}
         >
           {t("self.install")}
         </Button>
       )}
-      {error !== undefined && <ErrorBlock error={error} />}
+      {error !== undefined && !closed && <ErrorBlock error={error} />}
     </Stack>
   );
 }
@@ -360,12 +381,19 @@ export function SelfExtensionPane({
     [pluginId],
   );
   const [compose, setCompose] = useState<"spec" | "template" | null>(null);
+  /** Proposal id → why its last action was refused. */
+  const [failures, setFailures] = useState<Record<string, unknown>>({});
   const list = proposals.data ?? [];
   const offered = templates.data ?? [];
   const waiting = list.filter(
-    (proposal) =>
-      proposal.status === "pending" || proposal.status === "approved",
+    (proposal) => proposal.status === "pending",
   ).length;
+
+  // The kernel keeps proposals in memory: a restart drops them.
+  const lost = Object.entries(failures).find(
+    ([id, error]) =>
+      error !== undefined && !list.some((proposal) => proposal.id === id),
+  );
 
   return (
     <Pane
@@ -398,10 +426,29 @@ export function SelfExtensionPane({
               key={proposal.id}
               proposal={proposal}
               templates={offered}
+              error={failures[proposal.id]}
+              stale={proposals.error !== undefined}
+              onError={(error) =>
+                setFailures((current) => ({ ...current, [proposal.id]: error }))
+              }
               onReload={proposals.reload}
-              onInstalled={onChanged}
+              onChanged={onChanged}
             />
           ))
+        )}
+        {lost && (
+          <ErrorBlock
+            error={lost[1]}
+            what={t("self.lost")}
+            todo={t("self.lost_next")}
+          />
+        )}
+        {proposals.error !== undefined && proposals.data && (
+          <ErrorBlock
+            error={proposals.error}
+            what={t("self.load_failed")}
+            onRetry={() => void proposals.reload()}
+          />
         )}
         <Row gap={14}>
           {canEditSpec && (
@@ -424,6 +471,7 @@ export function SelfExtensionPane({
           onClose={() => setCompose(null)}
           onDone={() => {
             setCompose(null);
+            setFailures({});
             void proposals.reload();
           }}
         />
