@@ -551,6 +551,16 @@
         "next": "Versuch es erneut. Passiert es wieder, steht der Grund im Server-Log."
       }
     },
+    "self_ext": {
+      "illegal_transition": {
+        "what": "Über diesen Vorschlag ist schon entschieden.",
+        "next": "Zeigt der Vorschlag noch den alten Stand, lade die Seite neu."
+      },
+      "invalid_proposal": {
+        "what": "Der Server hat den Vorschlag abgelehnt: Die Patch-Operationen oder Parameter sind ungültig.",
+        "next": "Prüf die Eingabe. Die Details unten nennen die Stelle."
+      }
+    },
     "source_config": {
       "internal": {
         "what": "Die Einstellungen der Plugin-Quellen konnten nicht verarbeitet werden.",

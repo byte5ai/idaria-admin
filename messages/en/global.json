@@ -551,6 +551,16 @@
         "next": "Try again. If it happens again, the server log has the cause."
       }
     },
+    "self_ext": {
+      "illegal_transition": {
+        "what": "This proposal has already been decided.",
+        "next": "If the proposal still shows the old status, reload the page."
+      },
+      "invalid_proposal": {
+        "what": "The server rejected the proposal: its patch operations or parameters are invalid.",
+        "next": "Check your input. The details below name the place."
+      }
+    },
     "source_config": {
       "internal": {
         "what": "The plugin source settings could not be processed.",
