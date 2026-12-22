@@ -795,6 +795,8 @@
       "action_quality_updated": "Quality changed",
       "action_spec_patched": "Spec changed",
       "action_slot_filled": "Slot filled",
+      "action_spec_edited": "Spec edited manually",
+      "action_slot_edited": "Slot edited manually",
       "template": "Template {template}",
       "axes": "{count, plural, one {# axis} other {# axes}}",
       "notes": "custom notes",

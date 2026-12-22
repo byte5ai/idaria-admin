@@ -7,7 +7,6 @@ import { useEffect } from "react";
 import { Mono, Switch, TextLink } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
-import { AutoFixNotice } from "./auto-fix-notice";
 import { BuildStatusBar } from "./build-status-bar";
 import { BuilderChatPane } from "./builder-chat-pane";
 import { OverviewSection } from "./editor/overview-section";
@@ -102,7 +101,6 @@ export function ExtendedWorkspace({
 
   return (
     <>
-      <AutoFixNotice />
       <div className="grid grid-cols-[200px_minmax(0,1fr)] items-start gap-16 max-lg:grid-cols-1">
         <nav aria-label={t("section.label")} className="flex flex-col gap-2">
           {SECTIONS.map((value) => {
