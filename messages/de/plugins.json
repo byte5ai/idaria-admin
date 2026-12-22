@@ -56,15 +56,15 @@
       "what": "Diese Version des Plugins läuft nicht auf diesem Server."
     },
     "config_missing": {
-      "next": "Öffne auf der Seite des Plugins „Setup-Felder“, trage den fehlenden Wert ein und speichere – das Plugin wird damit neu gestartet.",
+      "next": "Trage den fehlenden Wert unter „Setup-Felder“ ein und speichere ihn, um das Plugin neu zu starten.",
       "what": "Ein erforderlicher Setup-Wert fehlt."
     },
     "dependency_unresolved": {
-      "next": "Installiere oder repariere zuerst das benötigte Plugin und speichere dann das Setup dieses Plugins erneut, um es neu zu starten.",
+      "next": "Installiere oder repariere zuerst das benötigte Plugin. Falls das Plugin weiterhin nicht startet, wende dich an den Herausgeber.",
       "what": "Ein Plugin, von dem dieses abhängt, ist nicht installiert oder läuft nicht."
     },
     "network_not_permitted": {
-      "next": "Prüfe die Adresse in den Setup-Feldern. Stimmt sie, decken die Netzwerk-Berechtigungen des Plugins sie nicht ab – melde das dem Herausgeber.",
+      "next": "Bitte den Herausgeber, die Netzwerkfreigaben im Manifest des Plugins zu prüfen.",
       "what": "Das Plugin darf die benötigte Adresse nicht erreichen."
     },
     "permission_not_granted": {
@@ -76,11 +76,11 @@
       "what": "Ein anderes installiertes Plugin stellt bereits dieselbe Funktion bereit."
     },
     "secret_missing": {
-      "next": "Öffne auf der Seite des Plugins „Setup-Felder“, trage den fehlenden Wert ein und speichere – das Plugin wird damit neu gestartet.",
+      "next": "Trage das fehlende Secret unter „Setup-Felder“ ein und speichere es, um das Plugin neu zu starten.",
       "what": "Ein erforderliches Secret ist nicht gespeichert."
     },
     "target_unreachable": {
-      "next": "Prüfe die Adresse in den Setup-Feldern und ob der Server erreichbar ist, und speichere das Setup dann erneut, um es noch einmal zu versuchen.",
+      "next": "Prüfe die Adresse und die Erreichbarkeit des Servers. Falls das Plugin weiterhin nicht startet, wende dich an den Herausgeber.",
       "what": "Ein Server, den das Plugin braucht, hat beim Start nicht geantwortet."
     },
     "technical_detail": "Technisches Detail",
@@ -118,6 +118,25 @@
     "config_key_retired": {
       "what": "Die gespeicherte Einrichtung dieses Plugins enthält noch einen Setup-Schlüssel, der umbenannt wurde. Das Plugin startet deshalb nicht.",
       "next": "Das technische Detail unten nennt den Schlüssel, der stattdessen zu setzen ist. Trage den Wert unter „Setup-Felder“ beim neuen Schlüssel ein und speichere."
+    },
+    "activation_timed_out": {
+      "what": "Das Plugin ist nicht innerhalb des Zeitlimits gestartet.",
+      "next": "Falls das Plugin einen externen Dienst nutzt, prüfe dessen Adresse und Erreichbarkeit. Wenn das Problem bestehen bleibt, wende dich an den Herausgeber."
+    },
+    "secret_unavailable": {
+      "next": "Das fehlende Secret lässt sich hier nicht eintragen. Bitte den Herausgeber, die Konfiguration des Plugins zu prüfen."
+    },
+    "config_unavailable": {
+      "next": "Der fehlende Wert lässt sich hier nicht eintragen. Bitte den Herausgeber, die Konfiguration des Plugins zu prüfen."
+    },
+    "network_address": {
+      "next": "Falls die Adresse in den Setup-Feldern steht, prüfe sie. Ist sie korrekt oder fest vorgegeben, bitte den Herausgeber, die Netzwerkfreigaben im Manifest zu prüfen."
+    },
+    "dependency_unresolved_retry": {
+      "next": "Installiere oder repariere zuerst das benötigte Plugin. Für einen neuen Startversuch gib in den Setup-Feldern einen vorhandenen Textwert erneut ein und speichere ihn."
+    },
+    "target_unreachable_retry": {
+      "next": "Prüfe die Adresse und die Erreichbarkeit des Servers. Für einen neuen Startversuch gib in den Setup-Feldern einen vorhandenen Textwert erneut ein und speichere ihn."
     }
   },
   "admin_ui": {

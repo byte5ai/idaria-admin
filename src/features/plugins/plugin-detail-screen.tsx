@@ -175,6 +175,7 @@ function NextSteps({
   if (state === "errored") {
     return (
       <ActivationNotice
+        fields={plugin.setup_fields}
         code={readiness?.error_code}
         detail={readiness?.error_detail ?? null}
       />

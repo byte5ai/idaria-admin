@@ -56,15 +56,15 @@
       "what": "This version of the plugin does not run on this server."
     },
     "config_missing": {
-      "next": "Open “Setup fields” on the plugin's plugin page, fill in the missing value and save – the plugin is restarted with it.",
+      "next": "Enter the missing value in Setup fields and save it to restart the plugin.",
       "what": "A required setup value is missing."
     },
     "dependency_unresolved": {
-      "next": "Install or fix the plugin it depends on first, then save this plugin's setup again to restart it.",
+      "next": "Install or repair the required plugin first. If the plugin still fails to start, contact the publisher.",
       "what": "A plugin this one depends on is not installed or not running."
     },
     "network_not_permitted": {
-      "next": "Check the address in the setup fields. If it is correct, the plugin's network permissions do not cover it – report this to the plugin's publisher.",
+      "next": "Ask the publisher to check the network permissions in the plugin manifest.",
       "what": "The plugin is not allowed to reach the address it needs."
     },
     "permission_not_granted": {
@@ -76,11 +76,11 @@
       "what": "Another installed plugin already provides the same function."
     },
     "secret_missing": {
-      "next": "Open “Setup fields” on the plugin's plugin page, enter the missing value and save – the plugin is restarted with it.",
+      "next": "Enter the missing secret in Setup fields and save it to restart the plugin.",
       "what": "A required secret is not stored."
     },
     "target_unreachable": {
-      "next": "Check the address in the setup fields and that the server is reachable, then save the setup again to retry.",
+      "next": "Check the server address and make sure the server is reachable. If the plugin still fails to start, contact the publisher.",
       "what": "A server the plugin needs did not respond while it was starting."
     },
     "technical_detail": "Technical detail",
@@ -118,6 +118,25 @@
     "config_key_retired": {
       "what": "The stored setup of this plugin still carries a setup key that was renamed, so the plugin does not start.",
       "next": "The technical detail below names the key to set instead. Enter the value under the new key in “Setup fields” and save."
+    },
+    "activation_timed_out": {
+      "what": "The plugin did not start within the time limit.",
+      "next": "If the plugin uses an external service, check its address and availability. If the problem persists, contact the publisher."
+    },
+    "secret_unavailable": {
+      "next": "You cannot enter the missing secret here. Ask the publisher to check the plugin configuration."
+    },
+    "config_unavailable": {
+      "next": "You cannot enter the missing value here. Ask the publisher to check the plugin configuration."
+    },
+    "network_address": {
+      "next": "If the address appears in Setup fields, check it. If it is correct or fixed, ask the publisher to check the network permissions in the manifest."
+    },
+    "dependency_unresolved_retry": {
+      "next": "Install or repair the required plugin first. To retry, re-enter an existing text value in Setup fields and save it."
+    },
+    "target_unreachable_retry": {
+      "next": "Check the server address and make sure the server is reachable. To retry, re-enter an existing text value in Setup fields and save it."
     }
   },
   "admin_ui": {

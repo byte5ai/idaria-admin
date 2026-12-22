@@ -577,6 +577,7 @@ export function InstallFlow({
         {phase.kind === "error" &&
           (phase.activation ? (
             <ActivationNotice
+              fields={plugin.setup_fields}
               lead={t("install.activation_failed_lead")}
               code={phase.activation.code}
               detail={phase.activation.detail}

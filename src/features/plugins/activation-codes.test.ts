@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import de from "../../../messages/de/plugins.json";
 import en from "../../../messages/en/plugins.json";
 import {
+  activationAdvice,
   activationCopyCode,
   FEATURE_ACTIVATION_CODES,
   parseFeatureActivation,
@@ -37,6 +38,41 @@ describe("activationCopyCode", () => {
         expect(messages.activation[code].next).toBeTruthy();
       }
     }
+  });
+});
+
+describe("activationAdvice", () => {
+  it("keeps the timeout through setup saves and update responses", () => {
+    const raw = { state: "errored", error_code: "activation_timed_out" };
+    expect(parseFeatureActivation(raw)?.error_code).toBe(raw.error_code);
+    expect(rawActivationCode(raw, "unknown")).toBe(raw.error_code);
+  });
+
+  it("offers a retry only with a text field the user can re-enter", () => {
+    for (const code of [
+      "target_unreachable",
+      "dependency_unresolved",
+    ] as const) {
+      expect(activationAdvice(code)).toBe(code);
+      expect(activationAdvice(code, [{ type: "boolean" }])).toBe(code);
+      expect(activationAdvice(code, [{ type: "url" }])).toBe(`${code}_retry`);
+    }
+  });
+
+  it("distinguishes addresses, missing secrets and unavailable setup", () => {
+    expect(
+      activationAdvice("network_not_permitted", [{ type: "secret" }]),
+    ).toBe("network_not_permitted");
+    expect(activationAdvice("network_not_permitted", [{ type: "url" }])).toBe(
+      "network_address",
+    );
+    expect(activationAdvice("secret_missing")).toBe("secret_unavailable");
+    expect(activationAdvice("secret_missing", [{ type: "secret" }])).toBe(
+      "secret_missing",
+    );
+    expect(activationAdvice("config_missing", [{ type: "json_file" }])).toBe(
+      "config_unavailable",
+    );
   });
 });
 
