@@ -13,6 +13,7 @@ import {
   TextArea,
   TextInput,
 } from "@/components/ui";
+import { ApiError } from "@/lib/core/api";
 import type { JsonPatch, SetupField } from "@/lib/core/builder-types";
 
 import { useWorkspace } from "../workspace-context";
@@ -128,7 +129,7 @@ function AutosaveField({
 
 export function SpecSection() {
   const t = useTranslations("builder.editor");
-  const { draft, patchSpec, readOnly } = useWorkspace();
+  const { draft, patchSpec, readOnly, reloadDraft } = useWorkspace();
   const { spec } = draft;
   const save = useSaveState();
 
@@ -141,8 +142,27 @@ export function SpecSection() {
     send([
       { op: "add", path, value: items.filter((_, other) => other !== index) },
     ]);
-  const replaceSetup = (next: SetupField[]) =>
-    send([{ op: "add", path: "/setup_fields", value: next }]);
+  const setupSave = useSaveState();
+  const [setupRevision, setSetupRevision] = useState(0);
+  const replaceSetup = (next: SetupField[]) => {
+    void setupSave.track(() =>
+      patchSpec(
+        [{ op: "add", path: "/setup_fields", value: next }],
+        spec.setup_fields ?? [],
+      ).catch(async (err: unknown) => {
+        if (!(
+          err instanceof ApiError &&
+          err.status === 409 &&
+          err.code === "builder.setup_fields_changed"
+        ))
+          throw err;
+        await reloadDraft();
+        // Discard the rejected input even when its own server value did not change.
+        setSetupRevision((revision) => revision + 1);
+        throw new Error(t("setup.conflict"));
+      }),
+    );
+  };
 
   // The server only accepts these values; an unknown one stays visible.
   const categoryOptions = [
@@ -289,7 +309,9 @@ export function SpecSection() {
         </div>
       </Pane>
       <Pane title={t("spec.title_setup")} pad={16}>
+        <SaveStatus state={setupSave.state} />
         <SetupFieldsEditor
+          key={setupRevision}
           fields={spec.setup_fields ?? []}
           providers={spec.oauth_providers ?? []}
           disabled={readOnly}

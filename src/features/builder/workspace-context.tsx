@@ -9,6 +9,7 @@ import type {
   JsonPatch,
   RuntimeSmokeReason,
   RuntimeSmokeToolStatus,
+  SetupField,
   TemplateSlotDef,
 } from "@/lib/core/builder-types";
 
@@ -63,7 +64,10 @@ export type WorkspaceApi = {
   /** Replaces the local draft with a server response. */
   applyDraft: (next: Draft) => void;
   /** PATCH /spec, then applies the response. Rejects with `ApiError`. */
-  patchSpec: (patches: JsonPatch[]) => Promise<void>;
+  patchSpec: (
+    patches: JsonPatch[],
+    expectedSetupFields?: readonly SetupField[],
+  ) => Promise<void>;
   /**
    * Hands text to the builder chat. `prefill` leaves it in the composer for
    * editing, `send` submits right away ("Mit Builder beheben"). Switches to the

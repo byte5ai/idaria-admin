@@ -42,13 +42,22 @@ function adminScaffold(hint: string): string {
 <!-- #endregion -->`;
 }
 
-function nextRouteId(routes: readonly UiRoute[]): string {
-  const taken = new Set(routes.map((route) => route.id));
-  for (let n = 1; n < 100; n += 1) {
-    const candidate = n === 1 ? "dashboard" : `page-${n}`;
-    if (!taken.has(candidate)) return candidate;
+export function nextRouteId(
+  routes: readonly Pick<UiRoute, "id" | "path" | "tab_label">[],
+): string {
+  for (let n = 1; ; n += 1) {
+    const id = n === 1 ? "dashboard" : `page-${n}`;
+    const label = humanize(id);
+    if (
+      !routes.some(
+        (route) =>
+          route.id === id ||
+          route.path === `/${id}` ||
+          route.tab_label === label,
+      )
+    )
+      return id;
   }
-  return `page-${routes.length + 1}`;
 }
 
 function humanize(id: string): string {
