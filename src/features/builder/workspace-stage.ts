@@ -1,6 +1,7 @@
 import type { StepItem } from "@/components/ui";
 import { type Draft, isSmokeToolFailure } from "@/lib/core/builder-types";
 
+import { smokeOkSummary } from "./smoke-summary";
 import type { BuildState, SmokeState } from "./workspace-context";
 
 export type StageInput = {
@@ -88,6 +89,20 @@ type Translate = (
   values?: Record<string, string | number>,
 ) => string;
 
+/** What a passed smoke did with the tools: ran, was refused, left out. */
+function passedMeta(smoke: SmokeState, t: Translate): string {
+  const { key, count, authRejected, skipped } = smokeOkSummary(smoke);
+  if (key === "ok_no_tools") return t("stage.test_no_tools");
+  if (key === "ok_writes_skipped") return t("stage.test_none_called");
+  return [
+    count > 0 && t("stage.test_ok", { count }),
+    authRejected > 0 && t("stage.test_auth_rejected", { count: authRejected }),
+    skipped > 0 && t("stage.test_skipped", { count: skipped }),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 /** The four stages of the bar. Follows the build, the test and the publish. */
 export function pipelineSteps(input: StageInput, t: Translate): StepItem[] {
   const { draft, build, smoke } = input;
@@ -95,7 +110,6 @@ export function pipelineSteps(input: StageInput, t: Translate): StepItem[] {
   const built = build.phase === "ok";
   const failed = failedTools(smoke);
   const smokeFailed = smoke?.phase === "failed";
-  const tested = smoke?.phase === "ok";
   const published = draft.status === "published";
 
   let describeStep: StepItem;
@@ -133,14 +147,11 @@ export function pipelineSteps(input: StageInput, t: Translate): StepItem[] {
 
   let testStep: StepItem = { label: t("stage.test"), state: "pending" };
   if (built) {
-    if (tested) {
+    if (smoke?.phase === "ok") {
       testStep = {
         label: t("stage.test"),
         state: input.missingCredentials.length > 0 ? "current" : "done",
-        meta:
-          smoke?.reason === "no_tools"
-            ? t("stage.test_no_tools")
-            : t("stage.test_ok", { count: smoke?.results?.length ?? 0 }),
+        meta: passedMeta(smoke, t),
       };
     } else if (smokeFailed) {
       testStep = {

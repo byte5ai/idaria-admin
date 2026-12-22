@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type RefObject, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -19,6 +19,8 @@ import { stripCitationMarkers } from "@/lib/core/citations";
 import { isSendKey } from "@/lib/core/composer-keys";
 
 import type { ChatFailure } from "./chat-failure";
+import { credentialName } from "./use-preview-secrets";
+import { useWorkspace } from "./workspace-context";
 
 export function UserBubble({ text }: { text: string }) {
   return (
@@ -233,7 +235,47 @@ export function Composer({
   );
 }
 
-export function FailureNotice({ failure }: { failure: ChatFailure }) {
+function CredentialMissingNotice({
+  fieldKey,
+  onOpen,
+}: {
+  fieldKey: string | null;
+  onOpen: (() => void) | undefined;
+}) {
+  const t = useTranslations("builder");
+  const locale = useLocale();
+  const { draft } = useWorkspace();
+  const field = draft.spec.setup_fields.find((entry) => entry.key === fieldKey);
+  const name = field ? credentialName(field, locale) : fieldKey;
+  return (
+    <InlineNotice
+      tone="warn"
+      title={
+        name
+          ? t("failure.credential_missing", { field: name })
+          : t("failure.credential_missing_unnamed")
+      }
+      actions={
+        onOpen && (
+          <Button size={32} icon="key" onClick={onOpen}>
+            {t("failure.credential_missing_action")}
+          </Button>
+        )
+      }
+    >
+      {t("failure.credential_missing_detail")}
+    </InlineNotice>
+  );
+}
+
+export function FailureNotice({
+  failure,
+  onOpenCredentials,
+}: {
+  failure: ChatFailure;
+  /** Opens the test credentials, where the pane has them. */
+  onOpenCredentials?: () => void;
+}) {
   const t = useTranslations("builder");
   switch (failure.kind) {
     case "llm_missing":
@@ -255,6 +297,13 @@ export function FailureNotice({ failure }: { failure: ChatFailure }) {
         <InlineNotice tone="down" title={t("failure.privacy_shield")}>
           {t("failure.privacy_shield_detail")}
         </InlineNotice>
+      );
+    case "credential_missing":
+      return (
+        <CredentialMissingNotice
+          fieldKey={failure.key}
+          onOpen={onOpenCredentials}
+        />
       );
     case "provider":
       return (

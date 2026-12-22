@@ -188,6 +188,13 @@ export function PreviewChatPane({ compact }: { compact?: boolean }) {
   const items = compact
     ? preview.items.filter((item) => item.kind !== "build")
     : preview.items;
+  // A credential stored since then answers this failure.
+  const failure =
+    preview.failure?.kind === "credential_missing" &&
+    preview.failure.key !== null &&
+    secrets.keys.includes(preview.failure.key)
+      ? null
+      : preview.failure;
   const empty = items.length === 0 && !preview.inflight;
   const elapsed =
     preview.startedAt !== null && now !== null
@@ -321,9 +328,12 @@ export function PreviewChatPane({ compact }: { compact?: boolean }) {
           </div>
         )}
       </div>
-      {preview.failure && (
+      {failure && (
         <div className="relative">
-          <FailureNotice failure={preview.failure} />
+          <FailureNotice
+            failure={failure}
+            onOpenCredentials={() => setCredentialsOpen(true)}
+          />
         </div>
       )}
       <div className="relative">
@@ -335,12 +345,10 @@ export function PreviewChatPane({ compact }: { compact?: boolean }) {
           disabled={preview.inflight || readOnly}
         />
       </div>
-      {!compact && (
-        <TestCredentialsModal
-          open={credentialsOpen}
-          onClose={() => setCredentialsOpen(false)}
-        />
-      )}
+      <TestCredentialsModal
+        open={credentialsOpen}
+        onClose={() => setCredentialsOpen(false)}
+      />
     </ChatSurface>
   );
 }

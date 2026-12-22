@@ -8,6 +8,7 @@ import { Code, EmptyState, Pane, Status, TextLink } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { JsonPatch, ToolSpec } from "@/lib/core/builder-types";
 
+import { SmokeToolStatus } from "../smoke-tool-status";
 import { useWorkspace } from "../workspace-context";
 import { useSaveState, useSortableRows } from "./shared";
 import { ToolForm } from "./tool-form";
@@ -61,9 +62,7 @@ function ToolRow({
             {t("tool.stuck")}
           </Status>
         ) : result ? (
-          <Status tone={result.status === "ok" ? "ok" : "down"} size={12}>
-            {result.status === "ok" ? t("tool.ok") : t("tool.error")}
-          </Status>
+          <SmokeToolStatus result={result} size={12} />
         ) : null}
       </button>
     </div>
