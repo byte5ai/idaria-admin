@@ -164,6 +164,7 @@ export const ERROR_HELP_CODES = [
   // The compat.core check — emitted by packageUploadService.ts as well, so
   // it is registered in NON_ROUTE_CODES the same way.
   "package.incompatible_core",
+  "package.still_installed",
   // runtime.ts
   "runtime.agent_inactive",
   // #1076 — same as providers.dependent_rebuild_failed, on the generic
@@ -277,7 +278,6 @@ export interface ErrorHelp {
  * admin is already on is noise, not help.
  */
 export const ERROR_HELP_ACTIONS: Readonly<Record<string, string>> = {
-  "install.not_installed": "/capabilities/plugins",
   "providers.not_installed": "/capabilities/plugins",
   "runtime.not_installed": "/capabilities/plugins",
   "store.plugin_not_found": "/capabilities/plugins",

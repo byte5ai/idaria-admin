@@ -131,9 +131,8 @@
         "next": "Schließ die Installation ohne den Konfigurationsschritt ab."
       },
       "not_installed": {
-        "what": "Dieses Plugin ist auf diesem Server nicht installiert.",
-        "next": "Installiere es zuerst aus dem Store.",
-        "action": "Zum Store"
+        "what": "Dieses Plugin ist bereits deinstalliert.",
+        "next": "Lade die Seite neu, um den aktuellen Status zu sehen."
       },
       "unexpected": {
         "what": "Die Installation ist an einem Fehler abgebrochen, mit dem der Server nicht gerechnet hat.",
@@ -198,6 +197,10 @@
       "incompatible_core": {
         "what": "Der compat.core-Bereich des Pakets schließt die Plugin-API-Version dieses Servers aus — der Upload wurde abgelehnt.",
         "next": "Vergleiche compat.core in seiner manifest.yaml mit der Version in den Details unten und lade eine passende Version hoch oder aktualisiere idaria."
+      },
+      "still_installed": {
+        "what": "Dieses Plugin ist inzwischen installiert. Sein Paket wurde nicht entfernt.",
+        "next": "Deinstalliere es zuerst und entferne danach das Paket."
       }
     },
     "providers": {
