@@ -103,7 +103,6 @@ function statusFor(event: BuilderTurnEvent): TurnStatusKey | null {
     case "tool_use":
       if (event.toolId === "patch_spec") return "configuring";
       if (event.toolId === "fill_slot") return "teaching";
-      if (event.toolId === "ask_user_choice") return "waiting_choice";
       return "working";
     case "slot_patch":
       return "teaching";

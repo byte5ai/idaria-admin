@@ -22,6 +22,8 @@ const KNOWN_ACTIONS = [
   "quality_updated",
   "spec_patched",
   "slot_filled",
+  "spec_edited",
+  "slot_edited",
 ];
 
 function useAuditDetail() {
@@ -57,7 +59,13 @@ function useAuditDetail() {
     if (event.action === "spec_patched") {
       parts.push(t("audit.operations", { count: list("ops").length }));
     }
-    if (event.action === "slot_filled") {
+    if (event.action === "spec_edited") {
+      const count = details["operationCount"];
+      if (typeof count === "number") {
+        parts.push(t("audit.operations", { count }));
+      }
+    }
+    if (event.action === "slot_filled" || event.action === "slot_edited") {
       parts.push(
         t("audit.slot", {
           slot: String(details["slotKey"] ?? "?"),

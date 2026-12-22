@@ -20,6 +20,7 @@ import type { Draft, JsonPatch, SpecBusEvent } from "@/lib/core/builder-types";
 import { composeFixPrompt } from "@/lib/core/compose-fix-prompt";
 import { useResource } from "@/lib/use-resource";
 
+import { AutoFixNotice } from "./auto-fix-notice";
 import {
   ExtendedWorkspace,
   type Section,
@@ -470,7 +471,8 @@ export function WorkspaceShell({ initialDraft }: { initialDraft: Draft }) {
   );
 
   const shell: ShellApi = {
-    turn,
+    // The stream keeps reporting a running tool while a question is open.
+    turn: choice ? { ...turn, status: "waiting_choice" } : turn,
     preview,
     secrets,
     busStatus,
@@ -520,6 +522,7 @@ export function WorkspaceShell({ initialDraft }: { initialDraft: Draft }) {
               onResolved={() => setIssue(null)}
             />
           )}
+          <AutoFixNotice />
           {mode === "simple" ? (
             <SimpleWorkspace pane={simplePane} />
           ) : (

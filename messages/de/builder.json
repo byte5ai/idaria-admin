@@ -795,6 +795,8 @@
       "action_quality_updated": "Qualität geändert",
       "action_spec_patched": "Bauplan geändert",
       "action_slot_filled": "Slot gefüllt",
+      "action_spec_edited": "Bauplan manuell geändert",
+      "action_slot_edited": "Slot manuell geändert",
       "template": "Vorlage {template}",
       "axes": "{count, plural, one {# Achse} other {# Achsen}}",
       "notes": "eigene Notizen",
