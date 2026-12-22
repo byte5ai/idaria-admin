@@ -14,17 +14,18 @@ import {
   SkeletonLines,
   Stack,
   Status,
+  TextLink,
 } from "@/components/ui";
 import {
   type AdminAgentDto,
+  type AdminAgentsListDto,
   blueprintOfAgent,
-  listAdminAgents,
   listAgentPluginCatalog,
   STANDARD_BLUEPRINT,
   toggleAgentPlugin,
 } from "@/lib/core/agents";
 import { ApiError } from "@/lib/core/api";
-import { useResource } from "@/lib/use-resource";
+import { type Resource, useResource } from "@/lib/use-resource";
 
 import { useBroadReachConfirm } from "../agents/shared/broad-reach";
 import { grantOrder } from "./grant-order";
@@ -50,10 +51,16 @@ type Outcome = {
 export function GrantToAgents({
   pluginId,
   pluginName,
+  agents: agentList,
+  assigned,
   uploadTypes = null,
 }: {
   pluginId: string;
   pluginName: string;
+  /** The page's own list, so its header and status follow a grant. */
+  agents: Resource<AdminAgentsListDto | null>;
+  /** At least one agent runs the plugin, by the rule the header counts with. */
+  assigned: boolean;
   /** ADR-0415: file types the plugin reads from what people send an agent;
    *  assigning it is the consent, so the step says it. */
   uploadTypes?: readonly string[] | null;
@@ -61,11 +68,8 @@ export function GrantToAgents({
   const t = useTranslations("plugins");
   const format = useFormatter();
   const broadReach = useBroadReachConfirm();
-  const sources = useResource(
-    () =>
-      Promise.all([listAgentPluginCatalog(), listAdminAgents()]).then(
-        ([catalog, agents]) => ({ catalog: catalog.items, agents }),
-      ),
+  const catalog = useResource(
+    () => listAgentPluginCatalog().then((list) => list.items),
     [pluginId],
   );
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
@@ -73,28 +77,35 @@ export function GrantToAgents({
   const [outcome, setOutcome] = useState<Outcome | null>(null);
 
   const order = useMemo(
-    () => grantOrder(sources.data?.catalog ?? [], pluginId),
-    [sources.data, pluginId],
+    () => grantOrder(catalog.data ?? [], pluginId),
+    [catalog.data, pluginId],
   );
   const agents = useMemo(
     () =>
-      (sources.data?.agents.agents ?? []).filter(
+      (agentList.data?.agents ?? []).filter(
         (agent) => blueprintOfAgent(agent) === STANDARD_BLUEPRINT,
       ),
-    [sources.data],
+    [agentList.data],
   );
+  const error = agentList.error ?? catalog.error;
 
   // No agent runtime yet (503): nobody to grant to, the step stays away.
-  if (sources.error instanceof ApiError && sources.error.status === 503) {
+  if (error instanceof ApiError && error.status === 503) {
     return null;
   }
-  if (sources.error !== undefined) {
+  if (error !== undefined) {
     return (
       <InlineNotice
         tone="warn"
         title={t("grant_agents.load_failed")}
         actions={
-          <Button size={32} onClick={() => void sources.reload()}>
+          <Button
+            size={32}
+            onClick={() => {
+              void agentList.reload();
+              void catalog.reload();
+            }}
+          >
             {t("button.retry")}
           </Button>
         }
@@ -103,7 +114,7 @@ export function GrantToAgents({
       </InlineNotice>
     );
   }
-  if (!sources.data) {
+  if (!agentList.data || !catalog.data) {
     return (
       <Pane pad={16}>
         <SkeletonLines />
@@ -152,14 +163,16 @@ export function GrantToAgents({
     }
     setSelected(new Set());
     setOutcome(result);
-    await sources.reload();
+    await agentList.reload();
     setBusy(false);
   };
 
   return (
     <Pane
       title={t("grant_agents.title")}
-      description={t("grant_agents.hint", { plugin: pluginName })}
+      description={
+        assigned ? undefined : t("grant_agents.hint", { plugin: pluginName })
+      }
       pad={16}
       gap={12}
     >
@@ -175,6 +188,18 @@ export function GrantToAgents({
             })}
           </InlineNotice>
         )}
+        <InlineNotice
+          tone="info"
+          live={false}
+          title={t("grant_agents.readership")}
+          actions={
+            <TextLink href="#readership" icon="arrow-right">
+              {t("grant_agents.to_readership")}
+            </TextLink>
+          }
+        >
+          {t("grant_agents.readership_body")}
+        </InlineNotice>
         {agents.length === 0 ? (
           <Hint>{t("grant_agents.no_agents")}</Hint>
         ) : (

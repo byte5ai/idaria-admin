@@ -369,9 +369,7 @@ export function PluginDetailScreen({
   const plugin = detail?.plugin;
   const agents = useResource(
     () =>
-      plugin && isInstalled(plugin) && ATTACHABLE.has(plugin.kind)
-        ? listAdminAgents()
-        : Promise.resolve(null),
+      plugin && isInstalled(plugin) ? listAdminAgents() : Promise.resolve(null),
     [plugin?.id, plugin?.install_state],
   );
   const action = useActionStatus(pluginId, plugin?.action_status);
@@ -486,6 +484,8 @@ export function PluginDetailScreen({
               <GrantToAgents
                 pluginId={plugin.id}
                 pluginName={plugin.name}
+                agents={agents}
+                assigned={attachedTo !== null && attachedTo.length > 0}
                 uploadTypes={
                   plugin.permissions_summary.turn_uploads?.media_types ?? null
                 }
@@ -519,7 +519,11 @@ export function PluginDetailScreen({
                 onSaved={() => setAccessSaves((count) => count + 1)}
               />
             )}
-            {installed && <ReadershipPane pluginId={plugin.id} />}
+            {installed && (
+              <div id="readership" className="scroll-mt-24">
+                <ReadershipPane pluginId={plugin.id} />
+              </div>
+            )}
             {installed && plugin.permissions_summary.network_web_scanner && (
               <AuditModePane
                 pluginId={plugin.id}
