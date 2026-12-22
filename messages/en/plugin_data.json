@@ -64,6 +64,7 @@
     "installed_title": "This plugin is installed",
     "load_failed": "The plugin's data could not be read.",
     "nothing": "Nothing of this plugin is left.",
+    "nothing_stored": "This plugin has no stored data.",
     "package_missing_body": "Without the package, idaria cannot prove which tables belong to the plugin. Tables with its prefix are listed below without evidence and can be selected one by one. Tables without that prefix cannot be found without the package.",
     "package_missing_title": "The package is no longer in the store",
     "prefix": "Prefix",

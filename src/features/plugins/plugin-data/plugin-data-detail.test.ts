@@ -387,6 +387,23 @@ describe("PluginDataDetail", () => {
     expect(calls.filter((c) => c.method === "GET").length).toBe(reads + 1);
   });
 
+  it.each([
+    [true, de.detail.nothing_stored, de.detail.nothing],
+    [false, de.detail.nothing, de.detail.nothing_stored],
+  ])(
+    "words an empty inventory by the state of the plugin (installed: %s)",
+    async (installed, shown, hidden) => {
+      installKernel(() =>
+        json({ inventory: inventory({ plugin_id: ID, installed }) }),
+      );
+      const view = await mount(
+        createElement(PluginDataDetail, { pluginId: ID }),
+      );
+      expect(view.textContent).toContain(shown);
+      expect(view.textContent).not.toContain(hidden);
+    },
+  );
+
   it("offers no delete for an installed plugin", async () => {
     installKernel(() =>
       json({ inventory: { ...previewFor([]).inventory, installed: true } }),

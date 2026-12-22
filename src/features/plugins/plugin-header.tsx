@@ -158,6 +158,11 @@ export function PluginHeader({
   const [updateExtras, setUpdateExtras] = useState(NO_UPDATE_EXTRAS);
   const [armUpdate, setArmUpdate] = useState(false);
   const [alsoDelete, setAlsoDelete] = useState(false);
+  const [removeConflict, setRemoveConflict] = useState<{
+    error: ApiError;
+    /** The details on screen when the removal was refused. */
+    before: StoreGetResponse;
+  } | null>(null);
 
   const test = async () => {
     setTesting(true);
@@ -240,6 +245,7 @@ export function PluginHeader({
   };
 
   const uninstall = async () => {
+    setRemoveConflict(null);
     await uninstallPlugin(plugin.id);
     if (alsoDelete) {
       const deleted = await deleteUploadedPackage(plugin.id)
@@ -257,8 +263,26 @@ export function PluginHeader({
   };
 
   const removePackage = async () => {
-    await deleteUploadedPackage(plugin.id);
-    router.push("/capabilities/plugins");
+    setRemoveConflict(null);
+    const error = await deleteUploadedPackage(plugin.id)
+      .then(() => null)
+      .catch((cause: unknown) => {
+        if (
+          cause instanceof ApiError &&
+          cause.code === "package.still_installed"
+        ) {
+          return cause;
+        }
+        throw cause;
+      });
+    if (!error) {
+      router.push("/capabilities/plugins");
+      return;
+    }
+    // Installed since the page loaded: the question no longer applies, so the
+    // dialog closes and the page shows the reason next to the current state.
+    await onReload();
+    setRemoveConflict({ error, before: detail });
   };
 
   const items: MenuItem[] = [
@@ -391,6 +415,10 @@ export function PluginHeader({
       )}
       {cloneError && (
         <ErrorBlock what={cloneError.what} todo={cloneError.todo} />
+      )}
+      {/* Gone again once newer details say the plugin is not installed. */}
+      {removeConflict && (installed || removeConflict.before === detail) && (
+        <ErrorBlock error={removeConflict.error} />
       )}
       {locked && <Hint>{t("uninstall.blocked_by_policy")}</Hint>}
       <ConfirmAction

@@ -83,6 +83,26 @@ describe("#2734, #2735 neutral failure codes", () => {
   });
 });
 
+describe("#259, #260 a plugin another administrator changed", () => {
+  it.each(["package.still_installed", "install.not_installed"])(
+    "%s explains the state without a jump to the store",
+    (code) => {
+      expect(resolveErrorHelp(code, echoT)).toEqual({
+        what: `errorHelp.${code}.what`,
+        next: `errorHelp.${code}.next`,
+      });
+    },
+  );
+
+  it("does not advise to install what the administrator uninstalls", () => {
+    for (const { error_help } of [de, en]) {
+      expect(error_help.install.not_installed.next).not.toMatch(
+        /install|store/i,
+      );
+    }
+  });
+});
+
 describe("isErrorHelpCode", () => {
   it("accepts every code in the catalogue list", () => {
     for (const code of ERROR_HELP_CODES)

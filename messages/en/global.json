@@ -131,9 +131,8 @@
         "next": "Finish the installation without the configuration step."
       },
       "not_installed": {
-        "what": "That plugin is not installed on this server.",
-        "next": "Install it from the store first.",
-        "action": "Open the store"
+        "what": "This plugin is already uninstalled.",
+        "next": "Reload the page to see its current status."
       },
       "unexpected": {
         "what": "The installation stopped on an error the server did not expect.",
@@ -198,6 +197,10 @@
       "incompatible_core": {
         "what": "The package's compat.core range does not include this server's plugin API version, so the upload was refused.",
         "next": "Compare compat.core in its manifest.yaml with the version in the details below, then upload a fitting version or update idaria."
+      },
+      "still_installed": {
+        "what": "This plugin is now installed. Its package was not removed.",
+        "next": "Uninstall it first, then remove the package."
       }
     },
     "providers": {
