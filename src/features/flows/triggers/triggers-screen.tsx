@@ -31,6 +31,7 @@ import {
   endTrigger,
   getTriggerOverview,
   pauseTrigger,
+  type PluginJobDto,
   resumeTrigger,
   type TriggerDto,
   type TriggerOverviewDto,
@@ -39,7 +40,7 @@ import { useResource } from "@/lib/use-resource";
 
 import { rowProps } from "../../privacy/row-props";
 import { shortDateTime } from "../../shared/date-text";
-import { pauseReasonKey, scheduleOf, stepKey } from "./trigger-text";
+import { jobTextOf, pauseReasonKey, scheduleOf, stepKey } from "./trigger-text";
 
 const TRIGGERS_PATH = "/flows/triggers";
 
@@ -237,11 +238,23 @@ function TriggerRow({
   );
 }
 
-function JobsPane({ data }: { data: TriggerOverviewDto }) {
+function JobState({ job }: { job: PluginJobDto }) {
   const t = useTranslations("triggers");
   const format = useFormatter();
-  const when = (iso: string | null) =>
-    iso ? shortDateTime(iso, format) : t("never");
+  const text = jobTextOf(job, (iso) =>
+    iso ? shortDateTime(iso, format) : t("never"),
+  );
+  const tone =
+    job.consecutiveFailures > 0 ? "down" : job.lastRunAt ? "ok" : "rest";
+  return (
+    <Status tone={tone} className="whitespace-normal!">
+      {t(text.key, text.values)}
+    </Status>
+  );
+}
+
+function JobsPane({ data }: { data: TriggerOverviewDto }) {
+  const t = useTranslations("triggers");
   const empty = data.jobs.length === 0 && data.batchJobs.length === 0;
   return (
     <Pane title={t("jobs.title")} description={t("jobs.description")} pad={16}>
@@ -260,18 +273,7 @@ function JobsPane({ data }: { data: TriggerOverviewDto }) {
             <span className="text-14 text-text">
               <Code color="text">{job.agentId}</Code> {job.name}
             </span>
-            {job.consecutiveFailures > 0 ? (
-              <Status tone="down">
-                {t("jobs.failing", {
-                  failures: job.consecutiveFailures,
-                  next: when(job.nextProbeAt),
-                })}
-              </Status>
-            ) : (
-              <Status tone={job.lastRunAt ? "ok" : "rest"}>
-                {t("jobs.ok", { at: when(job.lastRunAt) })}
-              </Status>
-            )}
+            <JobState job={job} />
           </Row>
         ))}
       </Stack>
