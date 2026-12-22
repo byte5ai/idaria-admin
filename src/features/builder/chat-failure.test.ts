@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { failureFromEvent } from "./chat-failure";
+import { ApiError } from "@/lib/core/api";
+
+import { failureFromEvent, failureFromThrown } from "./chat-failure";
 import { type BuilderChatItem, withAttachedUserLine } from "./use-builder-turn";
 
 describe("failureFromEvent", () => {
@@ -18,6 +20,25 @@ describe("failureFromEvent", () => {
     expect(failureFromEvent("builder.resume_exhausted", "gave up")).toEqual({
       kind: "resume",
       message: "gave up",
+    });
+  });
+});
+
+describe("missing test credential (#262)", () => {
+  const code = "builder.preview_secret_missing";
+
+  it("keeps the key the build reported, not the server's text", () => {
+    expect(failureFromEvent(code, "preview: secret …", "api_token")).toEqual({
+      kind: "credential_missing",
+      key: "api_token",
+    });
+  });
+
+  it("recognises the refusal of a rebuild", () => {
+    const refusal = new ApiError(409, "POST failed", JSON.stringify({ code }));
+    expect(failureFromThrown(refusal)).toEqual({
+      kind: "credential_missing",
+      key: null,
     });
   });
 });

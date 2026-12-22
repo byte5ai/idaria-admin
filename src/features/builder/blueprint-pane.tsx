@@ -15,6 +15,8 @@ import {
 
 import { CredentialFields } from "./credential-fields";
 import { useShell } from "./shell-context";
+import { smokeToolOutcome } from "./smoke-summary";
+import { SmokeToolStatus } from "./smoke-tool-status";
 import { useWorkspace } from "./workspace-context";
 
 function Block({
@@ -110,6 +112,7 @@ export function BlueprintPane({ showingPreview }: { showingPreview: boolean }) {
           <div className="flex min-w-0 flex-col gap-0">
             {spec.tools.map((tool) => {
               const result = results.get(tool.id);
+              const outcome = result && smokeToolOutcome(result.status);
               return (
                 <div
                   key={tool.id}
@@ -119,10 +122,8 @@ export function BlueprintPane({ showingPreview }: { showingPreview: boolean }) {
                     <Mono size={13} color="ink" className="min-w-0 truncate">
                       {tool.id}
                     </Mono>
-                    {result?.status === "ok" ? (
-                      <Status tone="ok">{t("blueprint.tool_tested")}</Status>
-                    ) : result ? (
-                      <Status tone="down">{t("blueprint.tool_failed")}</Status>
+                    {result ? (
+                      <SmokeToolStatus result={result} />
                     ) : (
                       <Status tone="rest">
                         {t("blueprint.tool_untested")}
@@ -134,9 +135,14 @@ export function BlueprintPane({ showingPreview }: { showingPreview: boolean }) {
                       {tool.description}
                     </span>
                   )}
-                  {result && result.status !== "ok" && result.errorMessage && (
+                  {outcome === "failed" && result?.errorMessage && (
                     <span className="text-13 text-text">
                       {result.errorMessage}
+                    </span>
+                  )}
+                  {(outcome === "auth_rejected" || outcome === "skipped") && (
+                    <span className="text-13 text-text">
+                      {t(`smoke_tool.${outcome}_detail`)}
                     </span>
                   )}
                 </div>

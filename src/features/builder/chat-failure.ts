@@ -5,6 +5,8 @@ import { extractProviderErrorMessage } from "@/lib/core/provider-error-message";
 export type ChatFailure =
   | { kind: "llm_missing" }
   | { kind: "privacy_shield" }
+  /** The preview waits for this test credential; `null`: the key is unknown. */
+  | { kind: "credential_missing"; key: string | null }
   | { kind: "provider"; message: string | null }
   | { kind: "not_registered"; message: string }
   | { kind: "resume"; message: string }
@@ -19,6 +21,7 @@ export type ChatFailure =
 
 const LLM_MISSING = "builder.llm_access_missing";
 const PRIVACY_SHIELD = "builder.privacy_shield_required";
+const CREDENTIAL_MISSING = "builder.preview_secret_missing";
 /** #2214 — the administrator pressed Stop; the turn ended as asked. */
 export const TURN_STOPPED = "builder.turn_stopped";
 const TURN_TIMEOUT = "builder.turn_timeout";
@@ -27,11 +30,15 @@ const TURN_TIMEOUT = "builder.turn_timeout";
 export function failureFromEvent(
   code: string,
   message: string,
+  missingSetupKey: string | null = null,
 ): ChatFailure | null {
   if (code === TURN_STOPPED) return null;
   if (code === TURN_TIMEOUT) return { kind: "timeout" };
   if (code === LLM_MISSING) return { kind: "llm_missing" };
   if (code === PRIVACY_SHIELD) return { kind: "privacy_shield" };
+  if (code === CREDENTIAL_MISSING) {
+    return { kind: "credential_missing", key: missingSetupKey };
+  }
   if (code.startsWith("builder.resume_")) return { kind: "resume", message };
   if (/is not registered/.test(message)) {
     return { kind: "not_registered", message };
@@ -43,6 +50,9 @@ export function failureFromThrown(cause: unknown): ChatFailure {
   if (cause instanceof ApiError) {
     if (cause.code === LLM_MISSING) return { kind: "llm_missing" };
     if (cause.code === PRIVACY_SHIELD) return { kind: "privacy_shield" };
+    if (cause.code === CREDENTIAL_MISSING) {
+      return { kind: "credential_missing", key: null };
+    }
     return { kind: "api", error: cause };
   }
   if (cause instanceof Error) {

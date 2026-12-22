@@ -1,6 +1,6 @@
 import { isSmokeToolFailure } from "@/lib/core/builder-types";
 
-import type { SmokeState } from "./workspace-context";
+import type { SmokeState, SmokeToolResult } from "./workspace-context";
 
 /** What a passed smoke run says, as catalog keys under `builder.smoke`. */
 export type SmokeOkSummary = {
@@ -43,6 +43,18 @@ export function smokeOkSummary(smoke: SmokeState): SmokeOkSummary {
     skipped,
     authRejected,
   };
+}
+
+/** One tool's result, as a catalog key under `builder.smoke_tool`. */
+export function smokeToolOutcome(status: SmokeToolResult["status"]) {
+  switch (status) {
+    case "ok":
+    case "auth_rejected":
+    case "skipped":
+      return status;
+    default:
+      return "failed";
+  }
 }
 
 export function failedSmokeTools(smoke: SmokeState) {

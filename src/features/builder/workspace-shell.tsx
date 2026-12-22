@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { InlineNotice } from "@/components/ui";
@@ -41,7 +41,7 @@ import { SimpleWorkspace } from "./simple-workspace";
 import { useBuilderTurn } from "./use-builder-turn";
 
 type ChoiceSelection = { value: string } | { answer: string };
-import { usePreviewSecrets } from "./use-preview-secrets";
+import { credentialName, usePreviewSecrets } from "./use-preview-secrets";
 import { type PreviewBuildEvent, usePreviewTurn } from "./use-preview-turn";
 import { type BusStatus, useSpecEvents } from "./use-spec-events";
 import {
@@ -91,6 +91,7 @@ function buildFromEvent(
 
 export function WorkspaceShell({ initialDraft }: { initialDraft: Draft }) {
   const t = useTranslations("builder");
+  const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -174,13 +175,15 @@ export function WorkspaceShell({ initialDraft }: { initialDraft: Draft }) {
     (buildN: number) => setBuild({ phase: "ok", buildN }),
     [],
   );
+  const secrets = usePreviewSecrets(draftId);
+  const { refresh: refreshSecrets } = secrets;
   const preview = usePreviewTurn({
     draftId,
     transcript: initialDraft.previewTranscript,
     onBuild: onPreviewBuild,
     onRebuilt,
+    onCredentialMissing: secrets.forget,
   });
-  const secrets = usePreviewSecrets(draftId);
 
   useEffect(() => {
     void getPreviewStatus(draftId)
@@ -207,7 +210,11 @@ export function WorkspaceShell({ initialDraft }: { initialDraft: Draft }) {
       switch (event.type) {
         case "build_status":
           setBuild(buildFromEvent(event));
-          if (event.phase === "building") setSmoke(null);
+          if (event.phase === "building") {
+            setSmoke(null);
+            // Saving or clearing test credentials anywhere starts a build.
+            void refreshSecrets();
+          }
           setAutoFix((current) =>
             current?.phase === "triggered" ? null : current,
           );
@@ -264,9 +271,17 @@ export function WorkspaceShell({ initialDraft }: { initialDraft: Draft }) {
           scheduleRefetch();
       }
     },
-    [scheduleRefetch],
+    [refreshSecrets, scheduleRefetch],
   );
-  useSpecEvents(draftId, onBusEvent, setBusStatus);
+  const onBusStatus = useCallback(
+    (status: BusStatus) => {
+      setBusStatus(status);
+      // Events sent while the stream was down are not repeated.
+      if (status === "open") void refreshSecrets();
+    },
+    [refreshSecrets],
+  );
+  useSpecEvents(draftId, onBusEvent, onBusStatus);
 
   const settleChoice = useCallback(
     async (
@@ -438,7 +453,7 @@ export function WorkspaceShell({ initialDraft }: { initialDraft: Draft }) {
   ).length;
   const missingCredentials = draft.spec.setup_fields
     .filter((field) => field.required && !secrets.keys.includes(field.key))
-    .map((field) => field.label || field.key);
+    .map((field) => credentialName(field, locale));
 
   const workspace = useMemo<WorkspaceApi>(
     () => ({

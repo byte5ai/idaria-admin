@@ -2,7 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { refreshPreview, streamPreviewTurn } from "@/lib/core/api";
+import {
+  getPreviewStatus,
+  refreshPreview,
+  streamPreviewTurn,
+} from "@/lib/core/api";
 import type {
   BuildErrorRow,
   CodegenIssueRow,
@@ -82,11 +86,13 @@ export function usePreviewTurn({
   transcript,
   onBuild,
   onRebuilt,
+  onCredentialMissing,
 }: {
   draftId: string;
   transcript: readonly TranscriptEntry[];
   onBuild: (event: PreviewBuildEvent) => void;
   onRebuilt: (buildN: number) => void;
+  onCredentialMissing: (key: string) => void;
 }) {
   const [items, setItems] = useState(() => seedItems(transcript));
   const [input, setInput] = useState("");
@@ -112,6 +118,16 @@ export function usePreviewTurn({
     const timer = window.setTimeout(() => setRebuilt(null), 4000);
     return () => window.clearTimeout(timer);
   }, [rebuilt]);
+
+  const fail = useCallback(
+    (next: ChatFailure | null) => {
+      setFailure(next);
+      if (next?.kind === "credential_missing" && next.key !== null) {
+        onCredentialMissing(next.key);
+      }
+    },
+    [onCredentialMissing],
+  );
 
   const applyEvent = useCallback(
     (event: PreviewStreamEvent) => {
@@ -210,13 +226,17 @@ export function usePreviewTurn({
       ]);
 
       const consume = async () => {
+        let missingSetupKey: string | undefined;
         for await (const event of streamPreviewTurn(draftId, message, {
           signal: controller.signal,
         })) {
           applyEvent(event);
           if (event.type === "turn_done") return;
+          if (event.type === "build_status") {
+            missingSetupKey = event.missingSetupKey;
+          }
           if (event.type === "error") {
-            setFailure(failureFromEvent(event.code, event.message));
+            fail(failureFromEvent(event.code, event.message, missingSetupKey));
             return;
           }
         }
@@ -236,7 +256,7 @@ export function usePreviewTurn({
           setStartedAt(null);
         });
     },
-    [applyEvent, draftId, nextKey],
+    [applyEvent, draftId, fail, nextKey],
   );
 
   const stop = useCallback(() => abortRef.current?.abort(), []);
@@ -251,9 +271,17 @@ export function usePreviewTurn({
         onRebuilt(result.buildN);
         return result;
       })
-      .catch((cause: unknown) => setFailure(failureFromThrown(cause)))
+      .catch(async (cause: unknown) => {
+        const thrown = failureFromThrown(cause);
+        if (thrown.kind !== "credential_missing") return fail(thrown);
+        // The refusal names no field, the status of the build does.
+        const key = await getPreviewStatus(draftId)
+          .then((status) => status.missingSetupKey ?? null)
+          .catch(() => null);
+        fail({ ...thrown, key });
+      })
       .finally(() => setRebuilding(false));
-  }, [draftId, onRebuilt]);
+  }, [draftId, fail, onRebuilt]);
 
   return {
     items,

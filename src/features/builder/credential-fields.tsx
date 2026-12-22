@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import {
   Field,
@@ -11,6 +11,8 @@ import {
   TextInput,
 } from "@/components/ui";
 import type { SetupField } from "@/lib/core/builder-types";
+
+import { credentialName } from "./use-preview-secrets";
 
 /** One input per declared setup field. Stored values never come back. */
 export function CredentialFields({
@@ -27,12 +29,13 @@ export function CredentialFields({
   disabled?: boolean;
 }) {
   const t = useTranslations("builder");
+  const locale = useLocale();
   return (
     <Stack>
       {fields.map((field) => {
         const stored = buffered.includes(field.key);
         const value = values[field.key] ?? "";
-        const label = field.label || field.key;
+        const label = credentialName(field, locale);
         if (field.type === "boolean") {
           return (
             <Switch
