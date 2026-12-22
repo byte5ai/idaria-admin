@@ -16,7 +16,12 @@ import {
   patchBuilderSpec,
   resolveBuilderClarifyingQuestion,
 } from "@/lib/core/api";
-import type { Draft, JsonPatch, SpecBusEvent } from "@/lib/core/builder-types";
+import type {
+  Draft,
+  JsonPatch,
+  SetupField,
+  SpecBusEvent,
+} from "@/lib/core/builder-types";
 import { composeFixPrompt } from "@/lib/core/compose-fix-prompt";
 import { useResource } from "@/lib/use-resource";
 
@@ -38,6 +43,7 @@ import {
   type ViewMode,
 } from "./shell-context";
 import { SimpleWorkspace } from "./simple-workspace";
+import { slotFilled } from "./slot-filled";
 import { useBuilderTurn } from "./use-builder-turn";
 
 type ChoiceSelection = { value: string } | { answer: string };
@@ -388,8 +394,15 @@ export function WorkspaceShell({ initialDraft }: { initialDraft: Draft }) {
   );
 
   const patchSpec = useCallback(
-    async (patches: JsonPatch[]) => {
-      const envelope = await patchBuilderSpec(draftId, patches);
+    async (
+      patches: JsonPatch[],
+      expectedSetupFields?: readonly SetupField[],
+    ) => {
+      const envelope = await patchBuilderSpec(
+        draftId,
+        patches,
+        expectedSetupFields,
+      );
       applyDraft(envelope.draft);
     },
     [applyDraft, draftId],
@@ -434,7 +447,7 @@ export function WorkspaceShell({ initialDraft }: { initialDraft: Draft }) {
   const readOnly = draft.status === "archived" || draft.deletedAt !== null;
   const templateSlots = useMemo(() => slots.data?.slots ?? [], [slots.data]);
   const missingSlots = templateSlots.filter(
-    (slot) => slot.required && !(slot.key in draft.slots),
+    (slot) => slot.required && !slotFilled(draft.slots[slot.key]),
   ).length;
   const missingCredentials = draft.spec.setup_fields
     .filter((field) => field.required && !secrets.keys.includes(field.key))

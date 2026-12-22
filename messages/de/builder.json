@@ -495,6 +495,7 @@
       "manifest_loading": "Manifest wird erzeugt …"
     },
     "setup": {
+      "conflict": "Die Setup-Felder wurden zwischenzeitlich geändert. Deine Änderung wurde nicht gespeichert. Prüfe die aktuellen Werte und versuche es erneut.",
       "empty": "Noch keine Setup-Felder.",
       "key": "Schlüssel",
       "label": "Bezeichnung",

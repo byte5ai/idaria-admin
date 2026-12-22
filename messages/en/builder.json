@@ -495,6 +495,7 @@
       "manifest_loading": "Generating manifest …"
     },
     "setup": {
+      "conflict": "The setup fields changed while you were editing. Your change was not saved. Review the current values and try again.",
       "empty": "No setup fields yet.",
       "key": "Key",
       "label": "Label",

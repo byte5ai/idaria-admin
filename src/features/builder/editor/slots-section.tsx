@@ -17,6 +17,7 @@ import {
 import { cn } from "@/lib/cn";
 import type { TemplateSlotDef } from "@/lib/core/builder-types";
 
+import { slotFilled } from "../slot-filled";
 import { useWorkspace } from "../workspace-context";
 import { Disclosure } from "./shared";
 import { SlotCodeEditor } from "./slot-code-editor";
@@ -31,7 +32,7 @@ function SlotChecklist({
   const t = useTranslations("builder.editor");
   const { draft, templateSlots, sendToBuilder, readOnly } = useWorkspace();
   const missing = templateSlots.filter(
-    (slot) => slot.required && draft.slots[slot.key] === undefined,
+    (slot) => slot.required && !slotFilled(draft.slots[slot.key]),
   );
 
   const ask = (slot: TemplateSlotDef) =>
@@ -68,7 +69,7 @@ function SlotChecklist({
       >
         <ul className="m-0 flex list-none flex-col p-0">
           {templateSlots.map((slot) => {
-            const filled = draft.slots[slot.key] !== undefined;
+            const filled = slotFilled(draft.slots[slot.key]);
             return (
               <li
                 key={slot.key}

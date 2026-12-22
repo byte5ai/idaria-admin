@@ -8,9 +8,12 @@ import { act, type ComponentProps, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ApiError } from "@/lib/core/api";
+
 import de from "../../../../messages/de/builder.json";
 import en from "../../../../messages/en/builder.json";
 import { SetupFieldsEditor } from "./setup-fields-editor";
+import { SpecSection } from "./spec-section";
 
 const FIELD = {
   key: "api_key",
@@ -36,19 +39,24 @@ afterEach(() => {
   container.remove();
 });
 
-function renderIn(locale: "de" | "en", onReplace: () => void) {
+function intlProps(
+  locale: "de" | "en",
+): ComponentProps<typeof NextIntlClientProvider> {
   // The editor is passed as the third argument of `createElement`, which
   // replaces the placeholder `children`.
-  const intl: ComponentProps<typeof NextIntlClientProvider> = {
+  return {
     locale,
     messages: { builder: locale === "de" ? de : en },
     onError: () => undefined,
     children: null,
   };
+}
+
+function renderIn(locale: "de" | "en", onReplace: () => void) {
   root.render(
     createElement(
       NextIntlClientProvider,
-      intl,
+      intlProps(locale),
       createElement(SetupFieldsEditor, {
         fields: [FIELD],
         providers: [],
@@ -80,4 +88,58 @@ describe("setup row after a language switch", () => {
     expect(values()).not.toContain("API-Schlüssel");
     expect(onReplace).not.toHaveBeenCalled();
   });
+});
+
+const workspace = vi.hoisted(() => ({
+  draft: { spec: { setup_fields: [{ key: "base_url", type: "url" }] } },
+  patchSpec: vi.fn(),
+  reloadDraft: vi.fn(),
+}));
+vi.mock("../workspace-context", () => ({ useWorkspace: () => workspace }));
+
+it("sends the original fields and reloads a conflicting setup edit without showing success", async () => {
+  workspace.patchSpec.mockRejectedValueOnce(
+    new ApiError(
+      409,
+      "conflict",
+      JSON.stringify({ code: "builder.setup_fields_changed" }),
+    ),
+  );
+  await act(async () =>
+    root.render(
+      createElement(
+        NextIntlClientProvider,
+        intlProps("en"),
+        createElement(SpecSection),
+      ),
+    ),
+  );
+  const input = Array.from(container.querySelectorAll("input")).find(
+    (el) => el.value === "base_url",
+  )!;
+  await act(async () => {
+    input.focus();
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )!.set!.call(input, "server_url");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await act(async () => input.blur());
+  expect(workspace.patchSpec).toHaveBeenCalledWith(
+    [
+      {
+        op: "add",
+        path: "/setup_fields",
+        value: [{ key: "server_url", type: "url" }],
+      },
+    ],
+    [{ key: "base_url", type: "url" }],
+  );
+  expect(workspace.reloadDraft).toHaveBeenCalledOnce();
+  expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+    en.editor.setup.conflict,
+  );
+  expect(values()).toContain("base_url");
+  expect(values()).not.toContain("server_url");
 });
