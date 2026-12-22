@@ -10,9 +10,14 @@ export function statusOf(error: unknown): number | null {
   return error instanceof ApiError ? error.status : null;
 }
 
+/** The kernel takes the developer endpoints only over its own loopback interface. */
+export function isLoopbackOnly(error: unknown): boolean {
+  return error instanceof ApiError && error.code === "dev.loopback_only";
+}
+
 export function isServiceMissing(error: unknown): boolean {
   const status = statusOf(error);
-  return status === 404 || status === 503;
+  return status === 404 || status === 503 || isLoopbackOnly(error);
 }
 
 function loginHref(): string {
@@ -25,7 +30,7 @@ export type SourceFailureProps = {
   error: unknown;
   /** Name of the source. */
   title: ReactNode;
-  /** Set this when a 404 or 503 means the service is absent, not broken. */
+  /** Set this when a 404, 503 or `dev.loopback_only` means the service is absent, not broken. */
   unavailable?: ReactNode;
   onRetry?: () => void;
 };
@@ -50,6 +55,11 @@ export function SourceFailure({
       />
     );
   }
+  if (unavailable && isServiceMissing(error)) {
+    return (
+      <DegradedSection title={title} reason={unavailable} onRetry={onRetry} />
+    );
+  }
   if (status === 403) {
     return (
       <ErrorBlock
@@ -58,11 +68,6 @@ export function SourceFailure({
         what={t("session.forbidden")}
         todo={t("session.forbidden_todo")}
       />
-    );
-  }
-  if (unavailable && isServiceMissing(error)) {
-    return (
-      <DegradedSection title={title} reason={unavailable} onRetry={onRetry} />
     );
   }
   return <ErrorBlock error={error} title={title} onRetry={onRetry} />;
