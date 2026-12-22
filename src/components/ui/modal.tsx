@@ -221,7 +221,7 @@ export function Modal({ open, onClose, top = 56, ...panel }: ModalProps) {
         if (outside && pressedOutside.current && open) onCloseRef.current?.();
       }}
       className={cn(
-        "fixed inset-0 m-0 flex h-full max-h-none w-full max-w-none items-start justify-center overflow-y-auto bg-transparent px-24 backdrop:bg-ground backdrop:opacity-[calc(1-var(--opacity-backdrop))]",
+        "fixed inset-0 m-0 flex h-full max-h-none w-full max-w-none items-start justify-center overflow-y-auto bg-transparent px-24 text-left backdrop:bg-ground backdrop:opacity-[calc(1-var(--opacity-backdrop))]",
         top === 72 ? "py-72" : "py-56",
       )}
     >

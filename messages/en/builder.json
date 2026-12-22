@@ -12,7 +12,9 @@
     "description": "Build your own agents and plugins without code. Drafts stay in your workspace until you publish them.",
     "scope_label": "View",
     "quota_blocked": "Draft quota used up. Delete a draft before creating a new one.",
-    "footer": "In server order · No permanent deletion",
+    "default_name": "New plugin",
+    "name_required": "The name must not be empty.",
+    "footer": "In server order",
     "empty_draft_title": "No drafts yet.",
     "empty_draft_hint": "Use “New agent” to create your first draft.",
     "empty_published_title": "Nothing published yet.",
@@ -90,14 +92,15 @@
   },
   "import": {
     "title": "Import an export",
-    "description": "Export ZIP from “Versions” of another draft or instance. It becomes a new draft.",
+    "description": "Export ZIP of a draft (from “Versions”) or of a profile. A draft becomes a new draft. A profile export changes that profile directly in the live state.",
     "drop": "Drop export ZIP",
     "drop_hint": "or choose a file",
     "size": "{size} KB",
     "not_zip": "This must be a .zip file.",
     "conflict_title": "These contents differ from the live state",
     "overwrite": "Overwrite differing contents",
-    "overwrite_hint": "Then import again."
+    "overwrite_hint": "Then import again.",
+    "plugin_refused": "This is about the plugin {plugin} in the export. Export again with a version this server accepts."
   },
   "error": {
     "create_failed": "Draft not created",
@@ -170,6 +173,10 @@
     "title": "Models and template",
     "template": "Template",
     "template_hint": "Switching loses nothing. Only slots, tools and dependencies depend on the template.",
+    "template_description": {
+      "integration": "Connects an external system through its API. Credentials come from its own setup fields or from an integration plugin.",
+      "tool": "Works with its own logic, without an external system or credentials, for example unit conversion, format checks or text statistics."
+    },
     "template_unknown": "unknown template",
     "codegen_model": "Codegen model",
     "preview_model": "Preview model",
@@ -812,7 +819,7 @@
   },
   "purge": {
     "title": "Delete “{name}” permanently?",
-    "body": "The draft’s spec, slot code and test secrets are removed.",
+    "body": "The spec, slot code and test secrets are removed from the Builder. Profile content already stored (name, description, knowledge files) and snapshots with spec and slot code remain. Other administrators who know the draft ID can access them afterwards.",
     "confirm": "Delete permanently",
     "acknowledge": "I understand: this cannot be undone."
   }

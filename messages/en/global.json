@@ -186,6 +186,88 @@
         "next": "The affected file is named in the support details. Check whether it is corrupt or not executable, and reinstall Node and npm if in doubt."
       }
     },
+    "bundle": {
+      "agent_hash_mismatch": {
+        "what": "The agent.md in the export does not match its checksum: the file was changed or damaged after the export.",
+        "next": "Download the export again and import it unchanged."
+      },
+      "foreign_top_level": {
+        "what": "The ZIP contains files that do not belong to an export.",
+        "next": "Choose the ZIP exactly as idaria exported it. The details below name the file."
+      },
+      "hash_mismatch": {
+        "what": "The export does not match its checksum: it was changed or damaged after the export.",
+        "next": "Download the export again and import it unchanged."
+      },
+      "import_internal": {
+        "what": "The import failed on an unexpected error.",
+        "next": "Try again. If it happens again, the server log has the cause."
+      },
+      "import_unavailable": {
+        "what": "This server cannot import exports: it has no storage for uploaded packages.",
+        "next": "Check the server setup. The details below name what is missing."
+      },
+      "invalid_manifest": {
+        "what": "The profile-manifest.yaml in the export is invalid or refers to files that are missing.",
+        "next": "Export the draft or profile again. The details below name the place."
+      },
+      "invalid_spec_json": {
+        "what": "The spec or slot code of the draft in the export is invalid or incomplete.",
+        "next": "Correct the draft where it was exported, then export it again. The details below name the reason."
+      },
+      "invalid_zip": {
+        "what": "The file could not be unpacked as an export: it is not a valid ZIP, or it contains something an export may not contain.",
+        "next": "Choose an export ZIP from idaria. The details below name the reason."
+      },
+      "knowledge_hash_mismatch": {
+        "what": "A knowledge file in the export does not match its checksum: it was changed or damaged after the export.",
+        "next": "Download the export again and import it unchanged. The details below name the file."
+      },
+      "missing_agent_md": {
+        "what": "The ZIP has no agent.md, which every export contains.",
+        "next": "Choose a complete export ZIP from idaria."
+      },
+      "missing_manifest": {
+        "what": "The ZIP has no profile-manifest.yaml, which every export contains.",
+        "next": "Choose a complete export ZIP from idaria. A plugin ZIP is uploaded under Plugins."
+      },
+      "missing_plugins_lock": {
+        "what": "The ZIP has no plugins.lock, which every export contains.",
+        "next": "Choose a complete export ZIP from idaria."
+      },
+      "persist_failed": {
+        "what": "The export was readable, but the server could not complete the import.",
+        "next": "Check whether the draft or profile was imported all the same before you try again. The server log has the cause."
+      },
+      "plugin_sha_mismatch": {
+        "what": "A plugin in the export does not match its checksum, or differs from the same version installed here.",
+        "next": "Download the export again, or install the plugin as it was exported. The details below name it."
+      },
+      "unknown_plugin": {
+        "what": "The export needs a plugin that is not installed here in that version and is not included.",
+        "next": "Install the plugin in the version named, then import again. The details below name both."
+      },
+      "unsupported_spec_version": {
+        "what": "The export has a format this server does not know.",
+        "next": "Update idaria, or export from a matching version."
+      },
+      "upload_limit_file_size": {
+        "what": "The file is larger than the server accepts for an import (50 MB by default).",
+        "next": "Choose a smaller export."
+      },
+      "upload_multipart": {
+        "what": "The upload could not be completed.",
+        "next": "Try again. The details below show what the server reported."
+      },
+      "vendored_install_failed": {
+        "what": "A plugin from the export could not be installed.",
+        "next": "The details below name the plugin and the reason."
+      },
+      "vendored_plugin_missing": {
+        "what": "The export announces a plugin whose ZIP is missing.",
+        "next": "Export the draft or profile again. The details below name the plugin."
+      }
+    },
     "package": {
       "grant_cleanup_failed": {
         "what": "The built-in capability grants could not be brought in line with the new version. Nothing was changed.",
@@ -198,6 +280,24 @@
       "incompatible_core": {
         "what": "The package's compat.core range does not include this server's plugin API version, so the upload was refused.",
         "next": "Compare compat.core in its manifest.yaml with the version in the details below, then upload a fitting version or update idaria."
+      }
+    },
+    "profile_storage": {
+      "disallowed_extension": {
+        "what": "The export contains a knowledge file of a type that is not allowed here.",
+        "next": "Remove the file where the export was made, then export again. The details below name it."
+      },
+      "file_too_large": {
+        "what": "A file in the export is larger than the server stores per file.",
+        "next": "Make it smaller where the export was made, then export again. The details below name the limit."
+      },
+      "invalid_filename": {
+        "what": "The export contains a knowledge file with an invalid name.",
+        "next": "Rename the file where the export was made, then export again. The details below name it."
+      },
+      "unavailable": {
+        "what": "The storage for profile content is not set up on this server.",
+        "next": "Check the server’s database connection, then try again."
       }
     },
     "providers": {
@@ -281,6 +381,12 @@
       "verify_failed": {
         "what": "The key check did not run to the end, so the verdict is unchanged.",
         "next": "Start the check once more. Repeated failures mean the provider is unreachable from this server."
+      }
+    },
+    "quota": {
+      "exceeded": {
+        "what": "Your draft quota is used up.",
+        "next": "Delete a draft, then try again."
       }
     },
     "runtime": {

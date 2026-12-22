@@ -186,6 +186,88 @@
         "next": "Die betroffene Datei steht in den Support-Details. Prüfe, ob sie beschädigt oder nicht ausführbar ist, und installiere Node und npm im Zweifel neu."
       }
     },
+    "bundle": {
+      "agent_hash_mismatch": {
+        "what": "Die agent.md im Export passt nicht zu ihrer Prüfsumme: Die Datei wurde nach dem Export geändert oder beschädigt.",
+        "next": "Lade den Export neu herunter und importiere ihn unverändert."
+      },
+      "foreign_top_level": {
+        "what": "Das ZIP enthält Dateien, die nicht zu einem Export gehören.",
+        "next": "Wähle das ZIP so, wie idaria es exportiert hat. Die Details unten nennen die Datei."
+      },
+      "hash_mismatch": {
+        "what": "Der Export passt nicht zu seiner Prüfsumme: Er wurde nach dem Export geändert oder beschädigt.",
+        "next": "Lade den Export neu herunter und importiere ihn unverändert."
+      },
+      "import_internal": {
+        "what": "Der Import ist an einem unerwarteten Fehler gescheitert.",
+        "next": "Versuch es erneut. Passiert es wieder, steht der Grund im Server-Log."
+      },
+      "import_unavailable": {
+        "what": "Dieser Server kann keine Exporte importieren: Ihm fehlt der Speicher für hochgeladene Pakete.",
+        "next": "Prüfe die Einrichtung des Servers. Die Details unten nennen, was fehlt."
+      },
+      "invalid_manifest": {
+        "what": "Die profile-manifest.yaml im Export ist ungültig oder verweist auf Dateien, die fehlen.",
+        "next": "Exportiere den Entwurf oder das Startpaket erneut. Die Details unten nennen die Stelle."
+      },
+      "invalid_spec_json": {
+        "what": "Bauplan oder Slot-Code des Entwurfs im Export sind ungültig oder unvollständig.",
+        "next": "Korrigiere den Entwurf dort, wo er exportiert wurde, und exportiere ihn erneut. Die Details unten nennen den Grund."
+      },
+      "invalid_zip": {
+        "what": "Die Datei ließ sich nicht als Export entpacken: Sie ist kein gültiges ZIP oder enthält etwas, das in einem Export nicht erlaubt ist.",
+        "next": "Wähle ein Export-ZIP aus idaria. Die Details unten nennen den Grund."
+      },
+      "knowledge_hash_mismatch": {
+        "what": "Eine Wissensdatei im Export passt nicht zu ihrer Prüfsumme: Sie wurde nach dem Export geändert oder beschädigt.",
+        "next": "Lade den Export neu herunter und importiere ihn unverändert. Die Details unten nennen die Datei."
+      },
+      "missing_agent_md": {
+        "what": "Im ZIP fehlt die Datei agent.md, die zu jedem Export gehört.",
+        "next": "Wähle ein vollständiges Export-ZIP aus idaria."
+      },
+      "missing_manifest": {
+        "what": "Im ZIP fehlt die Datei profile-manifest.yaml, die zu jedem Export gehört.",
+        "next": "Wähle ein vollständiges Export-ZIP aus idaria. Ein Plugin-ZIP lädst du unter Plugins hoch."
+      },
+      "missing_plugins_lock": {
+        "what": "Im ZIP fehlt die Datei plugins.lock, die zu jedem Export gehört.",
+        "next": "Wähle ein vollständiges Export-ZIP aus idaria."
+      },
+      "persist_failed": {
+        "what": "Der Export war lesbar, aber der Server konnte den Import nicht abschließen.",
+        "next": "Prüfe, ob der Entwurf oder das Startpaket trotzdem übernommen wurde, bevor du es erneut versuchst. Der Grund steht im Server-Log."
+      },
+      "plugin_sha_mismatch": {
+        "what": "Ein Plugin aus dem Export passt nicht zu seiner Prüfsumme oder weicht von der hier installierten gleichen Version ab.",
+        "next": "Lade den Export neu herunter oder installiere das Plugin in der Fassung des Exports. Die Details unten nennen es."
+      },
+      "unknown_plugin": {
+        "what": "Der Export braucht ein Plugin, das hier nicht in dieser Version installiert ist und nicht mitgeliefert wurde.",
+        "next": "Installiere das Plugin in der genannten Version und importiere erneut. Die Details unten nennen beides."
+      },
+      "unsupported_spec_version": {
+        "what": "Der Export hat ein Format, das dieser Server nicht kennt.",
+        "next": "Aktualisiere idaria oder exportiere aus einer passenden Version."
+      },
+      "upload_limit_file_size": {
+        "what": "Die Datei ist größer, als der Server bei einem Import annimmt (Standard: 50 MB).",
+        "next": "Wähle einen kleineren Export."
+      },
+      "upload_multipart": {
+        "what": "Der Upload konnte nicht abgeschlossen werden.",
+        "next": "Versuch es erneut. Die Details unten nennen, was der Server gemeldet hat."
+      },
+      "vendored_install_failed": {
+        "what": "Ein Plugin aus dem Export ließ sich nicht installieren.",
+        "next": "Die Details unten nennen das Plugin und den Grund."
+      },
+      "vendored_plugin_missing": {
+        "what": "Der Export kündigt ein Plugin an, dessen ZIP fehlt.",
+        "next": "Exportiere den Entwurf oder das Startpaket erneut. Die Details unten nennen das Plugin."
+      }
+    },
     "package": {
       "grant_cleanup_failed": {
         "what": "Die Freigaben eingebauter Fähigkeiten ließen sich nicht an die neue Version anpassen. Es wurde nichts geändert.",
@@ -198,6 +280,24 @@
       "incompatible_core": {
         "what": "Der compat.core-Bereich des Pakets schließt die Plugin-API-Version dieses Servers aus — der Upload wurde abgelehnt.",
         "next": "Vergleiche compat.core in seiner manifest.yaml mit der Version in den Details unten und lade eine passende Version hoch oder aktualisiere idaria."
+      }
+    },
+    "profile_storage": {
+      "disallowed_extension": {
+        "what": "Der Export enthält eine Wissensdatei mit einem Dateityp, der hier nicht erlaubt ist.",
+        "next": "Entferne die Datei dort, wo exportiert wurde, und exportiere erneut. Die Details unten nennen sie."
+      },
+      "file_too_large": {
+        "what": "Eine Datei im Export ist größer, als der Server je Datei speichert.",
+        "next": "Verkleinere sie dort, wo exportiert wurde, und exportiere erneut. Die Details unten nennen die Grenze."
+      },
+      "invalid_filename": {
+        "what": "Der Export enthält eine Wissensdatei mit einem ungültigen Namen.",
+        "next": "Benenne die Datei dort um, wo exportiert wurde, und exportiere erneut. Die Details unten nennen sie."
+      },
+      "unavailable": {
+        "what": "Der Speicher für Profilinhalte ist auf diesem Server nicht eingerichtet.",
+        "next": "Prüfe die Datenbankverbindung des Servers und versuch es erneut."
       }
     },
     "providers": {
@@ -281,6 +381,12 @@
       "verify_failed": {
         "what": "Die API-Key-Prüfung lief nicht zu Ende, das Ergebnis bleibt unverändert.",
         "next": "Starte die Prüfung noch einmal. Wiederholte Fehlschläge heißen: der Provider ist von diesem Server nicht erreichbar."
+      }
+    },
+    "quota": {
+      "exceeded": {
+        "what": "Dein Entwurfs-Kontingent ist erschöpft.",
+        "next": "Lösche einen Entwurf und versuch es erneut."
       }
     },
     "runtime": {

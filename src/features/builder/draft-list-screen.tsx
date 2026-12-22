@@ -67,7 +67,7 @@ export function DraftListScreen({ scope }: { scope: DraftScope }) {
   const create = async () => {
     setCreating(true);
     setCreateError(undefined);
-    await createBuilderDraft()
+    await createBuilderDraft({ name: t("list.default_name") })
       .then(({ draft }) => {
         router.push(`/capabilities/builder/${encodeURIComponent(draft.id)}`);
         return draft;

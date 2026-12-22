@@ -126,6 +126,32 @@ export const ERROR_HELP_CODES = [
   "cli_install.no_output",
   "cli_install.npm_failed",
   "cli_install.spawn_failed",
+  // profiles.ts: POST /import-bundle and plugins/profileBundleImporter.ts.
+  "bundle.agent_hash_mismatch",
+  "bundle.foreign_top_level",
+  "bundle.hash_mismatch",
+  "bundle.import_internal",
+  "bundle.import_unavailable",
+  "bundle.invalid_manifest",
+  "bundle.invalid_spec_json",
+  "bundle.invalid_zip",
+  "bundle.knowledge_hash_mismatch",
+  "bundle.missing_agent_md",
+  "bundle.missing_manifest",
+  "bundle.missing_plugins_lock",
+  "bundle.persist_failed",
+  "bundle.plugin_sha_mismatch",
+  "bundle.unknown_plugin",
+  "bundle.unsupported_spec_version",
+  "bundle.upload_limit_file_size",
+  "bundle.upload_multipart",
+  "bundle.vendored_install_failed",
+  "bundle.vendored_plugin_missing",
+  // profileStorage/liveProfileStorageService.ts: files of an imported bundle.
+  "profile_storage.disallowed_extension",
+  "profile_storage.file_too_large",
+  "profile_storage.invalid_filename",
+  "profile_storage.unavailable",
   // adminProviders.ts (+ providerCredentialVerifier.ts for key_rejected)
   "providers.apply_failed",
   // #1076 — the assignment landed and the plugin was rebuilt on it, but a
@@ -153,6 +179,8 @@ export const ERROR_HELP_CODES = [
   "providers.unknown_plugin",
   "providers.unknown_provider",
   "providers.verify_failed",
+  // plugins/builder/draftQuota.ts: no new draft, created or imported.
+  "quota.exceeded",
   // #789 — emitted by plugins/packageUploadService.ts, not by a route file.
   // Registered in NON_ROUTE_CODES for the same reason
   // `providers.key_rejected` is: the ingest service builds the envelope and
