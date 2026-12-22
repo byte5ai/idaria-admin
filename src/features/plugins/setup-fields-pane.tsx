@@ -453,6 +453,7 @@ export function SetupFieldsPane({
             </Row>
             {activation?.state === "errored" && (
               <ActivationNotice
+                fields={fields}
                 lead={t("setup.saved_not_started")}
                 code={activation.error_code}
                 detail={activation.error}

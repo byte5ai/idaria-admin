@@ -10,7 +10,11 @@ import { pickLocalized } from "@/lib/core/localized";
 import { packageErrorText, UPLOAD_ERRORS } from "@/lib/core/package-error-text";
 import type { Plugin } from "@/lib/core/store-types";
 
-import { activationCopyCode, personDataProblems } from "./activation-codes";
+import {
+  activationAdvice,
+  activationCopyCode,
+  personDataProblems,
+} from "./activation-codes";
 import { parseErrorBody, stringParams } from "./plugins-api";
 
 /** Success counterpart of `InlineNotice`, as on the detail board. */
@@ -64,10 +68,12 @@ export function TechnicalDetail({
 /** Why a plugin did not start, in admin language. */
 export function ActivationNotice({
   code,
+  fields,
   detail,
   lead,
 }: {
   code: unknown;
+  fields?: Readonly<Plugin["setup_fields"]>;
   detail?: string | null;
   lead?: ReactNode;
 }) {
@@ -90,7 +96,7 @@ export function ActivationNotice({
       }
     >
       <Stack gap={6}>
-        <span>{t(`activation.${key}.next`)}</span>
+        <span>{t(`activation.${activationAdvice(key, fields)}.next`)}</span>
         {problems.map((problem) => (
           <span key={problem}>
             {t(`activation.person_data_problem.${problem}`)}

@@ -13,8 +13,10 @@ import {
   parseActivationResult,
   type PluginActivationResult,
 } from "@/lib/core/activation-error";
+import type { PluginSetupField } from "@/lib/core/store-types";
 
 export const FEATURE_ACTIVATION_CODES = [
+  "activation_timed_out",
   "person_data_invalid",
   /** ADR-0423 — the version waits for the administrator's confirmation. */
   "update_confirmation_required",
@@ -35,6 +37,45 @@ function isFeatureCode(value: unknown): value is FeatureActivationCode {
 /** The code whose text `activation.<code>` describes the failure. */
 export function activationCopyCode(code: unknown): ActivationCopyCode {
   return isFeatureCode(code) ? code : parseActivationErrorCode(code);
+}
+
+/** Only offer actions available in the installed plugin's setup pane. */
+export function activationAdvice(
+  code: ActivationCopyCode,
+  fields: readonly Pick<
+    PluginSetupField,
+    "type" | "options_provider" | "multi"
+  >[] = [],
+) {
+  const editable = fields.filter(
+    (field) =>
+      field.type !== "json_file" && !(field.options_provider && field.multi),
+  );
+  switch (code) {
+    case "secret_missing":
+      return editable.some((field) => field.type === "secret")
+        ? code
+        : "secret_unavailable";
+    case "config_missing":
+      return editable.some(
+        (field) => field.type !== "secret" && field.type !== "oauth",
+      )
+        ? code
+        : "config_unavailable";
+    case "network_not_permitted":
+      return editable.some((field) => field.type === "url")
+        ? "network_address"
+        : code;
+    case "target_unreachable":
+    case "dependency_unresolved":
+      return editable.some(
+        (field) => field.type === "url" || field.type === "string",
+      )
+        ? (`${code}_retry` as const)
+        : code;
+    default:
+      return code;
+  }
 }
 
 /**

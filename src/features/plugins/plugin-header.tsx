@@ -381,6 +381,7 @@ export function PluginHeader({
       {updating && <ProgressBeam label={t("update.running")} />}
       {updateFailure?.kind === "activation" && (
         <ActivationNotice
+          fields={plugin.setup_fields}
           lead={t("update.not_started")}
           code={updateFailure.code}
           detail={updateFailure.detail}
