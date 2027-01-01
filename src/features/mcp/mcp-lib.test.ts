@@ -94,8 +94,11 @@ describe("stdioPosture", () => {
   it("reads isolated only when the middleware says so", () => {
     expect(stdioPosture({ stdioIsolated: true })).toBe("isolated");
     expect(stdioPosture({ stdioIsolated: false })).toBe("shared");
-    // An older middleware, or the list not loaded yet.
+    // An older middleware.
     expect(stdioPosture({})).toBe("shared");
-    expect(stdioPosture(undefined)).toBe("shared");
+  });
+
+  it("claims nothing before the server list has loaded", () => {
+    expect(stdioPosture(undefined)).toBe("unknown");
   });
 });

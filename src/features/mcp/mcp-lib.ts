@@ -242,13 +242,14 @@ export type StdioIsolation = Pick<
 /**
  * ADR 0270 — how a stdio child runs here: as its own OS user, as the kernel's
  * user (not configured, or an older middleware), or not at all because the
- * configured user switch fails.
+ * configured user switch fails. Unknown until the server list has loaded.
  */
-export type StdioPosture = "isolated" | "shared" | "broken";
+export type StdioPosture = "unknown" | "isolated" | "shared" | "broken";
 
 export function stdioPosture(
   isolation: StdioIsolation | undefined,
 ): StdioPosture {
-  if (isolation?.stdioIsolationError) return "broken";
-  return isolation?.stdioIsolated === true ? "isolated" : "shared";
+  if (!isolation) return "unknown";
+  if (isolation.stdioIsolationError) return "broken";
+  return isolation.stdioIsolated === true ? "isolated" : "shared";
 }
