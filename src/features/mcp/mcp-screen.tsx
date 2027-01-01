@@ -32,7 +32,7 @@ import { resolveMcpDeepLink } from "./catalog/deep-link";
 import { GrantsPane } from "./grants-pane";
 import { MarketplacePane } from "./marketplace-pane";
 import { McpError } from "./mcp-error";
-import { toolState } from "./mcp-lib";
+import { type StdioIsolation, toolState } from "./mcp-lib";
 import { PluginAccessPane } from "./plugin-access-pane";
 import { ServersPane, useLoginNeeded } from "./servers-pane";
 
@@ -43,8 +43,17 @@ type RescanResult = Awaited<ReturnType<typeof rescanAllMcpServers>>;
 
 export function McpScreen() {
   const t = useTranslations("mcp");
+  // ADR 0270 — the stdio wording follows the deployment's isolation.
+  const [stdio, setStdio] = useState<StdioIsolation>();
   const servers = useResource(
-    () => listMcpServers().then((r) => r.servers),
+    () =>
+      listMcpServers().then((r) => {
+        setStdio({
+          stdioIsolated: r.stdioIsolated,
+          stdioIsolationError: r.stdioIsolationError,
+        });
+        return r.servers;
+      }),
     [],
   );
   const grants = useResource(() => listMcpGrants().then((r) => r.grants), []);
@@ -234,6 +243,7 @@ export function McpScreen() {
       )}
       {tab === "marketplace" && (
         <MarketplacePane
+          stdio={stdio}
           onImported={servers.reload}
           onOpenServer={openServer}
         />
@@ -263,6 +273,7 @@ export function McpScreen() {
       )}
       {adding && (
         <AddServerModal
+          stdio={stdio}
           onClose={() => setAdding(false)}
           onCreated={async (server) => {
             await servers.reload();

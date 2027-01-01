@@ -25,6 +25,7 @@ import { ApiError } from "@/lib/core/api";
 
 import { EnvRowsEditor } from "./env-rows-editor";
 import { McpError } from "./mcp-error";
+import { type StdioIsolation, stdioPosture } from "./mcp-lib";
 import {
   configErrorWhat,
   type EnvRow,
@@ -45,9 +46,12 @@ function isAcceptableEndpoint(raw: string): boolean {
 }
 
 export function AddServerModal({
+  stdio,
   onClose,
   onCreated,
 }: {
+  /** From the server list; absent until it loaded. */
+  stdio?: StdioIsolation;
   onClose: () => void;
   onCreated: (server: McpServerNode) => Promise<void>;
 }) {
@@ -195,11 +199,7 @@ export function AddServerModal({
             }
           }}
         />
-        {transport === "stdio" && (
-          <InlineNotice tone="info" title={t("add.stdio_title")}>
-            {t("add.stdio_text")}
-          </InlineNotice>
-        )}
+        {transport === "stdio" && <StdioNotice isolation={stdio} />}
         <Field
           label={t("field.endpoint")}
           required={remote}
@@ -258,5 +258,22 @@ export function AddServerModal({
         )}
       </Stack>
     </Modal>
+  );
+}
+
+/** ADR 0270 — how a stdio child runs here; a broken switch is named before a
+ *  Discover runs into it. */
+function StdioNotice({ isolation }: { isolation?: StdioIsolation }) {
+  const t = useTranslations("mcp");
+  const posture = stdioPosture(isolation);
+  return (
+    <InlineNotice
+      tone={posture === "broken" ? "warn" : "info"}
+      title={t(`add.stdio_${posture}_title`)}
+    >
+      {t(`add.stdio_${posture}_text`, {
+        reason: isolation?.stdioIsolationError ?? "",
+      })}
+    </InlineNotice>
   );
 }
