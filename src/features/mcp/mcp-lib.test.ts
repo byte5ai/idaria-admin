@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ApiError } from "@/lib/core/api";
 
-import { discoverNotice, existingBinding } from "./mcp-lib";
+import { discoverNotice, existingBinding, stdioPosture } from "./mcp-lib";
 
 const stored = {
   keyId: "key-1",
@@ -78,5 +78,24 @@ describe("discoverNotice (core #2532)", () => {
       }),
     );
     expect(discoverNotice(error, "s1")).toBeNull();
+  });
+});
+
+describe("stdioPosture", () => {
+  it("names a broken isolation switch first", () => {
+    expect(
+      stdioPosture({
+        stdioIsolated: true,
+        stdioIsolationError: "sudo: a password is required",
+      }),
+    ).toBe("broken");
+  });
+
+  it("reads isolated only when the middleware says so", () => {
+    expect(stdioPosture({ stdioIsolated: true })).toBe("isolated");
+    expect(stdioPosture({ stdioIsolated: false })).toBe("shared");
+    // An older middleware, or the list not loaded yet.
+    expect(stdioPosture({})).toBe("shared");
+    expect(stdioPosture(undefined)).toBe("shared");
   });
 });

@@ -10,6 +10,7 @@ import {
   type McpDiscoveredTool,
   type McpGrantMatrixRow,
   type McpServerNode,
+  type McpServersListResponse,
   type PublicMcpKeyBinding,
 } from "@/lib/core/agent-builder";
 import { ApiError } from "@/lib/core/api";
@@ -230,4 +231,24 @@ export function bindingKeyInactive(binding: {
   warnings?: readonly { code: string }[];
 }): boolean {
   return (binding.warnings ?? []).some((w) => DEAD_KEY_WARNINGS.has(w.code));
+}
+
+/** What the server list says about stdio isolation on this deployment. */
+export type StdioIsolation = Pick<
+  McpServersListResponse,
+  "stdioIsolated" | "stdioIsolationError"
+>;
+
+/**
+ * ADR 0270 — how a stdio child runs here: as its own OS user, as the kernel's
+ * user (not configured, or an older middleware), or not at all because the
+ * configured user switch fails.
+ */
+export type StdioPosture = "isolated" | "shared" | "broken";
+
+export function stdioPosture(
+  isolation: StdioIsolation | undefined,
+): StdioPosture {
+  if (isolation?.stdioIsolationError) return "broken";
+  return isolation?.stdioIsolated === true ? "isolated" : "shared";
 }

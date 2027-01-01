@@ -33,7 +33,7 @@ import { supportDetail } from "@/lib/core/scan-failure";
 import { useResource } from "@/lib/use-resource";
 
 import { McpError } from "./mcp-error";
-import { safeHttpUrl } from "./mcp-lib";
+import { safeHttpUrl, type StdioIsolation, stdioPosture } from "./mcp-lib";
 import { importRefusalText } from "./server-config-lib";
 import { ProvenanceMark } from "./server-provenance-mark";
 
@@ -50,12 +50,14 @@ function failureKind(error: unknown): FailureKind {
   return "generic";
 }
 
-function CatalogCard({
+export function CatalogCard({
   entry,
+  stdio,
   busy,
   onConnect,
 }: {
   entry: McpCatalogEntry;
+  stdio?: StdioIsolation;
   busy: boolean;
   onConnect: () => void;
 }) {
@@ -106,7 +108,8 @@ function CatalogCard({
         <Row justify="between" gap={8}>
           <Hint>
             {remote && t("marketplace.auth_remote")}
-            {entry.transport === "stdio" && t("marketplace.auth_local")}
+            {entry.transport === "stdio" &&
+              t(`marketplace.auth_local_${stdioPosture(stdio)}`)}
           </Hint>
           <Button
             size={32}
@@ -123,9 +126,11 @@ function CatalogCard({
 }
 
 export function MarketplacePane({
+  stdio,
   onImported,
   onOpenServer,
 }: {
+  stdio?: StdioIsolation;
   onImported: () => Promise<void>;
   onOpenServer: (id: string) => void;
 }) {
@@ -367,6 +372,7 @@ export function MarketplacePane({
               <CatalogCard
                 key={entry.id}
                 entry={entry}
+                stdio={stdio}
                 busy={connecting === entry.id}
                 onConnect={() => void connect(entry)}
               />
